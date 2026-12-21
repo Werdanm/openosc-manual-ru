@@ -1,0 +1,504 @@
+# The book: its parts, chapters and sections, in reading order.
+#
+# A chapter `id` is a folder of manual/chapters; its `index.md` is the text under the chapter heading.
+# A section `id` is `<chapter id>/<section id>.md`. Files hold the body only: headings come from here.
+# A section without a file is a stub: draft builds show its `brief`, `build.py --release` fails.
+#   boards   limits a part, chapter or section to some boards (default: every board of manual/boards)
+#   derive   a chapter whose sections are generated from the firmware's feature inventory instead of being
+#            listed here: one section per menu page and one subsection per row, each in its own file
+#   brief    what the section must teach, for whoever writes it (see manual/AUTHORING.md)
+#   page     `own`: the section starts on a new page in print (a sheet meant to be printed by itself)
+#   sources  where the facts are: wiki:<Page>, src:<path>, zoyi:<page of the manufacturer's manual>
+# publication: where the editions are published (tools/edition.py, the workflow "Publish an edition"). While
+#   `public` is false the manual prints no address ({{ downloads }} is empty): a reader could not open it.
+publication:
+  repository: exabit-io/openosc-manual
+  public: true
+# panels_elsewhere: panels whose rows the build cannot read out of the firmware, so the trees of the menu map
+#   do not show them. The map names them ({{ panels_elsewhere() }}) with the sections that describe them.
+#   `class` and `source` say where the firmware defines the panel: the build stops when one is gone, and when
+#   the firmware has a list of rows inside a source file that is not named here. `in_tree` instead of
+#   `sections`: the rows are in a tree after all, by another way, and the map says nothing.
+panels_elsewhere:
+  - class: Rows
+    source: src/application/bode.cpp
+    what: The setup page of the Bode analyzer
+    sections: [scope-bode/run]
+  - class: CompanionRows
+    source: src/application/companion/menu.cpp
+    what: The panel of the Wireless Module
+    sections: [settings/wireless-module]
+  - class: ArrangementProperties
+    source: include/openosc/ui/editors/arrangement_properties.hpp
+    what: The Layout pages, which have one row for each place on the screen
+    sections: [settings/display/generator-layout, dmm-tools/analog]
+  - class: MatchRows
+    source: src/application/interleave_match.cpp
+    in_tree: The Interleave offset page. The Settings tree has its rows, read from the firmware's catalog.
+lang: ru
+toc_title: "Содержание"
+chapters_dir: chapters_ru
+templates_dir: templates_ru
+shots_file: shots.ru.yml
+board_override: boards_ru/zt703s.yml
+title: "{{ board.label }} — Руководство пользователя"
+tagline: "Мультиметр, осциллограф и генератор сигналов — с первого нажатия клавиши. Меню RU (EN), скриншоты EN."
+cover_shot: scope-first-look
+
+parts:
+  - title: "Начало работы"
+    chapters:
+      - id: welcome
+        number: 1
+        title: "Добро пожаловать"
+        sections:
+          - id: what-you-have
+            title: "Что у вас в руках"
+            brief: The three instruments in plain words, one paragraph each, with one everyday job each does. What OpenOSC is, that it replaces the factory firmware and that the factory firmware can be put back. No specifications yet.
+            sources: [zoyi:overview, wiki:Home, wiki:Supported-Devices, README.md]
+          - id: how-to-read
+            title: "Как читать это руководство"
+          - id: this-model
+            title: "{{ board.label }} и его собрат"
+            brief: What differs between the two supported models, as a short table, so a reader with the other model's manual or a video about it knows what to expect. State the board's test status honestly.
+            sources: [wiki:Supported-Devices, "zoyi:Overview (ZT-703S manual, PDF p. 5)", manual/boards]
+            open:
+              - "ZT-703S interleave: the wiki lists Off and On only, and marks On experimental. The firmware offers Auto on this model as well (properties.cpp). The text follows the firmware; the wiki needs checking."
+      - id: safety
+        number: 2
+        title: "Безопасность"
+        brief: Chapter text. Two short paragraphs. Low-voltage electronics are safe to learn on; mains and anything connected to it are not. Everything in this chapter is about knowing which is which.
+        sections:
+          - id: limits
+            title: "Что выдерживают входы"
+            brief: The maximum voltage of every input and jack and the measurement category, exactly as the manufacturer rates them, as a table. Explain what the category means in two sentences. Never round a limit up.
+            sources: [zoyi:specifications, zoyi:safety, board:markings]
+            open:
+              - "ZT706S mA jack: the case of a real ZT-706S reads 250V MAX, 600mA MAX, FUSED (board:markings, seen on an instrument). The ZT-706S manual's drawing shows 250mA MAX (the ZT-703S drawing) and its jack table ≤660mA (PDF p28). safety/limits prints the case marking from the board file."
+              - "ZT703S: the jack markings come from the ZT-703S manual's drawing (PDF p28) and the manufacturer's product picture; nobody on the project has read them off a ZT-703S (markings_seen: manual), so the text tells the reader to check their own instrument."
+          - id: mains
+            title: "Сетевое напряжение и гальваническая развязка"
+            brief: Why a beginner should not probe mains-powered circuits with this instrument, and what to practise on instead (batteries, USB power, low-voltage adapters). The oscilloscope ground clip and what happens if it touches a live point.
+            sources: [zoyi:safety, wiki:USB-and-Remote-Mode]
+          - id: usb-not-isolated
+            title: "Порт USB не изолирован"
+            brief: The USB port shares its ground with the measurement inputs. What that means while the instrument is plugged into a computer or charger, with one concrete example of a short circuit through the ground lead, and the rule to follow.
+            sources: [wiki:USB-and-Remote-Mode, wiki:Multimeter, zoyi:safety]
+          - id: current-jacks
+            title: "Токовые гнёзда mA и 10A"
+            brief: Why measuring current is the easiest way to blow a fuse or worse, the rule (move the red lead back to V when you finish), and what the screen's jack hint is for.
+            sources: [wiki:Multimeter, zoyi:current, src:src/application/instruments/meter_keys.cpp, src:include/openosc/measurement/dmm/terminals.hpp]
+            open:
+              - "ZT-706S: the fuse markings were read on one instrument (board.inside.fuses); which fuse sits behind which jack was traced on photographs and not confirmed; no source gives their breaking capacity or speed, and the manufacturer's manual gives no rating. ZT-703S: no source gives any fuse rating."
+              - "No screenshot of the milliamp screen (COM+mA): the emulator's F4 always selects millivolts."
+          - id: battery
+            title: "Измерение батарейки"
+            brief: Charging, the low-battery cutoff and countdown, storing the instrument.
+            sources: [wiki:Settings-Menu, wiki:FAQ, zoyi:battery, src:include/openosc/power/battery.hpp, src:src/application/power_policy.cpp, src:src/ui/components/battery_indicator.cpp]
+            open:
+              - "No screenshot of the low-battery message or of the charging indicator: the emulator cannot set the battery state."
+              - "The red light in the power key comes from the ZOYI manual, written for the factory firmware; not checked under OpenOSC."
+      - id: tour
+        number: 3
+        title: "Обзор прибора"
+        sections:
+          - id: keys
+            title: "Клавиши прибора"
+            brief: Every key, what a short press and a hold do, as a table and a paragraph of orientation. The F1-F4 labels on screen always say what the key does now.
+            sources: [wiki:Controls, zoyi:Panel Function Keys (PDF p. 11), src:include/openosc/platform/input.hpp, src:include/openosc/input/gestures.hpp, src:src/application/settings_actions.cpp]
+          - id: jacks
+            title: "Входные гнёзда и клеммы"
+            brief: Each jack and connector, what plugs into it and for which measurement. The oscilloscope inputs and their probes, the meter jacks, USB.
+            sources: ["zoyi:Main Interface (ZT-706S manual, PDF p. 7)", "zoyi:Main Interface (ZT-703S manual, PDF p. 7)", "zoyi:Multimeter Input Terminal (ZT-706S manual, PDF p. 28)", "zoyi:Multimeter Input Terminal (ZT-703S manual, PDF p. 28)", "zoyi:Signal Generator Operation Guide (ZT-706S manual, PDF pp. 24-25)", "zoyi:battery charging, storage and replacement (PDF pp. 33-34)", wiki:Multimeter, wiki:USB-and-Remote-Mode, src:include/openosc/measurement/dmm/terminals.hpp]
+            open:
+              - "ZT-703S: the case itself has not been seen. The positions and jack names are from the manufacturer's drawing (ZT-703S manual, PDF p. 7), which may not match the case."
+              - "No picture of the jacks: the emulator draws the screens only. The layouts are from the manufacturers' drawings, not from a picture of either unit."
+              - "ZT-703S: its manual does not give the voltage caution for the generator output, and gives no voltage limit for the port. Its serial-output note (PDF p. 32) gives the ground of that port as the probe's ground."
+          - id: screen
+            title: "Экран прибора"
+            brief: The top line on each instrument, item by item, with one annotated screenshot per instrument.
+            sources: [wiki:Controls, wiki:Oscilloscope, wiki:Multimeter, src:src/ui/screens/scope_status.cpp, src:src/ui/application_view.cpp]
+            open:
+              - "Not pictured: the FPS or sample-rate counter, the L/M/H clock letter, the USB and GEN icons, and every run-state word except TRIG'D. They are described from the source; the emulator's scope picture shows none of them."
+              - "No annotated picture: the emulator cannot draw call-outs. The two pictures are the stock screens of the multimeter and the scope."
+          - id: panels
+            title: "Панели и навигация"
+            brief: Panels and Settings share one way of working. Rows, lists, switches, numbers, sub-pages. When a change takes effect and when it is saved. A worked example changing the brightness.
+            sources: [wiki:Controls, wiki:Settings-Menu, src:src/ui/settings/properties.cpp, src:src/application/settings_actions.cpp]
+            open:
+              - "No picture of any menu or panel: the emulator does not reach them. The rows are described from the source and the wiki."
+          - id: power
+            title: "Питание и выключение"
+            brief: Power on, hold to power off, auto power off, what is saved at power-off and what a battery pull loses.
+            sources: [wiki:Controls, wiki:Settings-Menu, wiki:Troubleshooting, "zoyi:Panel Function Keys (ZT-706S and ZT-703S manuals, PDF p. 11)", src:include/openosc/input/gestures.hpp, src:include/openosc/settings/preferences.hpp, src:locales/en.json]
+            open:
+              - "The power-up screen is not pictured: the emulator does not show the start-up."
+      - id: install
+        number: 4
+        title: "Установка OpenOSC"
+        brief: Chapter text. What the two steps are and that the factory firmware can always be restored.
+        sections:
+          - id: before
+            title: "Перед установкой"
+            brief: What to download for this model, checking the checksum, charging, a USB data cable, and saving the manufacturer's firmware file first.
+            sources: [README.md, wiki:Installation, wiki:Supported-Devices, wiki:Releases-and-Versioning]
+            open:
+              - "The manual's version is again a GitHub pre-release (the wiki calls those test builds); 'Latest' on GitHub is the release before it. The owner asked for this version by name. The text sends the reader to the files of the manual's version."
+              - "The checksum commands (certutil, shasum, sha256sum) are standard operating system commands, not from the listed sources."
+              - "ZT-703S: the manufacturer's download page has a row for the model, but its files have not been opened."
+          - id: recovery
+            title: "Шаг 1: установка Recovery"
+            brief: The factory update mode, copying the .ZTK, what the screen does, what Recovery is.
+            sources: [README.md, wiki:Installation, wiki:Recovery, "issue:298", zoyi:panel-keys]
+            open:
+              - "No screenshot of any Recovery screen: the emulator cannot reach Recovery."
+              - "What the factory bootloader's screen shows while it installs the .ZTK is not documented."
+              - "The F1 update-mode keys were checked on the ZT703S (wiki, README); for the ZT706S only an owner's report in issue 298 supports them."
+              - "ZT703S: the manufacturer's manual does not describe the factory update mode; the F1 steps come from the README and wiki, which checked them on a ZT703S."
+          - id: firmware
+            title: "Шаг 2: установка прошивки"
+            brief: Copying the .OSC to /openosc/UPDATE, ejecting, UPDATE FIRMWARE, first start.
+            sources: [README.md, wiki:Installation, wiki:Updating, wiki:Recovery, src:src/recovery/screens.cpp, src:src/recovery/actions.cpp, src:src/recovery/controller.cpp]
+            open:
+              - "No screenshot of any Recovery screen: the emulator cannot reach Recovery."
+              - "The screen the instrument opens on after the first start is not described: not seen."
+          - id: empty-drive
+            title: "Если диск кажется пустым"
+            brief: New units can ship with an unfinished file system. Symptoms, CHECK / REPAIR FAT, FORMAT EXTERNAL DISK, that calibration is not on the drive.
+            sources: [wiki:Troubleshooting, wiki:Recovery, "issue:298", src:src/recovery/screens.cpp, src:src/recovery/fat_actions.cpp, src:src/recovery/format.cpp]
+            open:
+              - "No screenshot of any Recovery screen: the emulator cannot reach Recovery."
+              - "The CHECK / REPAIR FAT route has not been pressed through on a real instrument (issue 298)."
+          - id: updating
+            title: "Обновление прошивки"
+            brief: A new .OSC through Recovery; when Recovery itself needs updating; language packs.
+            sources: [wiki:Updating, wiki:Releases-and-Versioning, wiki:FAQ, README.md, src:src/recovery/screens.cpp]
+            open:
+              - "No screenshot of any Recovery screen: the emulator cannot reach Recovery."
+              - "The Recovery fix for an interrupted USB write (0.23.20) is read from vendor/usb/Class/MSC/Src/usbd_msc_bot.c and the release note. No write was interrupted on an instrument, and no source says what an older Recovery does then."
+          - id: back-to-stock
+            title: "Возврат на заводскую прошивку"
+            brief: The official .ZTK through the factory update mode; what happens to OpenOSC's files; the optional factory block backup.
+            sources: [README.md, wiki:Recovery, wiki:Installation]
+
+            open:
+              - "No screenshot of any Recovery screen: the emulator cannot reach Recovery."
+              - "Going back to the factory firmware is not reported as tried on a ZT706S in any source."
+              - "ZT-703S: the manufacturer's download page has a row for the model, but its files have not been opened."
+
+  - title: "Мультиметр"
+    chapters:
+      - id: dmm-first
+        number: 5
+        title: "Первые измерения"
+        sections:
+          - id: battery
+            title: "Измерение батарейки"
+          - id: resistor
+            title: "Измерение резистора"
+            brief: Resistance on a loose resistor or a length of pencil lead. Why the part must be out of a powered circuit. Reading kilo and mega. Touching both probes with your fingers and what that shows.
+            sources: [wiki:Multimeter]
+          - id: continuity
+            title: "Прозвонка цепи"
+            brief: Continuity with the beeper on a cable. What "open" looks like on screen. The most used multimeter function in practice.
+            sources: [wiki:Multimeter]
+            open:
+              - "The resistance at which the buzzer sounds is not in the sources; the text does not give one."
+              - "No source says what an open path reads in continuity. The text says OL from the overload rule; a picture of a real open loop is missing."
+          - id: continuity-tests
+            title: "Что проверять прозвонкой"
+            brief: "Split from Find a broken wire (job 10, length): a fuse tested out of its holder; the leads tested by touching the tips, and the small number that remains, which Relative measurement takes away."
+            sources: [wiki:Multimeter, zoyi:continuity]
+          - id: which-jack
+            title: "Какое гнездо выбрать"
+            brief: One table mapping every function to its key and jacks, and the on-screen jack hint. Close with the habit of returning the red lead to V.
+            sources: [wiki:Multimeter]
+            open:
+              - "COM+mA hint and the milliamp screens: no emulator key reaches a milliamp function (F4 always selects millivolts), so the hint is from include/openosc/measurement/dmm/terminals.hpp."
+      - id: dmm-functions
+        number: 6
+        title: "Все функции мультиметра"
+        brief: Chapter text. One section per function, each with what it is for, when to use it, how, and what can go wrong.
+        sections:
+          - {id: dc-voltage, title: "Постоянное напряжение", brief: "Batteries, adapters, logic supplies. Polarity. Reading a supply rail on a small board.", sources: [wiki:Multimeter]}
+          - id: across
+            title: "Напряжение на одном элементе"
+            brief: "The owner's request, for the multimeter: the voltage across one resistor in a running circuit, with nothing taken out and no wire opened. One worked example from the practice kit (the two leads on the resistor's two ends, the reading, the current worked out by dividing by its value, the numbers from the practice data). Then, shorter: across a diode (whether it conducts, which the diode test cannot show in a running circuit), the whole voltage across a part that does not conduct and none across a shorted one, and the check that the drops around the loop add up to the source (M11). R11's checks before the leads touch. The meter's leads may go across any one part; an oscilloscope's ground clip may not (R12): one sentence and a ref."
+            sources: [circuits/circuits.yml, tools/circuits.py, wiki:Multimeter]
+          - id: across-semiconductors
+            title: "Напряжение на полупроводниках"
+            brief: "The same method on a diode (what the meter shows when it conducts and when it does not; the diode test is the check, with the circuit off) and on a transistor (base to emitter and collector to emitter, on and off). The figures print from the practice data: the kit's diodes and the 2N3904, typical values from data sheets. The instrument's own example: the diode test across the part printed SS34 on our board (board.inside.measured.ss34_diode_test), ZT-706S only."
+            sources: [circuits/circuits.yml, circuits/parts.yml, tools/circuits.py, wiki:Multimeter, board:inside]
+          - {id: ac-voltage, title: "Переменное напряжение", brief: "What RMS means in one paragraph, what true RMS buys you, the frequency readout. Safe sources to practise on; refer to the safety chapter for mains.", sources: [wiki:Multimeter], open: ["The frequency line: described from src/measurement/dmm/decoder.cpp and src/ui/screens/meter_screen.cpp. The one picture of it is a screenshot from one ZT-706S running OpenOSC 0.23.19, with the leads open (0.000 Hz); no picture shows the frequency of a signal, because the emulator sets no true-RMS flag and the screen test has no AC reading. The manufacturers' manuals describe the factory screen, so they are not used for it.", "The RMS word: the one screenshot from one ZT-706S on OpenOSC 0.23.19 shows it; the VFC marker: the emulator cannot set it, so there is no picture; described from src/ui/screens/meter_screen.cpp.", "What the VFC (anti-interference) measurement is for: the ZT-706S manual gives only its name and the probe placement.", "Whether the AC volts reading includes a DC offset on this model is not settled by the firmware source or the manual; a bench check is needed.", "Crest factor: no source gives a limit, so the text has a caution without a figure.", "The 0 to 5 V pulse-train example is not in the text."]}
+          - {id: millivolts, title: "Милливольты", brief: "Small signals and why a separate function exists. Thermocouple connectors lead on to temperature.", sources: [wiki:Multimeter], open: ["AC millivolts and the temperature step of F4 have no picture: the emulator's F4 selects DC millivolts only. Described from the source."]}
+          - {id: resistance, title: "Сопротивление", brief: "Ranges, lead resistance and REL to subtract it, in-circuit readings and why they mislead.", sources: [wiki:Multimeter], open: ["Where the REL reference value appears on the screen: the emulator has no REL key, so there is no picture.", "ZT-703S: the manual on page 33 prints the 25 MΩ range top as 25.00 MΩ with a 0.01 MΩ resolution, while the firmware range table uses 25.000 MΩ (25000 counts). resistance prints the manual's 25.00 MΩ with its page; specifications notes the firmware's 25.000 MΩ."]}
+          - {id: continuity-diode, title: "Прозвонка и проверка диодов", brief: "The beeper threshold, testing a diode and an LED both ways, what the diode reading means.", sources: [wiki:Multimeter], open: ["A diode with its leads reversed shows OL, per page 27 of the ZT-706S manual (PDF page 31); there is no picture, because the emulator cannot reverse the leads.", "Beeper threshold in ohms: not in the sources.", "The Diode + Beep screen: no picture. The name and symbol are from src/ui/components/function_symbols.cpp and the catalogue."]}
+          - {id: capacitance, title: "Ёмкость", brief: "Discharge first. Slow readings on large capacitors. Units from pF to mF.", sources: [wiki:Multimeter], open: ["How to discharge a capacitor: the manufacturer's manual says to discharge it and gives no method.", "How long a reading takes to settle: not in the sources."]}
+          - {id: current, title: "Ток", brief: "The meter goes in series, not across. Step by step with a battery, a resistor and an LED, the meter held in the loop by clip leads or wound jumper wire. The jack and the fuse.", sources: [wiki:Multimeter, zoyi:current], open: ["The milliamp screen and its COM+mA hint: no picture, because the emulator's F4 selects millivolts."]}
+          - {id: current-reading, title: "Чтение показаний тока и возможные ошибки", brief: "Split from Current (job 10, length): what the reading shows, its sign, DC and AC; the charge counter in mAh and Ah; what can go wrong and what to do.", sources: [wiki:Multimeter, zoyi:current], open: ["The charge counter: no picture. Described from the wiki and src/measurement/dmm/charge.hpp."]}
+          - {id: temperature, title: "Температура", brief: "Thermocouple types and choosing the right one, the cold junction in one paragraph, what accuracy to expect.", sources: [wiki:Multimeter], open: ["Accuracy of the thermocouple readings: no source gives it.", "The temperature reading screen (the thermometer symbol and the °C value): no picture. The screen test draws the Measurement panel rows, not a temperature reading.", "How to identify a probe's type from its markings: not in the sources.", "Neither manufacturer's manual describes a thermocouple: the connection (COM and the V jack) and the junction setting come from the firmware only."]}
+      - id: dmm-tools
+        number: 7
+        title: "Дополнительные возможности мультиметра"
+        sections:
+          - {id: ranges, title: "Автоматический и ручной предел", brief: "What a range is, counts ({{ board.dmm.counts_text }} on this model), when manual range is faster or steadier, the keys.", sources: [wiki:Multimeter], open: ["The MANUAL badge and the range keys: the emulator has no AUTO/RANGE key, so there is no picture of manual range. Described from src/application/instruments/meter_keys.cpp.", "The Range row of the Measurement menu: not reachable in the emulator (no MENU key).", "Whether manual range is faster than auto: the sources say only that it can be steadier, so the text does not claim speed."]}
+          - {id: hold, title: "Четыре режима HOLD", brief: "Manual, Delayed, Stable, Auto, each with the situation it is for.", sources: [wiki:Multimeter], open: ["Delayed, Stable and Auto: no picture, because the emulator cannot choose a hold mode. The badges DELAY, WAIT, A-WAIT and A-HOLD are from src/measurement/dmm/hold.cpp.", "The Hold rows of the menu (Mode, Delay, Stable time, Stable band, Rearm threshold, Min readings, Zero threshold): not reachable in the emulator. Described from src/ui/editors/meter_hold_properties.cpp."]}
+          - {id: voltage-warning, title: "Предупреждение об опасном напряжении", brief: "The warning triangle for V DC and V AC: the thresholds and their defaults, when the triangle appears and clears, the reading colour, and what the warning does not show.", sources: [src:include/openosc/measurement/dmm/voltage_warning.hpp, src:src/application/instruments/meter_voltage_warning.cpp, src:include/openosc/ui/editors/meter_voltage_warning_properties.hpp, src:src/ui/editors/meter_voltage_warning_properties.cpp, src:src/ui/screens/meter_screen.cpp, src:include/openosc/ui/components/function_symbols.hpp, src:locales/en.json, docs/SCPI_DESKTOP.md (Multimeter voltage warning), release:v0.23.7], open: ["The picture of the warning triangle (dmm-voltage-warning-reading) is drawn by the firmware's screen test from a reading we chose (patches/0007), and its caption says so. No picture comes from a real measurement.", "The key flow of the panel and the 1 V and 10 V steps come from the source comment in meter_voltage_warning_properties.hpp; not tried on a board."]}
+          - {id: relative, title: "Относительные измерения (REL)", brief: "REL as a tare button. Lead resistance, comparing parts, drift.", sources: [wiki:Multimeter], open: ["The REL key, the REL status word and the reference value on the screen: no picture, because the emulator has no REL key."]}
+          - {id: statistics, title: "Статистика и график тренда", brief: "MIN MAX AVG, the trend window, catching an intermittent fault.", sources: [wiki:Multimeter], open: ["The Statistics, Reset statistics and Display rows: the MENU panel cannot be reached in the emulator.", "Up and Down on the trend (the window length): the emulator's Up and Down change the simulated value, so there is no picture of another window."]}
+          - {id: analog, title: "Аналоговый циферблат", brief: "Why a needle is better for peaking and nulling. Layout and appearance presets.", sources: [wiki:Multimeter], open: ["The Hybrid preset and the analog Layout panel: the MENU panels cannot be reached in the emulator. Described from the wiki and src/application/instruments/layout_keys.cpp."]}
+          - {id: logging, title: "Запись в файл (журнал сеанса)", brief: "CSV session logging, where the file lands, opening it in a spreadsheet.", sources: [wiki:Multimeter, docs/DMM_SESSION_LOGGING.md], open: ["CSV logging and session log screens (the REC word, the Session log rows, Saved sessions and its trend): the MENU panel cannot be reached in the emulator. Described from the source and docs/DMM_SESSION_LOGGING.md, not from a picture.", "The file contents (the DMM CSV columns and the session file) are from the firmware source and the documentation, not from a file written by a board.", "ZT-703S serial output: the manufacturer does not describe the wiring, so no cable or adapter is named; no source names one. The text of each line and its end-of-line character are not confirmed on a board; the text states only the value, the baud rate, the jack and the rate the source sets. The row is not offered on the ZT-706S (include/openosc/board/zt706s.hpp: dmmSerialOutput is false)."]}
+
+  - title: "Осциллограф"
+    chapters:
+      - id: scope-first
+        number: 8
+        title: "Первая осциллограмма"
+        sections:
+          - {id: what-it-shows, title: "Что показывает сетка", brief: "Volts up, time across, divisions. Read the amplitude and period of the picture by counting squares before any automatic measurement is mentioned.", sources: [wiki:Oscilloscope, src:include/openosc/ui/scope/plot_frame.hpp, src:include/openosc/acquisition/measurements.hpp, locales/en.json], open: ["The wiki says the frequency and Vpp readings sit in the footer; the screen picture shows them above the grid. Confirm the placement on hardware for both models.", "Square grid (10 x 5 divisions): where it sits on the screen is not in these chapters. The firmware groups it with the View controls (src/ui/scope/control_groups.cpp); the path was not checked on a board."]}
+          - {id: first-signal, title: "Выведите первый сигнал на экран", brief: "Connect a probe to the instrument's own test signal and see a square wave. Board specific: where the test signal comes from on this model.", sources: [wiki:Oscilloscope, wiki:Signal-Generator, zoyi:generator (ZT-706S manual, PDF p25), zoyi:generator (ZT-703S manual, PDF p7, PDF p24), src:include/openosc/generator/module_output.hpp, zoyi:serial-output (ZT-703S manual, PDF p32)], open: ["ZT703S: the generator terminals are described from the owner's report but not checked on a ZT-703S.", "ZT-703S: how the probe tip and ground clip attach to the signal generator output port is not stated.", "ZT-706S: the 1 kHz square at the GEN port has been seen once, with the generator output off: 3.16 V peak to peak through a probe at X10 (the owner confirmed the switch) with the channel at 1:1. One reading on one instrument, no specification.", "ZT-706S: how the probe ground clip attaches to the Signal Generator Output Port is not stated. The manufacturer says only to pay attention to polarity (manual PDF page 25)."]}
+          - {id: auto-setup, title: "Автонастройка (Auto Setup)", brief: "The AUTO key, what it adjusts, when it fails and what to do then.", sources: [wiki:Oscilloscope, wiki:Controls, wiki:Settings-Menu, src:src/acquisition/auto_setup.cpp, src:src/application/instruments/auto_setup.cpp, locales/en.json], open: ["The AUTO key list and the Auto Setup notices are on screens the emulator cannot reach. Their words come from locales/en.json, and no picture shows them.", "The wiki says many features are untested on the ZT-706S. Whether Auto Setup has been run on that model is not stated."]}
+          - {id: run-stop, title: "Остановка и просмотр", brief: "Run/Stop, the status word, zooming into a stopped capture.", sources: [wiki:Oscilloscope, wiki:Controls, wiki:Settings-Menu, src:src/ui/screens/scope_status.cpp, locales/en.json], open: ["The words WAIT and ROLL are described from the source. The emulator cannot reach a waiting or rolling picture, so no picture shows them."]}
+          - {id: probe, title: "Щуп и переключатель x1 / x10", brief: "What the switch does and when to use each position, setting the matching probe factor (the instrument starts at 1:1), compensating the probe.", sources: [wiki:Oscilloscope, wiki:Signal-Generator, zoyi:probe (ZT-706S manual, PDF p13-14), zoyi:probe (ZT-703S manual, PDF p13-14), src:include/openosc/settings/instrument_preferences.hpp, src:src/ui/editors/channel_editor.cpp, src:include/openosc/generator/module_output.hpp, locales/en.json], open: ["ZT703S: the generator terminals are described from the owner's report but not checked on a ZT-703S.", "The descriptions of overshoot and rounded corners are general, not from the sources. The manufacturer names three results (ZOYI manual, PDF page 13); their pictures are not reproduced here."]}
+      - id: scope-controls
+        number: 9
+        title: "Управление изображением"
+        sections:
+          - {id: vertical, title: "Вольты на деление", brief: "Scale and position per channel, coupling AC DC, channel on and off.", sources: [wiki:Oscilloscope, wiki:Controls, zoyi:vertical (ZT-706S manual, PDF p16), zoyi:vertical (ZT-703S manual, PDF p16), zoyi:probe (ZT-703S manual, PDF p14), zoyi:specifications (ZT-703S manual, PDF p39), src:include/openosc/acquisition/ranges.hpp, src:include/openosc/ui/scope/display_scale.hpp, locales/en.json], open: ["The channel panel's rows and their order are the firmware's own (tools/inventory.py reads the panel). No picture shows the panel: the emulator cannot reach it."]}
+          - {id: horizontal, title: "Время на деление", brief: "Time base, position, sample rate and record length in plain words, the memory label.", sources: [wiki:Oscilloscope, wiki:Performance-Profiles, wiki:Controls, src:include/openosc/acquisition/timebases.hpp, src:include/openosc/acquisition/sample_plan.hpp, locales/en.json], open: ["The emulator cannot change the time per square or the record memory, so no picture shows this section. The record memory choices (64K, 128K, 256K, 512K) are from the wiki; their screen text has not been seen.", "The Deep memory choices are from the wiki. The label <512K is from the wiki and the status bar, not from a picture."]}
+          - {id: zoom-pan, title: "Масштабирование и панорамирование", brief: "Looking inside one capture.", sources: [wiki:Oscilloscope, wiki:Controls, wiki:Settings-Menu, locales/en.json], open: ["The emulator cannot reach Zoom and Pan, so no picture shows the card, the zoom note or the F2 reset. Their words come from locales/en.json and the wiki.", "The text ZOOM all is from the wiki; the screen text was not seen."]}
+          - {id: roll, title: "Медленные сигналы и режим прокрутки", brief: "When the sweep is slower than you can wait.", sources: [wiki:Oscilloscope, wiki:Controls, src:include/openosc/acquisition/timebases.hpp, locales/en.json], open: ["The status word ROLL / GAP appears in the source, but the sources do not say when it appears or what a gap means.", "The emulator does not draw a rolling picture, so no picture shows Roll."]}
+          - {id: performance, title: "Профили производительности", brief: "The three profiles, what each trades, interleave on this model.", sources: [wiki:Performance-Profiles, wiki:Supported-Devices, wiki:Oscilloscope, src:include/openosc/board/capabilities.hpp, src:src/ui/settings/properties.cpp, locales/en.json], open: ["The Run mode and Interleave CH1 lists are not in any picture; the Performance page is one screenshot from one ZT-706S running OpenOSC 0.23.19, and its words come from locales/en.json and the wiki.", "The ZT-706S automatic interleave rule (10 or 25 ns per square, 280 MHz profile) is from the wiki and a source comment. The maintainer has not measured it on a ZT-706S.", "The 360/90 profile warning is the wiki statement. No hardware test is cited for it."]}
+      - id: scope-trigger
+        number: 10
+        title: "Синхронизация (запуск)"
+        brief: Chapter text. A rolling, flickering picture is the first wall every beginner hits. The trigger is the cure; explain it once with one picture before any menu.
+        sections:
+          - {id: edge, title: "Запуск по фронту", brief: "Level, slope, source. The level marker. Too high, too low, just right, each with a screenshot.", sources: [wiki:Oscilloscope, docs/SCOPE_TRIGGERS.md, release:v0.23.5, src:src/acquisition/trigger_record.cpp], open: ["With Interleave CH1 the firmware prefers a crossing that both converters confirm; the text does not describe that.", "No screenshot of the trigger level above the wave (too high) or below it (too low): the emulator cannot move the trigger level", "The emulator pictures put the trigger-point marker at the left edge; the instrument default is a quarter of the way across"]}
+          - {id: modes, title: "Режимы Auto, Normal и Single", brief: "Which mode for a repeating signal, a rare event, a one-off.", sources: [docs/SCOPE_TRIGGERS.md, release:v0.23.5], open: ["No screenshot of the WAIT, SGL WAIT, SINGLE or AUTO badges: the emulator always shows TRIG'D or STOP"]}
+          - {id: pretrigger, title: "Предзапуск: что было до события", brief: "Pretrigger position and why a scope can show the past.", sources: [docs/SCOPE_TRIGGERS.md, release:v0.23.4, src:src/ui/scope/markers.cpp], open: ["No screenshot of the pretrigger message or of the trigger-point marker away from the left edge: the emulator cannot change the pretrigger"]}
+          - {id: advanced, title: "Импульс, runt, время нарастания и видео", brief: "One paragraph and one example each; refer to the trigger guide for every option.", sources: [docs/SCOPE_TRIGGERS.md, release:v0.23.6, src:src/acquisition/trigger_qualifier.cpp], open: ["The runt, rise/fall and video examples give channel, mode and levels, but not the timebase and pre/post span that the pulse-width example gives."]}
+      - id: scope-measure
+        number: 11
+        title: "Измерения осциллографом"
+        sections:
+          - {id: readouts, title: "Автоматические измерения", brief: "Frequency, period, peak to peak and the rest; choosing readouts; when a readout lies.", sources: [wiki:Oscilloscope], open: ["No screenshot of readouts with values, of the second readout page or of the MEASUREMENTS menu: the emulator computes no readouts and cannot open panels"]}
+          - {id: cursors, title: "Курсоры", brief: "Time and voltage cursors as rulers.", sources: [wiki:Oscilloscope], open: ["No screenshot of time cursors or voltage cursors on a waveform; only level cursors appear, on the FFT screen picture"]}
+          - {id: counter, title: "Частотомер", brief: "Hardware counter versus on-screen estimate.", sources: [wiki:Oscilloscope], open: ["No screenshot of the counter overlay or the FC readout", "Whether the hardware counter needs the trigger level inside the signal (src/acquisition/frontend.cpp sets one comparator reference from the trigger level); no source says, so the text does not"]}
+          - {id: math-fft, title: "MATH и FFT", brief: "Adding and subtracting channels; what a spectrum is and one worked example.", sources: [wiki:Oscilloscope, release:v0.23.11, src:src/acquisition/spectrum_thd.cpp], open: ["The label on the screen that names the MATH trace is in neither the firmware text nor the wiki, so the text does not give it.", "No screenshot of the MATH trace or of the FFT settings panel: neither the emulator nor the screen test draws them"]}
+          - {id: xy-reference, title: "Режим XY, опорные кривые и послесвечение", brief: "What each is for, one example each.", sources: [wiki:Oscilloscope], open: ["No screenshot of XY, a reference trace or persistence: the emulator cannot select them"]}
+      - id: scope-decode
+        number: 12
+        title: "Чтение цифровых шин (декодеры)"
+        sections:
+          - {id: what-decoding, title: "Зачем нужен декодер", brief: "From wiggles to bytes. Which bus is which, by what you are likely to meet (Arduino serial, I2C sensors, SPI displays).", sources: [wiki:Protocol-Decoders, release:v0.23.6], open: ["The status codes and details lines are read from src/decode/table_text.cpp; only the table and split view appear on screen pictures", "The split-view picture is a screen-test fixture: its keys are the instrument's own (patches/0007), and DONE 8 ev is a test literal"]}
+          - {id: uart, title: "Последовательный порт (UART)", brief: "Wiring, baud rate detection, a decoded line of text.", sources: [wiki:Protocol-Decoders, wiki:USB-and-Remote-Mode, release:v0.23.6, src:src/ui/components/decode_strip.cpp], open: ["The five new Detect baud messages and their reasons are read from the firmware source; no screen of them is in the manual.", "No screenshot of Detect baud or of a UART detail view"]}
+          - {id: i2c-spi, title: "I2C и SPI", brief: "Two worked examples.", sources: [wiki:Protocol-Decoders, docs/DECODER_RS485_DMX512.md], open: ["No screenshot of an I2C or SPI result; the screen test's table is generic data"]}
+          - {id: others, title: "Остальные декодеры", brief: "CAN, LIN, 1-Wire, Modbus, DMX512, WS2812, infrared, MDIO: one paragraph and the settings that matter for each.", sources: [wiki:Protocol-Decoders, docs/DECODER_RS485_DMX512.md, wiki:USB-and-Remote-Mode], open: ["The WS2812B-V5 latch note is from the firmware header; no bench capture of a V5 strip is shown.", "1-Wire, Modbus RTU, WS2812, IR remote and MDIO are not in the wiki; their paragraphs follow the firmware source only, and no source says how well they were tested"]}
+      - id: scope-bode
+        number: 13
+        title: "Анализатор Боде (АЧХ / ФЧХ)"
+        sections:
+          - id: what-for
+            title: "Для чего нужен режим"
+            brief: "Gain and phase against frequency for a filter, explained with an RC low-pass the reader can build from two parts."
+            sources: [wiki:Bode-Analyzer, src:src/application/bode.cpp, src:include/openosc/settings/bode_preferences.hpp, "RC low-pass cutoff 1/(2πRC), stated generally", "circuits/circuits.yml (rc-lowpass)", screenshot bode, locales/en.json]
+            open:
+              - "The three readings for the RC low-pass are computed from the circuit formula; no bench sweep is pictured."
+          - id: run
+            title: "Запуск и чтение результатов"
+            brief: "Wiring, settings, reading the result and the table."
+            sources: [wiki:Bode-Analyzer, "zoyi:Signal Generator Operation Guide (ZT-706S manual, PDF p. 25)", "zoyi:Safety Instructions (ZT-703S manual, PDF pp. 5-6)", src:src/application/bode.cpp, src:src/application/data_display.cpp, src:include/openosc/settings/bode_preferences.hpp, screenshot bode-results, screenshot bode-table, locales/en.json]
+            open:
+              - "No picture shows a measured sweep of the RC low-pass: a bench capture would be needed (owner)."
+              - 
+              - "The Bode setup screen itself is not pictured: the screen test has no setup picture, and the emulator does not reach it. The rows are described from the source."
+              - "The wiki's coupling step (set AC by hand, firmware through 0.20.1) is out of date: the firmware sets AC during a sweep (GitHub #87). The text follows the firmware."
+              - "The voltage caution for the generator output is from the ZT-706S manual (PDF p. 25). The ZT-703S manual does not give it, and gives no voltage limit for the port. Its serial-output note (PDF p. 32) gives the ground of that port as the probe's ground."
+              - "ZT703S: the generator terminals are described from the owner's report but not checked on a ZT-703S."
+              - "Reviewer's suggestion 'test a circuit that has no power supply of its own' is in no source (ZOYI or wiki), so it is not in the text."
+              - "The flat-plot advice (change Start and Stop) follows from the sweep range, not from a measured case."
+
+  - title: "Генератор сигналов"
+    chapters:
+      - id: generator
+        number: 14
+        title: "Создание сигналов"
+        sections:
+          - {id: what-for, title: "Для чего нужен режим", brief: "Feeding a known signal into something to see what comes out. Loop it into the oscilloscope as the first exercise.", sources: [wiki:Signal-Generator, wiki:Controls, wiki:Bode-Analyzer, zoyi:generator, locales/en.json, src:include/openosc/generator/capabilities.hpp, screenshot generator-screen-706, screenshot generator-screen-703, zoyi:serial-output (ZT-703S manual, PDF p32)], open: ["ZT703S: the generator terminals are described from the owner's report but not checked on a ZT-703S.", "ZT-703S: how the probe tip and ground clip attach to the signal generator output port is not stated.", "ZT-706S: the emulator's generator picture has the Wave card highlighted, because it was made on a computer with Wave selected. One screenshot from one ZT-706S running OpenOSC 0.23.19 shows the Frequency card lit after the screen opens. The screen test's state is not explained by the source."]}
+          - {id: waveforms, title: "Форма и частота", brief: "The built-in shapes, setting frequency and duty cycle.", sources: [wiki:Signal-Generator, wiki:Controls, src:include/openosc/generator/waveform.hpp, src:include/openosc/generator/capabilities.hpp:18-19, src:src/ui/editors/generator_editor.cpp:133, src:src/application/instruments/generator_keys.cpp, locales/en.json, screenshot generator-wave-706, screenshot generator-wave-703], open: ["Half sine and positive sine: the sources do not describe their exact shape."]}
+          - id: level-dac
+            title: "Уровни встроенного ЦАП (ZT-703S)"
+            boards: [zt703s]
+            brief: DAC level profiles Low, High and Custom on this model.
+            sources: [wiki:Signal-Generator, wiki:Supported-Devices, src:include/openosc/generator/waveform.hpp, src:src/generator/waveform.cpp:69-78, src:src/ui/editors/generator_editor.cpp:136-146, zoyi:generator (ZT-703S manual, PDF p24-25), locales/en.json, screenshot generator-screen-703, screenshot generator-wave-703]
+            open:
+              - "The output voltage of each level has not been measured, and the manufacturer's manual for the ZT-703S does not give one. The factory labels are captions only."
+              - "ZT703S: the generator terminals are described from the owner's report but not checked on a ZT-703S."
+          - id: level-module
+            title: "Уровни внешнего модуля"
+            boards: [zt706s]
+            brief: Amplitude in volts in 0.1 V steps on this model, the frequency limit per shape.
+            sources: [wiki:Signal-Generator, wiki:Supported-Devices, src:include/openosc/generator/capabilities.hpp, src:include/openosc/generator/module_wave.hpp, locales/en.json, screenshot generator-wave-706]
+            open:
+              - "The module's output was read once, on one ZT-706S (boards/zt706s.yml, observed): one reading under one load, no specification. The amplitude on the screen is nominal, as the source says; the wiki says the levels are nominal pending hardware tests."
+              - "The highest-sine table is from a source comment, not from a measurement. It is nominal."
+          - {id: background, title: "Работа генератора в фоне", brief: "Background output while you use the scope or meter, and start-up behaviour.", sources: [wiki:Signal-Generator, wiki:Controls, src:src/ui/application_view.cpp, src:include/openosc/generator/module_output.hpp, locales/en.json, screenshot generator-on-scope], open: ["ZT703S: the generator terminals are described from the owner's report but not checked on a ZT-703S.", "The Generator at startup row in Settings is not pictured: its choices come from locales/en.json and the wiki."]}
+          - id: awg
+            title: "Произвольные формы сигналов (AWG)"
+            brief: Arbitrary waveform playback from a CSV file, on both models; per-model limits; the ZT706S output has not been run on hardware yet.
+            sources: [docs/AWG.md, wiki:Signal-Generator, locales/en.json, src:include/openosc/generator/waveform.hpp, src:include/openosc/generator/module_wave.hpp, screenshot generator-wave-arbitrary-706, screenshot generator-wave-arbitrary-703]
+            open:
+              - "ZT-706S: the arbitrary output has not been run on hardware yet (docs/AWG.md). Its sample rates and levels are nominal."
+              - "The file list (AWG FILES) and the AWG file row once a file is loaded are not pictured. Their words come from locales/en.json."
+              - "The sample-rate editor for Arbitrary is not pictured."
+
+  # --- Пропущено: Electronics from the beginning (главы 15–29) ---
+
+  - title: "Файлы, компьютер и настройки"
+    chapters:
+      - id: files
+        number: 30
+        title: "Скриншоты и сохранённые данные"
+        sections:
+          - {id: screenshots, title: "Скриншоты", brief: "Taking one, viewing on the instrument, copying to a computer.", sources: [wiki:Screenshots-and-Captures, wiki:Files-on-the-Device], open: ["The screenshot viewer (Settings, Files & USB, Screenshots), Clear screenshots and the Image saved as notice: the emulator cannot reach Settings, so there is no picture. Described from src/application/images.cpp and src/application/screenshot.cpp.", "The Saving screenshot progress notice: no picture; the emulator takes its own screenshots without the notice.", "A file's date and time are read from src/storage/fat_time.cpp. No file from an instrument was looked at for its date."]}
+          - {id: captures, title: "Сохранение осциллограмм", brief: "CSV and RAW captures, opening one in a spreadsheet.", sources: [wiki:Screenshots-and-Captures], open: ["The ANALYZE panel and its Save waveform rows: no picture, because the emulator has no MENU key. The route to ANALYZE is from src/application/instruments/scope_keys.cpp.", "The Waveforms list, Clear waveforms and the free-space messages: Settings cannot be reached in the emulator. Described from src/application/captures.cpp and locales/en.json.", "The CSV and RAW file contents are from src/data/csv.cpp and src/data/recorders.cpp. No sample file from a board is in the sources.", "A file's date and time are read from src/storage/fat_time.cpp. No file from an instrument was looked at for its date."]}
+      - id: computer
+        number: 31
+        title: "Подключение к компьютеру"
+        sections:
+          - {id: usb-modes, title: "Режимы USB", brief: "What each USB controller mode is for and the isolation warning again.", sources: [wiki:USB-and-Remote-Mode], open: ["The USB controller row and its messages (USB controller enabled, off and Auto): the Settings panel cannot be reached in the emulator. Described from src/application/usb_auto.cpp and include/openosc/usb/auto_policy.hpp.", "The 0.3 second reconnect when the profile changes and the 200/100 profile limit come from the wiki. They were not measured on a board here."]}
+          - {id: remote, title: "Удалённое управление", brief: "What SCPI is, how the computer connects (USBTMC and the serial port, parallel mode) and Remote mode.", sources: [wiki:USB-and-Remote-Mode, wiki:SCPI-Reference, src:src/application/remote/mode.cpp, src:src/scpi/common.cpp, src:src/scpi/system.cpp], open: ["The USB Remote screen and its notice (USB Remote off): no picture, because the emulator cannot enter Remote.", "The commands named here come from the project reference. They were not run against a board here."]}
+          - {id: remote-commands, title: "Команды SCPI и программы для них", brief: "A few commands that show how the language reads, the four tables of every command, and the programs other people made that drive the instrument.", sources: [wiki:SCPI-Reference, wiki:Third-Party-Applications, docs/SCPI_DESKTOP.md, src:src/scpi/common.cpp, src:src/scpi/system.cpp], open: ["The SCPI commands in this section come from the project reference and docs/SCPI_DESKTOP.md. They were not run against a board here.", "The programs are made by other people; the project lists them and we have run none of them."]}
+          - {id: remote-system, title: "Команды SCPI: система, статус, файлы и меню", brief: "How to read the command tables, then the status, system, settings, file and menu commands, read from the firmware's source.", sources: [src:src/scpi/common.cpp, src:src/scpi/system.cpp, src:src/scpi/settings.cpp, src:src/scpi/upload.cpp, src:src/scpi/menu.cpp, src:src/scpi/engine.cpp, src:src/scpi/errors.cpp, src:include/openosc/scpi/backend.hpp, docs/SCPI_DESKTOP.md, wiki:SCPI-Reference], open: ["Every row is read from the firmware's source by tools/scpi.py and none of the commands was run against an instrument of ours.", "Where the code does not say whether a command is a query, a set or both, the row says so. The project's words are the project's own lines, quoted with their file and line; a command no page describes says so."]}
+          - {id: remote-scope, title: "Команды SCPI: осциллограф", brief: "The oscilloscope's commands: channels, timebase, trigger, acquisition, waveform blocks, spectrum and Bode data.", sources: [src:src/scpi/scope.cpp, src:src/scpi/channel.cpp, src:src/scpi/waveform.cpp, src:src/scpi/engine.cpp, src:include/openosc/scpi/engine.hpp, src:src/scpi/errors.cpp, docs/SCPI_DESKTOP.md, docs/SCOPE_TRIGGERS.md, wiki:SCPI-Reference], open: ["Read from the source by tools/scpi.py; none run against an instrument of ours.", "What the data of a block is, where the source does not say, is not described."]}
+          - {id: remote-meter-generator, title: "Команды SCPI: мультиметр и генератор", brief: "The multimeter's commands and the generator's, with the commands each model does not answer.", sources: [src:src/scpi/meter.cpp, src:src/scpi/generator.cpp, src:src/scpi/arbitrary.cpp, src:src/scpi/engine.cpp, src:src/scpi/errors.cpp, src:include/openosc/generator/capabilities.hpp, src:include/openosc/generator/waveform.hpp, src:include/openosc/board/zt703s.hpp, src:include/openosc/board/zt706s.hpp, docs/SCPI_DESKTOP.md, docs/AWG.md, wiki:SCPI-Reference], open: ["Read from the source by tools/scpi.py; none run against an instrument of ours.", "Which commands a model answers is read from the generator's capability test in generator.cpp and the two board headers; a difference below the SCPI layer (in the backend) is not read."]}
+          - {id: remote-decoder, title: "Команды SCPI: декодер", brief: "The decoder's switch, result and settings, with the kind and limits of each setting from the firmware's own table.", sources: [src:src/scpi/decode.cpp, src:src/scpi/decode_settings.cpp, src:include/openosc/decode/settings.hpp, docs/SCPI_DESKTOP.md, wiki:SCPI-Reference], open: ["Read from the source by tools/scpi.py; none run against an instrument of ours.", "The limits of a setting that the firmware names by a constant are looked up in its headers."]}
+      - id: settings
+        number: 32
+        title: "Настройки"
+        brief: Chapter text. Hold MENU to open Settings. The sections follow the menu, row by row.
+        derive: settings      # sections come from the firmware's own Settings menu (manual/tools/inventory.py)
+      - id: calibration
+        number: 33
+        title: "Калибровка"
+        sections:
+          - id: check
+            title: "Проверка по известным эталонам"
+            brief: "The first hurdle (M0, M11): before the instrument is trusted or calibrated, it is checked against sources whose value a reader knows, with nothing but what is at hand. The meter on a fresh cell and on a resistor of known value, within their tolerance; the oscilloscope's time per division, cursors and counter on the 1 kHz reference's period and frequency (its height is nominal only); one channel against the other on one point; the meter against the oscilloscope on one battery. Our readings as seen once, from the board file; for the ZT-703S, that we have read none. Every measuring section can end on it."
+            sources: [board:observed, src:include/openosc/generator/waveform.hpp, wiki:Calibration]
+          - id: when
+            title: "Когда нужна калибровка"
+            brief: "What user calibration fixes, what it cannot, and that factory calibration is never touched."
+            sources: [wiki:Calibration, "zoyi:Baseline Calibration (ZT-703S manual, PDF p. 23)", src:include/openosc/calibration/scope_calibration.hpp, src:src/application/data_display.cpp, src:src/calibration/record.cpp, src:src/update/internal_flash.cpp, src:include/openosc/storage/layout.hpp, locales/en.json, screenshot troubleshooting-notice]
+            open:
+              - "The notice picture comes from the firmware's screen test fixture, not from an instrument with a missing factory record. Whether a real instrument shows the same box is not in any source here."
+          - id: how
+            title: "Как выполнить калибровку"
+            brief: "Each calibration step by step."
+            sources: [wiki:Calibration, zoyi:Safety Instructions (PDF p. 6), locales/en.json, src:src/application/zero_calibration.cpp, src:src/application/settings/actions.cpp, src:src/application/confirmation.cpp, src:src/application/interleave_calibration.cpp, src:src/application/gain_match.cpp]
+            open:
+              - "No picture of the Settings rows: the emulator does not reach them. The steps name the rows and follow the source and the wiki. The on-screen texts are checked against locales/en.json, not against a picture."
+              - "The wiki gives time figures (for example about 15 s for Hardware zero, and 300 s without an answer to a gain prompt). The source does not confirm them here, so they are left out."
+              - "ZT-706S, Interleave offset: the wiki says the page that sets it by hand has not been tested on a ZT-706S. Start measurement was run once on one ZT-706S by the owner (boards/zt706s.yml, observed); no other report of it on this model is known."
+              - "Gain: that the probe's ground clip stays on the source's return while only the tip moves is ordinary practice built on the ground clip's role, not a step the wiki spells out."
+
+  # Our teardown of one ZT-706S (board V2.7), December 2026: board.inside in boards/zt706s.yml. The editors' rules for
+  # this part, in short: the cell comes out first, a part is what is printed on it, a drawing says how far it was
+  # traced, and the reader does the work while we say how. The ZT-703S has no board.inside: its edition prints none of
+  # this part except the chapter Modifying the hardware, whose sections that rest on the firmware and the project's
+  # pages alone print for both boards (the project lead's ruling, 2026-12-09); those that rest on our board are ZT-706S only.
+
+  - title: "Аппаратные доработки"
+    chapters:
+      - id: mods
+        number: 34
+        title: "Модификация аппаратной части"
+        brief: "Chapter text. What a modification is, and the four the OpenOSC project documents (wiki:Hardware-Mods): what each gives, the project's word on its state and the date of that page, and that we have done none of them. The rule every section keeps: the cell out before the iron is on (R24, R30)."
+        sections:
+          - id: wireless
+            title: "Беспроводной модуль"
+            brief: "First paragraph: we have not fitted one, and which steps rest on the wiki alone. One firmware for two boards (ESP32-S3 and ESP32-C3 SuperMini). The four connections. What you need. What it gives (settings/wireless-module) and what it costs (no wired SWD programmer on those pads while it is fitted)."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, wiki:Hardware-Mods, wiki:Supported-Devices, src:src/esp32/README.md, src:include/openosc/board/zt706s.hpp, release:v0.23.19]
+          - id: wireless-wires
+            title: "Линии подключения модуля"
+            brief: "The four wires as the project's two tables give them, for each chip and each instrument; what you need (the module, a USB data cable, soldering, a second meter); what soldering and flux are."
+            sources: [wiki:Mod-ESP32-C3-Wireless-Module, wiki:Hardware-Mods, src:src/esp32/README.md, src:include/openosc/board/capabilities.hpp]
+          - id: wireless-load
+            title: "Прошивка модуля до монтажа"
+            brief: "The module is loaded alone, by its own USB socket, before any wire is soldered: the release file for its chip, BOOT and RESET, the command; the README and the wiki disagree on the esptool version, and both are given. The default password. Never the module's own USB socket while it is wired to the instrument."
+            sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:src/esp32/partitions.csv]
+          - id: wireless-first
+            title: "Первое подключение и проверка"
+            brief: "After loading and before any wire: how the reader tells that the load worked (the module's own network appears under its name, the web page opens), the default password and changing it at once (settings/wireless-module, Who can reach it), sleep and waking, and what to do when nothing appears. Prints for both boards."
+            sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md]
+          - id: wireless-holes
+            boards: [zt706s]
+            title: The four holes for the module
+            brief: "Where the holes are on our board (a picture of 4167 with marks), the print in two boxes that are not paired, which hole is which (board.inside.measured.ground_hole, else the printed order as print and not checked), what VIN carries (holes_v_on and holes_v_off, else the sources' figures side by side as disagreeing), and how the reader measures their own (opening/live)."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:include/openosc/power/battery.hpp]
+          - id: wireless-supply
+            boards: [zt706s]
+            title: What the supply hole carries
+            brief: "What the sources say VIN carries (three figures that disagree), how the reader measures it on theirs, the check against the cell's own voltage, and the arithmetic of the ESP32-C3's 3.0 V to 3.6 V range against 3.4 V to 4.2 V."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:include/openosc/power/battery.hpp]
+          - id: wireless-route
+            boards: [zt706s]
+            title: Which way to wire the supply
+            brief: "What follows from a reading of the supply hole, with the arithmetic of the ESP32-C3's 3.0 V to 3.6 V range against the cell's levels, and what to choose: a range the reader holds, the wiki's stated range for a C3 through the series diode, and what to choose meanwhile for an S3, whose range no source gives (R30a)."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:include/openosc/power/battery.hpp]
+          - id: wireless-fit
+            boards: [zt706s]
+            title: Solder the module in, and check it
+            brief: "The cell out before the iron is switched on, and why. Try the module in place with the back on before any solder. The four joints for the ESP32-S3 and for the ESP32-C3. A bridge between VIN and GND, checked on ohms before the cell goes in. Insulation. The first switch-on, Power, and what each status means."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, wiki:Hardware-Mods, src:src/esp32/README.md, src:src/application/companion/menu.cpp, locales/en.json]
+          - id: wireless-switch-on
+            boards: [zt706s]
+            title: "Switch on with the module fitted"
+            brief: "The first switch-on with the module fitted, what each status of the panel means, what to do when it is hot, and the check that the instrument still measures as before."
+            sources: [board:inside, src:src/application/companion/link.cpp, src:src/application/companion/uart.cpp, src:src/application/companion/menu.cpp, locales/en.json]
+          - id: wireless-pins
+            title: "Распиновка модуля"
+            brief: "The two pins as a link (every module) and as a programmer (readout protection level 0 only). The panel's second row as the test (board.inside.measured.wireless_swd_row). The programmer can rewrite the unit's own calibration block, and why that matters. How to get the pads back."
+            sources: [board:inside, src:src/esp32/README.md, src:src/application/companion/uart.cpp, src:src/application/companion/menu.cpp, src:src/application/companion/link.cpp, wiki:Installation, wiki:Memory-and-Flash-Layout, locales/en.json]
+          - id: wireless-programmer
+            title: "Программатор"
+            brief: "What a reader needs to run the programmer and the project's read-only check; the unit's own calibration, the open port and the wired programmer's conflict, each with its reason and how to proceed; the module's other wires (GPIO5, GPIO6, GPIO7) and the recovery route."
+            sources: [wiki:Mod-ESP32-C3-Wireless-Module, wiki:Installation, wiki:Memory-and-Flash-Layout, src:src/esp32/README.md, src:src/esp32/main/main.cpp, board:inside]
+          - id: charger
+            title: "Контроллер заряда 4,2 В"
+            brief: "From wiki:Mod-Battery-Charger, in our words and complete enough to work from (R33): why (a cell specified for 4.20 V needs a charger that stops there), the two versions of the charger and how they differ, where the part marked 4086B sits on our board (by photograph), how the reader finds out which kind their board charges to (opening/cell-choice), the change as the source gives it and the work the source leaves open, and the check afterwards. The project calls it work in progress; we have not done it."
+            sources: [board:inside, wiki:Mod-Battery-Charger, wiki:Hardware-Mods, src:include/openosc/power/battery.hpp]
+          - id: charger-work
+            title: "Доработка узла заряда"
+            brief: "The hazards of the work with their reasons, the exposed pad, disposal, and the check afterwards with a second meter. Prints for both boards."
+            sources: [board:inside, wiki:Mod-Battery-Charger]
+          - id: flash
+            title: "Микросхема памяти"
+            brief: "From wiki:Mod-Larger-NOR-Flash, in our words and complete enough to work from (R33): what the chip holds and what stays in the processor, which chips the firmware accepts (the makers by JEDEC ID, 4 KiB sector erase, SFDP, 4-byte addressing above 16 MiB), where the storage chip sits on our board (by photograph), what to copy off first, and Recovery's FORMAT EXTERNAL DISK afterwards. The project is testing a 64 MB chip; we have not done it."
+            sources: [board:inside, board:observed, wiki:Mod-Larger-NOR-Flash, wiki:Hardware-Mods, wiki:Recovery, wiki:Files-on-the-Device]
+          - id: flash-change
+            title: "Замена микросхемы памяти"
+            brief: "The work itself, for both boards from the project's page and for the ZT-706S on our board: finding the chip (on the ZT-706S, by continuity from the processor's four storage-bus leads, which we have not done), what to copy off first, the change, Recovery's FORMAT EXTERNAL DISK afterwards and the check that the new size shows, and where the old chip goes."
+            sources: [board:inside, board:observed, wiki:Mod-Larger-NOR-Flash, wiki:Recovery, src:src/storage/spi_bus.cpp]
+
+  - title: "Если что-то пошло не так"
+    chapters:
+      - id: troubleshooting
+        number: 35
+        title: "Поиск и устранение неисправностей"
+        sections:
+          - {id: symptoms, title: "Симптомы и способы устранения", brief: "A table from symptom to cause to fix, grouped by instrument, each fix linking to the section that explains it.", sources: [wiki:Troubleshooting, wiki:FAQ], open: ["No cause is given for the power-off when the button is released, and the OpenOSC documentation gives only the fix. The Factory calibration unavailable row goes no further than the wiki. The INVALID reading row uses the firmware comment in meter.hpp, not a screen.", "The ZT-703S file-name row comes from wiki:Troubleshooting only: the ZT-703S manual does not mention boot version 1.0.15."]}
+          - {id: recovery-screens, title: "Экраны Recovery", brief: "Each Recovery menu item and message.", sources: [wiki:Recovery], open: ["Recovery cannot be pictured in the emulator. Every item, message and key comes from the literals in src/recovery and src/update, not from a screen; the wiki screenshots were not used.", "wiki:Recovery gives FAT VOLUME OR DIRECTORIES NOT READY for a backup failure; that text is not in the firmware and is left out. Its NOT ENOUGH SPACE figure is about 130 KiB; the firmware needs 128 KiB plus 8 KiB.", "REPAIR ON PC REQUIRED: the sources do not say how the repair is done on a computer.", "The FORMAT INTERRUPTED line and the journal are from src/storage/block_journal.cpp and README.md; neither was tried on an instrument.", "The failed-copy paragraph (0.23.20) is read from vendor/usb/Class/MSC/Src/usbd_msc_bot.c and the release note; no write was interrupted on an instrument."]}
+
+  - title: "Справочник"
+    chapters:
+      - id: reference
+        number: 36
+        title: "Справочник"
+        sections:
+          - {id: specifications, title: "Характеристики", brief: "This model's specifications in tables, with the source of each figure.", sources: [zoyi:specifications, wiki:Supported-Devices, wiki:Oscilloscope, wiki:Performance-Profiles, wiki:Signal-Generator, wiki:Multimeter, wiki:FAQ, "src:src/measurement/dmm/ranges.cpp"], open: ["Accuracy notation ±(x%+n) is explained as it is conventionally written; the manufacturer's manual does not define it.", "No source states the bandwidth of the oscilloscope under OpenOSC; the 50 MHz figure is the manufacturer's, for the factory firmware.", "ZT703S: the manufacturer gives no frequency or voltage figures for the generator output (PDF p39).", "The manufacturers' figures are for the factory firmware; none were checked against an instrument running OpenOSC."]}
+          - {id: key-sheet, title: "Шпаргалка по клавишам", page: own, brief: "One page: every key on every instrument.", sources: [wiki:Controls]}
+          - {id: menu-map, title: "Карта меню", brief: "The panels and menus as trees, printed from the firmware; the panels the build cannot read are named with the sections that describe them.", sources: [tools/inventory.py, wiki:Menu-Map], open: ["Three panels are not in the trees because the build cannot read their rows: the Bode setup page, the Wireless Module panel and the Layout pages (panels_elsewhere in manual.yml). A number row shows that it holds a number, not its range.", "Recovery rows are not listed: their screen texts are not in locales/en.json."]}
+          - {id: glossary, title: "Глоссарий", brief: "Every term from the In plain words boxes, alphabetically.", sources: []}
+          - {id: licence, title: "Лицензия и благодарности", brief: "OpenOSC GPL-3.0, the fonts' OFL, the manual's licence, how to contribute.", sources: [LICENSE, CONTRIBUTING.md]}

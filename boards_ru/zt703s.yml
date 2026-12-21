@@ -1,0 +1,7 @@
+# Localized Russian overrides merged onto upstream boards/zt703s.yml.
+# Only translated display fields live here so upstream technical updates
+# (keys, markings, dmm, scope, screen_words) apply automatically on git merge.
+status: >-
+  Основное устройство разработки и тестирования OpenOSC.
+manual_tested: >-
+  Ни один из шагов руководства не проверялся авторами оригинала лично на физическом ZT-703S.

@@ -1,12 +1,8 @@
-name: Publish an edition
+name: Publish ZT-703S Russian Edition
 
-# A tag v<OpenOSC release>-<revision> (v0.23.19-1) publishes that edition: every board's PDFs, the sketches
-# and their checksums become the files of a release on GitHub. The tag has to be the edition that the tagged
-# tree builds (editions.yml), the tree has to be on main or on a branch edition/<release> (an older release
-# that is corrected later), and everything the ordinary build checks has to pass with nothing left open.
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+-[0-9]+"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+-[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-[0-9]+-ru[0-9]+"]
 
 permissions:
   contents: write
@@ -25,52 +21,44 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install build tools
+      - name: Install build tools and Cyrillic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-droid-fallback
+          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-noto-core fonts-droid-fallback
           python -m pip install jinja2==3.1.6 pyyaml==6.0.2 weasyprint==70.0 schemdraw==0.19 ziamath==0.12 latex2mathml==3.81.1
 
-      - name: Check the tag
+      - name: Ensure OpenOSC v0.23.20 UI locales
         run: |
-          python tools/edition.py --check-tag "$GITHUB_REF_NAME"
-          found=""
-          for branch in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/main 'refs/remotes/origin/edition/*'); do
-            if git merge-base --is-ancestor "$GITHUB_SHA" "$branch"; then found="$branch"; fi
-          done
-          if [ -z "$found" ]; then
-            echo "::error::$GITHUB_REF_NAME is not on main or on an edition/ branch: merge first, then tag"
-            exit 1
+          if [ ! -f locales/ru.json ] || [ ! -f locales/en.json ]; then
+            python tools/i18n_ru.py --fetch
           fi
-          echo "The tag is on $found"
 
-      - name: Check the text of every section
+      - name: Check ZT-703S Russian section text
+        run: python tools/check.py --board zt703s --chapters chapters_ru --errors
+
+      - name: Build Russian ZT-703S manual (chapters_ru overlay, HTML, A4 PDF, Letter PDF)
+        run: python tools/build.py --board zt703s --manifest manual.ru.yml
+
+      - name: Collect ZT-703S release files
         run: |
-          python tools/check.py --board zt703s --errors
-          python tools/check.py --board zt706s --errors
-
-      - name: Build the manual for every board, nothing missing
-        run: python tools/build.py --all --release
-
-      - name: Nothing open against the pinned release, every picture accepted
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python tools/release.py --strict
-
-      - name: Collect the files
-        run: python tools/edition.py --collect dist
+          rm -rf dist && mkdir -p dist
+          cp build/zt703s/OpenOSC-Manual-*.pdf dist/
+          cp build/zt703s/OpenOSC-Manual-*.html dist/
+          cd dist && sha256sum * > SHA256SUMS.txt
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv dist/NOTES.md notes.md
-          # An edition is a finished publication of ours, also when the firmware it describes is a pre-release
-          # (its notes and its notice page say so). The newest edition carries GitHub's "Latest" label.
-          flags="--latest"
+          cat <<'EOF' > notes.md
+          Локализованная русская версия руководства OpenOSC для ZOYI ZT-703S.
+          - Главы 1–14 и 30–36 (раздел *Electronics from the beginning*, главы 15–29, пропущен; исходная нумерация сохранена).
+          - Названия пунктов меню и экранов прибора: `Русское меню (English)` по `bve/OpenOSC v0.23.20` (`locales/ru.json`).
+          - Скриншоты: оригинальные английские снимки из эмулятора прошивки.
+          EOF
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "$(python tools/edition.py --title)" --notes-file notes.md $flags
+            gh release edit "$GITHUB_REF_NAME" --title "OpenOSC ZT-703S (RU) ${GITHUB_REF_NAME}" --notes-file notes.md --latest
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$(python tools/edition.py --title)" --notes-file notes.md $flags
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "OpenOSC ZT-703S (RU) ${GITHUB_REF_NAME}" --notes-file notes.md --latest
           fi

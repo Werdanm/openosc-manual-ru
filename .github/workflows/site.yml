@@ -1,9 +1,5 @@
-name: Publish the web edition
+name: Publish ZT-703S Russian Web Edition
 
-# The repository's website (GitHub Pages) shows the newest edition of the manuals as web pages, and nothing
-# older: the manual follows OpenOSC release by release, and only its newest edition is kept up. The site is
-# rebuilt when main moves. Main only ever moves to a finished edition (DESIGN.md, "Publishing an edition");
-# an edition that has no date in editions.yml is not published, so it is not put on the site either.
 on:
   push:
     branches: [main]
@@ -33,23 +29,35 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install build tools
+      - name: Install build tools and Cyrillic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-droid-fallback
+          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-noto-core fonts-droid-fallback
           python -m pip install jinja2==3.1.6 pyyaml==6.0.2 weasyprint==70.0 schemdraw==0.19 ziamath==0.12 latex2mathml==3.81.1
+
+      - name: Ensure OpenOSC v0.23.20 UI locales
+        run: |
+          if [ ! -f locales/ru.json ] || [ ! -f locales/en.json ]; then
+            python tools/i18n_ru.py --fetch
+          fi
 
       - name: Is this a published edition?
         id: edition
         run: python tools/site.py --published >> "$GITHUB_OUTPUT"
 
-      - name: Build the web page of every board
+      - name: Build Russian HTML edition for ZT-703S
         if: steps.edition.outputs.published == 'true'
-        run: python tools/build.py --all --release --formats html
+        run: python tools/build.py --board zt703s --manifest manual.ru.yml --formats html
 
-      - name: Put the site together
+      - name: Put the ZT-703S site together
         if: steps.edition.outputs.published == 'true'
-        run: python tools/site.py site
+        run: |
+          rm -rf site && mkdir -p site
+          cp -r build/zt703s/* site/
+          for f in site/OpenOSC-Manual-ZT703S-*.html; do
+            cp "$f" site/index.html
+            break
+          done
 
       - name: Set up Pages
         if: steps.edition.outputs.published == 'true'

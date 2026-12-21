@@ -1,4 +1,4 @@
-name: Build manuals
+name: Build ZT-703S Russian Manual
 
 on:
   push:
@@ -20,23 +20,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install build tools
+      - name: Install build tools and Cyrillic fonts
         run: |
           sudo apt-get update
-          # The two font packages hold the letters the manual's own fonts lack: the names of the
-          # languages in their own script (Chinese, Cyrillic) and a few signs.
-          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-droid-fallback
+          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-noto-core fonts-droid-fallback
           python -m pip install jinja2==3.1.6 pyyaml==6.0.2 weasyprint==70.0 schemdraw==0.19 ziamath==0.12 latex2mathml==3.81.1
 
-      - name: Check the text of every section
+      - name: Ensure OpenOSC v0.23.20 Russian & English UI locales
         run: |
-          python tools/check.py --board zt703s --errors
-          python tools/check.py --board zt706s --errors
+          if [ ! -f locales/ru.json ] || [ ! -f locales/en.json ]; then
+            python tools/i18n_ru.py --fetch
+          fi
+          python tools/i18n_ru.py --export build/locales-bilingual.json
 
-      - name: Build the manual for every board
-        run: python tools/build.py --all
+      - name: Check the text of ZT-703S Russian sections
+        run: python tools/check.py --board zt703s --chapters chapters_ru --errors
 
-      # While openosc.lock is ahead of openosc.accepted.json: what the new release still asks of the manual.
+      - name: Build Russian manual for ZT-703S (chapters_ru overlay, skip Ch 15-29, EN screenshots)
+        run: python tools/build.py --board zt703s --manifest manual.ru.yml
+
       - name: List what the pinned release changes
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -44,19 +46,20 @@ jobs:
           python tools/release.py
           if [ -f build/release/summary.md ]; then cat build/release/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
 
-      - name: Upload the manuals and work lists
+      - name: Upload ZT-703S Russian manual artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: OpenOSC-manuals
+          name: OpenOSC-manual-ZT703S-RU
           path: |
-            build/*/OpenOSC-Manual-*.pdf
-            build/*/OpenOSC-Manual-*.html
-            build/*/OpenOSC-Manual-Sketches.zip
-            build/*/assets
-            build/*/fonts
-            build/*/shots
-            build/*/worklist.json
-            build/*/inventory.json
-            build/*/layout-*.json
+            build/zt703s/OpenOSC-Manual-*.pdf
+            build/zt703s/OpenOSC-Manual-*.html
+            build/zt703s/OpenOSC-Manual-Sketches.zip
+            build/zt703s/assets
+            build/zt703s/fonts
+            build/zt703s/shots
+            build/zt703s/worklist.json
+            build/zt703s/inventory.json
+            build/zt703s/layout-*.json
+            build/locales-bilingual.json
             build/release/delta.md
           if-no-files-found: error

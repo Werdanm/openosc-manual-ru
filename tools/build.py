@@ -46,6 +46,7 @@ import front  # noqa: E402
 import maths  # noqa: E402
 import photos  # noqa: E402
 import fonts  # noqa: E402
+import i18n_ru  # noqa: E402
 import inventory  # noqa: E402
 import openosc  # noqa: E402
 import release as releases  # noqa: E402
@@ -243,15 +244,29 @@ def tree_rows(rows, indent, closes):
 class Book:
     """One board's manual: the context the templates see and the files the build writes."""
 
-    def __init__(self, board, release):
-        self.board = shots.load_board(board)
+    def __init__(self, board, release, manifest_path=None, chapters_dir=None, templates_dir=None):
         self.release = release
-        self.manifest = yaml.safe_load((MANUAL / "manual.yml").read_text())
+        self.manifest_path = Path(manifest_path) if manifest_path else (MANUAL / "manual.yml")
+        self.manifest = yaml.safe_load(self.manifest_path.read_text(encoding="utf-8"))
+        self.lang = self.manifest.get("lang", "en")
+        self.toc_title = self.manifest.get("toc_title", "Contents")
+        raw_chapters = chapters_dir or self.manifest.get("chapters_dir")
+        self.chapters_dir = (MANUAL / raw_chapters).resolve() if raw_chapters else (MANUAL / "chapters")
+        raw_templates = templates_dir or self.manifest.get("templates_dir")
+        self.templates_dir = (MANUAL / raw_templates).resolve() if raw_templates else (MANUAL / "templates")
+        self.board = shots.load_board(board, override_path=self.manifest.get("board_override"))
+        self.bilingual = i18n_ru.BilingualCatalog() if self.lang == "ru" else None
+        self.explicit_numbers = any(
+            "number" in ch
+            for part in self.manifest.get("parts", [])
+            for ch in part.get("chapters", [])
+        )
+        self.number_map = {}  # anchor id -> explicit section number ("30", "30.1", etc.)
         self.version = openosc.version()
         self.edition = editions.current()  # 0.23.19-1: the OpenOSC release and the manual's own revision of it
         self.epoch = source_date()
         self.out = REPO / "build" / board
-        self.catalog = shots.load_catalog(board)
+        self.catalog = shots.load_catalog(board, override_path=self.manifest.get("shots_file"))
         self.used_shots, self.stubs, self.stale = set(), [], []
         self.used_photos = set()
         self.open_notes = []  # what a section could not establish: `open:` in manual.yml, {#! open: ... !#} in a file
@@ -269,8 +284,11 @@ class Book:
         # text is such a heading's title lands on it, not on the head of the section a page or more before.
         self.subsections, self.anchored, self.wanted_subsections = {}, set(), []
         # "{#" opens a Pandoc heading attribute ({#sec-id}), so Jinja2 comments use {#! ... !#} here.
+        chapter_loaders = [str(MANUAL / "chapters")]
+        if self.chapters_dir != (MANUAL / "chapters") and self.chapters_dir.exists():
+            chapter_loaders.insert(0, str(self.chapters_dir))
         self.env = jinja2.Environment(
-            loader=jinja2.FileSystemLoader(str(MANUAL / "chapters")), undefined=jinja2.StrictUndefined,
+            loader=jinja2.FileSystemLoader(chapter_loaders), undefined=jinja2.StrictUndefined,
             comment_start_string="{#!", comment_end_string="!#}", trim_blocks=True, lstrip_blocks=True,
             keep_trailing_newline=True, autoescape=False)
         # A value from the data inside a formula: {{ x.volts | tex }} (tools/maths.py).
@@ -345,20 +363,21 @@ class Book:
         """Keys as printed on the instrument: key("MENU"), key("F1", "F2") for a sequence."""
         return " ".join(f"[{name}]{{.key}}" for name in names)
 
-    @staticmethod
-    def menu(*path):
+    def menu(self, *path):
         """A path through menus: menu("Settings", "Display", "Brightness")."""
+        # In Russian builds (lang: ru), format each item as "Русский (English)" using locales/ru.json.
+        items = [self.bilingual.format_term(item) if self.bilingual else item for item in path]
         # No-break spaces inside an item and before each arrow, an ordinary space after it: a long path
         # may wrap, but only after an arrow.
-        return "[" + " › ".join(item.replace(" ", " ") for item in path) + "]{.menu}"
+        return "[" + " › ".join(item.replace(" ", " ") for item in items) + "]{.menu}"
 
-    @staticmethod
-    def says(text):
+    def says(self, text):
         """Text exactly as the screen shows it. Raw HTML, so Pandoc's typography leaves it alone: the screen's
         TRIG'D keeps its straight apostrophe and -- stays two hyphens."""
+        shown = self.bilingual.format_term(text) if self.bilingual else text
         # A long message may wrap at its spaces (class "long"): unbreakable, it pushes a table off the page.
-        name = "screen-text long" if len(text) > LONG_SCREEN_TEXT else "screen-text"
-        return f'`<span class="{name}">{html.escape(text, quote=False)}</span>`{{=html}}'
+        name = "screen-text long" if len(shown) > LONG_SCREEN_TEXT else "screen-text"
+        return f'`<span class="{name}">{html.escape(shown, quote=False)}</span>`{{=html}}'
 
     def ref(self, target, text):
         """A link to another chapter or section by its id in manual.yml; the PDF adds the page number.
@@ -835,7 +854,8 @@ class Book:
 
     def plan(self):
         """(heading, template path or None, node) in reading order, for this board."""
-        self.ids, items = {}, []
+        self.ids, self.number_map, items = {}, {}, []
+        auto_ch = 0
         for number, part in enumerate(self.manifest["parts"], 1):
             if not self.applies(part):
                 continue
@@ -843,20 +863,39 @@ class Book:
             for chapter in part["chapters"]:
                 if not self.applies(chapter):
                     continue
-                self.ids[chapter["id"]] = f"ch-{chapter['id']}"
+                if "number" in chapter:
+                    ch_num = int(chapter["number"])
+                    auto_ch = ch_num
+                else:
+                    auto_ch += 1
+                    ch_num = auto_ch
+                ch_anchor = f"ch-{chapter['id']}"
+                self.ids[chapter["id"]] = ch_anchor
                 self.titles[chapter["id"]] = chapter["title"]
-                items.append((f"# {chapter['title']} {{#ch-{chapter['id']}}}", f"{chapter['id']}/index.md", chapter))
+                self.number_map[ch_anchor] = str(ch_num)
+                items.append((f"# {chapter['title']} {{#{ch_anchor}}}", f"{chapter['id']}/index.md", chapter))
+                sec_idx = 0
                 if "derive" in chapter:
-                    items += self.derived(chapter)
+                    derived_items = self.derived(chapter)
+                    for d_heading, d_tmpl, d_node in derived_items:
+                        if d_heading.startswith("## "):
+                            sec_idx += 1
+                            m = re.search(r"\{#([^}\s]+)", d_heading)
+                            if m:
+                                self.number_map[m.group(1)] = f"{ch_num}.{sec_idx}"
+                    items += derived_items
                 for section in chapter.get("sections", []):
                     if not self.applies(section):
                         continue
+                    sec_idx += 1
                     key = f"{chapter['id']}/{section['id']}"
-                    self.ids[key] = f"sec-{chapter['id']}-{section['id']}"
+                    sec_anchor = f"sec-{chapter['id']}-{section['id']}"
+                    self.ids[key] = sec_anchor
                     self.titles[key] = section["title"]
+                    self.number_map[sec_anchor] = f"{ch_num}.{sec_idx}"
                     # `page: own` in manual.yml: the section starts on a new page (a sheet meant to be printed alone).
                     own = " .own-page" if section.get("page") == "own" else ""
-                    items.append((f"## {section['title']} {{#{self.ids[key]}{own}}}", f"{key}.md", section))
+                    items.append((f"## {section['title']} {{#{sec_anchor}{own}}}", f"{key}.md", section))
         return items
 
     def derived(self, chapter):
@@ -913,11 +952,21 @@ class Book:
         plan = self.plan()
         # First the titles of every section's subsections, read from the files as they are written, so that a
         # ref() can land on one that comes later in the book. A title that a template builds is not listed.
+        def resolve_chapter(rel):
+            if not rel:
+                return None
+            primary = self.chapters_dir / rel
+            if primary.exists():
+                return primary
+            fallback = MANUAL / "chapters" / rel
+            return fallback if fallback.exists() else None
+
         for heading, template, node in plan:
             anchor = re.search(r"\{#([^}\s]+)", heading)
-            if anchor and template and (MANUAL / "chapters" / template).exists():
+            src_path = resolve_chapter(template)
+            if anchor and src_path:
                 titles = {}
-                for _, _, title, attributes in subheadings((MANUAL / "chapters" / template).read_text()):
+                for _, _, title, attributes in subheadings(src_path.read_text(encoding="utf-8")):
                     if "{%" in title or (attributes and "#" in attributes):
                         continue
                     if "{{" in title:  # a key or a screen text in the title: render the title by itself
@@ -930,37 +979,39 @@ class Book:
         for index, (heading, template, node) in enumerate(plan):
             heading = self.env.from_string(heading).render(self.context)
             anchor = re.search(r"\{#([^}\s]+)", heading)
-            self.current_id, self.current_file = anchor.group(1) if anchor else None, f"chapters/{template}"
+            src_path = resolve_chapter(template)
+            src_label = str(src_path.relative_to(MANUAL)) if src_path else (f"{self.chapters_dir.name}/{template}" if template else "manual.yml")
+            self.current_id, self.current_file = anchor.group(1) if anchor else None, src_label
             self.current_node = node if isinstance(node, dict) else None
             body = ""
             notes = [str(note) for note in node.get("open", [])] if isinstance(node, dict) else []
-            if template and (MANUAL / "chapters" / template).exists():
-                notes += re.findall(r"\{#!\s*open:\s*(.*?)\s*!#\}", (MANUAL / "chapters" / template).read_text(), re.S)
-            self.open_notes += [{"file": f"chapters/{template}" if template else "manual.yml", "note": " ".join(note.split())}
+            if src_path:
+                notes += re.findall(r"\{#!\s*open:\s*(.*?)\s*!#\}", src_path.read_text(encoding="utf-8"), re.S)
+            self.open_notes += [{"file": src_label if template else "manual.yml", "note": " ".join(note.split())}
                                 for note in notes]
-            if template and (MANUAL / "chapters" / template).exists():
+            if src_path:
                 try:
-                    marked, starts = mark_blocks((MANUAL / "chapters" / template).read_text())
+                    marked, starts = mark_blocks(src_path.read_text(encoding="utf-8"))
                     body = self.env.from_string(marked).render(self.context)
                 except jinja2.TemplateError as error:
-                    fail(f"chapters/{template}: {error}")
+                    fail(f"{src_label}: {error}")
                 body, glued = lost_blank_lines(body, starts)
-                self.glued += [f"chapters/{template}:{line}" for line in glued]
+                self.glued += [f"{src_label}:{line}" for line in glued]
                 body = self.anchor_subsections(body)
                 if re.match(r"\s*#{1,2} ", body):
-                    fail(f"chapters/{template}: starts with a heading; its title comes from manual.yml")
+                    fail(f"{src_label}: starts with a heading; its title comes from manual.yml")
                 # A derived section records the fingerprint of the feature it was written for:
                 # {#! fingerprint: 0123456789abcdef !#}. When the firmware changes the feature, it is stale.
                 # A feature that differs between boards has one fingerprint per board: the line lists
                 # them all, separated by spaces. A page's own text (index.md) is not tied to one.
                 if "feature" in node and not node.get("optional"):
-                    written = (MANUAL / "chapters" / template).read_text()
+                    written = src_path.read_text(encoding="utf-8")
                     recorded = re.search(r"\{#!\s*fingerprint:\s*([0-9a-f ]+?)\s*!#\}", written)
                     if not recorded or node["feature"]["fingerprint"] not in recorded.group(1).split():
-                        self.stale.append({"file": f"chapters/{template}", "feature": node["feature"],
+                        self.stale.append({"file": src_label, "feature": node["feature"],
                                            "recorded": recorded.group(1) if recorded else None})
             elif template and "sections" not in node and "derive" not in node and not node.get("optional"):
-                self.stubs.append({"file": f"chapters/{template}", "brief": node.get("brief", ""),
+                self.stubs.append({"file": src_label, "brief": node.get("brief", ""),
                                    "feature": node.get("feature"), "sources": node.get("sources", [])})
                 brief = " ".join(str(node.get("brief", "")).split())
                 body = f"::: {{.callout .stub}}\n{brief or 'This section is planned.'}\n:::\n"
@@ -1014,7 +1065,10 @@ class Book:
             (self.out / "photos" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(photos.PHOTOS / name, self.out / "photos" / name)
         title = self.env.from_string(self.manifest["title"]).render(self.context)
-        templates = jinja2.Environment(loader=jinja2.FileSystemLoader(str(MANUAL / "templates")),
+        template_loaders = [str(MANUAL / "templates")]
+        if self.templates_dir != (MANUAL / "templates") and self.templates_dir.exists():
+            template_loaders.insert(0, str(self.templates_dir))
+        templates = jinja2.Environment(loader=jinja2.FileSystemLoader(template_loaders),
                                        undefined=jinja2.StrictUndefined, autoescape=True)
         (self.out / "cover.html").write_text(templates.get_template("cover.html").render(
             self.context, title=title, manifest=self.manifest,
@@ -1026,8 +1080,9 @@ class Book:
             self.context, licence_title=self.titles.get("reference/licence", "Licence and credits"),
             safety_title=self.titles.get("safety", "Stay safe")))
         (self.out / "meta.yaml").write_text(yaml.safe_dump({
-            "pagetitle": f"{title} · OpenOSC {self.version}, revision {self.edition['revision']}", "lang": "en",
-            "toc-title": "Contents"}))
+            "pagetitle": f"{title} · OpenOSC {self.version}, revision {self.edition['revision']}",
+            "lang": self.lang,
+            "toc-title": self.toc_title}, allow_unicode=True), encoding="utf-8")
         self.name = f"OpenOSC-Manual-{self.board['name']}-v{self.edition['version']}"
         # The output of an earlier edition does not stay beside this one: a check that reads "the manual" in this
         # folder would read the old file and report on it (it happened on 10 December 2026, after a rebase onto a new
@@ -1037,28 +1092,69 @@ class Book:
                 stale.unlink()
                 print(f"manual: {self.board['id']}: removed the earlier edition's {stale.name}")
 
+    def inject_explicit_numbers(self, page):
+        """Stamp explicit chapter/section numbers (preserving 1-14, 30-36 after skipping 15-29)
+        into both headings and the Pandoc TOC using the same .header-section-number markup."""
+        def add_to_heading(match):
+            open_tag, level, anchor, inner, close_tag = match.groups()
+            num = self.number_map.get(anchor)
+            if not num or "header-section-number" in inner:
+                return match.group(0)
+            return f'{open_tag}<span class="header-section-number">{num}</span> {inner}{close_tag}'
+
+        page = re.sub(
+            r'(<section[^>]*id="([^"]+)"[^>]*>\s*<h([12])[^>]*>)(.*?)(</h\3>)',
+            lambda m: add_to_heading(type("M", (), {
+                "groups": lambda _: (m.group(1), m.group(3), m.group(2), m.group(4), m.group(5)),
+                "group": lambda _, i: m.group(i),
+            })()),
+            page,
+            flags=re.S,
+        )
+
+        def add_to_toc(match):
+            prefix, anchor, label, suffix = match.groups()
+            num = self.number_map.get(anchor)
+            if not num or "toc-section-number" in label:
+                return match.group(0)
+            return f'{prefix}<span class="toc-section-number">{num}</span> {label}{suffix}'
+
+        page = re.sub(
+            r'(<a href="#([^"]+)" id="toc-[^"]+">)(.*?)(</a>)',
+            add_to_toc,
+            page,
+            flags=re.S,
+        )
+        return page
+
     def pandoc(self, paths, output, print_variant):
         command = ["pandoc", *[str(path) for path in paths], "--from", PANDOC_FROM, "--to", "html5", "--standalone",
-                   "--toc", "--toc-depth=2", "--number-sections", "--section-divs", "--wrap=none",
+                   "--toc", "--toc-depth=2", "--section-divs", "--wrap=none",
                    "--metadata-file", "meta.yaml", "--css", "assets/manual.css",
-                   "--template", str(MANUAL / "templates/page.html"),
+                   "--template", str(self.templates_dir / "page.html"
+                                     if (self.templates_dir / "page.html").exists()
+                                     else MANUAL / "templates/page.html"),
                    "--include-before-body", "cover.html", "--include-before-body", "notice.html",
                    # A formula ($...$) leaves Pandoc as a span holding its notation; tools/maths.py sets it below.
                    # The template names no script, so none is loaded.
                    "--mathjax",
                    "--output", output]
+        if not self.explicit_numbers:
+            command.append("--number-sections")
         if print_variant:
             command += ["--lua-filter", str(MANUAL / "assets/footnotes.lua")]
         run(command, cwd=self.out)
         path = self.out / output
-        page, formulas = maths.set_formulas(path.read_text())
+        page, formulas = maths.set_formulas(path.read_text(encoding="utf-8"))
+        if self.explicit_numbers:
+            page = self.inject_explicit_numbers(page)
         glossary_terms(page, self.board["id"])
         page_checks(page, self.board["id"], self.release)
         if print_variant:
             page = number_continued_lists(page)
         else:
             print(f"manual: {self.board['id']}: {formulas} formula(s) set")
-        path.write_text(page)
+        path.write_text(page, encoding="utf-8")
         if self.release and not print_variant:
             # Lettering on lettering, or on a line, in any drawing (tools/collisions.py). The fonts are beside the
             # page by now, so the drawings are rendered as the page shows them.
@@ -1205,11 +1301,11 @@ def check_weasyprint(strict):
         print(f"manual: {message}")
 
 
-def build(board, formats, release, any_weasyprint):
+def build(board, formats, release, any_weasyprint, manifest_path=None, chapters_dir=None, templates_dir=None):
     problems = photos.check()   # a picture with metadata, or one nobody listed, stops every build
     if problems:
         fail("\n  ".join(problems))
-    book = Book(board, release)
+    book = Book(board, release, manifest_path=manifest_path, chapters_dir=chapters_dir, templates_dir=templates_dir)
     book.out.mkdir(parents=True, exist_ok=True)
     shots.take(board)
     paths = book.render()
@@ -1252,12 +1348,16 @@ def main(argv=None):
     parser.add_argument("--formats", default="html,a4,letter", help="comma-separated: html, a4, letter")
     parser.add_argument("--release", action="store_true", help="fail when a section is not written")
     parser.add_argument("--any-weasyprint", action="store_true", help="accept another WeasyPrint version")
+    parser.add_argument("--manifest", help="custom book manifest YAML (e.g. manual.ru.yml)")
+    parser.add_argument("--chapters", help="override chapters directory (e.g. chapters_ru; falls back to chapters/)")
+    parser.add_argument("--templates", help="override templates directory (e.g. templates_ru; falls back to templates/)")
     args = parser.parse_args(argv)
     formats = set(args.formats.split(","))
     if formats - {"html", *PAGES}:
         parser.error(f"unknown format in {args.formats}")
     for board in boards() if args.all else [args.board]:
-        build(board, formats, args.release, args.any_weasyprint)
+        build(board, formats, args.release, args.any_weasyprint,
+              manifest_path=args.manifest, chapters_dir=args.chapters, templates_dir=args.templates)
 
 
 if __name__ == "__main__":
