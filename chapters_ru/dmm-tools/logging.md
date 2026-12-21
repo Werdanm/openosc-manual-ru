@@ -33,9 +33,9 @@ ZT-703S умеет отправлять каждое показание чере
 компьютере, ничего не записывая во внутреннюю память прибора.
 
 1. Коротко нажмите {{ key("MENU") }}, чтобы открыть панель Measurement.
-2. Перейдите к пункту {{ menu("Measurement", "Serial 115200") }} (строка
-   {{ row_number("panel/meter/measurement/meter-serial") }}, после
-   {{ says(row_after("panel/meter/measurement/meter-serial")) }}) и коротко нажмите {{ key("MENU") }},
+2. Перейдите к пункту {{ menu("Measurement", "Serial 115200") }}
+   (строка {{ row_number("panel/meter/measurement/meter-serial") }},
+   после {{ says(row_after("panel/meter/measurement/meter-serial")) }}) и коротко нажмите {{ key("MENU") }},
    чтобы включить.
 3. Подключите порт выхода генератора сигналов к компьютеру и настройте программу на скорость
    115200 бод. Производитель не описывает схему подключения, поэтому конкретный кабель или переходник

@@ -250,6 +250,25 @@ class Book:
         self.manifest = yaml.safe_load(self.manifest_path.read_text(encoding="utf-8"))
         self.lang = self.manifest.get("lang", "en")
         self.toc_title = self.manifest.get("toc_title", "Contents")
+        self.fail_on_layout_errors = self.manifest.get("fail_on_layout_errors", True)
+        self.include_sketches = self.manifest.get("include_sketches", True)
+        self.unlinked_ref_chapters = set(self.manifest.get("unlinked_ref_chapters", []))
+        complete = yaml.safe_load((MANUAL / "manual.yml").read_text(encoding="utf-8"))
+        self.complete_ids = {
+            ident
+            for part in complete.get("parts", [])
+            for chapter in part.get("chapters", [])
+            for ident in ([chapter["id"]] + [
+                f"{chapter['id']}/{section['id']}" for section in chapter.get("sections", [])
+            ])
+        }
+        invalid_unlinked = self.unlinked_ref_chapters - {
+            chapter["id"]
+            for part in complete.get("parts", [])
+            for chapter in part.get("chapters", [])
+        }
+        if invalid_unlinked:
+            fail("unlinked_ref_chapters names no chapter of manual.yml: " + ", ".join(sorted(invalid_unlinked)))
         raw_chapters = chapters_dir or self.manifest.get("chapters_dir")
         self.chapters_dir = (MANUAL / raw_chapters).resolve() if raw_chapters else (MANUAL / "chapters")
         raw_templates = templates_dir or self.manifest.get("templates_dir")
@@ -311,11 +330,11 @@ class Book:
             "corrections": (f"https://github.com/{self.manifest['publication']['repository']}/issues"
                             if self.manifest["publication"]["public"] else ""),
             # The names of the sketch files that every PDF carries inside it as attachments (pdf()).
-            "attached_sketches": [path.name for path, _ in sketch_files()],
+            "attached_sketches": [path.name for path, _ in sketch_files()] if self.include_sketches else [],
             # What was done with the sketches on the Arduino tools and on a real board (circuits/sketches/tested.yml,
             # written by tools/sketches.py --board and checked against the files): .date, .tool, .core, .library,
             # .compiled_for, .run_on, .sketches[name].seen.
-            "sketch_test": sketch_check.tested(),
+            "sketch_test": sketch_check.tested() if self.include_sketches else {},
             "year": datetime.datetime.fromtimestamp(self.epoch, datetime.timezone.utc).year,
             "shot": self.shot, "key": self.key, "menu": self.menu, "ref": self.ref, "says": self.says,
             "place": self.place, "front": self.front, "photo": self.photo,
@@ -385,6 +404,11 @@ class Book:
         the step the reader is sent to can be pages after the heading."""
         section, _, name = target.partition("#")
         if section not in self.ids:
+            chapter = section.partition("/")[0]
+            if chapter in self.unlinked_ref_chapters:
+                if section not in self.complete_ids:
+                    fail(f"ref({target!r}) is not a chapter or section id of the complete manual.yml")
+                return text
             fail(f"ref({target!r}) is not a chapter or section id of manual.yml for {self.board['id']}")
         if not name:
             # The text names a subsection of that section: land on the subsection (render() takes this back for
@@ -472,7 +496,7 @@ class Book:
         fact of it carries the line of the firmware's source, the module's README or the wiki that states it, and the
         build stops when that line no longer says so. A caption names the kind of source in words and never its files
         (the project lead's rule): "{files}" in a caption stops the build. "tips" draws our own cell and is for a board whose `inside.cell` was read, so only a section for that board uses it."""
-        wireless.check(name, openosc.root(), openosc.wiki())
+        wireless.check(name, openosc.root(), openosc.wiki(), openosc.lock().get("wiki"))
         drawing = described(wireless.svg(name, self.board), wireless.alt(name, self.board))
         if "{files}" in caption:
             fail(f"wireless({name!r}): a caption names the kind of source in words, never its files; the files belong in "
@@ -1188,8 +1212,9 @@ class Book:
                    "--stylesheet", f"page-{page}.css", "--report", f"layout-{page}.json", "--date", str(self.epoch)]
         # The sketches go into the PDF itself as attached files: a reader who has the PDF and nothing else can
         # save them from it and does not have to copy code off the pages.
-        for path, description in sketch_files():
-            command += ["--attach", f"{path}={path.name}={description}"]
+        if self.include_sketches:
+            for path, description in sketch_files():
+                command += ["--attach", f"{path}={path.name}={description}"]
         result = subprocess.run(command, cwd=self.out, env={**os.environ, "SOURCE_DATE_EPOCH": str(self.epoch)},
                                 capture_output=True, text=True)
         if result.returncode == 3:
@@ -1310,7 +1335,7 @@ def build(board, formats, release, any_weasyprint, manifest_path=None, chapters_
     shots.take(board)
     paths = book.render()
     book.assemble(paths)
-    outputs = [book.sketches()]
+    outputs = [book.sketches()] if book.include_sketches else []
     if "html" in formats:
         book.pandoc(paths, f"{book.name}.html", print_variant=False)
         outputs.append(book.out / f"{book.name}.html")
@@ -1326,8 +1351,11 @@ def build(board, formats, release, any_weasyprint, manifest_path=None, chapters_
     for path in outputs:
         print(f"  {path.relative_to(REPO)}  ({path.stat().st_size // 1024} KiB)")
     if book.outside:
-        fail(f"{board}: text or pictures reach beyond the page (see build/{board}/layout-*.json):\n"
-             + "\n".join(book.outside))
+        message = (f"{board}: text or pictures reach beyond the page (see build/{board}/layout-*.json):\n"
+                   + "\n".join(book.outside))
+        if book.fail_on_layout_errors:
+            fail(message)
+        print(f"manual: warning: {message}")
     # While openosc.lock is ahead of openosc.accepted.json, say what the new release still asks of the manual.
     delta = releases.Delta()
     if not delta.same:

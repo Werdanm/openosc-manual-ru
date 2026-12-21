@@ -29,6 +29,7 @@ DejaVu Sans otherwise. A caption names the kind of source in words, never its fi
 """
 import html
 from pathlib import Path
+import subprocess
 import sys
 
 import yaml
@@ -377,13 +378,19 @@ def source_files(name):
     return list(dict.fromkeys(sorted(names, key=lambda item: (item.startswith("wiki"), item))))
 
 
-def check(name, firmware, wiki):
+def check(name, firmware, wiki, wiki_commit=None):
     """Each cited line must say what it is cited for. A mismatch stops the build: the source changed."""
     problems, lines = [], {}
     for path, number, words in cites(name):
         place = (wiki / path.removeprefix("wiki:")) if path.startswith("wiki:") else (firmware / path)
         if place not in lines:
-            lines[place] = place.read_text(errors="replace").split("\n") if place.exists() else None
+            if path.startswith("wiki:") and wiki_commit:
+                shown = subprocess.run(
+                    ["git", "-C", str(wiki), "show", f"{wiki_commit}:{path.removeprefix('wiki:')}"],
+                    capture_output=True, text=True, errors="replace")
+                lines[place] = shown.stdout.split("\n") if shown.returncode == 0 else None
+            else:
+                lines[place] = place.read_text(errors="replace").split("\n") if place.exists() else None
         if lines[place] is None:
             problems.append(f"{path}: the file is not in the checkout")
             continue
@@ -436,7 +443,7 @@ if __name__ == "__main__":
     out = REPO / "build"
     out.mkdir(exist_ok=True)
     for name in names:
-        check(name, openosc.root(), openosc.wiki())
+        check(name, openosc.root(), openosc.wiki(), openosc.lock().get("wiki"))
         target = out / f"wireless-{name}.svg"
         target.write_text(svg(name, board))
         print(target)

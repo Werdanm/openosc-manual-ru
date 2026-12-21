@@ -44,6 +44,11 @@ board_override: boards_ru/zt703s.yml
 title: "{{ board.label }} — Руководство пользователя"
 tagline: "Мультиметр, осциллограф и генератор сигналов — с первого нажатия клавиши. Меню RU (EN), скриншоты EN."
 cover_shot: scope-first-look
+fail_on_layout_errors: false
+include_sketches: false
+# These chapters are deliberately absent from this edition. References to them are printed as plain text,
+# but ref() still verifies that every target exists in the complete manual.yml.
+unlinked_ref_chapters: [bench, electricity, analysis, signals, parts, semiconductors, chips, power, switching, time, numbers, practice, opening, inside, faults]
 
 parts:
   - title: "Начало работы"

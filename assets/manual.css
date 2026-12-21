@@ -57,7 +57,8 @@ pre code { background: none; padding: 0; }
 .screen-text { font-family: var(--mono); font-size: 0.9em; background: var(--navy); color: #e8eef7; padding: 0.05em 0.4em; border-radius: 3px; white-space: nowrap; }
 /* A long message, and any message in a table, may wrap at its spaces: kept in one piece it makes a table
    column wider than the page allows. Each piece keeps its own rounded box. */
-.screen-text.long, td .screen-text, th .screen-text { white-space: normal; overflow-wrap: break-word; box-decoration-break: clone; }
+.screen-text.long, td .screen-text, th .screen-text { white-space: normal; overflow-wrap: anywhere; box-decoration-break: clone; }
+.screen-text.long { display: inline-block; box-sizing: border-box; max-width: 100%; font-size: 0.8em; vertical-align: top; }
 
 /* Screenshots: the 320 x 240 screen, one CSS pixel per screen pixel, framed like the instrument's bezel. */
 figure { margin: 1.1em 0 1.2em; break-inside: avoid; text-align: center; }
@@ -182,6 +183,11 @@ dd { margin: 0 0 0.4em 1.4em; }
   /* Set a little smaller, so that a sheet of about 500 words and a table stays on its one page. */
   section.own-page > p, section.own-page > table { font-size: 0.9em; }
   section.own-page > table td, section.own-page > table th { padding-top: 2pt; padding-bottom: 2pt; }
+  html[lang="ru"] section.own-page > p,
+  html[lang="ru"] section.own-page > table { font-size: 0.8em; line-height: 1.25; }
+  html[lang="ru"] section.own-page > p { margin-block: 0.55em; }
+  html[lang="ru"] section.own-page > table td,
+  html[lang="ru"] section.own-page > table th { padding-top: 1pt; padding-bottom: 1pt; }
   /* A part's title page carries no running heads: they would still name the part before it. */
   h1.part { page: part; }
   p, li, dd { orphans: 3; widows: 3; }
