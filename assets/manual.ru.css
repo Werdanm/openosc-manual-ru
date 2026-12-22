@@ -17,13 +17,16 @@
 }
 figure.circuit svg text { font-family: "Atkinson Hyperlegible Next", var(--sans); }
 
-/* A screen text is twice as long here: "Опасное напряжение (Voltage warning)". It may wrap at its spaces anywhere.
-   "slice": WeasyPrint does not count the padding that "clone" adds to every line, and the text leaves the page. */
+/* A screen text is twice as long here: "Опасное напряжение (Voltage warning)". It may wrap at its spaces anywhere. */
 .screen-text, .screen-text.long, td .screen-text, th .screen-text { white-space: normal; overflow-wrap: break-word; box-decoration-break: slice; }
 
 nav#TOC .header-section-number { margin-right: 0.6em; }
 
 @media print {
+  /* WeasyPrint breaks a line without counting the left padding of a box in it, and the text leaves the page: here a
+     small space that is part of the text stands for the padding. */
+  .screen-text { padding-left: 0; }
+  .screen-text::before { content: "\a0"; font-size: 0.6em; }
   a.xref::after { content: " (с.\a0" target-counter(attr(href), page) ")"; }
   /* The key sheet is one page to print alone, and the Russian text is a third longer. */
   section.own-page > p, section.own-page > table { font-size: 0.8em; line-height: 1.25; }

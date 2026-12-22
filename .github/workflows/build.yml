@@ -27,6 +27,12 @@ jobs:
           set -o pipefail
           if ! python tools/build_ru.py --release 2>&1 | tee build.log; then
             # The end of the log as an annotation: it shows on the run's page without opening the log.
+            python - >> build.log <<'PY'
+          import glob, json
+          for name in sorted(glob.glob("build/zt703s/layout-*.json")):
+              for item in json.load(open(name)).get("outside", [])[:12]:
+                  print(name[-9:-5], item["page"], item["beyond_side_px"], item["beyond_bottom_px"], item["text"][:30])
+          PY
             tail -n 40 build.log | head -c 3800 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g;s/^/::error title=Build::/'
             exit 1
           fi

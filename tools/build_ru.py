@@ -240,6 +240,8 @@ class ScpiWords:
         text = re.sub("“(.*?)”", put_away, text)
         for pattern, russian in self.phrases:
             text = pattern.sub(russian, text)
+        # A command's name may break after a colon: whole, the longest ones make the table wider than the page.
+        text = re.sub(r"^\| (`[^`|]+`) \|", lambda found: f"| {scpi.cell(found.group(1))} |", text, flags=re.M)
         # Two words of English in a row outside code: a phrase the dictionary does not have.
         bare = re.sub(r"`[^`]*`|<code>.*?</code>", "", text)
         self.english += sorted({found.strip() for found in re.findall(r"[A-Za-z][A-Za-z', ]* [a-z][A-Za-z', ]+", bare)})
