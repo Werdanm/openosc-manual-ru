@@ -97,8 +97,7 @@ def words(text):
 
 
 class Checker:
-    def __init__(self, board, chapters_dir=None):
-        self.chapters_dir = (REPO / chapters_dir).resolve() if chapters_dir else (REPO / "chapters")
+    def __init__(self, board):
         self.board = yaml.safe_load((REPO / "boards" / f"{board}.yml").read_text())
         self.keys = set(map(str, self.board["keys"]))
         features = inventory.build(board)["features"]
@@ -139,12 +138,9 @@ class Checker:
 
     def feature_of(self, path):
         """The inventory feature a file under a derived chapter documents, if any."""
-        for base in (self.chapters_dir, REPO / "chapters"):
-            if path.is_relative_to(base):
-                parts = path.relative_to(base).with_suffix("").parts
-                ident = "/".join(parts[:-1] if parts[-1] == "index" else parts)
-                return self.derived.get(ident)
-        return None
+        parts = path.relative_to(REPO / "chapters").with_suffix("").parts
+        ident = "/".join(parts[:-1] if parts[-1] == "index" else parts)
+        return self.derived.get(ident)
 
     def check(self, path):
         text = path.read_text()
@@ -172,10 +168,7 @@ class Checker:
         # section. The build stops on a missing one; so does this, without a build (five such links reached a
         # preview build on 10 December 2026).
         for target, place in dict.fromkeys(re.findall(r'ref\(\s*"([a-z0-9/-]+)#([a-z0-9-]+)"', text)):
-            aimed = [
-                self.chapters_dir / f"{target}.md", self.chapters_dir / target / "index.md",
-                REPO / "chapters" / f"{target}.md", REPO / "chapters" / target / "index.md",
-            ]
+            aimed = [REPO / "chapters" / f"{target}.md", REPO / "chapters" / target / "index.md"]
             aimed = [candidate for candidate in aimed if candidate.exists()]
             if aimed and not any(re.search(r'place\(\s*"' + re.escape(place) + r'"\s*\)', candidate.read_text())
                                  for candidate in aimed):
@@ -266,12 +259,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--board", default="zt706s")
-    parser.add_argument("--chapters", default="chapters", help="chapters directory to check (e.g. chapters_ru)")
     parser.add_argument("--errors", action="store_true", help="do not print the warnings")
     arguments = parser.parse_args()
-    chapters_root = (REPO / arguments.chapters).resolve()
-    files = [path.resolve() for path in arguments.files] or sorted(chapters_root.rglob("*.md"))
-    checker = Checker(arguments.board, chapters_dir=arguments.chapters)
+    files = [path.resolve() for path in arguments.files] or sorted((REPO / "chapters").rglob("*.md"))
+    checker = Checker(arguments.board)
     for path in files:
         checker.check(path)
     if not arguments.files:     # the whole manual: the picture files and their catalogue too (tools/photos.py)

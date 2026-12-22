@@ -1,5 +1,7 @@
-name: Publish ZT-703S Russian Web Edition
+name: Publish the Russian web edition
 
+# The repository's website (GitHub Pages) is the Russian manual as one web page. It is rebuilt when main moves, unless
+# the edition has no date in editions.yml: that one is not published yet.
 on:
   push:
     branches: [main]
@@ -24,40 +26,26 @@ jobs:
       - name: Check out sources
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install build tools and Cyrillic fonts
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-noto-core fonts-droid-fallback
-          python -m pip install jinja2==3.1.6 pyyaml==6.0.2 weasyprint==70.0 schemdraw==0.19 ziamath==0.12 latex2mathml==3.81.1
-
-      - name: Ensure OpenOSC v0.23.20 UI locales
-        run: |
-          if [ ! -f locales/ru.json ] || [ ! -f locales/en.json ]; then
-            python tools/i18n_ru.py --fetch
-          fi
+      - name: Install build tools
+        uses: ./.github/actions/build-tools
 
       - name: Is this a published edition?
         id: edition
         run: python tools/site.py --published >> "$GITHUB_OUTPUT"
 
-      - name: Build Russian HTML edition for ZT-703S
+      - name: Build the web page
         if: steps.edition.outputs.published == 'true'
-        run: python tools/build.py --board zt703s --manifest manual.ru.yml --formats html
+        run: python tools/build_ru.py --release --formats html
 
-      - name: Put the ZT-703S site together
+      - name: Put the site together
         if: steps.edition.outputs.published == 'true'
         run: |
-          rm -rf site && mkdir -p site
-          cp -r build/zt703s/* site/
-          for f in site/OpenOSC-Manual-ZT703S-*.html; do
-            cp "$f" site/index.html
-            break
+          mkdir site
+          cp build/zt703s/OpenOSC-Manual-ZT703S-v*.html site/index.html
+          for folder in assets fonts photos shots; do
+            if [ -d "build/zt703s/$folder" ]; then cp -r "build/zt703s/$folder" site/; fi
           done
+          touch site/.nojekyll
 
       - name: Set up Pages
         if: steps.edition.outputs.published == 'true'

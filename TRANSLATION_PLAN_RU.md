@@ -26,20 +26,7 @@
 
 ## Этап 0. Подготовка сборки и шаблонов ✅ ВЫПОЛНЕНО
 
-Все пункты этапа выполнены — `tools/build.py` и шаблоны готовы к русской сборке с английскими скриншотами и нумерацией `1–14, 30–36`.
-
-- [x] **`tools/i18n_ru.py` + `locales/{ru,en}.json`** (v0.23.20) — добавлены в репозиторий.
-- [x] **`tools/build.py`**:
-  - В `menu(*path)` и `says(text)` подключён словарь `locales/ru.json` + `locales/en.json` для автовывода **`Русское меню (English)`**.
-  - Поддержка `--manifest manual.ru.yml`, `lang: ru` и `toc_title: "Содержание"` в `meta.yaml`.
-  - Сохранена **оригинальная нумерация глав (`1–14`, затем `30–36`)**: при явном поле `number:` в `manual.ru.yml` отключается сквозной `--number-sections` Pandoc и номера проставляются методом `inject_explicit_numbers()`.
-- [x] **`.github/workflows/build.yml`, `site.yml`, `publish.yml`**: переключены только на `--board zt703s --manifest manual.ru.yml`, добавлены `fonts-noto-core` и автозагрузка `locales/ru.json` (`v0.23.20`).
-- [x] **`templates/cover.html`** (0,4 KB) — переведён на русский язык.
-- [x] **`templates/notice.html`** (5,8 KB) — переведён на русский с сохранением юридического блока GPL-3.0 §7(a) в верхнем регистре и пометкой о локализованном форке (§7(b)/(c)).
-- [x] **`templates/page.html`** (0,5 KB) — динамический `lang="$lang$"` и `aria-label="$toc-title$"`.
-- [x] **`boards/zt703s.yml`** (4,9 KB) — переведены `status` и `manual_tested`; технические ключи `keys`, `screen_words`, `markings` оставлены без изменений.
-- [x] **`manual.ru.yml`** (68 KB, 21 глава: `1–14, 30–36`) — создан рядом с оригинальным `manual.yml`; пропущены главы 15–29 (*Electronics from the beginning*) и главы 706S (`opening`, `inside`, `faults`).
-- [x] **`shots.yml`** (16,5 KB) — переведены все `alt:`; `keys:` и `screen:` не изменены (скриншоты остаются английскими).
+Устройство сборки и список русских файлов — в [SYNC_UPSTREAM.md](SYNC_UPSTREAM.md).
 
 ### Правило сохранения Jinja2-макросов при переводе `.md`
 

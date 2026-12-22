@@ -1,0 +1,31 @@
+/* The Russian edition: tools/build_ru.py puts these rules after those of manual.css, which stays as upstream has it.
+   Type: IBM Plex Sans and Mono (SIL OFL 1.1). The original's Atkinson Hyperlegible has no Cyrillic. The drawings keep
+   Atkinson: their labels are English and were fitted to its widths. */
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; src: url("../fonts/IBMPlexSans-Regular.ttf"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: italic; src: url("../fonts/IBMPlexSans-Italic.ttf"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; src: url("../fonts/IBMPlexSans-SemiBold.ttf"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: italic; src: url("../fonts/IBMPlexSans-SemiBoldItalic.ttf"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-style: normal; src: url("../fonts/IBMPlexSans-Bold.ttf"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-style: italic; src: url("../fonts/IBMPlexSans-BoldItalic.ttf"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; src: url("../fonts/IBMPlexMono-Regular.ttf"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-style: normal; src: url("../fonts/IBMPlexMono-SemiBold.ttf"); }
+
+:root {
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+figure.circuit svg text { font-family: "Atkinson Hyperlegible Next", var(--sans); }
+
+/* A screen text is twice as long here: "Опасное напряжение (Voltage warning)". It may wrap at its spaces anywhere. */
+.screen-text { white-space: normal; overflow-wrap: break-word; box-decoration-break: clone; }
+
+nav#TOC .header-section-number { margin-right: 0.6em; }
+
+@media print {
+  @page {
+    @bottom-center { font-family: "IBM Plex Sans"; }
+  }
+  @page :left { @top-left { font-family: "IBM Plex Sans"; } }
+  @page :right { @top-right { font-family: "IBM Plex Sans"; } }
+}

@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Build or check the Russian edition of the ZT-703S manual.
+
+  python3 tools/build_ru.py                    # web page, A4 and Letter PDF
+  python3 tools/build_ru.py --formats html     # only the web page
+  python3 tools/build_ru.py --release          # what a published edition has to pass
+  python3 tools/build_ru.py --check            # only the text check (tools/check.py) on the Russian text
+
+The original's tools are used as they are, so a merge of upstream meets no changes of ours in them. This file
+
+ 1. writes build/ru: the original's chapters, templates, board files, pictures' descriptions and stylesheet with the
+    Russian ones laid over them. A file that has no translation yet is there in English;
+ 2. points tools/build.py at that folder (its MANUAL) and gives it RussianBook, which changes what the templates print:
+    menu paths and screen texts as "Русский (English)", chapter numbers, references to parts that are left out.
+
+The Russian side: manual.ru.yml (titles), chapters_ru, templates_ru, boards_ru, shots.ru.yml, locale_ru, fonts.ru.lock.json
+and assets/manual.ru.css. A file here that matches nothing in the original stops the build: it was renamed or removed there.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402
+import check  # noqa: E402
+import fonts  # noqa: E402
+import openosc  # noqa: E402
+import shots  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+OVERLAY = REPO / "build/ru"
+BOARD = "zt703s"
+NO_BREAK = "\u00a0"
+PLEX = "IBM/plex"
+PLEX_COMMIT = "73100777cf169aeaf7a71a2648dbc936d1defbaf"
+PLEX_FILES = [f"packages/plex-sans/fonts/complete/ttf/IBMPlexSans-{style}.ttf"
+              for style in ("Regular", "Italic", "SemiBold", "SemiBoldItalic", "Bold", "BoldItalic")]
+PLEX_FILES += [f"packages/plex-mono/fonts/complete/ttf/IBMPlexMono-{style}.ttf" for style in ("Regular", "SemiBold")]
+PLEX_FILES += ["packages/plex-sans/LICENSE.txt"]
+
+
+def read_yaml(path):
+    if not path.is_file():
+        build.fail(f"{path.relative_to(REPO)} does not exist")
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def write_yaml(path, data):
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
+
+
+def note(message):
+    print(f"manual: ru: {message}")
+
+
+# ---- the files ----------------------------------------------------------------------------------
+
+def lay_over(original, russian):
+    """A folder of the original with the Russian files of the same names in the place of the English ones."""
+    target = OVERLAY / original
+    shutil.copytree(REPO / original, target)
+    strays = [path.relative_to(REPO).as_posix() for path in (REPO / russian).rglob("*") if path.is_file()
+              and not (REPO / original / path.relative_to(REPO / russian)).is_file()]
+    if strays:
+        build.fail(f"no file of {original}/ answers to: {', '.join(sorted(strays))}")
+    shutil.copytree(REPO / russian, target, dirs_exist_ok=True)
+
+
+def manifest():
+    """manual.yml with the Russian titles, without the parts this edition leaves out."""
+    book, russian = read_yaml(REPO / "manual.yml"), read_yaml(REPO / "manual.ru.yml")
+    titles, parts, english = dict(russian["titles"]), dict(russian["parts"]), []
+    book.update(title=russian["title"], tagline=russian["tagline"])
+    skipped = set(russian["skip_parts"])
+    unknown = skipped - {part["title"] for part in book["parts"]}
+    if unknown:
+        build.fail(f"manual.ru.yml: skip_parts names no part of manual.yml: {', '.join(sorted(unknown))}")
+    book["parts"] = [part for part in book["parts"] if part["title"] not in skipped]
+
+    def for_board(node):
+        return BOARD in node.get("boards", [BOARD])
+
+    for part in book["parts"]:
+        used = for_board(part)
+        if used and part["title"] not in parts:
+            english.append(part["title"])
+        part["title"] = parts.pop(part["title"], part["title"])
+        for chapter in part["chapters"]:
+            for node, ident in [(chapter, chapter["id"])] + [
+                    (section, f"{chapter['id']}/{section['id']}") for section in chapter.get("sections", [])]:
+                if ident in titles:
+                    node["title"] = titles.pop(ident)
+                elif used and for_board(chapter) and for_board(node):
+                    english.append(ident)
+    if titles or parts:
+        build.fail(f"manual.ru.yml has titles for what manual.yml does not have: {', '.join([*titles, *parts])}")
+    if english:
+        note(f"titles still in English: {', '.join(english)}")
+    return book
+
+
+def prepare():
+    """Write build/ru."""
+    shutil.rmtree(OVERLAY, ignore_errors=True)
+    OVERLAY.mkdir(parents=True)
+    lay_over("chapters", "chapters_ru")
+    lay_over("templates", "templates_ru")
+    shutil.copytree(REPO / "boards", OVERLAY / "boards")
+    for path in sorted((REPO / "boards_ru").glob("*.yml")):
+        write_yaml(OVERLAY / "boards" / path.name, {**read_yaml(REPO / "boards" / path.name), **read_yaml(path)})
+
+    catalog, described = read_yaml(REPO / "shots.yml"), read_yaml(REPO / "shots.ru.yml")
+    unknown = set(described) - set(catalog["shots"])
+    if unknown:
+        build.fail(f"shots.ru.yml describes pictures that shots.yml does not have: {', '.join(sorted(unknown))}")
+    for name, words in described.items():
+        catalog["shots"][name]["alt"] = words
+    plain = [name for name, shot in catalog["shots"].items() if BOARD in shot.get("boards", [BOARD]) and name not in described]
+    if plain:
+        note(f"pictures described in English: {', '.join(plain)}")
+    write_yaml(OVERLAY / "shots.yml", catalog)
+    write_yaml(OVERLAY / "manual.yml", manifest())
+
+    shutil.copytree(REPO / "assets", OVERLAY / "assets")
+    (OVERLAY / "assets/manual.ru.css").unlink()
+    with (OVERLAY / "assets/manual.css").open("a", encoding="utf-8") as sheet:
+        sheet.write("\n" + (REPO / "assets/manual.ru.css").read_text(encoding="utf-8"))
+    (OVERLAY / "tools").mkdir()
+    shutil.copyfile(REPO / "tools/pdf.py", OVERLAY / "tools/pdf.py")
+
+    fonts.COMMITS[PLEX], fonts.FILES[PLEX], fonts.LOCK = PLEX_COMMIT, PLEX_FILES, OVERLAY / "fonts.lock.json"
+    fonts.LOCK.write_text(json.dumps({**json.loads((REPO / "fonts.lock.json").read_text()),
+                                      **json.loads((REPO / "fonts.ru.lock.json").read_text())}))
+
+
+def pin_wiki():
+    """Put our own clone of the wiki at the commit of openosc.lock. The tools cite wiki pages by line and read them from
+    the working tree, which a fresh clone has at the wiki's newest state: every edit of the wiki would stop the build."""
+    if not os.environ.get("OPENOSC_WIKI"):
+        openosc.git(openosc.wiki(), "checkout", "--quiet", "--detach", openosc.lock()["wiki"])
+
+
+# ---- the words ----------------------------------------------------------------------------------
+
+class Labels:
+    """Screen texts as "Русский (English)", from the firmware's catalogues and locale_ru/labels.yml."""
+
+    def __init__(self):
+        self.exact, self.folded = {}, {}
+        folder = openosc.root() / "locales"
+        english, russian = (json.loads((folder / f"{code}.json").read_text(encoding="utf-8"))["strings"]
+                            for code in ("en", "ru"))
+        for key, text in english.items():
+            other = russian.get(key)
+            for form, words in self.forms(text):
+                found = dict(self.forms(other))
+                translated = found.get(form) or found.get("full") or found.get("")
+                if translated:
+                    self.add(words, translated, first=form == "short")
+        for words, translated in read_yaml(REPO / "locale_ru/labels.yml").items():
+            self.add(words, translated)
+
+    @staticmethod
+    def forms(entry):
+        """A text of the catalogue is a string, or has a full and a short form."""
+        if isinstance(entry, str):
+            return [("", entry)]
+        return [(form, entry[form]) for form in ("full", "short") if isinstance((entry or {}).get(form), str)]
+
+    def add(self, words, translated, first=False):
+        """`first`: keep what is there already. A full form wins over the short form of another text."""
+        words, translated = words.strip(), translated.strip()
+        for table, key in ((self.exact, words), (self.folded, words.lower())):
+            if key and not (first and key in table):
+                table[key] = translated
+
+    def russian(self, text):
+        """The Russian for a screen text, or None when it has none or is the same."""
+        found = self.exact.get(text.strip()) or self.folded.get(text.strip().lower())
+        return found if found and found.lower() != text.strip().lower() else None
+
+    def both(self, text):
+        found = self.russian(text)
+        if not found:
+            return text
+        # A few texts of the catalogue hold the English already ("Язык / Language").
+        return found if text.strip().lower() in found.lower() else f"{found} ({text.strip()})"
+
+
+class RussianBook(build.Book):
+    def __init__(self, board, release):
+        self.labels = Labels()
+        complete = read_yaml(REPO / "manual.yml")
+        self.chapter_numbers, self.known = {}, set()
+        for part in complete["parts"]:
+            for chapter in part["chapters"]:
+                self.known |= {chapter["id"], *(f"{chapter['id']}/{section['id']}" for section in chapter.get("sections", []))}
+                if all(board in node.get("boards", [board]) for node in (part, chapter)):
+                    self.chapter_numbers[chapter["id"]] = len(self.chapter_numbers) + 1
+        super().__init__(board, release)
+        self.present = {chapter["id"] for part in self.manifest["parts"] for chapter in part["chapters"]
+                        if chapter["id"] in self.chapter_numbers}
+
+    # What the templates call.
+    def menu(self, *path):
+        # A line may break after an arrow and before the English name, nowhere else.
+        items = [self.labels.both(item) for item in path]
+        items = [re.sub(r" (?!\([^()]*\)$)", NO_BREAK, item) for item in items]
+        return "[" + f"{NO_BREAK}› ".join(items) + "]{.menu}"
+
+    def says(self, text):
+        return super().says(self.labels.both(text))
+
+    def ref(self, target, text):
+        section = target.partition("#")[0]
+        if section.partition("/")[0] in self.present:
+            return super().ref(target, text)
+        if section not in self.known:
+            build.fail(f"ref({target!r}) is not a chapter or section id of the original's manual.yml")
+        return text
+
+    # Numbers. Pandoc cannot count chapters when some are left out: each heading brings its number (assets/numbers.lua).
+    def plan(self):
+        items, chapter, section, previous, rules = [], 0, 0, 0, []
+        for heading, template, node in super().plan():
+            number = None
+            if found := re.match(r"# .*\{#ch-([a-z0-9-]+)", heading):
+                chapter, section = self.chapter_numbers[found.group(1)], 0
+                number = f"{chapter}"
+                # The figures are counted by the stylesheet, one chapter after another.
+                if chapter != previous + 1:
+                    rules.append(f"#ch-{found.group(1)} {{ counter-increment: chapter {chapter - previous}; }}")
+                previous = chapter
+            elif heading.startswith("## "):
+                section += 1
+                number = f"{chapter}.{section}"
+            items.append((re.sub(r"\}$", f' number="{number}"}}', heading) if number else heading, template, node))
+        self.counters = "\n".join(rules) + "\n"
+        return items
+
+    def sketches(self):
+        """The sketches belong to the part this edition leaves out: no archive. The build lists what this returns."""
+        return self.out / "worklist.json"
+
+    def assemble(self, paths):
+        super().assemble(paths)
+        with (self.out / "assets/manual.css").open("a", encoding="utf-8") as sheet:
+            sheet.write(self.counters)
+        russian = read_yaml(REPO / "manual.ru.yml")
+        write_yaml(self.out / "meta.yaml", {**read_yaml(self.out / "meta.yaml"),
+                                            "lang": russian["lang"], "toc-title": russian["toc_title"]})
+
+
+def install():
+    """Point the original's build at build/ru and at RussianBook."""
+    original_run = build.run
+
+    def run(command, **kwargs):
+        if command[0] == "pandoc":
+            place = command.index("--number-sections")
+            command = [*command[:place], "--lua-filter", str(OVERLAY / "assets/numbers.lua"), *command[place + 1:]]
+        return original_run(command, **kwargs)
+
+    build.run, build.Book = run, RussianBook
+    build.MANUAL = shots.MANUAL = OVERLAY
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--formats", default="html,a4,letter", help="comma-separated: html, a4, letter")
+    parser.add_argument("--release", action="store_true", help="fail on everything a published edition may not have")
+    parser.add_argument("--check", action="store_true", help="only check the text")
+    arguments = parser.parse_args()
+    prepare()
+    pin_wiki()
+    if arguments.check:
+        check.REPO = OVERLAY
+        sys.argv = ["check.py", "--board", BOARD, "--errors"]
+        return check.main()
+    install()
+    build.main(["--board", BOARD, "--formats", arguments.formats, *(["--release"] if arguments.release else [])])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

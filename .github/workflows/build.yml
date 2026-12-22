@@ -1,4 +1,4 @@
-name: Build ZT-703S Russian Manual
+name: Build the Russian manual
 
 on:
   push:
@@ -15,30 +15,23 @@ jobs:
       - name: Check out sources
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+      - name: Install build tools
+        uses: ./.github/actions/build-tools
 
-      - name: Install build tools and Cyrillic fonts
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y libx11-dev pandoc fonts-dejavu-core fonts-noto-core fonts-droid-fallback
-          python -m pip install jinja2==3.1.6 pyyaml==6.0.2 weasyprint==70.0 schemdraw==0.19 ziamath==0.12 latex2mathml==3.81.1
+      - name: Check the text of every section
+        run: python tools/build_ru.py --check
 
-      - name: Ensure OpenOSC v0.23.20 Russian & English UI locales
+      # With everything a published edition has to pass, so that a tag brings no surprise.
+      - name: Build the manual
         run: |
-          if [ ! -f locales/ru.json ] || [ ! -f locales/en.json ]; then
-            python tools/i18n_ru.py --fetch
+          set -o pipefail
+          if ! python tools/build_ru.py --release 2>&1 | tee build.log; then
+            # The end of the log as an annotation: it shows on the run's page without opening the log.
+            tail -n 40 build.log | head -c 3800 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g;s/^/::error title=Build::/'
+            exit 1
           fi
-          python tools/i18n_ru.py --export build/locales-bilingual.json
 
-      - name: Check the text of ZT-703S Russian sections
-        run: python tools/check.py --board zt703s --chapters chapters_ru --errors
-
-      - name: Build Russian manual for ZT-703S (chapters_ru overlay, skip Ch 15-29, EN screenshots)
-        run: python tools/build.py --board zt703s --manifest manual.ru.yml
-
+      # While openosc.lock is ahead of openosc.accepted.json: what the new release still asks of the manual.
       - name: List what the pinned release changes
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -46,20 +39,20 @@ jobs:
           python tools/release.py
           if [ -f build/release/summary.md ]; then cat build/release/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
 
-      - name: Upload ZT-703S Russian manual artifacts
+      - name: Upload the manual and the work lists
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: OpenOSC-manual-ZT703S-RU
           path: |
             build/zt703s/OpenOSC-Manual-*.pdf
             build/zt703s/OpenOSC-Manual-*.html
-            build/zt703s/OpenOSC-Manual-Sketches.zip
             build/zt703s/assets
             build/zt703s/fonts
+            build/zt703s/photos
             build/zt703s/shots
             build/zt703s/worklist.json
             build/zt703s/inventory.json
             build/zt703s/layout-*.json
-            build/locales-bilingual.json
             build/release/delta.md
-          if-no-files-found: error
+          if-no-files-found: warn

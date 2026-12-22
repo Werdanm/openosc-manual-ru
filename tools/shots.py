@@ -39,35 +39,16 @@ REPO = Path(__file__).resolve().parents[1]
 MANUAL = REPO
 
 
-def load_board(board, override_path=None):
+def load_board(board):
     path = MANUAL / "boards" / f"{board}.yml"
     if not path.exists():
         raise SystemExit(f"shots: unknown board {board!r} (no {path.relative_to(REPO)})")
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if override_path:
-        ov = Path(override_path)
-        if not ov.is_absolute():
-            ov = MANUAL / ov
-        if ov.is_file():
-            extra = yaml.safe_load(ov.read_text(encoding="utf-8")) or {}
-            data.update(extra)
-    return data
+    return yaml.safe_load(path.read_text())
 
 
-def load_catalog(board, override_path=None):
-    """The screenshots of shots.yml that apply to this board (with optional localized alt overlay)."""
-    catalog = yaml.safe_load((MANUAL / "shots.yml").read_text(encoding="utf-8"))["shots"]
-    if override_path:
-        ov = Path(override_path)
-        if not ov.is_absolute():
-            ov = MANUAL / ov
-        if ov.is_file():
-            ov_shots = (yaml.safe_load(ov.read_text(encoding="utf-8")) or {}).get("shots", {})
-            for name, entry in ov_shots.items():
-                if name in catalog and isinstance(entry, dict) and "alt" in entry:
-                    catalog[name]["alt"] = entry["alt"]
-                elif name not in catalog:
-                    catalog[name] = entry
+def load_catalog(board):
+    """The screenshots of shots.yml that apply to this board."""
+    catalog = yaml.safe_load((MANUAL / "shots.yml").read_text())["shots"]
     for name, shot in catalog.items():
         unknown = set(shot) - {"keys", "alt", "boards", "tool", "screen"}
         if unknown or "alt" not in shot:

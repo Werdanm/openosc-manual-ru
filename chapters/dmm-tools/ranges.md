@@ -8,7 +8,7 @@ count is one step of the last digit of the reading. A range sets where the decim
 range are different. {% if board.id == "zt706s" %}On the 66.000 V range, for example, the steps are 0.001 V.
 {% else %}On
 the 25.000 V range, for example, the steps are 0.001 V.
-{% endif +%}
+{% endif %}
 
 **You need:** the {{ board.label }}, the test leads, and any voltage or resistance to measure, such as a battery.
 
