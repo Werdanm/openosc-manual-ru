@@ -145,6 +145,12 @@ def prepare():
     (OVERLAY / "assets/manual.ru.css").unlink()
     with (OVERLAY / "assets/manual.css").open("a", encoding="utf-8") as sheet:
         sheet.write("\n" + (REPO / "assets/manual.ru.css").read_text(encoding="utf-8"))
+    for name in read_yaml(REPO / "locale_ru/drawings.yml"):
+        if name.startswith("assets/"):
+            path = OVERLAY / name
+            if not path.is_file():
+                build.fail(f"locale_ru/drawings.yml: {name} is no longer in the original")
+            path.write_text(russian_drawing(name, path.read_text(encoding="utf-8")), encoding="utf-8")
     (OVERLAY / "tools").mkdir()
     # The tool writes a page number that it has to correct with the word "page" itself.
     english, tool = 'content: " (page {number})"', (REPO / "tools/pdf.py").read_text(encoding="utf-8")
@@ -201,6 +207,53 @@ def russian_screens(take, board, only=None):
         if line.startswith("ru\t"):
             note(f"screen test: {' | '.join(line.split(chr(9))[1:])}")
     return pictures
+
+
+# ---- the drawings -------------------------------------------------------------------------------
+
+DRAWING_FACE = "IBM Plex Sans"  # The original's face for drawings has no Cyrillic.
+
+
+def russian_drawing(name, page):
+    """The drawing `name` of locale_ru/drawings.yml in Russian. `page` is the drawing (SVG), or the figure that holds it."""
+    entry = read_yaml(REPO / "locale_ru/drawings.yml").get(name)
+    if entry is None:
+        build.fail(f"locale_ru/drawings.yml has no entry for the drawing {name}")
+    words, used, english = entry["words"], set(), []
+
+    def text(found):
+        head, body = found.groups()
+        spans = re.findall(r"<tspan\b([^>]*)>(.*?)</tspan>", body, re.S)
+        plain = "\n".join(html.unescape(line) for _, line in spans) if spans else html.unescape(body)
+        if plain not in words:
+            # Signs, numbers and names of pins are the same in Russian: a word is what has two small letters in a row.
+            if re.search(r"[a-z]{2}", plain):
+                english.append(plain)
+            return found.group(0)
+        used.add(plain)
+        lines = [html.escape(line, quote=False) for line in words[plain].split("\n")]
+        if not spans:
+            return f"<text{head}>{' '.join(lines)}</text>"
+        places = [place for place, _ in spans]
+        places += places[-1:] * (len(lines) - len(places))
+        return f"<text{head}>" + "".join(f"<tspan{place}>{line}</tspan>" for place, line in zip(places, lines)) + "</text>"
+
+    page = re.sub(r"<text\b([^>]*)>(.*?)</text>", text, page, flags=re.S)
+    unused = [plain for plain in words if plain not in used]
+    if english or unused:
+        build.fail(f"locale_ru/drawings.yml, {name}: no Russian for {english}; no longer in the drawing: {unused}")
+    if entry.get("alt"):
+        page = re.sub(r'aria-label="[^"]*"', lambda _: f'aria-label="{html.escape(entry["alt"])}"', page, count=1)
+        page = re.sub(r"<title>.*?</title>", lambda _: f"<title>{html.escape(entry['alt'], quote=False)}</title>", page,
+                      count=1, flags=re.S)
+    if entry.get("right"):
+        def wider(found):
+            left, top, width, height = map(float, found.group(1).split())
+            return f'viewBox="{left:g} {top:g} {width + entry["right"]:g} {height:g}"'
+        page = re.sub(r'viewBox="([^"]*)"', wider, page, count=1)
+        page = re.sub(r'(<svg\b[^>]*? width=")([\d.]+)', lambda found: f"{found.group(1)}{float(found.group(2)) + entry['right']:g}",
+                      page, count=1)
+    return page.replace("Atkinson Hyperlegible Next", DRAWING_FACE).replace('xml:lang="en"', 'xml:lang="ru"')
 
 
 # ---- the words ----------------------------------------------------------------------------------
@@ -327,6 +380,12 @@ class RussianBook(build.Book):
         if section not in self.known:
             build.fail(f"ref({target!r}) is not a chapter or section id of the original's manual.yml")
         return text
+
+    def circuit(self, name, caption):
+        return russian_drawing(f"circuit/{name}", super().circuit(name, caption))
+
+    def wireless(self, name, caption):
+        return russian_drawing(f"wireless/{name}", super().wireless(name, caption))
 
     def row_number(self, ident):
         """A figure, where the original has a word: "строка 7"."""

@@ -7,7 +7,7 @@
 lang: ru
 toc_title: "Содержание"
 title: "{{ board.label }} — Руководство пользователя"
-tagline: "Мультиметр, осциллограф и генератор сигналов — с первого нажатия клавиши. Меню RU (EN), скриншоты EN."
+tagline: "Мультиметр, осциллограф и генератор сигналов — с первого нажатия клавиши. Предварительные знания не нужны."
 
 # Parts of the original that this edition leaves out. The chapters after them keep their original numbers, and a
 # reference to a section that is left out is printed as plain text.

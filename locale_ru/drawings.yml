@@ -1,0 +1,96 @@
+# The words of the drawings in Russian, by drawing (tools/build_ru.py puts them in the place of the English ones).
+#
+# words: an English text of the drawing, its lines joined by "\n": the Russian one. The Russian text starts where the
+#        English one does and may have another number of lines. Signs, numbers and names of pins need no entry.
+# alt:   what a reader who cannot see the drawing is told. A file of assets/ has its text in the chapter instead.
+# right: units added to the drawing's right side, for a text that is longer than the English one.
+#
+# The build stops on a text of a drawing without an entry here, and on an entry that the drawing no longer has.
+
+assets/trigger-idea.svg:
+  words:
+    "1. The signal repeats. The trigger waits for the same point on every repeat.": "1. Сигнал повторяется. Триггер ждёт одну и ту же точку в каждом повторе."
+    "trigger": "уровень"
+    "level": "запуска"
+    "2. The scope lines every picture up on that point, so they land in the same place.": "2. Осциллограф совмещает все кадры по этой точке, и они ложатся друг на друга."
+    "a still": "неподвижная"
+    "picture": "картинка"
+
+assets/generator-terminals-zt706s.svg:
+  words:
+    "Ground": "Земля"
+    "the round terminal:": "круглый контакт:"
+    "clip the ground here": "зажим земли"
+    "Signal": "Сигнал"
+    "the flat terminal:": "плоский контакт:"
+    "hook the probe here": "крючок щупа"
+
+circuit/led-across:
+  right: 14
+  words:
+    "BT1\n9 V": "BT1\n9 В"
+    "R1\n1 kΩ": "R1\n1 кОм"
+    "D1\nred": "D1\nкрасный"
+    "jumper wire": "перемычка"
+    "+ long leg": "+ длинная\nножка"
+    "red lead\n(VΩHz jack)": "красный щуп\n(гнездо VΩHz)"
+    "black lead\n(COM jack)": "чёрный щуп\n(гнездо COM)"
+  alt: >-
+    Батарейка 9 В, резистор 1 кОм и красный светодиод в одном замкнутом контуре; между резистором и светодиодом —
+    перемычка. Красный щуп мультиметра, из гнезда VΩHz, стоит на выводе резистора со стороны батарейки, чёрный щуп, из
+    гнезда COM, — на выводе со стороны светодиода. Мультиметр показывает напряжение на резисторе.
+
+wireless/link:
+  words:
+    "The instrument": "Прибор"
+    "its processor": "его процессор"
+    "The module": "Модуль"
+    "ESP32-C3 or ESP32-S3": "ESP32-C3 или ESP32-S3"
+    "link open: output,\ndriven low": "канал открыт: выход,\nнизкий уровень"
+    "link closed: back to\nSWD, with a pull-down": "канал закрыт: снова SWD,\nподтяжка вниз"
+    "link open: input,\nwith a pull-up": "канал открыт: вход,\nподтяжка вверх"
+    "link closed: back to\nSWD, with a pull-up": "канал закрыт: снова SWD,\nподтяжка вверх"
+    "receives; a high\npulse wakes it": "принимает; высокий\nимпульс его будит"
+    "sends; an input before\nthe first hello and\nwhile asleep": "передаёт; до первого\nприветствия и во сне —\nвход"
+    "the instrument sends": "прибор передаёт"
+    "the module sends": "модуль передаёт"
+    "at rest: low; a high pulse\nwakes a sleeping module": "в простое низкий; высокий\nимпульс будит модуль"
+    "at rest: high; the instrument's\npull-up holds it while the\nmodule's pin is an input": "в простое высокий: его\nдержит подтяжка прибора,\nпока вывод модуля — вход"
+    "high": "выс."
+    "low": "низ."
+    "After each wake the link starts at 500 000 baud, with 8 data bits, no parity and 2 stop bits.": "После каждого пробуждения канал стартует на 500 000 бод: 8 бит данных, без чётности, 2 стоп-бита."
+    "Both sides then agree on a speed of up to 4 000 000 baud. Levels only: no time scale.": "Затем стороны согласуют скорость до 4 000 000 бод. Показаны только уровни, без масштаба времени."
+  alt: >-
+    Два провода между процессором прибора (слева) и беспроводным модулем (справа). Верхний провод — вывод PA14, он же
+    SWCLK: по нему передаёт прибор, в простое уровень низкий, высокий импульс будит спящий модуль. Он идёт к GPIO4 на
+    ESP32-C3 или к GPIO13 на ESP32-S3. Нижний провод — вывод PA13, он же SWDIO: по нему передаёт модуль, в простое
+    подтяжка прибора держит высокий уровень. Он идёт от GPIO3 на ESP32-C3 или от GPIO12 на ESP32-S3; до первого
+    приветствия и во время сна модуля этот вывод — вход. Пока канал открыт, прибор держит на PA14 низкий уровень, а на
+    PA13 включает подтяжку вверх. Когда канал закрывается, оба вывода возвращаются интерфейсу программирования: PA14 с
+    подтяжкой вниз, PA13 с подтяжкой вверх. Канал стартует на 500 000 бод, 8 бит данных, без чётности, 2 стоп-бита;
+    затем стороны согласуют скорость до 4 000 000 бод.
+
+wireless/wires:
+  words:
+    "The instrument": "Прибор"
+    "the pads, as the wiki names them": "площадки, как в вики"
+    "The module": "Модуль"
+    "ESP32-S3 or ESP32-C3": "ESP32-S3 или ESP32-C3"
+    "TCK (SWCLK)\nlead PA14": "TCK (SWCLK)\nвывод PA14"
+    "TMS (SWDIO)\nlead PA13": "TMS (SWDIO)\nвывод PA13"
+    "VIN (S3 table)\nVDD (C3 table)": "VIN (таблица S3)\nVDD (таблица C3)"
+    "S3: B+ in the wiki,\n3V3 in the README\nC3: 3V3 or 5V": "S3: B+ в вики,\n3V3 в README\nC3: 3V3 или 5V"
+    "S3 and C3: GND": "S3 и C3: GND"
+    "the instrument sends,\nand wakes the module": "прибор передаёт\nи будит модуль"
+    "the module sends": "модуль передаёт"
+    "power for the module": "питание модуля"
+    "ground": "земля"
+    "One supply wire only: no other supply pin of the module is wired (the wiki's rule).": "Провод питания только один: другие входы питания модуля не подключают (правило вики)."
+    "The project's two tables, joined as they give them. We have wired none of it.": "Две таблицы проекта, сведённые вместе без изменений. Мы сами это не паяли."
+  alt: >-
+    Четыре провода между площадками прибора (слева) и беспроводным модулем (справа). Первый, от прибора к модулю: прибор
+    передаёт и будит модуль; от площадки TCK, она же SWCLK, вывод процессора PA14, к GPIO13 на ESP32-S3 или GPIO4 на
+    ESP32-C3. Второй, от модуля к прибору: модуль передаёт; от GPIO12 на S3 или GPIO3 на C3 к площадке TMS, она же SWDIO,
+    вывод PA13. Третий — питание модуля: от площадки, которую таблица S3 в вики называет VIN, а таблица C3 — VDD, к B+ на
+    S3 по таблице вики (в README указано 3V3) или к 3V3 либо 5V на C3. Четвёртый — земля к земле. Второй вход питания
+    модуля не подключён.
