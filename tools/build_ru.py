@@ -17,6 +17,8 @@ The Russian side: manual.ru.yml (titles), chapters_ru, templates_ru, boards_ru, 
 and assets/manual.ru.css. A file here that matches nothing in the original stops the build: it was renamed or removed there.
 """
 import argparse
+import datetime
+import html
 import json
 import os
 from pathlib import Path
@@ -31,12 +33,15 @@ import build  # noqa: E402
 import check  # noqa: E402
 import fonts  # noqa: E402
 import openosc  # noqa: E402
+import scpi  # noqa: E402
 import shots  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 OVERLAY = REPO / "build/ru"
 BOARD = "zt703s"
 NO_BREAK = "\u00a0"
+MONTHS = ("январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь".split(),
+          "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split())
 PLEX = "IBM/plex"
 PLEX_COMMIT = "73100777cf169aeaf7a71a2648dbc936d1defbaf"
 PLEX_FILES = [f"packages/plex-sans/fonts/complete/ttf/IBMPlexSans-{style}.ttf"
@@ -81,6 +86,12 @@ def manifest():
     unknown = skipped - {part["title"] for part in book["parts"]}
     if unknown:
         build.fail(f"manual.ru.yml: skip_parts names no part of manual.yml: {', '.join(sorted(unknown))}")
+    panels = dict(russian["panels_elsewhere"])
+    for entry in book["panels_elsewhere"]:
+        if entry["class"] in panels:
+            entry["what"] = panels.pop(entry["class"])
+    if panels:
+        build.fail(f"manual.ru.yml: panels_elsewhere names no class of manual.yml: {', '.join(panels)}")
     book["parts"] = [part for part in book["parts"] if part["title"] not in skipped]
 
     def for_board(node):
@@ -132,7 +143,11 @@ def prepare():
     with (OVERLAY / "assets/manual.css").open("a", encoding="utf-8") as sheet:
         sheet.write("\n" + (REPO / "assets/manual.ru.css").read_text(encoding="utf-8"))
     (OVERLAY / "tools").mkdir()
-    shutil.copyfile(REPO / "tools/pdf.py", OVERLAY / "tools/pdf.py")
+    # The tool writes a page number that it has to correct with the word "page" itself.
+    english, tool = 'content: " (page {number})"', (REPO / "tools/pdf.py").read_text(encoding="utf-8")
+    if tool.count(english) != 1:
+        build.fail(f"tools/pdf.py no longer writes {english!r}: read how it corrects a page number now")
+    (OVERLAY / "tools/pdf.py").write_text(tool.replace(english, r'content: " (с.\\a0 {number})"'), encoding="utf-8")
 
     fonts.COMMITS[PLEX], fonts.FILES[PLEX], fonts.LOCK = PLEX_COMMIT, PLEX_FILES, OVERLAY / "fonts.lock.json"
     fonts.LOCK.write_text(json.dumps({**json.loads((REPO / "fonts.lock.json").read_text()),
@@ -193,11 +208,49 @@ class Labels:
         return found if text.strip().lower() in found.lower() else f"{found} ({text.strip()})"
 
 
+class ScpiWords:
+    """The SCPI tables of tools/scpi.py in Russian (locale_ru/scpi.yml)."""
+
+    def __init__(self):
+        words = read_yaml(REPO / "locale_ru/scpi.yml")
+        self.quotes = words["quotes"]
+        self.phrases = [(re.compile(pattern), russian) for pattern, russian in words["phrases"]]
+        self.english = []
+
+    @staticmethod
+    def plain(text):
+        """A quotation as the source has it: without the markup that scpi.cell() put in."""
+        return html.unescape(re.sub(r"</?code>", "`", text.replace("<wbr>", ""))).replace("\\", "")
+
+    def quote(self, text):
+        plain = self.plain(text)
+        if plain in self.quotes:
+            return scpi.cell(self.quotes[plain])
+        if re.search(r"[A-Za-z]{2}", re.sub(r"`[^`]*`", "", plain)):
+            self.english.append(plain)
+        return text
+
+    def table(self, text):
+        quotes = []
+
+        def put_away(found):
+            quotes.append(found.group(1))
+            return f"\0{len(quotes) - 1}\0"
+
+        text = re.sub("“(.*?)”", put_away, text)
+        for pattern, russian in self.phrases:
+            text = pattern.sub(russian, text)
+        # Two words of English in a row outside code: a phrase the dictionary does not have.
+        bare = re.sub(r"`[^`]*`|<code>.*?</code>", "", text)
+        self.english += sorted({found.strip() for found in re.findall(r"[A-Za-z][A-Za-z', ]* [a-z][A-Za-z', ]+", bare)})
+        return re.sub("\0(\\d+)\0", lambda found: f"«{self.quote(quotes[int(found.group(1))])}»", text)
+
+
 class RussianBook(build.Book):
     def __init__(self, board, release):
         self.labels = Labels()
         complete = read_yaml(REPO / "manual.yml")
-        self.chapter_numbers, self.known = {}, set()
+        self.chapter_numbers, self.known, self.russian_titles = {}, set(), set()
         for part in complete["parts"]:
             for chapter in part["chapters"]:
                 self.known |= {chapter["id"], *(f"{chapter['id']}/{section['id']}" for section in chapter.get("sections", []))}
@@ -206,6 +259,12 @@ class RussianBook(build.Book):
         super().__init__(board, release)
         self.present = {chapter["id"] for part in self.manifest["parts"] for chapter in part["chapters"]
                         if chapter["id"] in self.chapter_numbers}
+
+        self.scpi_words = ScpiWords()
+        day = datetime.datetime.fromtimestamp(self.epoch, datetime.timezone.utc)
+        self.context["date"] = f"{MONTHS[0][day.month - 1]} {day.year}"
+        day = datetime.datetime.strptime(self.context["wiki_date"], "%d %B %Y")
+        self.context["wiki_date"] = f"{day.day} {MONTHS[1][day.month - 1]} {day.year} года"
 
     # What the templates call.
     def menu(self, *path):
@@ -224,6 +283,42 @@ class RussianBook(build.Book):
         if section not in self.known:
             build.fail(f"ref({target!r}) is not a chapter or section id of the original's manual.yml")
         return text
+
+    def row_number(self, ident):
+        """A figure, where the original has a word: "строка 7"."""
+        return str(self.ORDINALS.index(super().row_number(ident)) + 1)
+
+    def row_page(self, ident):
+        return str(self.ORDINALS.index(super().row_page(ident)) + 1)
+
+    def cite(self, name=None):
+        text = super().cite(name).replace(". See also ", ". См. также ").replace(", third edition", ", 3-е изд.")
+        text = re.sub(r"((?:: |; |также ))section (?=\S+, “)", r"\1раздел ", text)
+        return re.sub(r"((?:, |: |; |также ))pages? (?=\d)", r"\1с. ", text)
+
+    def panels_elsewhere(self):
+        return re.sub(r" and (?=\[)", " и ", super().panels_elsewhere().replace(": see ", ": см. "))
+
+    def scpi_table(self, group):
+        text = self.scpi_words.table(super().scpi_table(group))
+        if self.scpi_words.english:
+            note(f"SCPI table {group!r}, still in English: {' | '.join(self.scpi_words.english)}")
+            self.scpi_words.english = []
+        return text
+
+    # The sections made from the firmware's menus: "Настройки › Экран (Display)", "Яркость (Brightness)".
+    def title(self, english):
+        path = english.split(" › ")
+        return " › ".join([*(self.labels.russian(item) or item for item in path[:-1]), self.labels.both(path[-1])])
+
+    def derived(self, chapter):
+        items = super().derived(chapter)
+        for ident in self.ids:
+            if ident.startswith(chapter["derive"] + "/") and ident not in self.russian_titles:
+                self.titles[ident] = self.title(self.titles[ident])
+                self.russian_titles.add(ident)
+        return [(re.sub(r"^(#+) (.*)(?= \{#)", lambda found: f"{found.group(1)} {self.title(found.group(2))}", heading), template, node)
+                for heading, template, node in items]
 
     # Numbers. Pandoc cannot count chapters when some are left out: each heading brings its number (assets/numbers.lua).
     def plan(self):

@@ -24,6 +24,12 @@ parts:
   "When something goes wrong": "Если что-то пошло не так"
   "Reference": "Справочник"
 
+# What the menu map says of the panels its trees do not show, by the class that manual.yml names.
+panels_elsewhere:
+  Rows: "Страница настройки анализатора Боде"
+  CompanionRows: "Панель беспроводного модуля"
+  ArrangementProperties: "Страницы Layout, где на каждое место экрана приходится по строке"
+
 # Chapter and section titles, by id.
 titles:
   welcome: "Добро пожаловать"

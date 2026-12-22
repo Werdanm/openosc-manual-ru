@@ -24,6 +24,7 @@ figure.circuit svg text { font-family: "Atkinson Hyperlegible Next", var(--sans)
 nav#TOC .header-section-number { margin-right: 0.6em; }
 
 @media print {
+  a.xref::after { content: " (с.\a0" target-counter(attr(href), page) ")"; }
   /* The key sheet is one page to print alone, and the Russian text is a third longer. */
   section.own-page > p, section.own-page > table { font-size: 0.8em; line-height: 1.25; }
   section.own-page > p { margin-block: 0.55em; }
@@ -34,3 +35,13 @@ nav#TOC .header-section-number { margin-right: 0.6em; }
   @page :left { @top-left { font-family: "IBM Plex Sans"; } }
   @page :right { @top-right { font-family: "IBM Plex Sans"; } }
 }
+
+/* The words the stylesheet itself prints. */
+.callout::before { content: "Примечание"; }
+.callout.safety::before { content: "Безопасность"; }
+.callout.tip::before { content: "Совет"; }
+.callout.try::before { content: "Попробуйте"; }
+.callout.why::before { content: "Почему это важно"; }
+.callout.jargon::before { content: "Простыми словами"; }
+.callout.stub::before { content: "Ещё не написано"; }
+figcaption::before { content: "Рис. " counter(chapter) "." counter(figure) "  "; }
