@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build or check the Russian edition of the ZT-703S manual.
 
-  python3 tools/build_ru.py                    # web page, A4 and Letter PDF
+  python3 tools/build_ru.py                    # web page and A4 PDF
   python3 tools/build_ru.py --formats html     # only the web page
   python3 tools/build_ru.py --release          # what a published edition has to pass
   python3 tools/build_ru.py --check            # only the text check (tools/check.py) on the Russian text
@@ -370,7 +370,7 @@ def install():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--formats", default="html,a4,letter", help="comma-separated: html, a4, letter")
+    parser.add_argument("--formats", default="html,a4", help="comma-separated: html, a4, letter")
     parser.add_argument("--release", action="store_true", help="fail on everything a published edition may not have")
     parser.add_argument("--check", action="store_true", help="only check the text")
     arguments = parser.parse_args()
