@@ -1,0 +1,38 @@
+Emulator: --language CODE starts the views in a language of locales/languages.json.
+The key `l` reaches the same language, but each press takes a reading: the numbers on the screen would no longer be the
+ones the text names. For the Russian edition only (tools/build_ru.py); without the option nothing changes. Not proposed
+to OpenOSC.
+
+diff --git a/tools/emulator/main.cpp b/tools/emulator/main.cpp
+--- a/tools/emulator/main.cpp
++++ b/tools/emulator/main.cpp
+@@ -549,12 +549,14 @@
+     outputMode = 0666 & ~mask;
+     std::string script;
+     const char *shot = nullptr, *dump = nullptr, *themePath = nullptr, *shotDirectory = nullptr;
++    const char *language = nullptr; // A code of locales/languages.json: the views start in it.
+     for (int i = 1; i + 1 < argc; i += 2) {
+         if (!std::strcmp(argv[i], "--script")) script = argv[i + 1];
+         else if (!std::strcmp(argv[i], "--shot")) shot = argv[i + 1];
+         else if (!std::strcmp(argv[i], "--dump-theme")) dump = argv[i + 1];
+         else if (!std::strcmp(argv[i], "--theme")) themePath = argv[i + 1];
+         else if (!std::strcmp(argv[i], "--shots")) shotDirectory = argv[i + 1];
++        else if (!std::strcmp(argv[i], "--language")) language = argv[i + 1];
+     }
+     if (dump) return dumpTheme(dump);
+     lv_init();
+@@ -565,6 +567,14 @@
+     static Emulator emulator;
+     emulator.state.mode = MeasurementMode::Multimeter;
+     if (shotDirectory) emulator.shotDirectory = shotDirectory;
++    if (language) {
++        while (emulator.language < i18n::languageCount() && std::strcmp(i18n::code(uint8_t(emulator.language)), language))
++            ++emulator.language;
++        if (emulator.language == i18n::languageCount()) {
++            std::fprintf(stderr, "Unknown language: %s\n", language);
++            return 2;
++        }
++    }
+     emulator.rebuild();
+     if (themePath) {
+         emulator.themePath = themePath;

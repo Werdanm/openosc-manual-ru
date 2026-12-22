@@ -10,7 +10,8 @@ The original's tools are used as they are, so a merge of upstream meets no chang
 
  1. writes build/ru: the original's chapters, templates, board files, pictures' descriptions and stylesheet with the
     Russian ones laid over them. A file that has no translation yet is there in English;
- 2. points tools/build.py at that folder (its MANUAL) and gives it RussianBook, which changes what the templates print:
+ 2. takes the pictures of the screens in Russian;
+ 3. points tools/build.py at that folder (its MANUAL) and gives it RussianBook, which changes what the templates print:
     menu paths and screen texts as "Русский (English)", chapter numbers, references to parts that are left out.
 
 The Russian side: manual.ru.yml (titles), chapters_ru, templates_ru, boards_ru, shots.ru.yml, locale_ru, fonts.ru.lock.json
@@ -18,12 +19,14 @@ and assets/manual.ru.css. A file here that matches nothing in the original stops
 """
 import argparse
 import datetime
+import functools
 import html
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 
 import yaml
@@ -159,6 +162,45 @@ def pin_wiki():
     the working tree, which a fresh clone has at the wiki's newest state: every edit of the wiki would stop the build."""
     if not os.environ.get("OPENOSC_WIKI"):
         openosc.git(openosc.wiki(), "checkout", "--quiet", "--detach", openosc.lock()["wiki"])
+
+
+# ---- the screens --------------------------------------------------------------------------------
+
+def russian_screens(take, board, only=None):
+    """The board's pictures with the firmware's screens in Russian: in place of tools/shots.py take(), called here first.
+
+    The English pictures are taken too, and shots.json keeps their hashes: tools/release.py compares those with the ones
+    openosc.accepted.json has from the original, so that a new release lists the screens it changed and not every one."""
+    model, firmware = str(shots.load_board(board)["openosc_board"]), openosc.root()
+    suffix = "" if model == "703" else f"-{model}"
+    tested, emulator = firmware / f"build/tests/ui_screens{suffix}", firmware / f"build/emulator{suffix}"
+    for old in tested.glob("ru-*.bmp"):  # so that a picture of an earlier run cannot stand in for a missing one
+        old.unlink()
+    pictures = take(board, only)
+    catalog = shots.load_catalog(board)
+    same = []
+    for name, path in pictures.items():
+        shot, english = catalog[name], shots.pixels(path)
+        if shot.get("tool") == "screens":
+            screen = tested / f"ru-{shot['screen']}.bmp"
+            if not screen.is_file():
+                build.fail(f"the firmware's screen test drew no Russian screen {shot['screen']!r}")
+            path.write_bytes(shots.bmp_to_png(screen.read_bytes(), screen.name))
+        else:
+            # --language is ours: patches/0101-ru-emulator-language.patch.
+            build.run([str(emulator / "emulator"), "--shots", str(emulator / "shots"), "--language", "ru",
+                       "--script", str(shot.get("keys", "")), "--shot", str(path)], cwd=firmware,
+                      stdout=subprocess.DEVNULL)
+            shots.recompress(path)
+        if shots.pixels(path) == english:
+            same.append(name)
+    if same:
+        build.fail(f"these screens are the same in Russian as in English: {', '.join(same)}")
+    # What the screen test found in Russian: a text cut short on the instrument is cut short in the picture.
+    for line in (tested / "report.tsv").read_text(encoding="utf-8").splitlines() if (tested / "report.tsv").is_file() else []:
+        if line.startswith("ru\t"):
+            note(f"screen test: {' | '.join(line.split(chr(9))[1:])}")
+    return pictures
 
 
 # ---- the words ----------------------------------------------------------------------------------
@@ -366,6 +408,7 @@ def install():
 
     build.run, build.Book = run, RussianBook
     build.MANUAL = shots.MANUAL = OVERLAY
+    shots.take = functools.partial(russian_screens, shots.take)
 
 
 def main():

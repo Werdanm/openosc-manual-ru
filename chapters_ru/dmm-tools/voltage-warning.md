@@ -11,9 +11,9 @@
 
 ### Настройка предупреждения
 
-1. Коротко нажмите {{ key("MENU") }}, чтобы открыть панель Measurement. Перейдите к строке
+1. Коротко нажмите {{ key("MENU") }}, чтобы открыть панель {{ says("Measurement") }}. Перейдите к строке
    {{ menu("Measurement", "Voltage warning") }} (строка {{ row_number("panel/meter/measurement/voltage-warning-row") }},
-   после {{ says(row_after("panel/meter/measurement/voltage-warning-row")) }}; More ↓ означает продолжение списка)
+   после {{ says(row_after("panel/meter/measurement/voltage-warning-row")) }}; {{ says("More ↓") }} означает продолжение списка)
    и коротко нажмите {{ key("MENU") }}. Откроется окно {{ says("VOLTAGE WARNING") }}. Долгое нажатие
    {{ key("MENU") }} открывает общие настройки, а не эту панель.
 2. Выберите строку и задайте значение:
@@ -25,9 +25,9 @@
 3. Стрелки влево/вправо меняют порог малым шагом, вверх/вниз — крупным. Допустимый диапазон порога —
    от {{ constant("voltage_warning.min_volts") }} В до {{ constant("voltage_warning.max_volts") }} В.
 
-{{ shot("dmm-voltage-warning-row", "Панель Measurement, страница 3: выбрана строка Voltage warning, включена (On).") }}
+{{ shot("dmm-voltage-warning-row", "Панель «Измерение», страница 3: выбрана строка «Опасное напряжение», включена («Вкл»).") }}
 
-{{ shot("dmm-voltage-warning", "Окно Voltage warning с порогами и цветом показаний. На снимке указаны значения по умолчанию.") }}
+{{ shot("dmm-voltage-warning", "Окно «Опасное напряжение» с порогами и цветом показаний. На снимке указаны значения по умолчанию.") }}
 
 По умолчанию предупреждение {{ default("panel/meter/voltage-warning/enabled") }}, порог DC равен
 {{ default("panel/meter/voltage-warning/voltage-warning-dc") }}, порог AC —

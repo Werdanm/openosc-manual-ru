@@ -36,7 +36,7 @@
 
 Режим выбирается в меню мультиметра: коротко нажмите {{ key("MENU") }}, перейдите к строке Hold
 (строка {{ row_number("panel/meter/measurement/hold-row") }}, после {{ says(row_after("panel/meter/measurement/hold-row")) }};
-стрелка More ↓ означает продолжение списка) и откройте {{ menu("Measurement", "Hold", "Mode") }}.
+стрелка {{ says("More ↓") }} означает продолжение списка) и откройте {{ menu("Measurement", "Hold", "Mode") }}.
 Доступны варианты **Manual**, **Delayed**, **Stable** и **Auto**. Остальные строки на этой странице
 настраивают параметры каждого режима.
 
