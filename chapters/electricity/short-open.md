@@ -1,4 +1,4 @@
-{#! sources: physics: the current in a loop is the voltage of its source divided by the resistance of the whole loop (Ohm's law), and the heat in a path is the voltage across it times the current through it; this manual: dmm-first/continuity, dmm-first/battery, safety/usb-not-isolated, safety/current-jacks, safety/battery, opening/before, opening/cell; board:inside.fuses.a_jack.resistance_seen (once, with a second meter), board:inside.cell; course/examples.yml (ohm-loop, short-1ohm); figure short-open !#}
+{#! sources: physics: the current in a loop is the voltage of its source divided by the resistance of the whole loop (Ohm's law), and the heat in a path is the voltage across it times the current through it; this manual: dmm-first/continuity, dmm-first/battery, bench/breadboard (the clip leads), parts/switch (which pins of the button are joined inside), reference/specifications, safety/usb-not-isolated, safety/current-jacks, safety/battery, opening/before, opening/cell; board:inside.fuses.a_jack.resistance_seen (once, with a second meter), board:inside.cell; course/examples.yml (ohm-loop, short-1ohm); figure short-open !#}
 {% set ohm = ex("ohm-loop") %}
 {% set sh = ex("short-1ohm") %}
 A **short circuit** is a path with almost no resistance, where current flows that should not, most often from one end
@@ -48,36 +48,52 @@ it may have no current through it.
 - **Continuity** ({{ ref("dmm-first/continuity", "Find a broken wire") }}): a beep means a resistance below the meter's
   threshold, as in an intact wire or a short. Silence and {{ says("OL") }} mean a break.
 - **Resistance**, power off and the part out of its circuit: near zero for a short, {{ says("OL") }} for an open circuit.
-- **DC volts:** close to 0 V across a short; the source's voltage across an open circuit.
+- **DC volts:** close to 0 V across a short; the source's voltage across an open circuit. Neither reading proves the fault
+  by itself. A sound part that no current passes through reads 0 V as well, and a sound resistor with only wires beside it
+  in the loop has the source's whole voltage. The measurement below shows both.
 
 ### Measure it
 
-You need the test leads, a 9 V battery, a resistor of {{ ohm.ohms }}, a push button and a breadboard
-({{ ref("bench/kit", "What to buy") }}).
+You need the test leads, a 9 V battery, a resistor of {{ ohm.ohms }}, a push button, a breadboard
+({{ ref("bench/kit", "What to buy") }}), and two clip leads with two jumper wires, which hold the meter's tips while you
+press the button ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }}).
 
-1. Push the resistor and the button into the breadboard so that the battery's red wire, the resistor, the button and the
-   battery's black wire make one loop, as the figure shows. Use two diagonally opposite pins of the button
-   ({{ ref("parts/switch", "Switches and push buttons") }}). Connect the battery last.
+1. Push the button into the breadboard across the centre gap, so that each of its four pins has a row of its own. Use two
+   diagonally opposite pins ({{ ref("parts/switch", "Switches and push buttons") }}): the row of the one is the button
+   row, the row of the other is the ground row. Push the resistor in with one leg in the button row and the other in a row
+   that nothing else uses, the plus row. Connect the battery last: its red wire to the plus row and its black wire to the
+   ground row. The figure shows the loop and the names of the rows.
 2. Read the battery first. With both leads lifted, select DC volts, plug the black lead into COM and the red lead into
    VΩHz, and check three things as in {{ ref("dmm-first/battery#check", "Measure a battery") }}: the top left reads
    {{ says("DC") }}, the unit is {{ says("V") }}, the hint reads {{ says("COM+V") }}. Touch the black lead to the
-   battery's black wire first, then the red lead to its red wire. Write the reading down, and lift both leads.
-3. Push the lead tips into the holes of the button's two pins, black on the side that leads to the battery's black wire.
-   Read the voltage with the button released, then pressed and held. Lift both leads, and do the same across the resistor.
+   ground row first, then the red lead to the plus row. Write the reading down, and lift both leads.
+3. Now the voltage across the button. Disconnect the battery, and check that the plus row reads close to 0 V against the
+   ground row. Clip the black lead on the ground row first, then the red lead on the button row. Connect the battery, and
+   read the voltage with the button released, then pressed and held.
+4. Now the voltage across the resistor. Disconnect the battery: the reading falls to close to 0 V. Move the black lead to the
+   button row and the red lead to the plus row. Connect the battery, and read with the button released, then pressed and
+   held. Disconnect the battery.
 
 | Button | Across the button | Across the resistor |
 | --- | --- | --- |
 | Released (loop open) | close to the battery's voltage | close to 0 V |
 | Pressed (loop closed) | close to 0 V | close to the battery's voltage |
 
-**Check.** In each state the two readings add up to the battery's reading from step 2, within a digit or two. A released
-button that reads 0 V is on the pair of pins joined inside: turn it a quarter turn.
+**Check.** In each state the two readings add up to the battery's reading from step 2, to within the meter's accuracy
+({{ ref("reference/specifications", "Reading an accuracy figure") }}). With the button pressed the sum may be a little lower:
+the battery then gives a current, and its own inner resistance takes a little of its voltage.
+
+If the button reads close to 0 V when it is released, look at the resistor's reading. If the resistor has the battery's
+voltage all the time, your two rows are on two pins that are joined inside the button. With the battery off, move the
+battery's black wire to the row of the pin that lies diagonally opposite the pin in the button row: that is the ground row
+now. If the resistor reads close to 0 V all the time too, no current comes round the loop at all: with the battery off, look
+for a leg or a wire that is not in its row, then check the battery as in step 2.
 
 ::: {.callout .try}
-Disconnect the battery and check that the loop reads close to 0 V, as in
-{{ ref("bench/safe", "Stay safe while you build") }}. With both leads lifted, select continuity and check the speaker
-symbol, {{ says("Ω") }} and {{ says("COM+V") }}; touch the tips together and hear the beep. Then touch the black lead across
-the button first, and the red: released, {{ says("OL") }} and no beep; pressed, a beep.
+Leave the battery off and check that the loop reads close to 0 V, as in
+{{ ref("bench/safe", "Stay safe while you build") }}. Take both leads off their rows, select continuity and check the speaker
+symbol, {{ says("Ω") }} and {{ says("COM+V") }}; touch the tips together and hear the beep. Then clip the black lead on the
+ground row and the red lead on the button row: released, {{ says("OL") }} and no beep; pressed, a beep.
 :::
 
 ### In the instrument

@@ -157,7 +157,8 @@ def prefix_scale(ex):
         body.append(line(x, 58, x, 70, INK, 1.4))
         body.append(text(x, 46, sign or "1", size=16, weight=700))
         body.append(text(x, 88, name, size=10.5))
-        body.append(text(x, 106, f"10^{power}" if power else "10^0", size=10, fill=MUTED))
+        body.append(text(x + 1, 106, "10", size=10, anchor="end", fill=MUTED))
+        body.append(text(x + 2, 101, f"{power}".replace("-", "−"), size=7.5, anchor="start", fill=MUTED))
     body.append(text(w / 2, 124, "each step is a thousand times the one before", size=10, fill=MUTED))
     return frame(w, h, body)
 
@@ -282,39 +283,49 @@ def voltage_from_common(ex):
         d += elm.Resistor().down().label(c.label(t, "R2"))
         d += (bottom := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        d += elm.Line().at(top.center).right().length(2)
+        for joint, name in ((top, "plus row"), (middle, "middle row"), (bottom, "ground row")):
+            c.row_name(d, elm, joint.center, name, dx=0.3, dy=0.6)
+        d += elm.Line().at(top.center).right().length(2.7)
         c.tap(d, elm, "red lead: the top", "right", c.RED)
-        d += elm.Line().at(middle.center).right().length(2)
+        d += elm.Line().at(middle.center).right().length(2.7)
         c.tap(d, elm, "red lead: the middle", "right", c.RED)
-        d += elm.Line().at(bottom.center).right().length(2)
+        d += elm.Line().at(bottom.center).right().length(2.7)
         c.tap(d, elm, "black lead (COM jack):\nstays here", "right")
     return _schematic(build)[0]
 
 
-def _loop(button=False):
-    """The 9 V battery and a 1 kΩ resistor in one loop, opened for the meter (ohm-loop) or closed by a push
-    button with the meter's leads across it (short-open)."""
+def _loop(button=False, rows=False):
+    """The 9 V battery and a 1 kΩ resistor in one loop, opened for the meter (ohm-loop, drawing-from-parts) or closed by a
+    push button with the meter's leads across it (short-open). rows: with the names of the breadboard rows."""
     parts = _parts_values()
 
     def build(d, elm, c):
         t = {"BT1": parts["bt-9v"]["text"], "R1": parts["r-1k"]["text"], "SW1": parts["sw-push"]["text"]}
         source = c.cell(d, elm, t, "up", 4, plus="end")
-        d += elm.Line().right().length(1)
+        d += elm.Line().right().length(2 if rows else 1)
+        if rows:
+            c.row_name(d, elm, source.end, "plus row", dx=0.0)
         d += elm.Resistor().right().label(c.label(t, "R1"))
-        d += elm.Line().right().length(1)
+        d += elm.Line().right().length(2.6 if rows and not button else 1)
         if button:
             d += (a := elm.Dot())
-            d += elm.Button().down().length(4).label(c.label(t, "SW1"), "left")
+            d += elm.Button().down().length(4).label(c.label(t, "SW1"))
             d += (b := elm.Dot())
             d += elm.Line().left().tox(source.start)
-            d += elm.Line().at(a.center).right().length(1.5)
+            if rows:
+                c.row_name(d, elm, a.center, "button row", dx=0.3, dy=0.6)
+                c.row_name(d, elm, b.center, "ground row", dx=0.3, dy=0.6)
+            d += elm.Line().at(a.center).right().length(2.7 if rows else 1.5)
             c.tap(d, elm, "red lead\n(VΩHz jack)", "right", c.RED)
-            d += elm.Line().at(b.center).right().length(1.5)
+            d += elm.Line().at(b.center).right().length(2.7 if rows else 1.5)
             c.tap(d, elm, "black lead\n(COM jack)", "right")
         else:
-            c.tap(d, elm, "red lead\n(mA jack)", "right", c.RED)
+            red = c.tap(d, elm, "red lead\n(mA jack)", "right", c.RED)
             d += elm.Gap().down().length(4)
-            c.tap(d, elm, "black lead\n(COM jack)", "right")
+            black = c.tap(d, elm, "black lead\n(COM jack)", "right")
+            if rows:
+                c.row_name(d, elm, red.center, "resistor row", dx=-0.2, dy=0.6, halign="right")
+                c.row_name(d, elm, black.center, "ground row", dx=-0.2, dy=0.6, halign="right")
             d += elm.Line().left().tox(source.start)
     return _schematic(build)
 
@@ -363,9 +374,9 @@ def _pictorial_loop(button=False):
     return body, 430, 250
 
 
-def ohm_loop(ex):
+def ohm_loop(ex, rows=True):
     picture, pw, ph = _pictorial_loop()
-    schem, sw, sh = _loop()
+    schem, sw, sh = _loop(rows=rows)
     scale = min(1.0, 250 / sh)
     w, h = pw + 30 + sw * scale, max(ph, sh * scale) + 10
     body = picture + [_place(schem, pw + 30, 0, scale)]
@@ -373,11 +384,11 @@ def ohm_loop(ex):
 
 
 def short_open(ex):
-    return _loop(button=True)[0]
+    return _loop(button=True, rows=True)[0]
 
 
 def drawing_from_parts(ex):
-    return ohm_loop(ex)
+    return ohm_loop(ex, rows=False)
 
 
 def _pair(pictures, symbols, width=600):

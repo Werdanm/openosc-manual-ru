@@ -1,4 +1,4 @@
-{#! sources: physics: voltage as the difference of energy per unit of charge between two points (the potential difference); this manual: dmm-functions/dc-voltage ("The measuring range", "Polarity"), dmm-first/battery (the three checks), practice/divider (the chain and its facts), tour/jacks (COM); circuits/circuits.yml (divider); examples ohm-loop and divider (course/examples.yml); circuits/parts.yml (the 9 V battery) !#}
+{#! sources: physics: voltage as the difference of energy per unit of charge between two points (the potential difference); this manual: dmm-functions/dc-voltage ("The measuring range", "Polarity"), dmm-first/battery (the three checks), practice/divider (the chain, its facts and the names of its rows), reference/specifications ("Reading an accuracy figure"), tour/jacks (COM); circuits/circuits.yml (divider); examples ohm-loop and divider (course/examples.yml); circuits/parts.yml (the 9 V battery) !#}
 {% set x = ex("ohm-loop") %}
 {% set c = circuits["divider"].facts %}
 Voltage is the push that drives a current, the flow of charge round a circuit. It is not a property of one point. It exists only between two points, and every voltage reading the meter shows is the difference between the place the red lead touches and the place the black lead touches.
@@ -25,16 +25,16 @@ Keep the black lead on the common point and move the red lead from point to poin
 
 ### Measure it
 
-{{ figure("voltage-from-common", "Two resistors in a chain on the battery. The black lead stays on the minus end, and the red lead visits the top point and the middle point. Drawn, not measured.") }}
+{{ figure("voltage-from-common", "Two resistors in a chain on the battery. The black lead stays on the minus end, and the red lead visits the top point and the middle point. The names of the breadboard rows are in grey. Drawn, not measured.") }}
 
 1. Plug the black lead into the jack marked **COM** and the red lead into the jack marked **VΩHz**. Then select DC volts, and check the three things before the probes touch anything: {{ says("DC") }} at the top left, {{ says("V") }} beside the number, and {{ says("COM+V") }} in the hint at the top. If one differs, press {{ key("F1") }} until all three are right, as in {{ ref("dmm-first/battery#check", "Measure a battery") }}.
 2. Touch the black lead to the minus end of the battery first, then the red lead to its plus end. The reading is close to {{ x.volts }}. A battery is rarely exactly its rated voltage, so use the reading you take. Lift both leads.
 3. Build the chain of {{ ref("practice/divider", "A voltage divider") }}, with the battery disconnected. Connect the battery last, as in {{ ref("bench/supply", "The order") }}.
-4. Keep the black lead on the minus end, the common point. Touch the red lead to the middle point of the chain. The reading is close to {{ c.out }}. That figure is worked out from the parts; we have not measured it.
-5. Keep the black lead on the minus end. Touch the red lead to the top point. The reading is close to the battery's voltage from step 2.
-6. Check the arithmetic a second way. Lift both leads. Put the black lead on the middle point first, then the red lead on the top point. This reading is the voltage across the upper resistor. It equals the top reading of step 5 minus the middle reading of step 4, within a digit or two of the last place. Lift both leads.
+4. Touch the black lead to the ground row and keep it there: that row is joined to the battery's minus end, and it is the common point. Touch the red lead to the middle row. The reading is close to {{ c.out }}. That figure is worked out from the parts; we have not measured it.
+5. Keep the black lead on the ground row. Touch the red lead to the plus row, the top of the chain. The reading is close to the battery's voltage from step 2.
+6. Check the arithmetic a second way. Lift both leads. Put the black lead on the middle row first, then the red lead on the plus row. This reading is the voltage across the upper resistor. It equals the top reading of step 5 minus the middle reading of step 4, to within the accuracy of the three readings ({{ ref("reference/specifications", "Reading an accuracy figure") }}). Lift both leads, and disconnect the battery.
 
-If the readings have a minus sign, the leads are the wrong way round. If the middle point reads the whole battery voltage, the red lead is on the battery's end and not on the chain. Lift the leads, check the connection, and measure again.
+If the readings have a minus sign, the leads are the wrong way round. If the middle row seems to read the whole battery voltage, the red lead may be on the plus row. If it is not, both legs of the upper resistor are in one row, or a leg of the lower one is not in its row. Lift the leads, disconnect the battery, look, and measure again.
 
 ### In the instrument
 

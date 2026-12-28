@@ -1,4 +1,4 @@
-{#! sources: physics: Ohm's law; in series the same current passes through each part and the resistances add; in parallel each part has the same voltage across it and the currents add; this manual: dmm-functions/resistance (the three checks), electricity/resistance ("The voltage across one part"), electricity/numbers (tolerance), practice/divider and practice/led (the words "across" and "in series" as they use them); circuits/parts.yml (the kit's resistors and their 1 % pack note); examples series-1k-10k and parallel-1k-10k (course/examples.yml); board:probe (the input resistance of the probe) !#}
+{#! sources: physics: Ohm's law; in series the same current passes through each part and the resistances add; in parallel each part has the same voltage across it and the currents add; this manual: dmm-functions/resistance (the three checks), electricity/resistance ("The voltage across one part"), electricity/numbers (tolerance), reference/specifications ("Reading an accuracy figure"), practice/divider and practice/led (the words "across" and "in series" as they use them); circuits/parts.yml (the kit's resistors and their 1 % pack note); examples series-1k-10k and parallel-1k-10k (course/examples.yml); board:probe (the input resistance of the probe) !#}
 {% set s = ex("series-1k-10k") %}
 {% set p = ex("parallel-1k-10k") %}
 Two parts are in series when one path leads through the first and then the second, so that the same current passes through both. Two parts are in parallel when both join the same two points, so that each has the same voltage across it.
@@ -31,16 +31,18 @@ A voltage is measured across a part, or between two points, and the meter's lead
 
 ### Measure it
 
-You need the {{ s.r1 }} and the {{ s.r2 }} resistors of the kit and the meter. Disconnect every supply and take the parts out of any circuit, as {{ ref("bench/safe", "Stay safe while you build") }} says.
+You need the {{ s.r1 }} and the {{ s.r2 }} resistors of the kit, the breadboard and the meter. Disconnect every supply and take the parts out of any circuit, as {{ ref("bench/safe", "Stay safe while you build") }} says.
 
 1. Lift both leads. Plug the black lead into COM and the red lead into VΩHz. Select resistance, as in {{ ref("dmm-functions/resistance", "Resistance") }}, and check the three things: the resistor symbol at the top left, the unit beside the number, and the hint, which reads {{ says("COM+V") }}.
 2. Measure each resistor on its own, and write both readings down. Lift both leads.
-3. Join the two resistors end to end, so that one leads into the other. Touch the black lead to one free end and the red lead to the other. Read the total. Lift both leads. It should be close to {{ s.total }}.
-4. Join the two resistors side by side, both ends of each on the same two points. Touch the leads across the pair and read the total. Lift both leads. It should be close to {{ p.total }}.
-5. Check the two totals against your own readings from step 2. The series total must equal the sum of the two readings, within a digit or two of the last place. The parallel total must be lower than the smaller of the two readings. Both checks use only the meter and the parts you measured, so they are a second way to the same answer.
+3. Join the two resistors end to end on the breadboard: one leg of each in the same row, and the other leg of each in a row of its own. Touch the black lead to one free leg and the red lead to the other. Read the total. Lift both leads. It should be close to {{ s.total }}.
+4. Join the two resistors side by side: both in the same two rows, one leg of each in either row. Touch the black lead to one row and the red lead to the other. Read the total. Lift both leads. It should be close to {{ p.total }}.
+5. Check the two totals against your own readings from step 2. The series total must equal the sum of the two readings, to within the accuracy of the three ({{ ref("reference/specifications", "Reading an accuracy figure") }}). The parallel total must be lower than the smaller of the two readings. Both checks use only the meter and the parts you measured, so they are a second way to the same answer.
 
+{% if board.probe is defined %}
 ### In the instrument
 
-{% if board.probe is defined %}The probe's input resistance is in parallel with whatever its tip touches. The leaflet gives it as {{ board.probe.input_resistance }}, for the two positions of the switch. A circuit whose resistors are large therefore reads lower with the probe on it than without: {{ ref("practice/rectifier", "A rectifier and its smoothing capacitor") }} says that an X1 probe would load its resistor.{% endif +%}
+The probe's input resistance is in parallel with whatever its tip touches. The leaflet gives it as {{ board.probe.input_resistance }}, for the two positions of the switch. A circuit whose resistors are large therefore reads lower with the probe on it than without: {{ ref("practice/rectifier", "A rectifier and its smoothing capacitor") }} says that an X1 probe would load its resistor.
+{% endif +%}
 
 **Read more.** {{ book() }}.

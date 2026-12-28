@@ -1,4 +1,4 @@
-{#! sources: physics: powers of ten and the names of the SI prefixes (given in words); this manual: dmm-first/resistor ("Kilo and mega"), dmm-functions/millivolts (the box "Milli"), dmm-tools/ranges (counts and the decimal point), reference/specifications ("Reading an accuracy figure"), scope-controls/horizontal ("Time per division"), scope-first/first-signal (the 1 kHz square while the scope is in use); circuits/parts.yml (the kit's resistors and capacitors, their pack notes); examples ohm-loop-10k, tol-10k and tol-104 (course/examples.yml); board:dmm (counts) and board:observed.probe_reference (the reference read on one ZT-706S); the screens dmm-ohms, dmm-ohms-mega and dmm-capacitance-pico !#}
+{#! sources: physics: powers of ten and the names of the SI prefixes (given in words); this manual: dmm-first/resistor ("Kilo and mega"), dmm-functions/millivolts (the box "Milli"), dmm-tools/ranges (counts and the decimal point), reference/specifications ("Reading an accuracy figure"), scope-controls/horizontal ("Time per division"), scope-first/first-signal (the 1 kHz square while the scope is in use), parts/capacitor-codes (the tolerance letters); circuits/parts.yml (the kit's resistors and capacitors, their pack notes); examples ohm-loop-10k, tol-10k and tol-104 (course/examples.yml); board:dmm (counts) and board:observed.probe_reference (the reference read on one ZT-706S); the screens dmm-ohms, dmm-ohms-mega and dmm-capacitance-pico !#}
 {% set k = ex("ohm-loop-10k") %}
 {% set t = ex("tol-10k") %}
 {% set u = ex("tol-104") %}
@@ -37,7 +37,7 @@ A part is rarely exactly the value printed on it. Its **tolerance** is the allow
 
 The kit's resistor of {{ k.ohms }} has its band from {{ t.low }} to {{ t.high }}. A reading anywhere in that band is within tolerance; a reading outside it is not.
 
-Capacitors are less exact. The ceramic capacitor of {{ u.value }} in the kit may be {{ u.tolerance }} away from its marking, so its band runs from {{ u.low }} to {{ u.high }}.
+Capacitors are less exact. A ceramic capacitor of {{ u.value }} that has the letter M after its code may be {{ u.tolerance }} away from its value, so its band runs from {{ u.low }} to {{ u.high }}. {{ ref("parts/capacitor-codes", "Reading a capacitor's value") }} explains the letters. The kit's list names no tolerance for its ceramic capacitors, and a reading a fifth away from the value is common for this kind.
 
 ### How exact a reading is
 
@@ -51,7 +51,7 @@ Keep the two apart. The tolerance is the part's: the resistor may not be exactly
 
 ### Measure it
 
-You need the instrument and one 10 kΩ resistor from the pack, out of any circuit.
+You need the instrument, its two test leads, a probe, and one {{ k.ohms }} resistor from the pack, out of any circuit.
 
 1. Lift both meter leads. Plug the black lead into COM and the red lead into VΩHz. Press {{ key("MODE") }} to get the multimeter if the screen shows the scope. Select resistance as in {{ ref("dmm-functions/resistance", "Resistance") }}, and check the three things: the resistor symbol at the top left, the unit beside the number, and the hint, which reads {{ says("COM+V") }}.
 2. Put the black lead on one end of the resistor and the red lead on the other. Read the number and its unit at the top right. The prefix in the unit is what you are checking: the unit should read {{ says("kΩ") }} for a value of {{ k.ohms }}.

@@ -3,9 +3,9 @@ A **circuit drawing**, also called a schematic, shows how the parts of a circuit
 
 ### From the parts to the drawing
 
-{{ figure("drawing-from-parts", "The parts of a loop laid out on a breadboard, and beside it the same loop as a circuit drawing. Each part has its symbol and its name.") }}
+{{ figure("drawing-from-parts", "The parts of a loop joined by wires, and beside them the same loop as a circuit drawing. The battery and the resistor have their symbols and their names. The meter's two leads go to the two open circles.") }}
 
-The figure shows one loop twice: as the parts on a breadboard, and as a drawing. In the drawing each part is replaced by its **symbol**, a short picture that all drawings share, and each wire by a line. A symbol says what kind of part it is, and nothing about its size or make. Beside it stands the part's name: a letter for its kind and a number, so that R1 and R2 are two different resistors. The drawing may print the part's value beside its name. The manual's drawings use R for a resistor, C for a capacitor, L for a coil, D for a diode or an LED, Q for a transistor, U for a chip, SW for a switch, RV for a potentiometer, A for the small computer board and BT for a battery. The same names are in the parts list under each circuit.
+The figure shows one loop twice: as the parts joined by wires, and as a drawing. In the drawing the battery and the resistor are each replaced by a **symbol**, a short picture that all drawings share, and each wire by a line. The meter is not drawn: two open circles show where its leads go. A symbol says what kind of part it is, and nothing about its size or make. Beside it stands the part's name: a letter for its kind and a number, so that R1 and R2 are two different resistors. The drawing may print the part's value beside its name. The manual's drawings use R for a resistor, C for a capacitor, L for a coil, D for a diode or an LED, Q for a transistor, U for a chip, SW for a switch, RV for a potentiometer, A for the small computer board and BT for a battery. The same names are in the parts list under each circuit.
 
 ### Lines, dots and crossings
 

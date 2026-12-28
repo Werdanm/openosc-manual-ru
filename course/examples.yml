@@ -74,6 +74,7 @@ examples:
   loaded-divider:  {kind: loaded_divider, parts: {V: bt-9v, R1: r-10k, R2: r-10k}, loads: {10k: 1.0e+4, 100k: 1.0e+5, 1m: 1.0e+6}}
   source-load:     {kind: source_load, parts: {V: bt-9v, Rs: r-1k}, loads: {1k: 1.0e+3, 10k: 1.0e+4, 100k: 1.0e+5}}
   heat-1k:         {kind: resistor_power, parts: {V: bt-9v, R: r-1k}, rating: 0.25}
+  heat-1k-8v:      {kind: resistor_power, parts: {R: r-1k}, given: {V: 8.0}, rating: 0.25}  # an illustration: a used battery
   heat-100:        {kind: resistor_power, parts: {V: bt-9v, R: r-100}, rating: 0.25}
   # Illustrations, said so where printed: a sine of 1 V peak at 1 kHz, and a square from 0 V to 1 V at a 25 % duty.
   wave-sine:       {kind: wave, peak: 1.0, frequency: 1.0e+3}

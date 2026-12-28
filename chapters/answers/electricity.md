@@ -14,8 +14,12 @@ The questions are in {{ ref("electricity/try", "Things to try and to work out") 
    resistance. The two add up to {{ s.volts }}.
 5. **{{ p.total }}, and {{ p.current }}.** Two equal resistors in parallel make half of one. Each carries {{ p.i1 }},
    and the battery gives the two added together.
-6. **It is open.** No current flows round the loop, so no other part has a voltage across it, and the whole voltage
-   stands across the break.
+6. **The {{ s.r1 }} resistor is open, or the {{ s.r2 }} one is shorted.** If the first is open, no current flows round the
+   loop, so the other has no voltage across it, and the whole voltage stands across the break. If the second is shorted, a
+   current does flow, but the short takes no voltage, and the first resistor takes it all. A resistor may be sound and its
+   place wrong: a leg that is not in its row is an open circuit, and two legs in one row are a short. To tell which, take
+   the battery off and check for 0 V. Look at the rows, then take both resistors out and read each on resistance: a sound
+   one reads its marking, an open one {{ says("OL") }}, a shorted one close to 0 Ω.
 7. **The point is lower than the common.** The size of the reading is the voltage between the two points; the sign
    says which of them is the higher.
 
@@ -24,8 +28,9 @@ The questions are in {{ ref("electricity/try", "Things to try and to work out") 
 These are what the parts' figures and the instrument's data lead us to expect, not readings of ours, unless an
 answer says we read it.
 
-8. They should, within a digit or two: that is the second law of {{ ref("analysis/kirchhoff", "Kirchhoff's two laws") }},
+8. They should, to within the accuracy of the three readings: that is the second law of {{ ref("analysis/kirchhoff", "Kirchhoff's two laws") }},
    met here before its chapter.
 9. It should: two resistors in parallel always make less than the smaller of them. Two equal ones make half.
-10. The reading should fall when the fingers are wet. Skin conducts a little, and water on it conducts more. That is
-    why the fingers stay off the tips when a resistance is read.
+10. The strip with the salted water should read lower. Water conducts by the salts dissolved in it: tap water has a little,
+    and more salt means more charge that can move. Neither figure is steady, because the paper dries and the water spreads.
+    Damp skin conducts in the same way, so the fingers stay off the tips when a resistance is read.
