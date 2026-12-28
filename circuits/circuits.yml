@@ -117,15 +117,25 @@ circuits:
   timer-astable:
     title: A 555 timer that runs by itself
     drawing: astable
-    alt: A 555 timer on a 9 volt supply. A {R1} resistor goes from the supply to the discharge pin, a {R2} resistor from there to the threshold and trigger pins, and a {C1} capacitor from those pins to ground. A {C2} capacitor goes from the control pin to ground. Channel 1 looks at the output and channel 2 at the timing capacitor. The battery, with a {C3} capacitor across it, is drawn beside the circuit.
+    alt: A 555 timer on a 9 volt supply. A {R1} resistor goes from the supply to the discharge pin, a {R2} resistor from there to the threshold and trigger pins, and a {C1} capacitor from those pins to ground. A {C2} capacitor goes from the control pin to ground. Channel 1 looks at the output and channel 2 at the timing capacitor. The battery, with a {C3} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name.
     parts: {BT1: bt-9v, U1: u-timer, R1: r-10k, R2: r-47k, C1: c-10n, C2: c-10n, C3: c-100n}
-    also: {c-10u: 1, r-1k: 1, led-red: 1}
+    also: {c-10u: 1, r-1k: 1, led-red: 1, r-100k: 1}
     book: [{section: "7.1.3", title: "The classic oscillator-timer chip: the 555", page: "428"}]
     exercises: [scope-trigger/edge, scope-measure/counter, scope-measure/readouts, scope-controls/roll, scope-measure/xy-reference]
+  # The same circuit after the section's slow variation: a larger C1, and an LED with its resistor at the output. It shares the
+  # section and its citation and exercises nothing of its own.
+  timer-astable-slow:
+    title: A 555 timer slow enough to watch
+    section: timer-astable
+    drawing: astable
+    alt: The circuit of the 555 timer that runs by itself, with {C1} for C1, its plus side at the threshold and trigger pins and its minus side at ground, and with a {R3} resistor and a red LED in a chain from the output to ground, the LED's longer leg at the resistor. Everything else is as before, the battery and the chip from above too.
+    parts: {BT1: bt-9v, U1: u-timer, R1: r-10k, R2: r-47k, C1: c-10u, C2: c-10n, C3: c-100n, R3: r-1k, D1: led-red}
+    book: []
+    exercises: []
   timer-oneshot:
     title: One pulse from a push button
     drawing: oneshot
-    alt: A 555 timer on a 9 volt supply. A {R1} resistor holds the trigger pin high and a push button pulls it to ground. A {R2} resistor and a {C1} capacitor set the length of the pulse. The output lights an LED through a {R3} resistor. Channel 1 looks at the output and channel 2 at the button. The battery, with a {C2} capacitor across it, is drawn beside the circuit.
+    alt: A 555 timer on a 9 volt supply. A {R1} resistor holds the trigger pin high and a push button pulls it to ground. A {R2} resistor and a {C1} capacitor set the length of the pulse. The output lights an LED through a {R3} resistor. Channel 1 looks at the output and channel 2 at the button. The battery, with a {C2} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name.
     parts: {BT1: bt-9v, U1: u-timer, R1: r-10k, SW1: sw-push, R2: r-47k, C1: c-10u, R3: r-1k, D1: led-red, C2: c-100n}
     book: [{section: "7.2.1", title: "Step-triggered pulses, part E", page: "460"}, {section: "10.4.1", title: "Devices with memory: flip-flops (switch debouncing)", page: "729", also: true}]
     exercises: [scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced, scope-first/run-stop, scope-controls/zoom-pan, scope-controls/roll]
@@ -133,14 +143,14 @@ circuits:
     title: An op-amp amplifier
     drawing: opamp
     generator: true
-    alt: An op-amp on a 9 volt supply. The generator's signal is made smaller by a {R5} and a {R6} resistor and reaches the plus input through a {C1} capacitor. Two {R3} resistors hold the plus input at half the supply. A {R2} resistor from the output to the minus input, and a {R1} resistor with a {C2} capacitor to ground, set the gain. Channel 1 looks at the reduced signal and channel 2 at the output. The battery, with a {C3} capacitor across it, is drawn beside the circuit.
+    alt: An op-amp on a 9 volt supply. The generator's signal is made smaller by a {R5} and a {R6} resistor and reaches the plus input through a {C1} capacitor. Two {R3} resistors hold the plus input at half the supply. A {R2} resistor from the output to the minus input, and a {R1} resistor with a {C2} capacitor to ground, set the gain. Channel 1 looks at the reduced signal and channel 2 at the output. The battery, with a {C3} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name. There pin 7 is joined to pin 6, and pin 5 goes to pin 3.
     parts: {BT1: bt-9v, U1: u-opamp, R1: r-10k, R2: r-100k, R3: r-100k, R4: r-100k, R5: r-10k, R6: r-1k, C1: c-1u, C2: c-10u, C3: c-100n}
     book: [{section: "4.2.2", title: "Noninverting amplifier", page: "226"}]
     exercises: [generator/waveforms, generator/level-module, generator/level-dac, scope-bode/run, scope-measure/readouts, scope-measure/math-fft]
   relaxation:
     title: An oscillator from one op-amp
     drawing: relaxation
-    alt: An op-amp on a 9 volt supply. Three {R1} resistors, to the supply, to ground and to the output, set two switching levels at the plus input. A {R4} resistor from the output charges a {C1} capacitor at the minus input. Channel 1 looks at the output and channel 2 at the capacitor. The battery, with a {C2} capacitor across it, is drawn beside the circuit.
+    alt: An op-amp on a 9 volt supply. Three {R1} resistors, to the supply, to ground and to the output, set two switching levels at the plus input. A {R4} resistor from the output charges a {C1} capacitor at the minus input. Channel 1 looks at the output and channel 2 at the capacitor. The battery, with a {C2} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name. There pin 7 is joined to pin 6, and pin 5 goes to pin 3.
     parts: {BT1: bt-9v, U1: u-opamp, R1: r-100k, R2: r-100k, R3: r-100k, R4: r-100k, C1: c-10n, C2: c-100n}
     book: [{section: "7.1.2", title: "Relaxation oscillators", page: "425"}, {section: "4.3.2", title: "Nonlinear circuits, part B: Schmitt trigger", page: "237", also: true}]
     exercises: [scope-measure/xy-reference, scope-measure/counter, scope-trigger/edge, scope-measure/cursors]

@@ -1651,7 +1651,7 @@ def timer_astable_wave(ex):
     for frac, name in ((2 / 3, "two thirds"), (1 / 3, "a third")):
         body += [line(left, Y1(frac * vs), left + pw, Y1(frac * vs), MUTED, 1, "4 3"), text(left + pw + 4, Y1(frac * vs) + 4, name, size=9, anchor="start", fill=MUTED)]
     body += [text(left + 8, Y1(vs) + 14, "the capacitor", size=10, anchor="start", fill=BLUE),
-             text(left + 8, Y2(vs) - 4, "the output", size=10, anchor="start", fill=RED)]
+             text(left + pw + 8, Y2(vs / 2) + 4, "the output", size=10, anchor="start", fill=RED)]
     body.append(text(left + pw / 2, h - 6, "time (the axis is the capacitor's)", size=10.5))
     body.append(text(w / 2, 16, "worked from the kit's values and the sheet's equations, not measured", size=10, fill=MUTED))
     return frame(w + 60, h, body)
