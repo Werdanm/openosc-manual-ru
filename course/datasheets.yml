@@ -153,6 +153,14 @@ datasheets:
       pins_view: {text: "from left to right, seen from the front, the side with the round lens, with the legs down", page: 2, condition: "the drawing under \"Mechanical data\""}
       vs_rec:    {text: "2.0 V to 5.5 V", page: 1, condition: "supply voltage, as the features give it"}
       vs_max:    {text: "−0.3 V to +6 V", page: 2, condition: "absolute maximum supply voltage"}
+  ds18b20:
+    document: "Maxim Integrated Products, DS18B20 Programmable Resolution 1-Wire Digital Thermometer, REV: 042208"
+    url: https://cdn-shop.adafruit.com/datasheets/DS18B20.pdf   # the maker's PDF as a seller keeps it, read 2026-12-28; analog.com did not answer
+    figures:
+      pins:      {text: "1 GND, 2 DQ, 3 VDD", page: 1, condition: "TO-92"}
+      # The front view draws the printed face with 1 on the left; the bottom view has the flat side up and 1 on the left, so the
+      # printed face is the flat one. The pin table on page 2 gives the same numbers.
+      pins_view: {text: "from left to right, seen from the front, the flat side with the print, with the legs down", page: 1, condition: "the drawings under \"Pin Configurations\""}
   # From course writer 1, 2026-12-09, each fetched from the maker's own site and read from its printed pages.
   1n4148:
     document: "Vishay Semiconductors, Small Signal Fast Switching Diodes, 1N4148, document 81857, Rev. 1.6, 07-Nov-2024"

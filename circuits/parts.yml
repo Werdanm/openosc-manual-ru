@@ -36,7 +36,7 @@ parts:
   u-opamp: {kind: ic, high_drop: 1.5, gbw: 7.0e+5, gbw_b: 1.2e+6, text: "LM358", name: "Dual op-amp LM358, 8-pin DIP", buy: opamps}
   rv-10k:  {kind: potentiometer, value: 1.0e+4, text: "10 kΩ", name: "Potentiometer 10 kΩ, linear (marked B103), with pins that fit a breadboard", buy: pots}
   u-ds18b20: {kind: ic, text: "DS18B20", name: "Temperature sensor DS18B20, three legs (TO-92 package)", buy: sensors}
-  u-irrx:  {kind: ic, carrier: 3.8e+4, text: "38 kHz receiver", name: "Infrared receiver for remote controls, 38 kHz, three legs in the order out, ground, supply (TSOP38238, VS1838B or the like)", buy: irreceivers}
+  u-irrx:  {kind: ic, carrier: 3.8e+4, text: "38 kHz receiver", name: "Infrared receiver for remote controls, 38 kHz, with three legs (TSOP38238, or another type whose data sheet you have)", buy: irreceivers}
   sw-push: {kind: switch, bounce: 5.0e-3, text: "push button", name: "Push button (tactile switch), 6 mm, with pins", buy: buttons}  # bounce: the most, in seconds, of one maker's button of this kind (course/datasheets.yml, omron_b3f)
   bt-9v:   {kind: battery, value: 9.0, text: "9 V", name: "9 V battery: six AA or AAA cells in holders with wire leads, or a 9 V block in a snap-on clip", buy: cellholders}
   a-nano:  {kind: board, text: "Arduino Uno or Nano", name: "Arduino Uno R3 or Nano, or a compatible board with the same processor (ATmega328P), with its USB cable", buy: board}
