@@ -121,7 +121,8 @@ Before you move a part, a probe or a clip, unclip the generator's signal lead, a
   multimeter's serial output is on.
 - **Channel 2 is the same as channel 1 at every frequency.** C1 is not connected, or both legs of R1 are in one row. One leg
   of C1 must be in the output row and the other in the ground row.
-- **Channel 2 is flat.** R1 does not reach the output row, channel 2's probe is not on it, or C1's two legs are in one row. If the output is off,
+- **Channel 2 is flat.** R1 does not reach the output row, channel 2's probe is not on it, or the output row and the ground row are
+  joined somewhere: by a leg or a clip in the wrong row, or by a short inside C1. If the output is off,
   a flat channel 2 can be normal when the {{ says("1 kHz reference") }} setting is off, the oscilloscope is not in use, a zero
   calibration runs, or the multimeter's serial output is on. Switch the output on before you look for a fault.
 - **The curve slides across the screen.** The trigger is not on channel 1. Set the edge trigger as in step 3 of
@@ -148,9 +149,10 @@ Put a larger resistor in **R1**'s place: the {{ c.try_r }} one from the resistor
 6. Set the generator's frequency to {{ c.try_square }}. The larger R1 makes the charge ten times slower, and the square wave must be as
    much slower, or its next edge comes before C1 has finished charging.
 7. Clip the generator's signal lead on last, and press {{ key("MODE") }} to go back to the scope. Set the time per division so that one half
-   of the square wave fills the screen again, and measure the time to reach {{ c.one_tau_share }}. It should be {{ c.try_tau }}.
+   of the square wave fills the screen again, and measure the time to reach {{ c.one_tau_share }}, as in step 5 of
+   "Watch the capacitor charge". It should be {{ c.try_tau }}.
 
-To put the first R1 back, do steps 1 to 5 again with it, set the frequency back to {{ c.square }}, and clip the signal lead on last.
+To put the first R1 back, do steps 1 to 7 again with it, and set the frequency back to {{ c.square }} in step 6.
 :::
 
 **Read more.** {{ book("rc-step") }}.

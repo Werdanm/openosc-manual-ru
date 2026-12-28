@@ -41,7 +41,8 @@ Cat. No. A070-E1-08, page 4). {{ ref("parts/switch", "Measure it") }} finds the 
    both leads lifted, select continuity, as in {{ ref("dmm-first/continuity", "Find a broken wire") }}: the black lead in COM,
    the red lead in VΩHz, and the hint reads {{ says("COM+V") }}. Clip the black lead on the row of one chosen pin and the red
    lead on the row of the other, so that a hand is free. The meter should stay silent with the button released, and beep while
-   you press it. Then take both leads off.
+   you press it. If it beeps while released, the two pins are not diagonally opposite, or the button's contacts are stuck:
+   put that right before you go on. Then take both leads off.
 3. Push **R2** in with one leg in the row of one of the two chosen pins, the button row, and the other leg in a new row, the
    capacitor row.
 4. Push **R1** in with one leg in the capacitor row and the other in another new row, the plus row.
@@ -114,15 +115,17 @@ battery last again.
   the ground row, and check the button as in step 2 of "Build it". If it beeps while released, the two pins are not
   diagonally opposite, or the button's contacts are stuck: choose two that are, or take another button. Turning the button
   does not help. If it beeps only while you press, a wire or a leg is in the wrong row: in one of the two rows that stay empty,
-  or R2's leg in the ground row. Put that right, and put the jumper wire back.
-- **The reading stays at 0 V.** No current reaches C1, or C1 is bridged: its two legs are in one row, or it has a short
-  inside. Disconnect the battery, and check the battery, both of R1's rows and both of C1's.
+  or R2's leg in the ground row or in the jumper wire's row. Put that right, and put the jumper wire back.
+- **The reading stays at 0 V.** No current reaches C1, or C1 is bridged: the capacitor row and the ground row are joined
+  somewhere, or C1 has a short inside. Or the meter's leads are not on C1's two rows. Disconnect the battery, and check the
+  battery, both of R1's rows, both of C1's, and the rows that the meter's leads are clipped on.
 - **The reading does not fall when you press the button.** The path through R2 and SW1 is open, so the button cannot empty C1.
   Disconnect the battery. Push the extra {{ c.drain_r }} resistor into the capacitor row and the ground row, leave it there for at
   least {{ c.drain_wait }}, check that C1 reads close to 0 V, and take the resistor out again. Then check both legs of R2 and the
   jumper wire from SW1 to the ground row, and check the button as in step 2 of "Build it".
 - **The reading starts near the battery's voltage.** C1 was not emptied. Press and hold the button for about a second,
-  then release it to start the count.
+  then release it to start the count. If the reading then jumps back at once instead of climbing, C1 is not in the circuit:
+  one of its legs is not in its row, or both are in the same one.
 - **The level on the oscilloscope is lower than the table.** The probe may be on X1, where it draws more current through R1 than
   on X10{% if board.probe is defined and board.probe.input_resistance is defined %}: the leaflet gives its input as {{ board.probe.input_resistance }}, X1 first{% endif %}. Set the probe to X10 and the channel to match.
 - **The reading is negative.** Two faults look alike here: the meter's two leads are the wrong way round, or the battery's two
@@ -149,9 +152,10 @@ Put a smaller resistor in **R1**'s place: the {{ c.try_r }} one from the resisto
 predict whether the reading reaches {{ c.half }}, half the battery's voltage, sooner or later.
 
 1. Disconnect the battery, and hold the button for at least {{ c.drain_wait }}, which puts R2 across C1 and empties it.
-2. If the probe is still on the circuit, take it and its ground clip off, and press {{ key("MODE") }} for the meter. With both
-   leads lifted, select DC volts, and check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Clip the
-   black lead on the ground row first, then the red lead on the capacitor row, and check that the reading is close to 0 V.
+2. If the probe is still on the circuit, take it and its ground clip off. If the oscilloscope is showing, press
+   {{ key("MODE") }} for the meter. With both leads lifted, select DC volts, and check the three things in
+   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Clip the black lead on the ground row first, then the red lead on
+   the capacitor row, and check that the reading is close to 0 V.
 3. Take R1 out, and push the new resistor into the same two rows. Check the wiring against the drawing, and connect the
    battery last.
 4. When the reading is steady, press the button for about a second, release it, and time the climb to {{ c.half }}. It should
@@ -159,8 +163,8 @@ predict whether the reading reaches {{ c.half }}, half the battery's voltage, so
 
 The new R1 also changes the reading while you hold the button. R1 and R2 then divide the battery's voltage, and C1 keeps
 R2's share: {{ c.try_pressed }} now, {{ c.pressed_voltage }} before. With an R1 of {{ c.r2 }}, as small as R2, the share would be
-{{ c.equal_pressed }}, and the climb would start at the level you want to time. That is why this exercise goes no lower than
-{{ c.try_r }}.
+{{ c.equal_pressed }}, and the climb would start at the level you want to time. That is why R1 has to stay much larger than R2
+here.
 
 To put the first R1 back, do steps 1 to 3 again with it.
 :::
