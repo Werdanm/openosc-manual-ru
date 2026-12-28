@@ -9,9 +9,10 @@ It does not change any value by itself.
 The interleave gain & timing profile file is read only at start-up, so a changed profile needs a restart.
 {% endif +%}
 
-**When to use it.** Only after you have changed a calibration file on a computer. It does not undo a calibration
+**When to use it.** Only after you have changed a calibration file on a computer. Before the USB cable goes in for that,
+take every lead off the circuit: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}. It does not undo a calibration
 run. Each kind of calibration is undone in its own way: see
-{{ ref("calibration/how#effect", "When a result takes effect") }}.
+{{ ref("calibration/when#effect", "When a result takes effect") }}.
 
 1. Hold {{ key("MENU") }} to open Settings.
 2. Choose {{ menu("Device", "Scope calibration", "Reload calibration JSON") }}, on the {{ row_page("settings/device/scope-calibration/reload-calibration-json") }} page of its list, and press {{ key("MENU") }}.

@@ -1,6 +1,6 @@
-{#! sources: wiki:Calibration; zoyi:Baseline Calibration (ZT-703S manual, PDF p. 23; ZT-706S manual, PDF p. 23); src:include/openosc/calibration/scope_calibration.hpp; src:src/application/data_display.cpp; src:src/calibration/record.cpp; src:src/update/internal_flash.cpp; src:include/openosc/storage/layout.hpp; locales/en.json; screenshot troubleshooting-notice; src:include/openosc/calibration/zero_sampler.hpp; release:v0.23.15 !#}
+{#! sources: wiki:Calibration; zoyi:Baseline Calibration (ZT-703S manual, PDF p. 23; ZT-706S manual, PDF p. 23); src:include/openosc/calibration/scope_calibration.hpp; src:src/application/data_display.cpp; src:src/calibration/record.cpp; src:src/update/internal_flash.cpp; src:include/openosc/storage/layout.hpp; src:src/application/zero_calibration.cpp; src:src/calibration/gain_profile.cpp; src:src/instrument/zero_calibration.cpp; locales/en.json; screenshot troubleshooting-notice; src:include/openosc/calibration/zero_sampler.hpp; release:v0.23.15 !#}
 The oscilloscope's readings can drift a little from the true value. A grounded input may not sit exactly on
-the zero line, the scale of a range may be slightly off, and the two channels may not agree on one signal.
+its zero line (the height of its number, 1 or 2, at the left edge of the grid), the scale of a range may be slightly off, and the two channels may not agree on one signal.
 The factory has corrected all of these. Calibration lets you make your own corrections on top of the factory
 ones, for the readings you need to be right.
 
@@ -9,24 +9,46 @@ Calibration is for the oscilloscope. The multimeter is not affected by any of th
 
 ### What calibration fixes
 
-- **The zero.** With both inputs grounded, the trace should sit on the zero line. Hardware zero and Software
+- **The zero.** With both inputs grounded, each trace should sit on its own zero line, wherever on the grid you
+  have put that line. Hardware zero and Software
   zero move it there.
-- **The scale.** The volts per division of one range should match a DC voltage you know. Gain corrects one
-  range of one channel.
+- **The scale.** A DC voltage that you know should read right: the height of the trace above its zero line, in
+  divisions, times the volts per division. On 0.5 V per division, 1.5 V is three divisions. Gain corrects one range of
+  one channel.
 - **The match between channels.** Two channels that show one signal should agree. Match to other channel
   corrects the gain of one channel to the other.
 - **Interleave.** Interleave CH1 samples CH1 with two converters in turn. Its offset is corrected separately.
   The ZT-703S also has a gain and timing correction for it.
 
-Each correction is stored as a file in `/openosc/CALIBRATION` on the drive. Not all are saved at the same
-moment, and not all are undone the same way:
-{{ ref("settings/device/scope-calibration/use-factory-zero", "Use factory zero") }} and
-{{ ref("settings/device/scope-calibration/gain/use-factory-gain", "Use factory gain") }} switch the zero and
-gain corrections off and leave the measured values in the files.
-{% if board.id == "zt706s" %}For the interleave offset,
-{{ ref("settings/device/scope-calibration/interleave-offset/reset-to-factory", "Reset to factory") }} replaces
-your saved value with the built-in one.{% else %}The two interleave corrections have no row that switches them
-off.{% endif %} The table in {{ ref("calibration/how#effect", "When a result takes effect") }} has them all.
+{{ ref("calibration/how", "Running the calibrations") }} has the steps for the zero and the scale, and
+{{ ref("calibration/match", "Matching the two channels, and the interleave offset") }} the others.
+
+### When a result takes effect
+
+{{ place("effect") }}Each correction is stored as a file in `/openosc/CALIBRATION` on the drive, and each kind is saved and
+undone in its own way:
+
+| Procedure | Saved and in use | To switch it off |
+| --- | --- | --- |
+| Hardware zero, Software zero | as soon as the run succeeds | {{ ref("settings/device/scope-calibration/use-factory-zero", "Use factory zero") }} (both) |
+| Gain, Match to other channel | when you choose Save | {{ ref("settings/device/scope-calibration/gain/use-factory-gain", "Use factory gain") }} (both channels, every range) |
+| Interleave offset, measured | as soon as the run succeeds | {% if board.id == "zt706s" %}{{ ref("settings/device/scope-calibration/interleave-offset/reset-to-factory", "Reset to factory") }}{% else %}no row: measure again{% endif %} |
+{% if board.id == "zt706s" %}
+| Interleave offset, typed | in use at once, saved by Save | Cancel (before Save), Reset to factory |
+{% else %}
+| Interleave gain & timing | saved by Save profile, used after a restart | no row: see {{ ref("settings/device/scope-calibration/interleave-gain-and-timing", "Interleave gain & timing") }} |
+{% endif %}
+
+A new result replaces the old one. Switching a correction off does not bring back an older value.
+
+- Use factory zero and Use factory gain leave the measured values in the files.{% if board.id == "zt706s" %} Reset to factory
+  does not: your interleave offset is replaced with the built-in one.{% endif +%}
+- After Use factory gain, saving one new gain with Start measurement switches **all** the saved gain values back on,
+  on both channels. Match to other channel refuses instead, when a save would bring other values back
+  ({{ says("Factory gain selected: saved cells would return") }}).
+- After you edit a calibration file on a computer, choose
+  {{ ref("settings/device/scope-calibration/reload-calibration-json", "Reload calibration JSON") }}. It reads the
+  zero, PWM, gain and interleave offset files again{% if board.id == "zt703s" %}, but not the gain and timing profile{% endif %}.
 
 ### What calibration cannot fix
 
@@ -56,8 +78,9 @@ files in `/openosc/CALIBRATION` on the drive. Those are the corrections describe
 ### When to calibrate
 
 - Before you rely on a precise voltage from the oscilloscope, and you have a DC reference you trust.
-- When a grounded input does not sit on the zero line.
-- When two channels show different readings of one signal.
+- When a grounded input does not sit on its zero line.
+- When two channels show different heights of one signal, and the difference stays with the input when you exchange the
+  probes ({{ ref("calibration/check#two-channels", "One channel against the other on one point") }}).
 - When your zero or gain was measured with an OpenOSC earlier than v0.23.15. Since that release, Hardware zero,
   Software zero and the zero step of Gain sample faster than the converter's lowest specified rate in every run
   mode. Run those again to update what an earlier version saved.

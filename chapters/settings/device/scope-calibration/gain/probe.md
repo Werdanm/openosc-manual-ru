@@ -10,5 +10,7 @@ changed here.
 **What to do.** Set the probe ratio on the oscilloscope's channel panel, before you start a gain
 measurement. The Gain page then shows the new ratio.
 
-The measurement uses the ratio once, so you can calibrate with a 10× probe. Check the row before you start:
-a wrong ratio gives a wrong gain.
+Check the row before you start: a wrong ratio gives a wrong gain. The best ratio for a gain measurement is 1:1, with the
+probe's switch at X1. Then almost the whole voltage reaches the input, and the result is the channel's own, whichever
+probe you use later. A 10× probe works too, but it divides by ten only nearly, and its error becomes part of the result.
+That result then fits this channel with that one probe.

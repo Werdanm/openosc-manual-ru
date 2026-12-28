@@ -1,7 +1,9 @@
 {#! fingerprint: 81d139bfc0f4483f !#}
-{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/calibration_rows.cpp; src:src/application/zero_calibration.cpp; wiki:Calibration !#}
+{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/calibration_rows.cpp; src:src/application/zero_calibration.cpp; src:src/application/controller.cpp (Swap CH1/CH2: the Scope view only); wiki:Calibration !#}
 Channel chooses the input that the other Gain rows work on: CH1 or CH2. It is the first row of the Gain
-page, and it sets which channel the reference, the measurement and the match use.
+page, and it sets which channel the reference, the measurement and the match use. CH1 here is always the input marked
+CH1, also when {{ menu("Keys & tips", "Scope shortcuts", "Swap CH1/CH2") }} is On and the oscilloscope screen calls that
+input CH2.
 
 ::: {.callout .jargon}
 **Gain.** How the instrument turns the converter's numbers into volts. A gain correction makes one range read a

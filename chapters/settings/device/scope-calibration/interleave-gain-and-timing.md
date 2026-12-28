@@ -51,8 +51,8 @@ too, then open the panel again.
 3. Repeat for each tone. There are three: 2, 12 and 24 MHz. Progress counts them from `Fit 1/3` to `Fit 3/3`.
 4. After the 24 MHz tone the instrument fits the correction and checks it on its own, then shows the review.
    Press {{ key("MENU") }} on {{ says("Save profile") }}. The screen says
-   {{ says("Profile saved. Restart to apply.") }}. Restart the instrument to apply it. The check covers these three
-   frequencies only.
+   {{ says("Profile saved. Restart to apply.") }}. Take the probe off the external generator, the tip first, then restart the instrument
+   to apply the profile. The check covers these three frequencies only.
 
 **If a tone fails.** The notice gives the reason, and you can measure that tone again:
 
@@ -74,7 +74,8 @@ If a capture setting is changed during the measurement, the panel closes with
 
 **If the file is full.** When the screen says {{ says("All four profile slots are used") }}, the file holds four
 profiles already. The menu has no row to remove one profile. The file can be removed through Recovery, which shows
-the storage as a USB drive. Removing it deletes all four profiles, so copy it to your computer first if you may want
+the storage as a USB drive. Take every lead off the circuit and off the external generator before the USB cable goes in
+({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Removing it deletes all four profiles, so copy it to your computer first if you may want
 them back. Eject the drive before you leave Recovery. Then restart the instrument.
 
 **Where the correction applies.** Without a matching profile, only the DC offset is corrected. In Roll, during a zero
