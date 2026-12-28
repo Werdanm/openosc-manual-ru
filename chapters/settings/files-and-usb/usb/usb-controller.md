@@ -3,15 +3,15 @@
 Whether the USB port carries data to a computer. The choices are:
 
 - {{ says("Disabled") }}: the USB data controller is off. The cable still supplies power and ground.
-- **Enabled (200 MHz only)**, the default: USB data works while the instrument runs at 200 MHz.
-- **Auto (200 MHz only)**: the controller turns on when a computer is connected. If no computer appears
-  within five seconds, it turns off again and tries later.
+- {{ says("Enabled") }}, the default: USB data works, in every performance profile.
+- {{ says("Auto") }}: the controller turns on when a computer is connected. If no computer appears within five
+  seconds, it turns off again and tries later.
 
-"200 MHz only" means the 200/100 run mode, the one run mode that carries USB data. The run modes are described in
-{{ ref("scope-controls/performance", "Performance profiles") }}. If the run profile is not 200 MHz, the row shows
-the choice and the reason, such as **Enabled, off at 280 MHz**.
+The row shows your choice. If the processor's clock has failed, the instrument runs on a spare clock inside the
+processor, called HSI, and USB data is off: the row then reads, for example, **Enabled, off on HSI**. Restart the
+instrument.
 
-**When to change it.** Choose **Enabled (200 MHz only)** if a computer cannot see the instrument when the
-row is on **Auto (200 MHz only)**. Choose {{ says("Disabled") }} to keep the data controller off altogether.
+**When to change it.** Choose {{ says("Enabled") }} if a computer cannot see the instrument when the row is on
+{{ says("Auto") }}. Choose {{ says("Disabled") }} to keep the data controller off altogether.
 
 How the connection is used is taught in {{ ref("computer/usb-modes", "USB modes") }}.

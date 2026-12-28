@@ -1,4 +1,4 @@
-{#! sources: wiki:USB-and-Remote-Mode; src:src/application/usb_auto.cpp; src:include/openosc/usb/auto_policy.hpp; src:include/openosc/settings/preferences.hpp; locales/en.json !#}
+{#! sources: wiki:USB-and-Remote-Mode; src:src/application/usb_auto.cpp; src:include/openosc/usb/auto_policy.hpp; src:include/openosc/settings/preferences.hpp; src:include/openosc/usb/clock_policy.hpp; src:src/application/run_mode_actions.cpp; locales/en.json !#}
 The {{ board.label }} can be connected to a computer by its USB port. The USB port does two jobs: it carries power, and
 it can carry data, so that a computer program can control the instrument and read its measurements. The **USB
 controller** setting decides whether the data side is switched on, and when.
@@ -23,12 +23,13 @@ Open {{ menu("Settings", "Files & USB", "USB", "USB controller") }}. The row off
 
 | Choice | What it does | When to use it |
 |------------|----------------------------------------------|----------------------------------------|
-| **Enabled** | USB data is on, in the 200/100 performance profile. | The default. Use it when a program on the computer must reach the instrument. |
+| **Enabled** | USB data is on, in every performance profile. | The default. Use it when a program on the computer must reach the instrument. |
 | **Disabled** | The application's USB data controller is off. The cable still connects power and ground, so Disabled does not isolate the instrument: the ground clips of both probes stay joined to the computer's USB ground. | When you want the USB data link off, for example to stop a program reaching the instrument. |
 | **Auto** | The instrument switches the data controller on when a computer is there, and off when none is. | When you connect to a computer now and then and do not want the controller running in between. |
 
-USB data works only in the **200/100** performance profile. {{ ref("scope-controls/performance", "Performance profiles") }}
-describes the profiles.
+USB data works in every performance profile. When the profile changes, the instrument drops off the computer once and
+comes back: open the connection again in your program. {{ ref("scope-controls/performance", "Performance profiles") }}
+describes the profiles. The project says it tested this on a ZT703S; we have not tried it on an instrument.
 
 ### How Auto decides
 
@@ -60,7 +61,9 @@ notes give the full steps.
 - **The computer does not see the instrument.** Check the cable carries data, not only power. Plug it straight into a port on
   the computer, because disconnects are known through USB hubs. Then, on Auto, choose Enabled.
 - **The connection drops now and then.** Use a direct port, not a hub. On Auto, the controller can switch off when both the
-  computer and the power are gone for five seconds; that is the intended behaviour, not a fault.
+  computer and the power are gone for five seconds; that is the intended behaviour, not a fault. Above 200 MHz the
+  processor takes its current in larger steps, which can upset the link; the firmware works against this while a
+  computer is there. If the link still drops in a faster profile, choose 200/100 and see whether it stops.
 - **The screen says {{ says("Enable USB controller first") }} when you choose USB Remote.** The controller is Disabled, so
   there is no link to take control over. Choose **Enabled** in the USB controller row, then choose USB Remote again.
 - **The screen says {{ says("USB Auto: no computer found") }} when you choose USB Remote.** The controller is on Auto and

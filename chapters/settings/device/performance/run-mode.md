@@ -1,5 +1,5 @@
 {#! fingerprint: a943d6e171509eef !#}
-{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/settings/run_mode.hpp; src:src/application/run_mode_actions.cpp; wiki:Performance-Profiles; wiki:Settings-Menu !#}
+{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/settings/run_mode.hpp; src:src/application/run_mode_actions.cpp; src:src/application/remote/backend.cpp; wiki:Performance-Profiles; wiki:USB-and-Remote-Mode; wiki:Settings-Menu !#}
 Run mode sets the processor clock, and the clock also sets the highest sample rate the oscilloscope can use. A
 sample is one measurement of the signal, and the sample rate is how many of them are taken each second.
 
@@ -7,20 +7,21 @@ This manual names each profile the way the Settings choices do: the processor cl
 highest sample rate per channel. **200/100** means a 200 MHz clock and 100 MS/s, which is 100 million
 samples a second.
 
-**When to change it.** Keep the default, 200/100, for everyday work and for controlling the
-instrument from a computer over USB. USB works only at 200/100. Choose **280/140** when a fast signal
-needs more samples. The **360/90** profile runs the processor above its rated clock. The instrument
-says so when you choose it. Use it only for experiments, and at your own risk.
+**When to change it.** Keep the default, 200/100, for everyday work. Choose **250/125** or **280/140** when a fast
+signal needs more samples. The **360/90** profile runs the processor above its rated clock. The instrument says so
+when you choose it. Use it only for experiments, and at your own risk. USB data works in every profile.
 
 1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Device", "Performance", "Run mode") }} and press {{ key("MENU") }}. The three
-   profiles open as a list. They read `CPU 200 MHz  ADC 100`, `CPU 280 MHz  ADC 140` and `CPU 360 MHz  ADC 90`:
-   the processor clock, then the highest sample rate in MS/s.
+2. Choose {{ menu("Device", "Performance", "Run mode") }} and press {{ key("MENU") }}. The four
+   profiles open as a list, in the order of their clocks: {{ choices("settings/device/performance/run-mode") }}.
+   Each entry gives the processor clock, then the highest sample rate in MS/s.
 3. Press {{ key("↑") }} or {{ key("↓") }} to reach the profile you want.
 4. Press {{ key("MENU") }} to choose it. The clock changes at once. No restart is needed.
 
-While the clock changes, a computer connected over USB is disconnected. It reconnects only where the
-new clock allows USB.
+While the clock changes, a computer connected over USB is disconnected once, and the instrument connects again by
+itself. You may have to open the connection again in your program. A program on the computer can change the profile
+too, with `SYST:CLOC:MODE` and the clock in MHz, for example `SYST:CLOC:MODE 250`. That profile is kept as your
+setting, like one you choose here.
 
 The row shows the profile that is running, for example `200 MHz`. If that is not the profile you
 saved, the row shows both, for example `280 MHz (saved 200)`, the second number being the saved clock in MHz.

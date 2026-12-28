@@ -178,8 +178,8 @@ The largest voltage the inputs may take is in
 | Channels | 2 |
 | Vertical | 20 mV/div to 10 V/div |
 | Time per division | 10 ns/div to 20 s/div |
-| Sample rate, per channel | 100 MS/s (200/100 profile), 140 MS/s (280/140), 90 MS/s (360/90) |
-| CH1 interleave, CH1 alone | {{ board.scope.interleave }}; up to 200, 280 or 180 MS/s |
+| Sample rate, per channel | 100 MS/s (200/100 profile), 125 MS/s (250/125), 140 MS/s (280/140), 90 MS/s (360/90) |
+| CH1 interleave, CH1 alone | {{ board.scope.interleave }}; up to 200, 250, 280 or 180 MS/s |
 | Record | Up to 512K points, shared by the channels that are on |
 
 As OpenOSC sets it. An instrument whose processor has been replaced by a GD32H737 ({{ ref("mods/gd32", "Another processor: the GD32H737") }}) holds up to 256K points, says the firmware's source.
@@ -219,7 +219,7 @@ As OpenOSC sets it.
 | Positive sine | 294 kHz |
 | Sawtooth | 100 kHz |
 
-The built-in DAC makes the signal. In the 200/100 profile the sine and positive sine stop at 223.2 kHz.
+The built-in DAC makes the signal. In the 200/100 and 250/125 profiles the sine and positive sine stop at 223.2 kHz.
 The level is set as DAC codes and is not calibrated in volts. While the generator streams from the DAC,
 the oscilloscope's largest sample rate is halved.
 

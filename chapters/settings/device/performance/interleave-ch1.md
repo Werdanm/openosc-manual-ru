@@ -31,12 +31,12 @@ The default is {% if board.id == "zt706s" %}Auto{% else %}Off{% endif %}.
   10 or 25 ns/div in the 280/140 run mode (the Run mode row reads `280 MHz`). Auto waits during Roll and during
   internal captures. The generator never makes it wait on this model.
 {% else %}It
-  interleaves channel 1 alone at 10 or 25 ns/div in the 200/100 and 280/140 run modes. Auto waits during Roll,
+  interleaves channel 1 alone at 10 or 25 ns/div in the 200/100, 250/125 and 280/140 run modes. Auto waits during Roll,
   during internal captures and while the generator output is on with a wave made by its converter, not by PWM.
 {% endif +%}
 
-The fastest rates are 200 MS/s in 200/100, 280 MS/s in 280/140 and 180 MS/s in 360/90. At slower times
-per division the rates are slower, as usual.
+The fastest rates are 200 MS/s in 200/100, 250 MS/s in 250/125, 280 MS/s in 280/140 and 180 MS/s in 360/90. At
+slower times per division the rates are slower, as usual.
 
 The row shows what is in force, and it starts with the mode: `On` or `Auto`. It reads `On, active` when
 {% if board.id == "zt706s" %}
