@@ -1,7 +1,7 @@
 {#! sources: docs/DMM_SESSION_LOGGING.md; docs/DMM_CURRENT_LOOP.md; src:src/application/instruments/meter_log.cpp; src:src/data/recorders.cpp; src:src/measurement/dmm/session.cpp; src:include/openosc/measurement/dmm/session.hpp; src:src/application/remote/menus.cpp !#}
 {#! open: The lists and the trend view of a saved session are described from the firmware's source and documentation. The emulator cannot reach the logging pages, so there is no picture of them made from an instrument. !#}
-The files that {{ ref("dmm-tools/logging", "Logging to a file") }} writes are kept on the instrument. You can open them on
-the instrument, read their rows, and delete them there. Two lists hold them: {{ menu("Measurement", "Logging", "Saved sessions") }}
+The files that {{ ref("dmm-tools/logging", "Logging to a file") }} writes are kept on the instrument. You can open them and
+delete them there: a session shows as a curve, a per-packet file as a list of readings. Two lists hold them: {{ menu("Measurement", "Logging", "Saved sessions") }}
 for the **SES** files of the session log, and {{ menu("Measurement", "Logging", "DMM CSV logs") }} for the **DMM** files of the
 per-packet logger.
 
@@ -54,7 +54,8 @@ when you open it has no header line of the meter, or no row that can be read.
 
 ### What a session file holds
 
-A session file, `SESnnnnn.CSV`, is plain text with a few lines that begin with `#`. They give the mode, the interval or
+A session file, `SESnnnnn.CSV`, is plain text. The instrument does not show its rows: copy it to a computer to read them
+({{ ref("files", "Screenshots and saved data") }}). It begins with a few lines that start with `#`. They give the mode, the interval or
 the event band, the function, and the board. For a temperature they also name the thermocouple type or the platinum sensor,
 and, except under the meter's own REL, the {{ says("Temp offset") }} as `temp_offset_c`. The values in the file include that
 offset: subtract it to get the reading before it. The table follows, with this header:

@@ -5,8 +5,7 @@ where they lie and how much they differ. It tells you whether a batch sits in th
 much room it has. We have not tried it on an instrument: it is described from the firmware's source.
 
 With the check on, press {{ key("MENU") }}, move to {{ says("QC check") }} and press {{ key("MENU") }}, then move to
-{{ says("Statistics") }} and press {{ key("MENU") }}. The check goes on while this page is open, so you can watch it
-as you test.
+{{ says("Statistics") }} and press {{ key("MENU") }}. The check goes on while this page is open.
 
 {{ shot("dmm-qc-statistics", "Fifty 1 kΩ parts checked at 5 %: figures, a line that judges them, and a histogram.") }}
 
@@ -59,8 +58,7 @@ Five parts are far too few to trust these figures. Below 30, the foot of the pag
 {{ says("Under 30 parts: Cp/Cpk approximate") }}.
 
 ::: {.callout .why}
-**A good Cpk does not say your limits are right.** It only measures your parts against the limits you gave. With a
-wrong reference, every part can be wrong and Cpk still high. Widen the tolerance from 1 % to 5 % and the Cpk of the
+**A good Cpk does not say your limits are right.** With a wrong reference, every part can be wrong and Cpk still high. Widen the tolerance from 1 % to 5 % and the Cpk of the
 five parts above rises from 1.34 to about 7, though the parts are no better.
 :::
 
@@ -76,6 +74,11 @@ reads "readings out of limits".
 | {{ says("Spread just fits and off-centre: parts will fail") }} | Cp as above; Cpk below 1.0. |
 | {{ says("Spread too wide: parts will fail") }} | Cp is below 1.0. |
 | {{ says("Not enough spread for Cp/Cpk yet") }} | Fewer than two parts, or all read the same: both cards show {{ says("--") }}. |
+
+**"Will fail" is a forecast, not a count.** It supposes that most parts lie near the mean, and fewer and fewer further
+out. With half of them at 9.91 kΩ and half at 10.09 kΩ, Cp is about 0.37 and the line says that parts will fail, though
+every one passes. The first line of the page counts the fails. Open and shorted parts are in none of these figures:
+{{ ref("dmm-tools/qc-check", "What a check does not see") }}.
 
 {{ says("Cpk on DMM") }}, a row of the QC check list, shows Cpk beside the counts on the meter screen.
 

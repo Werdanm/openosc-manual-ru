@@ -70,8 +70,9 @@ its own colours in every theme.
 ### What the warning does not show
 
 The triangle is an aid. It does not show that a point is free of voltage. The warning depends on the function you have
-selected and on the data the meter reports, so use a suitable measurement procedure to verify the absence of voltage
-before you touch a point.
+selected and on the data the meter reports. Before you touch a point of a low-voltage circuit whose sources you know, go through
+{{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}. Mains wiring is not one of these:
+{{ ref("safety/mains", "Mains electricity") }}.
 
 The thresholds are settings of this meter's firmware. They are not the manufacturer's safety limits, which are in
 {{ ref("safety/mains", "Mains electricity") }}. A reading below a threshold can still be above the manufacturer's caution
@@ -83,4 +84,5 @@ the instrument, which is in {{ ref("safety/limits", "What the inputs can take") 
 ### Over a computer
 
 A computer can set the same values over SCPI, with the commands listed in the SCPI reference: see
-{{ ref("computer/remote", "Remote control") }}.
+{{ ref("computer/remote", "Remote control") }}. Take every lead off the circuit before its cable goes in
+({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}).

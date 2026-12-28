@@ -114,10 +114,9 @@ An intermittent fault is one that comes and goes: a loose connector, a cable tha
 sometimes fails to make contact. A single reading may miss it. Statistics and the trend catch it:
 
 1. Reset the statistics, and set the trend window to a few minutes. For a cable, connector or switch, disconnect every
-   source first, as in {{ ref("bench/safe", "Stay safe while you build") }}. Then select resistance, as in
-   {{ ref("dmm-functions/resistance", "How to measure") }}, and check four things before the leads touch the part: the top left
-   shows the resistor symbol, the unit beside the number is Ω, kΩ or MΩ, the black lead is in COM, and the hint at the top reads
-   {{ says("COM+V") }}. For a fault that shows as a voltage, select DC volts and check the three things in
+   source first, as in {{ ref("bench/safe", "Stay safe while you build") }}, and go through
+   {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}. Then select resistance and check it as in
+   {{ ref("dmm-functions/resistance", "How to measure") }}. For a fault that shows as a voltage, select DC volts and check the three things in
    {{ ref("dmm-first/battery#check", "Measure a battery") }}.
 2. With every source still disconnected, connect the black lead to one end of the cable, connector or switch, then the red lead to the other end, clip them on rather than holding them, and move the part slowly while you watch the
    screen on resistance. Only a fault that shows as a voltage needs the circuit running. For that, lift both leads and select DC volts, as in
@@ -125,7 +124,7 @@ sometimes fails to make contact. A single reading may miss it. Statistics and th
    that stays below the manufacturer's caution voltages, {{ board.manual.caution_dc }} DC and {{ board.manual.caution_ac }} AC.
    Above that, or if you do not know, do not do it. Touch only insulated parts.
 3. Look at the MIN and MAX afterwards. If the MAX or MIN has moved far from the reading at rest, something changed,
-   even though the reading now looks normal. A break shows as {{ says("OL") }}, and MIN and MAX leave out an overload, so an
+   even though the reading now looks normal. It may be the grip of your own clips: move the part again without moving them. A break shows as {{ says("OL") }}, and MIN and MAX leave out an overload, so an
    unmoved MIN and MAX do not mean there is no fault: look for a gap in the trend. A poor contact that only raises the
    resistance moves MAX.
 4. Look at the trend to see when the change happened.

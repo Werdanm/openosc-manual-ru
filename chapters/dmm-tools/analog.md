@@ -31,7 +31,7 @@ the numbers on the dial change when the range changes. The range label sits in t
   themselves, so a change looks like a sweep rather than a jump.
 - The **digits** under the dial are the same reading as on the other views, in the same unit. A negative reading has
   a minus sign in front of them, and the needle sits at the low end of the scale. Zero also rests the needle at the low end,
-so read the digits: only a minus sign shows a negative reading.
+  so read the digits: only a minus sign shows a negative reading.
 - The **MIN, MAX and AVG** values sit between the dial and the big digits, as described in
   {{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}.
 - When the reading is an overload, the dial and the digits both show {{ says("OL") }}, as they do on the other views.
@@ -88,18 +88,28 @@ peak or a null is a common way of tuning a circuit, and the needle shows which w
 
 ### What can go wrong {.checks}
 
-- **The needle is at one end of the scale.** The value is beyond the range the scale shows. The scale follows the range, so
-  check the range label, then the reading. An overload shows {{ says("OL") }}.
+- **The needle stays at the left end.** The reading is zero or negative: look for a minus sign in front of the digits. If there
+  is one on a voltage, the red probe is on the lower of the two points.
+- **The needle stays at the right end.** The reading is at the top of the range or above it. Above it, the screen shows
+  {{ says("OL") }}: {{ ref("dmm-tools/ranges", "When the range is overloaded") }}.
 - **The colours are hard to read.** Choose Hybrid, or reset the element to the base look, on the Customize page.
 
 ::: {.callout .try}
-Use a 10 kΩ trimmer (a small adjustable resistor with three pins). A trimmer of a very low value across a battery gets
-hot, so use one of this value. Before you connect the battery, select DC volts and check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}:
-the black lead in COM, the red lead in the V jack, the top left reads {{ says("DC") }}, the unit is {{ says("V") }}, and the hint reads
-{{ says("COM+V") }}. With the battery not yet connected, join the trimmer's two outer pins to the two wires of the battery's clip or holder, so that the battery never
-touches the middle pin directly. Then connect the battery, last. Connect the black probe to one outer pin first, then the red probe to the
-middle pin, and watch the dial. Turn the trimmer slowly one way, then back, and find the point where the needle reaches its highest
-position. Write down the digits at that point, then lift both probes, and disconnect the battery when you are done.
+Use a 10 kΩ trimmer: a small adjustable resistor with three pins. A trimmer of a very low value across a battery gets
+hot, so use one of this value.
+
+1. Find the two ends of its track first, with the trimmer connected to nothing. On resistance
+   ({{ ref("dmm-functions/resistance", "How to measure") }}), try the pins two at a time and turn the trimmer. The two ends keep reading
+   about 10 kΩ however you turn it. The third pin is the **wiper**, the contact that slides along the track. It is often the middle
+   one, but not on every trimmer.
+2. Lift both probes. Select DC volts and check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Press
+   {{ key("→") }} until the dial shows.
+3. With no battery in it, join the two wires of the battery's clip or holder to the two ends of the track, never to the wiper. Then
+   connect the battery.
+4. Put the black probe on the end that is joined to the battery's −, then the red probe on the wiper. From the + end the reading would
+   be negative, and the needle would stay at the left.
+5. Turn the trimmer slowly one way, then back, and find the point where the needle is highest. Write down the digits there.
+6. Lift both probes, the red one first, and disconnect the battery.
 :::
 
 For the digital views, see {{ ref("dmm-tools/ranges", "Auto and manual range") }} for how the range sets the scale.

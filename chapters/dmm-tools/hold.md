@@ -26,10 +26,6 @@ While the digits are held, the bar graph, the analog needle and the range freeze
 While the reading is held, the trend and the statistics pause as well. A held reading is one value, so nothing new is
 added to them.
 
-::: {.callout .tip}
-In Manual, {{ key("HOLD") }} is the quickest way to write a value down. Press it, read the number, and press it again to release the value.
-:::
-
 ### The other three modes
 
 Choose the mode in the meter's menu: press {{ key("MENU") }} briefly, go down to Hold, the {{ row_number("panel/meter/measurement/hold-row") }} row, after {{ says(row_after("panel/meter/measurement/hold-row")) }} (More ↓ at the
@@ -81,10 +77,13 @@ volt, so a band of 5 digits is 0.005 V. The same band is a wider change on a rea
   it takes the first reading after the countdown. Check the mode.
 - **Stable or Auto never holds.** The readings are not steady inside the band. Make the stable band wider, or steady the
   probes.
+- **The screen shows 0 V and does not move.** A held number says nothing about the circuit now. Release the hold before you judge
+  whether a voltage is there, and before you touch anything go through
+  {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}.
 - **The overload badge while holding.** An overload is not a reading, so the windows of the stable modes start again.
 
 ::: {.callout .try}
-Set the mode to Delayed in the panel, and press {{ key("HOLD") }} on a battery. Watch the badge count down, then read the
+Set the mode to Delayed in the panel. With the probes on a battery, as in the steps above, press {{ key("HOLD") }}. Watch the badge count down, then read the
 number it holds. Press {{ key("HOLD") }} again to release it. Repeat with Manual and compare how the two behave.
 :::
 
