@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (rc-step); tools/circuits.py (rc_facts); course/examples.yml (tol-104: the ceramic capacitor's band); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: generator/background, generator/waveforms, generator/level-dac, generator/level-module, scope-first/probe, scope-first/auto-setup, scope-first/what-it-shows, scope-first/first-signal, scope-controls/horizontal, scope-controls/vertical, scope-measure/cursors, scope-measure/readouts, scope-trigger/edge, files/screenshots, files/captures, dmm-functions/capacitance, safety/usb-not-isolated; zoyi:serial-output (ZT-703S manual, PDF p32) !#}
+{#! sources: circuits/circuits.yml (rc-step); tools/circuits.py (rc_facts); course/examples.yml (tol-104: the ceramic capacitor's band; code-104: its print); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: parts/capacitor-codes, generator/background, generator/waveforms, generator/level-dac, generator/level-module, scope-first/probe, scope-first/auto-setup, scope-first/what-it-shows, scope-first/first-signal, scope-controls/horizontal, scope-controls/vertical, scope-measure/cursors, scope-measure/readouts, scope-trigger/edge, files/screenshots, files/captures, dmm-functions/capacitance, safety/usb-not-isolated; zoyi:serial-output (ZT-703S manual, PDF p32) !#}
 {% set c = circuits["rc-step"].facts %}
 {% set t = ex("tol-104") %}
 A resistor and a capacitor make a slow circuit. When the generator's square wave steps up, the capacitor fills
@@ -13,7 +13,8 @@ through the resistor, and its voltage rises along a curve.
 {{ bom("rc-step") }}
 
 You also need both probes, and two clip leads from {{ ref("bench/kit", "What to buy") }}; {{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }} shows how the tips are held. How the generator and the probes join
-the breadboard is in {{ ref("practice/building", "How to build a circuit") }}.
+the breadboard is in {{ ref("practice/building", "How to build a circuit") }}. The {{ c.try_r }} resistor is for the exercise at the
+end. Take one more {{ c.drain_r }} resistor from the pack as well: it empties C1 before you change R1, and it is not a part of the circuit.
 
 ::: {.callout .safety}
 An external voltage on the generator's output port reaches the generator's own circuit, and we have not measured what that does there. Do not apply one.{% if board.manual.generator_caution %} That is the ZT-706S manual's caution ({{ ref("safety/limits", "What the inputs can take") }} shows its wording).{% else %} The ZT-706S manual says so and the ZT-703S manual does not mention it ({{ ref("safety/limits", "What the inputs can take") }} shows the wording); the prohibition stands for both.{% endif %} Unplug the USB cable before you start, as
@@ -28,16 +29,21 @@ the ground of the oscilloscope probe.
 
 ### Build it
 
-1. Check **C1** on its own first, out of the circuit, with nothing connected to it. With both leads lifted, select capacitance, as in
+1. Check **C1** on its own first, out of the circuit, with nothing connected to it. If the oscilloscope is showing, press
+   {{ key("MODE") }} for the meter. With both leads lifted, select capacitance, as in
    {{ ref("dmm-functions/capacitance", "Capacitance") }}: the top left shows the capacitor symbol, the hint reads
-   {{ says("COM+V") }}, and the unit at the top right is F. Then connect the black lead to one leg of C1 first, and the red lead to the other, read the value, check that it lies between {{ t.low }} and {{ t.high }}, the band its print allows ({{ t.tolerance }}), and lift the leads before you build: the next meter check selects its function again.
-2. Push **R1** into the breadboard, with one leg in row A and the other in row B.
-3. Push **C1** in with one leg in row B and the other in row C, the ground row.
-4. Clip the channel 1 probe to the point marked GEN, which is row A, the free leg of **R1**. Clip the channel 2 probe to
-   row B, where R1 and C1 meet. Set the switch as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
-5. Clip **both** ground clips to row C.
-6. Check every wire against the drawing. Then connect the generator last, as in
-   {{ ref("practice/building#generator", "How to build a circuit") }}: its signal to the point marked GEN, its ground to the ground row.
+   {{ says("COM+V") }}, and the unit at the top right is F. Then connect the black lead to one leg of C1 first, and the red lead to the other, read the value, and lift the leads. A reading a fifth away from the printed value is common for this kind of capacitor, so
+   one between {{ t.low }} and {{ t.high }} is good. The print {{ ex("code-104").code }} gives the value alone; where a letter follows it, the
+   letter gives the tolerance ({{ ref("parts/capacitor-codes", "Reading a capacitor's value") }}).
+2. Push **R1** into the breadboard, with one leg in one row, the input row, and the other in a second row, the output row.
+3. Push **C1** in with one leg in the output row and the other in a third row, the ground row. It is a ceramic capacitor, so
+   either leg can go in either row.
+4. Clip the channel 1 probe to the input row, which is the point marked GEN, and the channel 2 probe to the output row, where
+   R1 and C1 meet. Set the switch as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
+5. Clip **both** ground clips to the ground row, and the generator's ground lead with them, as in
+   {{ ref("practice/building#generator", "How to build a circuit") }}.
+6. Check every part, wire and clip against the drawing. Then, last of all, clip the generator's signal lead to the point
+   marked GEN.
 
 ### Look at channel 1 first
 
@@ -105,14 +111,17 @@ much.
 
 ### When it goes wrong
 
+Before you move a part, a probe or a clip, unclip the generator's signal lead, and follow
+{{ ref("bench/safe", "Stay safe while you build") }}. The signal lead goes back on last.
+
 - **Channel 1 shows a square wave of a frequency you did not set.** The generator's output may be off. With the output
   off, a square on channel 1 is the reference, not your wave: switch the output on and check that it reads
   {{ says("On") }}. See {{ ref("generator/background", "Keeping the output on") }}. With the output off, no square at all
   is normal when the {{ says("1 kHz reference") }} setting is off, the oscilloscope is not in use, a zero calibration runs, or the
   multimeter's serial output is on.
-- **Channel 2 is the same as channel 1 at every frequency.** C1 is not connected. One leg must be in row B and the
-  other in row C.
-- **Channel 2 is flat.** R1 and C1 do not meet in one row, or a ground clip is not on row C. If the output is off,
+- **Channel 2 is the same as channel 1 at every frequency.** C1 is not connected, or both legs of R1 are in one row. One leg
+  of C1 must be in the output row and the other in the ground row.
+- **Channel 2 is flat.** R1 does not reach the output row, channel 2's probe is not on it, or C1's two legs are in one row. If the output is off,
   a flat channel 2 can be normal when the {{ says("1 kHz reference") }} setting is off, the oscilloscope is not in use, a zero
   calibration runs, or the multimeter's serial output is on. Switch the output on before you look for a fault.
 - **The curve slides across the screen.** The trigger is not on channel 1. Set the edge trigger as in step 3 of
@@ -125,16 +134,23 @@ much.
 {% endif %}
 
 ::: {.callout .try}
-Replace **R1** with a larger resistor from the resistor pack. If the oscilloscope is showing, press {{ key("MODE") }} for the meter
-first. Then follow the steps in
-{{ ref("bench/safe", "Stay safe while you build") }}: unclip the generator's signal lead, push another resistor of
-{{ c.drain_r }} into the two rows that C1's legs are in, leave it there for at least {{ c.drain_wait }}, and, with both leads lifted, select DC volts and check the three things in
-{{ ref("dmm-first/battery#check", "Measure a battery") }}, clip the black lead on the ground row and then the red lead on C1's row,
-and check that C1 reads close to 0 V. Lift the meter leads and press {{ key("MODE") }} to go back to the scope.
-Then change R1, check the wiring against the drawing, connect the generator last, and work out the new time constant first, before you measure the time to reach
-{{ c.one_tau_share }} again. To put R1 back, do the same steps first: unclip the generator's signal lead, push a resistor of
-{{ c.drain_r }} into the two rows that C1's legs are in, and leave it there for at least {{ c.drain_wait }}, check with DC volts that C1 reads close to 0 V, lift the leads, then
-change R1 back, check the wiring against the drawing, connect the generator last, and press {{ key("MODE") }} to go back to the scope.
+Put a larger resistor in **R1**'s place: the {{ c.try_r }} one from the resistor pack. Work out the new time constant first.
+
+1. Unclip the generator's signal lead. If the oscilloscope is showing, press {{ key("MODE") }} for the meter.
+2. Push the extra {{ c.drain_r }} resistor into the output row and the ground row, the two rows that C1's legs are in, and leave
+   it there for at least {{ c.drain_wait }}. It empties C1.
+3. With both leads lifted, select DC volts, and check the three things in
+   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to the ground row and then the red lead to the
+   output row, and check that C1 reads close to 0 V. Lift the leads.
+4. Take the extra resistor out again. Left in, it would divide the generator's level with R1 and make the time constant
+   shorter.
+5. Take R1 out, push the larger one into the same two rows, and check the wiring against the drawing.
+6. Set the generator's frequency to {{ c.try_square }}. The larger R1 makes the charge ten times slower, and the square wave must be as
+   much slower, or its next edge comes before C1 has finished charging.
+7. Clip the generator's signal lead on last, and press {{ key("MODE") }} to go back to the scope. Set the time per division so that one half
+   of the square wave fills the screen again, and measure the time to reach {{ c.one_tau_share }}. It should be {{ c.try_tau }}.
+
+To put the first R1 back, do steps 1 to 5 again with it, set the frequency back to {{ c.square }}, and clip the signal lead on last.
 :::
 
 **Read more.** {{ book("rc-step") }}.
