@@ -63,16 +63,18 @@ the kit's coil and a {{ x.r_series }} resistor, the battery, the meter with two 
 1. Measure the coil with the ohms function, as {{ ref("dmm-functions/resistance", "Resistance") }} explains, and write
    down its resistance. Divide {{ x.coil_l }} by it: that is your coil's own time constant.
 2. With the battery off, build the 555 of its section, but clip no probe on yet and leave the battery off. Its output,
-   pin 3, is free for step 3.
-3. Push the 2N7000 in with its three legs in three free rows. With its flat face towards you and its legs down they are, from
-   the left, {{ f.pins }} (page {{ f.pins_page }} of its sheet). The row of the drain is the drain row. Join the row of the source to the ground
-   row, which is the common point, and the row of the gate to the 555's pin 3, with no resistor between them.
-4. Push the {{ x.r_series }} resistor from the +9 V row to a free row, the coil row, and the coil from the coil row to the
-   drain row. Push the 1N5817 in beside the coil, with the leg at its band in the coil row and the other in the drain row.
+   pin 3, is free for step 4.
+3. Push the {{ x.r_series }} resistor from the +9 V row to a free row, the coil row, and the coil from the coil row to
+   another free row, the drain row. Push the 1N5817 in beside the coil, with the leg at its band in the coil row and the other in the drain row.
    The band matters at turn-off. A diode the wrong way round blocks when the coil drives the drain up, so it catches
    nothing: the drain rises until something else takes the current. The reversed diode's own limit is {{ dd.vrrm }} (page {{ dd.vrrm_page }}
    of its sheet), and the 2N7000's is {{ f.vds_max }} (page {{ f.vds_max_page }} of its sheet). While the 2N7000 is on, the reversed diode would also bypass
    the coil, and the resistor bounds the current through it at {{ x.reversed_current }}.
+4. Push the 2N7000 in with its drain leg in the drain row, and its other two legs in two free rows. With its flat face towards
+   you and its legs down they are, from the left, {{ f.pins }} (page {{ f.pins_page }} of its sheet). Static can ruin its gate:
+   {{ ref("semiconductors/fet", "How it fails, and how the instrument shows it") }} says how to take the part out of its pack
+   and push it in. Join the row of the source to the ground row, which is the common point, and the row of the gate to the 555's
+   pin 3, with no resistor between them.
 5. Clip the probe to the drain row, and its ground clip to the ground row. If the meter is showing, press {{ key("MODE") }} for
    the oscilloscope. Set the probe to X10 and the channel's probe
    row to 10:1, as {{ ref("practice/rectifier", "A rectifier and its smoothing capacitor") }} does, and set the volts per
