@@ -707,11 +707,15 @@ def breadboard_holes(ex):
 def breadboard_rows(ex):
     """bench/breadboard: the divider of practice/divider on one half of a breadboard: each run of five holes that the circuit
     uses is shaded and carries the name the steps give it. The board's own printed letters and numbers stand at its edges, so that the
-    two cannot be taken for each other."""
+    two cannot be taken for each other. With hole 1 at the left, the usual board has its letter a at the outer edge below and e beside
+    the centre gap (the print on BusBoard's BB830, data sheet BB830-KIT Rev 2, page 1)."""
     w, h, cols, x0, dx, y0, dy = 600, 268, 16, 92, 29, 96, 22
     x = lambda number: x0 + (number - 1) * dx
-    body = [f'<rect x="46" y="56" width="{x(cols) - 46 + 30}" height="152" rx="6" fill="#f4f4f2" stroke="{INK}" stroke-width="1.2"/>',
-            f'<rect x="46" y="200" width="{x(cols) - 46 + 30}" height="8" fill="#e2e2de"/>']
+    board = f'<rect x="46" y="56" width="{x(cols) - 46 + 30}" height="152" rx="6"'
+    body = [f'{board} fill="#f4f4f2"/>',
+            f'<path d="M46 66 V62 a6 6 0 0 1 6 -6 H{x(cols) + 24} a6 6 0 0 1 6 6 V66 Z" fill="#e2e2de"/>',
+            f'{board} fill="none" stroke="{INK}" stroke-width="1.2"/>',
+            text(x(8), 79, "centre gap at this edge", size=10, fill=MUTED)]
     named = ((3, "plus row"), (8, "middle row"), (13, "ground row"))
     for number, name in named:
         body.append(f'<rect x="{x(number) - 9}" y="{y0 - 10}" width="18" height="{4 * dy + 20}" rx="9" fill="#cfe3d6" stroke="#2e8b57" stroke-width="1.4"/>')
@@ -721,8 +725,8 @@ def breadboard_rows(ex):
         for r in range(5):
             body.append(f'<circle cx="{x(number)}" cy="{y0 + r * dy}" r="2.8" fill="#555"/>')
         if number == 1 or number % 5 == 0:
-            body.append(text(x(number), 76, str(number), size=10, fill=MUTED))
-    for r, letter in enumerate("abcde"):
+            body.append(text(x(number), 203, str(number), size=10, fill=MUTED))
+    for r, letter in enumerate("edcba"):
         body.append(text(64, y0 + r * dy + 4, letter, size=10, fill=MUTED))
     for (left, right, row, name) in ((3, 8, 1, "R1"), (8, 13, 3, "R2")):
         y, a, b = y0 + row * dy, x(left), x(right)

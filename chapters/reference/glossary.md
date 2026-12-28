@@ -156,7 +156,7 @@ Capacitance
 :   How much charge a capacitor holds for each volt across it, measured in farads. {{ ref("parts/capacitor", "The capacitor") }}
 
 Capacitor
-:   A part that stores electric charge between two plates and gives it back. While the voltage across it changes, a current flows in its leads; once the voltage is steady the current stops, and the charge and the voltage stay. {{ ref("parts/capacitor", "The capacitor") }}
+:   A part that stores electric charge between two plates and gives it back. A current flows in its leads only while the voltage across it changes; at a steady voltage the current stops and the charge stays. {{ ref("parts/capacitor", "The capacitor") }}
 
 Capacity
 :   How much charge a cell delivers before its voltage falls to a stated end voltage, measured in milliamp-hours (mAh) or amp-hours. It depends on the load. {{ ref("parts/cell", "Cells and batteries") }}
@@ -426,7 +426,7 @@ Earth
 :   The protective wire of a building's mains wiring. The common point of a circuit is not earth by itself, but a cable to an earthed instrument or computer can join the two. {{ ref("electricity/ground", "Ground, common and earth") }}
 
 Electrolytic
-:   A capacitor made for a large capacitance, which must be fitted the right way round. On the small aluminium cans of our kit a stripe with minus signs marks the minus side, and the plus leg is the longer one. Other kinds are marked in other ways: read the part's data sheet. {{ ref("parts/capacitor", "The capacitor") }}
+:   A capacitor made for a large capacitance, which must be fitted the right way round. On the small aluminium cans of the kit a stripe with minus signs marks the minus side, and the plus leg is the longer one. Other kinds are marked in other ways: read the part's data sheet. {{ ref("parts/capacitor", "The capacitor") }}
 
 Electron
 :   A particle that carries negative charge. In a metal wire the electrons carry the charge, and they move from minus to plus. {{ ref("electricity/current", "Charge and current") }}
