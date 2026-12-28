@@ -1,7 +1,7 @@
 {#! sources: board:inside (measured, fuses, traced, cell); the readings are ours, seen once each, and each says so !#}
 This is work on the board: read {{ ref("opening/before#when", "When the board is worth opening") }} first.
 
-These readings are made as {{ ref("faults/board", "On the open board") }} says: the back off, the cell out, the instrument switched off, and the second meter checked first.
+These readings are made as {{ ref("faults/board", "On the open board") }} says: the back off, the cell out, the instrument switched off, no voltage left between the points, and the second meter checked first.
 
 Each current jack has its own fuse. The 10 A jack's tab is soldered to the right-hand clip of the fuse that lies along
 the bottom edge of the board, and the mA jack's tab is joined by a track to the lower clip of the fuse that stands at the
@@ -17,8 +17,13 @@ COM, mAuA and 10A jacks. Mark 5 is beside the right-hand clip of the fuse that l
 beside the upper end of the bare wire, just below the end of the cell holder. Marks 7 and 8 are beside the lower and
 the upper clip of the fuse that stands at the right edge.
 
-To check each point, read the same two points on the good instrument. A point that reads the same on both is not the
-fault. A point that reads differently is the one to follow.
+To check each point, read the same two points on the good instrument, and compare by the kind of row:
+
+- **A beep.** Where one instrument beeps and the other does not, follow that point. The same beep on both says only that both
+  paths are below the beeper's threshold. A joint with an ohm or two too much can still beep, and it spoils a current range.
+- **A figure in ohms.** Take the leads' own reading off both figures. A point that reads higher than on the good instrument,
+  and does so again when you repeat it, is the one to follow. Two that agree are equal as far as this meter can tell: the
+  contact of the tips alone can change the last digits.
 
 | Points to read | Good instrument | Our instrument |
 | --- | --- | --- |
