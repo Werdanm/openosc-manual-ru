@@ -8,10 +8,10 @@
 examples:
   ohm-loop:     {kind: ohm, parts: {V: bt-9v, R: r-1k}}
   ohm-loop-10k: {kind: ohm, parts: {V: bt-9v, R: r-10k}}
-  # power/step-down: the module's input, the kit's battery; the output at its maximum, 37 V (ds-lm2596 output_max, page 1,
-  # given here as the same figure), into a kit resistor of 1 kΩ, rated at a quarter watt; the module set to 5 V into 1 kΩ
+  # power/step-down: the module's input, the kit's battery; the heat in the kit's 220 Ω, rated at a quarter watt, with the
+  # whole battery across it: a step-down output is never above its input; the module set to 5 V into 1 kΩ
   step-down-in:   {kind: ohm, parts: {V: bt-9v, R: r-1k}}
-  step-down-max:  {kind: resistor_power, given: {V: 37.0, R: 1000.0}, rating: 0.25}
+  step-down-max:  {kind: resistor_power, parts: {V: bt-9v, R: r-220}, rating: 0.25}
   step-down-load: {kind: ohm, given: {V: 5.0, R: 1000.0}}
   # power/step-down: the duty for a set output out of the battery: the output over the input
   step-down-duty: {kind: ratio, parts: {V: bt-9v}, out: 5.0}
@@ -150,11 +150,16 @@ examples:
   fet-switch:      {kind: fet_switch, parts: {V: bt-9v, A: r-1k, G: r-100k, D: led-red}, rds_on: 5.0}
   # power/regulator: the 78L05 from the battery; vo is the sheet's typical output, iq its typical bias current, rthja
   # its TO-92 figure (ds-mc78l05a vo, iib, rthja).
-  regulator-loop:  {kind: regulator_loop, parts: {V: bt-9v, L: r-4k7, H: r-220}, vo: 5.0, iq: 3.8e-3, rthja: 200}
+  regulator-loop:  {kind: regulator_loop, parts: {V: bt-9v, L: r-4k7, H: r-220}, vo: 5.0, iq: 3.8e-3, iq_max: 6.0e-3, rthja: 200}
   # power/rails and power/regulator: an LED loop on a 5 V supply (the Arduino board's 5V pin, nominal).
   led-5v:          {kind: led_loop, parts: {D: led-red, R: r-220}, volts: 5.0}
   ds-mc78l05a:     {kind: datasheet, datasheet: mc78l05a}
   ds-lm2596:       {kind: datasheet, datasheet: lm2596}
+  # power/charging: which lithium cells are charged and which never.
+  ds-energizer-lithium: {kind: datasheet, datasheet: energizer_lithium}
+  ds-panasonic-primary: {kind: datasheet, datasheet: panasonic_primary}
+  ds-panasonic-catalog: {kind: datasheet, datasheet: panasonic_catalog}
+  ds-ultralife-er14505: {kind: datasheet, datasheet: ultralife_er14505}
   ds-ua78l:        {kind: datasheet, datasheet: ua78l}
   # switching/transistor-switch: the coil switched by the 2N7000 from the 555 of practice/timer-astable (its timing
   # parts A, B, C). rds_on: ds-2n7000 at 10 V on the gate, at most; vf: ds-1n5817 vf_01 at 0.1 A, at most; rating:
@@ -173,9 +178,9 @@ examples:
   # switching/amplifier: the gain the two resistors set, with the band of their 1 % tolerance (parts.yml's pack note).
   amp-gain:        {kind: gain_ratio, parts: {A: r-4k7, B: r-1k}, tolerance: 0.01}
   # power/switching: the 555's output as the switch, the coil and R to the common, the 1N5817 as the catch diode.
-  # drop: the output's high level below the supply, 1.7 V typical at 100 mA (ds-ne555 voh_5v, voh_15v), the most it
-  # can be at the loop's smaller current; the 555's timing parts of practice/timer-astable for the duty.
-  coil-step:       {kind: coil_step, parts: {V: bt-9v, L: l-1m, R: r-1k, A: r-10k, B: r-47k, C: c-10n}, drop: 1.7, rating: 0.25}
+  # drop: the output's high level below the supply at the loop's current, typical (ds-ne555 voh_drop, page 8); the
+  # 555's timing parts of practice/timer-astable for the duty.
+  coil-step:       {kind: coil_step, parts: {V: bt-9v, L: l-1m, R: r-1k, A: r-10k, B: r-47k, C: c-10n}, drop: 1.4, rating: 0.25}
   # switching/opamp: practice/opamp's stage. gbw, gbw_b: parts.yml u-opamp (typical); aol_min: ds-lm358 aol (25 V/mV
   # at least); sr: ds-lm358 sr (0.3 V/µs typical); ch1_pp: practice/opamp's input height; tol: the kit's 1 % resistors.
   # f_high: a sine the ZT-703S makes in every profile (generator/waveforms: 344 kHz, and 223.2 kHz at a clock of 200 or 250 MHz)

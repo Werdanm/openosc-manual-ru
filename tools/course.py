@@ -325,13 +325,16 @@ def fet_switch(v, entry):
 
 def regulator_loop(v, entry):
     """The 78L05 from the 9 V battery, with a light and a heavy load resistor on its output. vo is the sheet's typical
-    output, iq its typical bias current to ground and rthja its junction-to-ambient figure (ds-mc78l05a). All the
-    energy that does not reach the load is heat in the part: (input − output) × load current, plus input × its own
-    current. The rise is above the room's temperature."""
+    output, iq its typical bias current to ground, iq_max the most that current can be and rthja its junction-to-ambient
+    figure (ds-mc78l05a). All the energy that does not reach the load is heat in the part: (input − output) × load
+    current, plus input × its own current. The rise is above the room's temperature."""
     vo, i_l, i_h = entry["vo"], entry["vo"] / v["L"], entry["vo"] / v["H"]
     drop_heat, bias_heat = (v["V"] - vo) * i_h, v["V"] * entry["iq"]
     heat = drop_heat + bias_heat
-    return {"volts": eng(v["V"], "V"), "vo": eng(vo, "V"), "light_ohms": eng(v["L"], "Ω"), "heavy_ohms": eng(v["H"], "Ω"),
+    bias_max = v["V"] * entry["iq_max"]
+    return {"iq_max": eng(entry["iq_max"], "A"), "bias_heat_max": eng(bias_max, "W"), "reg_heat_max": eng(drop_heat + bias_max, "W"),
+            "reg_rise_max": f"{entry['rthja'] * (drop_heat + bias_max):.0f} °C",
+            "volts": eng(v["V"], "V"), "vo": eng(vo, "V"), "light_ohms": eng(v["L"], "Ω"), "heavy_ohms": eng(v["H"], "Ω"),
             "light_current": eng(i_l, "A"), "heavy_current": eng(i_h, "A"), "heavy_power": eng(vo * i_h, "W"),
             "iq": eng(entry["iq"], "A"), "drop_heat": eng(drop_heat, "W"), "bias_heat": eng(bias_heat, "W"),
             "reg_heat": eng(heat, "W"), "reg_rise": f"{entry['rthja'] * heat:.0f} °C"}
@@ -388,20 +391,19 @@ def gain_ratio(v, entry):
 
 def coil_step(v, entry):
     """power/switching: the 555's own output switching the coil and R in series to the common, the 1N5817 a catch
-    diode from the common to the output. The output's high level sits below the supply by a drop the NE555 sheet gives
-    only at 100 mA (voh_5v and voh_15v: 1.7 V typical at both); a 555's output is not a resistance, so at the loop's few
-    milliamperes the drop is somewhere between none and that: every level is a range. The coil's resistance is
-    parts.yml's typical; the duty is the astable's own."""
+    diode from the common to the output. The output's high level sits below the supply by a drop that the NE555 sheet's
+    curve gives at the loop's few milliamperes (voh_drop, typical and read by eye): the levels are worked with it, to two
+    digits. `top_...` is the same with no drop at all, which no chip can pass. The coil's resistance is parts.yml's
+    typical; the duty is the astable's own."""
     r = v["R"] + v["L_resistance"]
-    hi, lo = v["V"] / r, (v["V"] - entry["drop"]) / r
+    hi, now = v["V"] / r, (v["V"] - entry["drop"]) / r
     duty = (v["A"] + v["B"]) / (v["A"] + 2 * v["B"])
-    rng = lambda a, b, unit: f"{eng(a, unit)} to {eng(b, unit)}"
     return {"volts": eng(v["V"], "V"), "coil_l": eng(v["L"], "H"), "coil_ohms": eng(v["L_resistance"], "Ω"),
             "series_ohms": eng(v["R"], "Ω"), "drop": eng(entry["drop"], "V"), "tau": eng(v["L"] / r, "s"),
-            "end_current": rng(lo, hi, "A"), "end_voltage": rng(lo * v["R"], hi * v["R"], "V"),
-            "level_63": rng(0.632 * lo * v["R"], 0.632 * hi * v["R"], "V"),
+            "end_current": eng(now, "A", 2), "end_voltage": eng(now * v["R"], "V", 2), "level_63": eng(0.632 * now * v["R"], "V", 2),
+            "top_current": eng(hi, "A", 2), "high_level": eng(v["V"] - entry["drop"], "V", 2),
             "duty": f"{100 * duty:.1f} %", "r_heat_avg": eng(hi * hi * v["R"] * duty, "W"), "r_rating": eng(entry["rating"], "W"),
-            "average": rng(duty * lo * v["R"], duty * hi * v["R"], "V")}
+            "average": eng(duty * now * v["R"], "V", 2)}
 
 
 def feedback(v, entry):
