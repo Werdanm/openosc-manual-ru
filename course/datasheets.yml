@@ -26,6 +26,7 @@ datasheets:
       ic_max:    {text: "200 mA", page: 1, condition: "absolute maximum"}
       pd_max:    {text: "625 mW", page: 1, condition: "absolute maximum"}
       hfe:       {text: "100 to 300", page: 2, condition: "10 mA, 1 V from collector to emitter"}
+      hfe_1ma:   {text: "70 at least", page: 2, condition: "1 mA, 1 V from collector to emitter"}
       vce_sat:   {text: "0.2 V at most", page: 2, condition: "10 mA into the collector, 1 mA into the base"}
       vbe_sat:   {text: "0.65 V to 0.85 V", page: 2, condition: "10 mA into the collector, 1 mA into the base"}
       icex:      {text: "50 nA at most", page: 2, condition: "30 V from collector to emitter, the base held 3 V below the emitter"}
@@ -102,6 +103,7 @@ datasheets:
       freq_max:  {text: "100 kHz or below", page: 12, condition: "the sheet's advice for the astable, against distortion; for higher frequencies it names the TLC555 CMOS timer"}  # writer 2's reading
       # The pin functions table (read by the course senior, 2026-12-10), in our words: what each input does to the output.
       reset_low: {text: "the output held low and the discharge pin pulled low", page: 3, condition: "RESET (pin 4) low, the pin functions table; the sheet adds that RESET can override TRIG, which can override THRES (page 10)"}
+      override:  {text: "RESET can override TRIG, which can override THRES", page: 10, condition: "the note below the functional block diagram"}
       trig_low:  {text: "the output set high and the discharge pin left open", page: 3, condition: "TRIG (pin 2) below half the voltage on CONT, the pin functions table"}
       thres_high: {text: "the output set low and the discharge pin pulled low", page: 3, condition: "THRES (pin 6) above the voltage on CONT, the pin functions table"}
       lead_temp_jg: {text: "300 °C", page: 4, condition: "lead temperature 1.6 mm (1/16 inch) from the case for 60 seconds, the JG package only (the ceramic one); the sheet gives no such row for another package; absolute maximum ratings, revised March 2026"}

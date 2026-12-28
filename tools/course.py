@@ -7,6 +7,7 @@ Each example names parts of circuits/parts.yml and a kind; the kind's function b
 parts' values, and a section prints them: {% set x = ex("ohm-loop") %} ... {{ x.current }}. Nothing a section prints
 from here is typed: change a part, and the question and its answer change together.
 """
+import itertools
 import math
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ import sys
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from circuits import eng, percent  # noqa: E402
+from circuits import AMPLIFIER_CH1, BASE_EMITTER, THERMAL_VOLTAGE, eng, percent  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -323,18 +324,22 @@ def coil_switch(v, entry):
     """switching/transistor-switch: the 2N7000, driven by the 555 of practice/timer-astable, switching the battery
     through R and the kit's coil, the 1N5817 across the coil. rds_on is the 2N7000's maximum at 10 V on the gate,
     vf the 1N5817's maximum at 0.1 A (the bound for the diode's drop), rating the resistor's quarter watt. The 555's
-    duty and low time come from its timing parts A, B, C (the astable's own formulas)."""
+    duty and low time come from its timing parts A, B, C (the astable's own formulas).
+    After turn-off the coil's current obeys L di/dt = -(rc i + drop). With no drop it falls as exp(-t rc / L), so
+    left_five is the most that is left after five time constants. With the drop at vf all the way it reaches zero after
+    (L / rc) ln(1 + i rc / vf), so fall_least is the soonest the current can end; a real drop is lower than vf at every
+    current of this circuit, and the end lies between the two."""
     vs, r, l, rc = v["V"], v["R"], v["L"], v["L_resistance"]
     on = vs / (r + rc + entry["rds_on"])
     duty = (v["A"] + v["B"]) / (v["A"] + 2 * v["B"])
     off_time = 0.693 * v["B"] * v["C"]
     tau_off = l / rc
-    return {"r_series": eng(r, "Ω"), "coil_l": eng(l, "H"), "coil_r": eng(rc, "Ω"), "on_current": eng(on, "A"),
+    return {"volts": eng(vs, "V"), "r_series": eng(r, "Ω"), "coil_l": eng(l, "H"), "coil_r": eng(rc, "Ω"), "on_current": eng(on, "A"),
             "duty": f"{100 * duty:.1f} %", "heat": eng(on * on * r * duty, "W"), "heat_rating": eng(entry["rating"], "W"),
             "drain_on": eng(on * entry["rds_on"], "V"), "tau_on": eng(l / (r + rc), "s"), "tau_off": eng(tau_off, "s"),
             "five_tau_off": eng(5 * tau_off, "s"), "off_time": eng(off_time, "s"), "on_time": eng(0.693 * (v["A"] + v["B"]) * v["C"], "s"),
-            "margin": f"{off_time / (5 * tau_off):.1f}",
-            "min_coil_r": eng(5 * l / off_time, "Ω"), "no_resistor_current": eng(vs / rc, "A"),
+            "left_five": percent(math.exp(-5)), "fall_least": eng(tau_off * math.log(1 + on * rc / entry["vf"]), "s", 2),
+            "fall_least_value": tau_off * math.log(1 + on * rc / entry["vf"]), "clamp_value": vs + entry["vf"], "no_resistor_current": eng(vs / rc, "A"),
             "clamp": eng(vs + entry["vf"], "V"), "reversed_current": eng(vs / r, "A"),
             "average_low": eng((1 - duty) * vs, "V"), "average_high": eng((1 - duty) * (vs + entry["vf"]), "V")}
 
@@ -351,15 +356,35 @@ def comparator_levels(v, entry):
     return {"supply": eng(vs, "V"), "r_top": eng(v["S"], "Ω"), "r_fb": eng(v["F"], "Ω"), "r_th": eng(rth, "Ω"),
             "span_lo": eng(0.0, "V"), "span_hi": eng(vs * v["P"] / (v["S"] + v["P"]), "V"), "vcm_hi": eng(vs - entry["vcm_drop"], "V"),
             "ref": eng(ref, "V"), "vh": f"{vh_lo:.2f} V to {vh_hi:.2f} V", "vl": eng(vl_hi, "V") if abs(vl_hi - vl_lo) < 0.005 else f"{vl_lo:.2f} V to {vl_hi:.2f} V",
-            "gap": f"{vh_lo - vl_hi:.2f} V to {vh_hi - vl_lo:.2f} V"}
+            "gap": f"{vh_lo - vl_hi:.2f} V to {vh_hi - vl_lo:.2f} V",
+            "high_least": eng(vs - entry["drop_max"], "V"), "high_least_value": vs - entry["drop_max"],
+            "low_most": eng(entry["vol_max"], "V"), "low_most_value": entry["vol_max"]}
 
 
 def gain_ratio(v, entry):
-    """A gain set by two resistors, as a ratio and in decibels, with the band their tolerance allows."""
+    """The one-transistor amplifier's gain. `gain` is the ratio of the collector's resistor A to the emitter's B, with the
+    band their tolerance allows. `gain_worked` counts the emitter's own resistance too: THERMAL_VOLTAGE over the emitter
+    current, in series with B; the current follows from the base divider, T over U across V, less BASE_EMITTER. Its band
+    takes every corner of the four resistors. The low end also has the transistor's least current gain (hfe_min: its base
+    current loads the divider and is missing from the collector's current) and the channel 2 probe at X1 (probe_x1)
+    beside A; the high end has neither."""
     g, tol = v["A"] / v["B"], entry["tolerance"]
     low, high = g * (1 - tol) / (1 + tol), g * (1 + tol) / (1 - tol)
+
+    def own(b, t, u, loss):  # the emitter's own resistance; loss: 1 over the current gain plus 1
+        return THERMAL_VOLTAGE / ((v["V"] * u / (t + u) - BASE_EMITTER) / (b + t * u / (t + u) * loss))
+
+    def worked(a, b, t, u, loss, probe):
+        return (1 - loss) / (1 / a + probe) / (b + own(b, t, u, loss))
+    ends = [[v[k] * (1 + tol * s) for k, s in zip("ABTU", signs)] for signs in itertools.product((-1, 1), repeat=4)]
+    loss, probe = 1 / (entry["hfe_min"] + 1), 1 / entry["probe_x1"]
+    centre = worked(v["A"], v["B"], v["T"], v["U"], 0, 0)
     return {"gain": f"{g:.1f}", "gain_db": f"{20 * math.log10(g):.1f} dB", "gain_low": f"{low:.2f}", "gain_high": f"{high:.2f}",
-            "tolerance": f"{100 * tol:g} %"}
+            "tolerance": f"{100 * tol:g} %", "thermal": eng(THERMAL_VOLTAGE, "V", 2), "emitter_own": eng(own(v["B"], v["T"], v["U"], 0), "Ω", 2),
+            "gain_worked": f"{centre:.1f}", "gain_worked_value": centre, "gain_worked_db": f"{20 * math.log10(centre):.1f} dB",
+            "gain_worked_low": f"{min(worked(*e, loss, probe) for e in ends):.2f}",
+            "gain_worked_high": f"{max(worked(*e, 0, 0) for e in ends):.2f}",
+            "out_worked": eng(AMPLIFIER_CH1 * centre, "V", 2), "probe_x1": eng(entry["probe_x1"], "Ω")}
 
 
 def coil_step(v, entry):
@@ -382,16 +407,18 @@ def coil_step(v, entry):
 
 def feedback(v, entry):
     """switching/opamp: a non-inverting stage, gain 1 + B/A. The op-amp's own least gain (aol_min) sets the error;
-    the resistors' tolerance sets the band; the gain-bandwidth figures (parts.yml's two, typical) set the corner and
-    the gain at f_high; the slew rate (typical) the largest output there. ch1_pp is practice/opamp's input height."""
+    the resistors' tolerance sets the band; the gain-bandwidth figures (parts.yml's two, typical) set the corner, where the
+    gain is down by the square root of two (gain_corner), and the gain at f_high: g over the square root of one plus the square
+    of f_high over the corner, the op-amp's own gain falling in step with the frequency. The slew rate (typical) sets the
+    largest output there. ch1_pp is practice/opamp's input height."""
     a, b, tol = v["A"], v["B"], entry["tol"]
     g = 1 + b / a
     lo, hi = 1 + b * (1 - tol) / (a * (1 + tol)), 1 + b * (1 + tol) / (a * (1 - tol))
     f = entry["f_high"]
     slew = entry["sr"] / (2 * math.pi * f)
-    ghf, ghf_b = entry["gbw"] / f, entry["gbw_b"] / f
+    ghf, ghf_b = (g / math.sqrt(1 + (f * g / gbw) ** 2) for gbw in (entry["gbw"], entry["gbw_b"]))
     return {"r1": eng(a, "Ω"), "r2": eng(b, "Ω"), "gain": f"{g:g}", "error_min": f"{100 * g / entry['aol_min']:.3f} %", "gain_low": f"{lo:.1f}", "gain_high": f"{hi:.1f}",
-            "corner": eng(entry["gbw"] / g, "Hz"), "corner_b": eng(entry["gbw_b"] / g, "Hz"), "f_high": eng(f, "Hz"),
+            "corner": eng(entry["gbw"] / g, "Hz"), "corner_b": eng(entry["gbw_b"] / g, "Hz"), "gain_corner": f"{g / math.sqrt(2):.1f}", "f_high": eng(f, "Hz"),
             "slew_peak": eng(slew, "V"), "slew_pp": eng(2 * slew, "V"), "gain_hi_freq": f"{ghf:.1f}", "gain_hi_freq_b": f"{ghf_b:.1f}",
             "out_high": eng(ghf * entry["ch1_pp"], "V"), "out_high_b": eng(ghf_b * entry["ch1_pp"], "V"), "ch1_pp": eng(entry["ch1_pp"], "V")}
 

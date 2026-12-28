@@ -1,4 +1,4 @@
-{#! sources: physics: a coil's voltage is L times the rate of change of its current, so cutting the current makes the coil's voltage rise until something carries the current on, and a coil's time constant is L over R (the standard relations; no published figure is copied); datasheet:onsemi, "1N5817, 1N5818, 1N5819, 1.0 A Schottky Rectifier", publication 1N5817/D, Rev. 11, August 2021, p1 (maximum ratings) and p2 (maximum instantaneous forward voltage of the 1N5817: 0.32 V at 0.1 A, 0.45 V at 1.0 A), printed through ex("ds-1n5817") from course/datasheets.yml; datasheet:onsemi, "MOSFET, Advanced Small-Signal 2N7000BU / 2N7000TA", 2N7000TA/D, July 2023, Rev. 1, p1 (absolute maximum: 60 V drain to source, 200 mA drain current) and p2 (on-resistance: 5.0 Ω at most, 10 V on the gate, 0.5 A), printed through ex("ds-2n7000") from course/datasheets.yml; circuits/parts.yml (l-1m, the coil's typical resistance; r-1k; d-schottky; q-nfet; bt-9v); circuits/circuits.yml (timer-astable) through tools/circuits.py (astable_facts: the duty of the 555); boards/zt706s.yml (the relay's marking and place); this manual: practice/timer-astable and practice/transistor-switch (the loops), semiconductors/bipolar and semiconductors/fet (the switches on and off), parts/coil (the diode across a coil), practice/tank (the coil's resistance read first), dmm-functions/resistance, scope-first/probe !#}
+{#! sources: physics: a coil's voltage is L times the rate of change of its current, so cutting the current makes the coil's voltage rise until something carries the current on, and a coil's time constant is L over R; a diode across the coil holds a nearly steady voltage against the current, which therefore falls to nothing in a finite time, not later than the coil's own decay (the standard relations; no published figure is copied); datasheet:onsemi, "1N5817, 1N5818, 1N5819, 1.0 A Schottky Rectifier", publication 1N5817/D, Rev. 11, August 2021, p1 (maximum ratings, among them the reverse voltage of the 1N5817) and p2 (maximum instantaneous forward voltage of the 1N5817: 0.32 V at 0.1 A, 0.45 V at 1.0 A), printed through ex("ds-1n5817") from course/datasheets.yml; datasheet:onsemi, "MOSFET, Advanced Small-Signal 2N7000BU / 2N7000TA", 2N7000TA/D, July 2023, Rev. 1, p1 (absolute maximum: 60 V drain to source, 200 mA drain current; the order of the legs) and p2 (on-resistance: 5.0 Ω at most, 10 V on the gate, 0.5 A), printed through ex("ds-2n7000") from course/datasheets.yml; circuits/parts.yml (l-1m, the coil's typical resistance; r-1k; d-schottky; q-nfet; bt-9v); circuits/circuits.yml (timer-astable) through tools/circuits.py (astable_facts: the duty of the 555); boards/zt706s.yml (the relay's marking and place); this manual: practice/timer-astable and practice/transistor-switch (the loops), semiconductors/bipolar and semiconductors/fet (the switches on and off), parts/coil (the diode across a coil), practice/tank (the coil's resistance read first), dmm-functions/resistance, dmm-tools/statistics (the average and its reset), dmm-first/battery, bench/safe, bench/breadboard (clip leads), scope-first/probe !#}
 {% set x = ex("coil-switch") %}
 {% set f = ex("ds-2n7000") %}
 {% set dd = ex("ds-1n5817") %}
@@ -30,13 +30,19 @@ of {{ f.id_max }} (page {{ f.id_max_page }} of its sheet). The resistor sets the
 
 While the 555's output is high, the 2N7000 is on, and the drain is close to the common point. The coil's current rises
 to about {{ x.on_current }}, carried by the resistor. When the output goes low, the transistor is off, but the coil's
-current does not stop at once. It goes on through the diode, so the drain is held at the supply plus the diode's drop,
-and the current decays with the coil's time constant, its inductance over its resistance: about {{ x.tau_off }} with
-the typical resistance of {{ x.coil_r }}. That leaves out the diode's drop, which shortens it: five of those time constants is the most the plateau can
-last, or the whole off time if that is shorter. The off time of the 555 is {{ x.off_time }}, against {{ x.five_tau_off }} for the typical coil: a
-margin of {{ x.margin }}. The coil you measure may differ (see the check below).
+current does not stop at once. It goes on through the diode, so the drain is held at the supply plus the diode's drop
+while the current dies away.
 
-{{ figure("coil-switch-trace", "The drain's voltage over two periods of the 555. Expected, drawn from the numbers of the section, not measured: near zero while on, a step a little above the supply at turn-off, falling to the supply, then the supply until the next turn-on.") }}
+Two things bring the current down. The coil's own resistance alone would let it fall with the coil's time constant, its
+inductance over its resistance: about {{ x.tau_off }} with the typical resistance of {{ x.coil_r }}. After five of those,
+{{ x.five_tau_off }}, about {{ x.left_five }} of the current would be left. The diode's drop works against the current too, and ends it
+sooner. If the drop stayed at the sheet's most all the way, the current would be gone after {{ x.fall_least }}. The real drop
+is lower and shrinks with the current, so the end comes a little later than that. The drain does not leave its plateau at
+one sharp moment: it sinks to the supply as the current fades, at some time between those two. The off time of the
+555, {{ x.off_time }}, is longer than both, so we expect no current left at the next turn-on. The coil you measure may
+differ (see the check below).
+
+{{ figure("coil-switch-trace", "The drain's voltage over two periods of the 555. Expected, drawn from the numbers of the section, not measured: near zero while on, a short step a little above the supply at turn-off while the coil's current dies away, then the supply until the next turn-on. The step is drawn with the diode's drop at the sheet's most.") }}
 
 ### What the parts must stand
 
@@ -44,40 +50,49 @@ The series resistor is {{ x.r_series }}, a kit resistor rated at {{ x.heat_ratin
 duty of {{ t.duty }}, is {{ x.heat }}. The 2N7000 carries {{ x.on_current }}, against its drain-current limit of
 {{ f.id_max }} (page {{ f.id_max_page }} of its sheet). The drain's voltage while on is the current times the on-resistance: at most
 {{ x.drain_on }} with the sheet's figure. The sheet gives that figure at 10 V on the gate, and the 555's output is
-lower than that, so the true figure is higher; we have not measured it. The diode's drop at the coil's current is
-no higher than {{ dd.vf_01 }} (page {{ dd.vf_01_page }} of its sheet: the maximum at 0.1 A; the coil's current is lower,
-so its drop is lower). The plateau is therefore no higher than {{ x.clamp }}.
+lower than that, so the true figure is higher; we have not measured it. The diode's drop is {{ dd.vf_01 }}
+({{ dd.vf_01_condition }}, page {{ dd.vf_01_page }} of its sheet); the coil's current is lower than that, so its drop is lower
+too. With {{ x.volts }} from the battery, the plateau is therefore no higher than {{ x.clamp }}.
 
 ### Measure it
 
 You need the 555 circuit of {{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}, the 2N7000, the 1N5817,
-the kit's coil and resistor, the battery, the meter and the probe. Measure the coil's resistance first, as
+the kit's coil and a {{ x.r_series }} resistor, the battery, the meter with two clip leads and one probe. Measure the coil's resistance first, as
 {{ ref("practice/tank", "Measure it") }} does, with the coil out of any circuit and the battery off.
 
 1. Measure the coil with the ohms function, as {{ ref("dmm-functions/resistance", "Resistance") }} explains, and write
-   down its resistance. It is the coil's own part of the time constant.
-2. With the battery off, build the 555 of its section, with its output left free for the next step.
-3. Check the diode's band against the drawing before the battery is connected, then build the coil branch with the
-   1N5817 across the coil. The band matters at turn-off. A diode the wrong way round is reverse-biased when the coil drives
-   the drain up, so it catches nothing: the drain rises as if there were no diode, past the 2N7000's limit of
-   {{ f.vds_max }} (page {{ f.vds_max_page }} of its sheet). While the 2N7000 is on, the reversed diode would also bypass
+   down its resistance. Divide {{ x.coil_l }} by it: that is your coil's own time constant.
+2. With the battery off, build the 555 of its section, but clip no probe on yet and leave the battery off. Its output,
+   pin 3, is free for step 3.
+3. Push the 2N7000 in with its three legs in three free rows. With its flat face towards you and its legs down they are, from
+   the left, {{ f.pins }} (page {{ f.pins_page }} of its sheet). The row of the drain is the drain row. Join the row of the source to the ground
+   row, which is the common point, and the row of the gate to the 555's pin 3, with no resistor between them.
+4. Push the {{ x.r_series }} resistor from the +9 V row to a free row, the coil row, and the coil from the coil row to the
+   drain row. Push the 1N5817 in beside the coil, with the leg at its band in the coil row and the other in the drain row.
+   The band matters at turn-off. A diode the wrong way round blocks when the coil drives the drain up, so it catches
+   nothing: the drain rises until something else takes the current. The reversed diode's own limit is {{ dd.vrrm }} (page {{ dd.vrrm_page }}
+   of its sheet), and the 2N7000's is {{ f.vds_max }} (page {{ f.vds_max_page }} of its sheet). While the 2N7000 is on, the reversed diode would also bypass
    the coil, and the resistor bounds the current through it at {{ x.reversed_current }}.
-4. Connect the 2N7000's source to the common point, and its gate to the 555's output, with no resistor between them.
-5. Clip the probe to the drain, and its ground clip to the common point. Set the probe to X10 and the channel's probe
+5. Clip the probe to the drain row, and its ground clip to the ground row. If the meter is showing, press {{ key("MODE") }} for
+   the oscilloscope. Set the probe to X10 and the channel's probe
    row to 10:1, as {{ ref("practice/rectifier", "A rectifier and its smoothing capacitor") }} does, and set the volts per
    division so that the trace fits, as {{ ref("scope-controls/vertical", "Vertical") }} explains. Set the channel to DC coupling, and let the trigger
    follow the drain's fall.
-6. Connect the battery last, with its red wire to the supply end of the resistor.
-7. Check: while the drain is low, it reads close to 0 V. At each turn-off it rises to a plateau of about the supply plus
-   the diode's drop. With the resistance R you measured in step 1, the plateau lasts at most five times {{ x.coil_l }} divided
-   by R, or the whole off time, whichever is shorter. If R is under {{ x.min_coil_r }} (no diode drop), the plateau may last the whole off
-   time, the drain may never read the supply, and the next turn-on may find current still in the coil. That is what such a
-   coil does, not a fault. Otherwise the drain reads the supply after the plateau.
-8. Check the average. Press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts and check the three
-   things, as in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to the common point first,
-   then the red lead to the drain, and let the statistics settle. The average lies between {{ x.average_low }}, the
-   supply for the off share of the period, and {{ x.average_high }}, the same with the diode's drop. A reading in that
-   range agrees. Lift both leads, and press {{ key("MODE") }} to go back to the scope.
+6. Check every wire against the drawing, and the diode's band once more. Connect the battery last: its red wire to the
+   +9 V row and its black wire to the ground row.
+7. Check: while the drain is low, it reads close to 0 V. At each turn-off it rises to the supply plus the diode's drop, a
+   step that is small beside the whole height, and sinks to the supply as the coil's current dies away. By five of the
+   time constants of step 1 the drain should read the supply, and the diode's drop should bring it there well before that. A coil
+   of low resistance has a long time constant; its current is then ended mostly by the diode's drop.
+8. Check the average. Disconnect the battery, as {{ ref("bench/safe", "Stay safe while you build") }} says, and press {{ key("MODE") }} for the meter. With
+   both leads lifted, select DC volts and check the three
+   things, as in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Clip the black lead on the ground row first, then the red lead
+   on the drain row, as {{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }} shows. Connect the battery
+   last. Start the statistics again with {{ menu("Measurement", "Statistics", "Reset statistics") }}, and wait until {{ says("AVG") }} settles. With
+   {{ x.volts }} from the battery it lies between {{ x.average_low }}, the
+   supply for the off share of the period, and {{ x.average_high }}, the same with the diode's drop all that time. With more or
+   less from your battery, both move in proportion. A reading in that range agrees. Disconnect the battery before you take
+   the clip leads off.
 
 ### In the instrument
 

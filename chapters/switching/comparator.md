@@ -9,7 +9,7 @@ A comparator compares two voltages and says which is higher. Its output is high 
 
 ### What you need
 
-You need the multimeter and its two test leads, two clip leads ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }}, from {{ ref("bench/kit", "What to buy") }}), the kit's 9 V battery, the LM358, the kit's 78L05 regulator, the potentiometer, four resistors of {{ c.r_top }} (the series resistor, the divider's top and its two bottom resistors), one of {{ c.r_fb }} for the feedback, a 330 nF and a 100 nF ceramic capacitor for the regulator, and the breadboard.
+You need the multimeter and its two test leads, a clip lead ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }}, from {{ ref("bench/kit", "What to buy") }}), the kit's 9 V battery, the LM358, the kit's 78L05 regulator, the potentiometer, four resistors of {{ c.r_top }} (the series resistor, the divider's top and its two bottom resistors), one of {{ c.r_fb }} for the feedback, a 330 nF and a 100 nF ceramic capacitor for the regulator, jumper wires and the breadboard.
 
 ### The supply: 5 V from the 78L05
 
@@ -25,42 +25,59 @@ The potentiometer's wiper goes to pin 2, the negative input, and its top leg goe
 
 The second op-amp is not used. A floating input reads whatever the stray fields around it set, so tie it off as {{ ref("practice/relaxation", "An oscillator from one op-amp") }} does at its step 6: join pin 7 to pin 6, and join pin 5 to pin 3, which sits at {{ c.ref }}. {{ ref("chips/inputs-outputs", "An input must be held") }} gives the reason.
 
-{{ figure("comparator-levels", "The output against the wiper's voltage as the knob turns: two switching levels with a gap between them, and the output high below the lower level.") }}
+{{ figure("comparator-levels", "The output against the wiper's voltage as the knob turns: two switching levels with a gap between them, and the output high below the lower level. The high output lies somewhere in the grey band. Worked, not measured.") }}
+
+### Build it
+
+Count the LM358's leads as {{ ref("chips/pins", "How the leads of a chip are counted") }} says: with its notch at the end away from you, lead 1 is to the left of the notch.
+
+1. With the battery off, push the 78L05 in with its three legs in three free rows. With its flat face towards you and its legs down they are, from the left, {{ r.pins }} (page {{ r.pins_page }} of its sheet). The row of its input is the +9 V row. Join the row of its output to the 5 V rail, and the row of its ground leg to the ground row.
+2. Push the 330 nF capacitor from the +9 V row to the ground row, and the 100 nF capacitor from the 5 V rail to the ground row.
+3. Push the LM358 in across the gap, its notch away from you, so that no two leads share a row. Join pin 8 to the 5 V rail, and pin 4 to the ground row.
+4. Push the potentiometer in with its three legs in three free rows. Join the row of one end leg to the ground row. Push the series resistor from the row of the other end leg to the 5 V rail. Join the row of the wiper, the middle leg, to pin 2.
+5. Push one {{ c.r_top }} resistor from the 5 V rail to the row of pin 3, and two of the same from the row of pin 3 to the ground row. The row of pin 3 is the divider's junction.
+6. Push the feedback resistor from the row of pin 1 to the row of pin 3.
+7. Tie off the second op-amp: join pin 7 to pin 6, and pin 5 to pin 3.
+8. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts, and check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Clip the black lead on the ground row. It stays there, and the red lead stays in your hand.
+9. Check every wire against these steps, and the 78L05's three legs against the drawing in {{ ref("power/regulator", "The linear regulator") }}. Connect the battery last: its red wire to the +9 V row, and its black wire to the ground row.
 
 ### Measure it: the supply and the reference
 
-1. With the battery off, build the circuit: the potentiometer with one end in the ground row and its top leg to the series resistor, the series resistor from the 5 V rail, the wiper to pin 2, the divider to pin 3, the feedback resistor from pin 1 to the divider's junction, and the second op-amp tied off as above. Put the 78L05 with its input from the battery's plus and its output to the 5 V rail, its 330 nF capacitor from the input to the ground row, and its 100 nF capacitor from the output to the ground row. Before the battery is connected, check the 78L05's three legs ({{ r.pins }}) against the drawing in {{ ref("power/regulator", "The linear regulator") }}. Connect the battery last, as {{ ref("practice/building", "How to build a circuit") }} says.
-2. With both leads lifted, select DC volts, check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}, and clip the black lead on the ground row and the red lead on the 5 V rail. Read it. It should be close to {{ c.supply }}, within the regulator's sheet figure. Lift both leads.
-3. Clip the black lead on the ground row and the red lead on the divider's junction. Read the reference. Without the feedback resistor it would be close to {{ c.ref }}, worked out from the resistors. With the feedback resistor in place, it sits between the two levels below, which depend on the output. Lift both leads.
+Where a step says touch, hold the red lead's tip on a bare leg in that row, one row at a time.
+
+1. Touch the red lead to the 5 V rail, and write the reading down. It should be close to {{ c.supply }}, within the regulator's sheet figure.
+2. Touch the red lead to the row of pin 3. This is the reference. Without the feedback resistor it would be close to {{ c.ref }}, worked out from the resistors. With the feedback resistor in place, it sits at one of the two levels below, which depend on the output.
 
 ### Measure it: the switch
 
-4. Clip the black lead on the ground row and the red lead on the row of pin 1, the output. The leads stay where they are while you turn the knob.
-5. Turn the knob slowly from one end to the other. The output is high while the wiper is below the reference, and it drops to near 0 V as the wiper passes the rising level, {{ c.vh }}.
-6. Turn it back. The output rises again as the wiper falls past the falling level, {{ c.vl }}. The gap between the two is {{ c.gap }}.
+3. Hold the red lead on the row of pin 1, the output, and turn the knob with the other hand to the end where the reading is high. The wiper is now at its lowest.
+4. Turn the knob slowly towards the other end. The output is high while the wiper is below the reference, and it drops to near 0 V as the wiper passes the rising level, {{ c.vh }}.
+5. Turn it back. The output rises again as the wiper falls past the falling level, {{ c.vl }}. The gap between the two is {{ c.gap }}.
 
-**Check.** The output high is {{ d.vout_high_max }}, so it reads no lower than the supply you read in step 2 less that drop (LM358, page {{ d.vout_high_max_page }}, {{ d.vout_high_max_condition }}). The output low is {{ d.vout_low_max }} (page {{ d.vout_low_max_page }}, {{ d.vout_low_max_condition }}). Our load is the feedback resistor of {{ c.r_fb }} with the divider behind it. That is lighter than the sheet's 2 kΩ on the high side, and a lighter load gives a high output at least as high, so the printed figure still bounds it. On the low side it is lighter than the sheet's 10 kΩ, and a lighter load gives a lower low level, so the printed figure still bounds it.
+**Check.** The output high is {{ d.vout_high_max }}, so it reads no lower than the supply you read in step 1 less that drop (LM358, page {{ d.vout_high_max_page }}, {{ d.vout_high_max_condition }}). The output low is {{ d.vout_low_max }} (page {{ d.vout_low_max_page }}, {{ d.vout_low_max_condition }}). Our load is the feedback resistor of {{ c.r_fb }} with the divider behind it. That is lighter than the sheet's 2 kΩ on the high side, and a lighter load gives a high output at least as high, so the printed figure still bounds it. On the low side it is lighter than the sheet's 10 kΩ, and a lighter load gives a lower low level, so the printed figure still bounds it.
 
 ### Hysteresis
 
 The feedback resistor makes the level depend on the output. While the output is high, the reference is raised slightly, and while it is low, lowered. The wiper must go past the raised level to switch the output low, and back past the lowered level to switch it high.
 
-One meter cannot read the output and the wiper at the same time, so read them in turn, and keep every lead on its clip.
+One meter cannot read the output and the wiper at the same time, so read them in turn. The black lead stays on its clip.
 
-7. Clip the red lead on the row of pin 1, and turn the knob up slowly until the output drops low. Stop there.
-8. Clip the red lead on the row of pin 2, and read the wiper. This is the rising level, about {{ c.vh }}.
-9. Clip the red lead back on the row of pin 1, and turn the knob down slowly until the output rises high. Stop there.
-10. Clip the red lead on the row of pin 2, and read the wiper again. This is the falling level, about {{ c.vl }}. The difference between the two readings is the gap, {{ c.gap }}. The levels are worked for {{ c.supply }}. At the lower limit of the regulator's output, {{ cl.supply }}, the rising level is {{ cl.vh }} and the falling level is {{ cl.vl }}, from the same resistors. A lower supply lowers both, so use your reading from step 2.
+6. Hold the red lead on the row of pin 1, and turn the knob slowly, from the end where the output is high, until the output drops low. Stop there.
+7. Leave the knob alone. Touch the red lead to the row of pin 2, and read the wiper. This is the rising level, about {{ c.vh }}.
+8. Hold the red lead on the row of pin 1 again, and turn the knob slowly back until the output rises high. Stop there.
+9. Touch the red lead to the row of pin 2, and read the wiper again. This is the falling level, about {{ c.vl }}. The difference between the two readings is the gap, {{ c.gap }}. The levels are worked for {{ c.supply }}. At the lower limit of the regulator's output, {{ cl.supply }}, the rising level is {{ cl.vh }} and the falling level is {{ cl.vl }}, from the same resistors. A lower supply lowers both, so use your reading from step 1.
 
 ### Noise near the level
 
-Disconnect the battery first, as {{ ref("bench/safe", "Stay safe while you build") }} says, and take the feedback resistor out. Connect the battery last, set the knob so that the wiper sits near the reference, and touch the insulation of the wiper's jumper wire with a finger. The noise comes in through the body's capacitance all the same, and the output chatters between high and low. Disconnect the battery, put the feedback resistor back, and connect the battery last. Touch the same wire again: the output stays steady, because the wiper must move through the whole gap, {{ c.gap }}, before the output switches back.
+Disconnect the battery first, as {{ ref("bench/safe", "Stay safe while you build") }} says, and take the feedback resistor out. Connect the battery last. Hold the red lead on the row of pin 1, and turn the knob to the place where the output just changes. Then touch the insulation of the wiper's jumper wire with a finger. Noise comes in through the body's capacitance all the same, and the output should chatter between high and low: the reading jumps about, or stands somewhere between the two, because the meter averages. Disconnect the battery as before, put the feedback resistor back, and connect the battery last. Find the place where the output just changes, and touch the same wire again: the output should stay steady, because the wiper must move through the whole gap, {{ c.gap }}, before the output switches back.
 
 ### How it fails, and how the instrument shows it
 
+Before you move a part or a wire, disconnect the battery, as {{ ref("bench/safe", "Stay safe while you build") }} says.
+
 - **A comparator with no feedback** chatters near its level, as above.
-- **An output that stays high or low** whatever the knob does: check that the wiper is on pin 2 and the reference on pin 3, the right way round.
-- **A 5 V rail that is not near 5 V** means the 78L05 is not working: check its three legs ({{ r.pins }}) against its drawing before the comparator is blamed.
+- **An output that stays high or low** whatever the knob does: read pin 2 while you turn the knob, and pin 3. If pin 2 does not move, the potentiometer's wiring is wrong. If both read as above, check that the wiper is on pin 2 and the reference on pin 3, the right way round.
+- **A 5 V rail that is not near 5 V:** read the +9 V row first, because a flat battery shows the same. If that is right, check the 78L05's three legs ({{ r.pins }}) against its drawing, and look for something that joins the rail to the ground row, before the comparator is blamed.
 
 We have not measured a comparator inside either instrument, so the levels above come from this circuit alone.
 

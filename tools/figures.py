@@ -1290,22 +1290,27 @@ def coil_switch(ex):
     def build(d, elm, c):
         t = {"BT1": parts["bt-9v"]["text"], "R1": parts["r-1k"]["text"], "L1": parts["l-1m"]["text"], "D1": parts["d-schottky"]["text"]}
         source = c.cell(d, elm, t, "up", 8, plus="end")
-        d += elm.Line().right().length(4)
-        d += elm.Resistor().down().length(2.6).label(c.label(t, "R1"), "bottom")
+        d += (top := elm.Line().right().length(4))
+        d += elm.Dot()
+        c.row_name(d, elm, top.end, "+9 V row", dy=0.0)
+        d += elm.Resistor().at(top.end).down().length(2.6).label(c.label(t, "R1"), "bottom")
         d += (x := elm.Dot())
+        c.row_name(d, elm, x.center, "coil row", dy=0.18)
         d += elm.Inductor2().down().length(2.4).label(c.label(t, "L1"), "bottom")
         d += (drain := elm.Dot())
+        c.row_name(d, elm, drain.center, "drain row", dy=0.5)
         d += elm.Line().at(drain.center).left().length(1.6)
         d += elm.Diode().up().toy(x.center).label(c.label(t, "D1"), "left")
         d += elm.Line().tox(x.center)
-        d += (q := elm.NFet(anchor="drain").theta(0).at(drain.center).label("Q1\n2N7000", "left", ofst=(0, -0.6)))
+        d += (q := elm.NFet(anchor="drain").theta(0).at(drain.center).label("Q1\n2N7000", "left", ofst=(-0.2, -0.6)))
         d += elm.Line().at(q.gate).right().length(1.5)
         d += elm.Dot(open=True).label("from the 555's output", "right")
         d += elm.Line().at(drain.center).right().length(0.01)
         d += elm.Line().at(q.source).toy(source.start)
         d += (g := elm.Dot())
+        c.row_name(d, elm, g.center, "ground row", dy=0.5)
         d += elm.Line().at(g.center).tox(source.start)
-        d += elm.Line().at(g.center).right().length(1.5)
+        d += elm.Line().at(g.center).right().length(2.6)
         d += elm.Dot(open=True).label("ground clip", "right")
         d += elm.Line().at(drain.center).right().length(2.6)
         d += elm.Dot(open=True).label("probe, X10", "right")
@@ -1314,26 +1319,24 @@ def coil_switch(ex):
 
 def coil_switch_trace(ex):
     """The drain's voltage over two periods of the 555, expected, drawn from the numbers of coil-switch: near 0 V
-    while the 2N7000 is on; at turn-off the supply plus the diode's drop, falling to the supply as the coil's current
-    dies away through the diode (its time constant is the coil's own, L over its wire); the supply until the next
-    turn-on. The diode's drop is drawn falling with the current: a shape, not a promise."""
-    parts = _parts_values()
-    vs, l, rc = parts["bt-9v"]["value"], parts["l-1m"]["value"], parts["l-1m"]["resistance"]
+    while the 2N7000 is on; at turn-off the supply plus the diode's drop while the coil's current dies away through the
+    diode; the supply until the next turn-on. The step is drawn with the drop at its most all the way, for the time that
+    drop takes to end the current (fall_least of coil-switch)."""
+    x = ex["coil-switch"]
+    vs, high, fall = _parts_values()["bt-9v"]["value"], x["clamp_value"], x["fall_least_value"]
     on, off = _timing()
-    tau, vf = l / rc, 0.32
     w, h, left, top, pw, ph = 600, 290, 70, 30, 500, 200
     total = 2 * (on + off)
     body = _plot_axes(left, top, pw, ph, total, 0, 10, 250e-6, 2, "s", "V")
     pts = []
-    for i in range(0, 801):
-        tt = total * i / 800
-        ph_ = tt % (on + off)
-        v = 0.044 if ph_ < on else vs + vf * math.exp(-(ph_ - on) / tau)
-        pts.append((left + pw * tt / total, top + ph * (1 - v / 10)))
+    for start in (0, on + off):
+        for tt, v in ((start, 0.044), (start + on, 0.044), (start + on, high), (start + on + fall, high), (start + on + fall, vs), (start + on + off, vs)):
+            pts.append((left + pw * tt / total, top + ph * (1 - v / 10)))
+    pts.append((left + pw, top + ph * (1 - 0.044 / 10)))
     body.append(path(pts, BLUE, 2))
     xo = left + pw * on / total
     body += [text(left + pw * on / total / 2, top + ph - 8, "on", size=10), text(xo + pw * off / total / 2, top + ph * (1 - vs / 10) + 18, "off", size=10)]
-    body.append(text(xo + 6, top + ph * (1 - (vs + vf) / 10) - 14, f"about {eng(vs + vf, 'V')}, falling to {eng(vs, 'V')}", size=9.5, anchor="start", fill=BLUE))
+    body.append(text(xo + 14, top + ph * (1 - high / 10) - 6, f"{x['clamp']} at most, then {eng(vs, 'V')}", size=9.5, anchor="start", fill=BLUE))
     body.append(text(left + pw / 2, h - 6, "time", size=10.5))
     body.append(vertical(18, top + ph / 2, "drain to common"))
     body.append(text(w / 2, 16, "expected, drawn from the numbers, not measured", size=10, fill=MUTED))
@@ -1370,8 +1373,8 @@ def cc_cv(ex):
 
 def gain_waves(ex):
     """switching/amplifier: the input and the output on one time axis, the output the gain times larger and upside
-    down (the common-emitter amplifier inverts). The gain from ex amp-gain."""
-    g = float(ex["amp-gain"]["gain"])
+    down (the common-emitter amplifier inverts). The gain is gain_worked of ex amp-gain."""
+    g = ex["amp-gain"]["gain_worked_value"]
     w, h, left, top, pw, ph = 600, 280, 50, 30, 520, 200
     mid = top + ph / 2
     body = [line(left, mid, left + pw, mid, RULE, 1), line(left, top, left, top + ph)]
@@ -1383,9 +1386,9 @@ def gain_waves(ex):
         out.append((left + pw * s, mid + (ph / 2 * 0.9) * math.sin(4 * math.pi * s)))
     body += [path(out, RED, 2.2), path(inp, BLUE, 2.2)]
     body += [text(left + pw * 0.125 + 8, mid - ph / 2 * 0.9 / g - 8, "input", size=10, anchor="start", fill=BLUE),
-             text(left + pw * 0.375 + 8, mid - ph / 2 * 0.9 - 4, f"output: {ex['amp-gain']['gain']} times as tall, and upside down", size=10, anchor="start", fill=RED)]
+             text(left + pw * 0.375 + 8, mid - ph / 2 * 0.9 - 7, f"output: {ex['amp-gain']['gain_worked']} times as tall, and upside down", size=10, anchor="start", fill=RED)]
     body.append(text(left + pw / 2, h - 8, "time", size=10.5))
-    body.append(text(w / 2, 16, "drawn from the gain the two resistors set, not measured", size=10, fill=MUTED))
+    body.append(text(w / 2, 16, "drawn from the gain worked for this circuit, not measured", size=10, fill=MUTED))
     return frame(w, h, body)
 
 
@@ -1519,21 +1522,28 @@ def reverse_diode(ex):
 def comparator_levels(ex):
     """switching/comparator: the output against the wiper's voltage, with the levels of comparator-levels: the output
     high below the lower level, low above the upper one, and between them it keeps what it had. The upper level is a
-    range (the output's high level is a range by the sheet); it is drawn at its middle with its range written."""
+    range (the output's high level is a range by the sheet); it is drawn at its middle with its range written. Both
+    sweeps run along the same two outputs: the high one at the middle of its band (grey), the low one at the sheet's most."""
     q = ex["comparator-levels"]
     num = lambda s: float(str(s).split()[0].replace("\u00a0", " ").split()[0])
     vs, ref, vl = 5.0, num(q["ref"].replace("\xa0", " ")), num(q["vl"].replace("\xa0", " "))
     lo_hi = [float(x) for x in q["vh"].replace(" V", "").split(" to ")]
     vh, span = sum(lo_hi) / 2, num(q["span_hi"].replace("\xa0", " "))
-    vhigh = vs - 0.75
+    least = q["high_least_value"]
+    vhigh, vlow = (vs + least) / 2, q["low_most_value"]
     w, h, left, top, pw, ph = 600, 310, 70, 40, 480, 210
     X = lambda v: left + pw * v / span
     Y = lambda v: top + ph * (1 - v / vs)
-    body = _plot_axes(left, top, pw, ph, span, 0, vs, 0.5, 1, "V", "V")
-    body += [path([(X(0), Y(vhigh)), (X(vh), Y(vhigh)), (X(vh), Y(0.02)), (X(span), Y(0.02))], RED, 2.2),
-             path([(X(span), Y(0.02) - 6), (X(vl), Y(0.02) - 6), (X(vl), Y(vhigh) + 6), (X(0), Y(vhigh) + 6)], BLUE, 1.8)]
-    body += [text(X(vh) + 6, Y(vhigh * 0.55), f"rising: {q['vh']}", size=9.5, anchor="start", fill=RED),
-             text(X(vl) - 6, Y(vhigh * 0.35), f"falling: {q['vl']}", size=9.5, anchor="end", fill=BLUE),
+    head = lambda x, y, way, colour: path([(x - 5, y - 8 * way), (x, y), (x + 5, y - 8 * way)], colour, 2)
+    body = [f'<rect x="{X(0):.1f}" y="{Y(vs):.1f}" width="{X(vh) - X(0):.1f}" height="{Y(least) - Y(vs):.1f}" fill="{RULE}" fill-opacity="0.35"/>']
+    body += _plot_axes(left, top, pw, ph, span, 0, vs, 0.5, 1, "V", "V")
+    body += [path([(X(0), Y(vhigh)), (X(vh), Y(vhigh))], INK, 2.2), path([(X(vl), Y(vlow)), (X(span), Y(vlow))], INK, 2.2),
+             path([(X(vh), Y(vhigh)), (X(vh), Y(vlow))], RED, 2.2), head(X(vh), Y(vhigh * 0.5), 1, RED),
+             path([(X(vl), Y(vlow)), (X(vl), Y(vhigh))], BLUE, 2.2), head(X(vl), Y(vhigh * 0.55), -1, BLUE),
+             text(X(0) + 10, Y(least) + 16, f"output high: {q['high_least']} or more", size=9.5, anchor="start"),
+             text(X(span) - 4, Y(vlow) - 8, f"output low: {q['low_most']} at most", size=9.5, anchor="end")]
+    body += [text(X(vh) + 10, Y(vhigh * 0.55), f"wiper rising: {q['vh']}", size=9.5, anchor="start", fill=RED),
+             text(X(vl) - 10, Y(vhigh * 0.35), f"wiper falling: {q['vl']}", size=9.5, anchor="end", fill=BLUE),
              line(X(ref), top, X(ref), top + ph, MUTED, 1, "3 3"), text(X(ref), top - 22, f"reference {q['ref']}", size=9.5, fill=MUTED),
              path([(X(vl), top - 6), (X(vh), top - 6)], INK, 1), line(X(vl), top - 10, X(vl), top - 2), line(X(vh), top - 10, X(vh), top - 2),
              text(X(vh) + 6, top - 4, f"the gap: {q['gap']}", size=9.5, anchor="start")]
@@ -1567,23 +1577,29 @@ def feedback_loop(ex):
 
 def attenuator(ex):
     """switching/attenuator: a divider from the battery, and the probe at X10 with the input it feeds drawn as a divider
-    of ratio ten, with no values (no source of ours gives the resistances inside the probe or the input)."""
+    of ratio ten, with no values (no source of ours gives the resistances inside the probe or the input). The rows of the
+    build are named beside the divider's joints."""
     parts = _parts_values()
 
     def build(d, elm, c):
         t = {"BT1": parts["bt-9v"]["text"], "R1": parts["r-1m"]["text"], "R2": parts["r-100k"]["text"]}
         source = c.cell(d, elm, t, "up", 5, plus="end")
-        d += elm.Line().right().length(2)
-        d += elm.Resistor().down().length(2.2).label(c.label(t, "R1"), "bottom")
+        d += (plus := elm.Line().right().length(2))
+        d += elm.Dot()
+        c.row_name(d, elm, plus.end, "plus row", dy=0.0)
+        d += elm.Resistor().at(plus.end).down().length(2.2).label(c.label(t, "R1"), "bottom")
         d += (n := elm.Dot())
-        d += elm.Resistor().down().toy(source.start).label(c.label(t, "R2"), "bottom")
-        d += elm.Line().tox(source.start)
-        d += elm.Line().at(n.center).right().length(1.5)
+        c.row_name(d, elm, n.center, "middle row", dy=0.5)
+        d += elm.Resistor().at(n.center).down().toy(source.start).label(c.label(t, "R2"), "bottom")
+        d += (low := elm.Dot())
+        c.row_name(d, elm, low.center, "ground row", dy=0.0)
+        d += elm.Line().at(low.center).tox(source.start)
+        d += elm.Line().at(n.center).right().length(2.4)
         d += elm.Dot(open=True).label("out", "right")
         # the probe and the input, a divider of ratio ten
         x0 = n.center[0] + 6
         top = (x0, source.end[1])
-        d += elm.Dot(open=True).at(top).label("probe tip", "top")
+        d += elm.Dot(open=True).at(top).label("probe tip", "top", ofst=0.25)
         d += elm.Resistor().at(top).down().length(2.2).label("in the probe", "bottom")
         d += (m := elm.Dot())
         d += elm.Resistor().down().toy(source.start).label("the input", "bottom")
@@ -1616,7 +1632,8 @@ def rc_clock(ex):
     for lv, name in ((upper, "upper level"), (lower, "lower level")):
         body += [line(left, Y(lv), left + pw, Y(lv), MUTED, 1, "4 3"), text(left + pw + 4, Y(lv) + 4, name, size=9, anchor="start", fill=MUTED)]
     xr = left + pw * rise / span
-    body += [text(left + pw * rise / span / 2, Y(lower) + 16, "rise", size=10), text(xr + pw * fall / span / 2, Y(lower) + 16, "fall", size=10)]
+    q = ex["rc-clock"]
+    body += [text(left + pw * rise / span / 2, Y(lower) + 16, f"rise: {q['rise']}", size=10), text(xr + pw * fall / span / 2, Y(lower) + 16, f"fall: {q['fall']}", size=10)]
     body.append(text(left + pw / 2, h - 6, "time", size=10.5))
     body.append(vertical(18, top_ + ph / 2, "the capacitor"))
     body.append(text(w / 2, 16, "worked from the kit's values, not measured", size=10, fill=MUTED))
@@ -1651,7 +1668,7 @@ def timer_astable_wave(ex):
     for frac, name in ((2 / 3, "two thirds"), (1 / 3, "a third")):
         body += [line(left, Y1(frac * vs), left + pw, Y1(frac * vs), MUTED, 1, "4 3"), text(left + pw + 4, Y1(frac * vs) + 4, name, size=9, anchor="start", fill=MUTED)]
     body += [text(left + 8, Y1(vs) + 14, "the capacitor", size=10, anchor="start", fill=BLUE),
-             text(left + 8, Y2(vs) - 4, "the output", size=10, anchor="start", fill=RED)]
+             text(left + pw + 4, Y2(vs - 1.7) + 4, "the output", size=10, anchor="start", fill=RED)]
     body.append(text(left + pw / 2, h - 6, "time (the axis is the capacitor's)", size=10.5))
     body.append(text(w / 2, 16, "worked from the kit's values and the sheet's equations, not measured", size=10, fill=MUTED))
     return frame(w + 60, h, body)
@@ -1689,7 +1706,7 @@ def ne555_block(ex):
     body = []
     def box(x, y, bw, bh, label, fill="#eef3f8"):
         return [f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="5" fill="{fill}" stroke="{INK}"/>', text(x + bw / 2, y + bh / 2 + 4, label, size=10)]
-    body += [f'<rect x="20" y="20" width="600" height="290" rx="8" fill="none" stroke="{RULE}" stroke-width="1.5"/>']
+    body += [f'<rect x="20" y="20" width="580" height="290" rx="8" fill="none" stroke="{RULE}" stroke-width="1.5"/>']
     # divider
     for k in range(3):
         y = 60 + k * 70
@@ -1704,7 +1721,7 @@ def ne555_block(ex):
     # latch, output, discharge
     body += box(320, 130, 90, 60, "latch") + box(470, 90, 110, 44, "output stage") + box(470, 190, 110, 44, "discharge")
     body += [line(260, 110, 320, 145), line(260, 200, 320, 175), line(410, 150, 470, 112), line(410, 170, 470, 212),
-             line(580, 112, 610, 112), text(612, 116, "OUT", size=9.5, anchor="start"), line(580, 212, 610, 212), text(612, 216, "DISCH", size=9.5, anchor="start"),
+             line(580, 112, 614, 112), text(618, 116, "OUT", size=9.5, anchor="start"), line(580, 212, 614, 212), text(618, 216, "DISCH", size=9.5, anchor="start"),
              line(365, 130, 365, 60), text(365, 52, "RESET", size=9.5)]
     body.append(text(w / 2, 324, "our drawing of what the sheet says is inside (not the maker's figure)", size=9.5, fill=MUTED))
     return frame(w, h + 6, body)
@@ -1721,7 +1738,7 @@ def crystal_oscillator(ex):
         d += elm.Line().right().length(0.5)
         d += (b := elm.Dot().label("XTAL2", "right"))
         d += elm.Line().at(a.center).up().length(1.6)
-        d += elm.Crystal().right().tox(b.center).label("crystal or resonator", "top")
+        d += elm.Crystal().right().tox(b.center).label("crystal or resonator", "top", ofst=0.25)
         d += elm.Line().toy(b.center)
         d += elm.Capacitor().at(a.center).down().length(2).label("C1", "top")
         d += elm.Ground()
@@ -3140,7 +3157,7 @@ def solder_joint(ex):
         text(248, 110, "the lead", size=PS, anchor="end", fill=INK),
         line(146, 220, 150, 226, INK, 0.8),
         text(140, 214, "copper pad", size=PS, anchor="end", fill=INK),
-        line(372, 196, 352, 200, INK, 0.8),
+        line(374, 193, 337, 209, INK, 0.8),
         text(378, 192, "solder, wetting both", size=PS, anchor="start", fill=INK),
         text(516, 262, "board", size=PS, anchor="start", fill=MUTED),
         text(w / 2, h - 34, "Drawn, not seen: a joint in section as it should look once the solder has wetted", size=PS, fill=MUTED),
