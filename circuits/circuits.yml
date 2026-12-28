@@ -67,7 +67,7 @@ circuits:
     title: A high-pass filter
     drawing: cr
     generator: true
-    alt: The generator feeds a {C1} capacitor. After the capacitor a {R1} resistor goes to ground. Channel 1 looks at the generator's signal and channel 2 at the resistor. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds a {C1} capacitor at the input row. After the capacitor, at the output row, a {R1} resistor goes to the ground row. Channel 1 looks at the input row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     parts: {C1: c-100n, R1: r-1k}
     book: [{section: "1.7.8", title: "RC highpass filters", page: "48"}, {section: "1.4.3", title: "Differentiators", page: "25", also: true}]
     exercises: [generator/waveforms, scope-bode/run, scope-controls/vertical, scope-controls/horizontal, scope-trigger/edge, scope-measure/cursors, scope-measure/readouts]
@@ -75,10 +75,10 @@ circuits:
     title: A voltage made from pulses
     drawing: rc
     generator: true
-    alt: The generator feeds a {R1} resistor. After the resistor a {C1} capacitor, plus side up, goes to ground. Channel 1 looks at the generator's signal and channel 2 at the capacitor. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds a {R1} resistor at the input row. After the resistor, at the output row, a {C1} capacitor, plus side up, goes to the ground row. Channel 1 looks at the input row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     parts: {R1: r-10k, C1: c-1u}
     book: [{section: "13.2.8", title: "PWM as digital-to-analog converter", page: "888"}]
-    exercises: [generator/waveforms, scope-first/auto-setup, scope-controls/vertical, scope-trigger/edge, scope-measure/readouts, scope-measure/cursors, scope-measure/math-fft, dmm-functions/dc-voltage, dmm-tools/statistics]
+    exercises: [generator/waveforms, scope-first/auto-setup, scope-controls/vertical, scope-controls/horizontal, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-measure/readouts, scope-measure/cursors, scope-measure/math-fft, dmm-functions/dc-voltage]
   rectifier:
     title: A rectifier and its smoothing capacitor
     drawing: rectifier
