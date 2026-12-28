@@ -4,13 +4,17 @@ The part "Electronics from the beginning" shows what the oscilloscope draws of a
 noise and a step through a resistor into a capacitor. The fixture computes each wave on channel 1 with channel 2 off,
 four periods across the record, the noise from a fixed seed so that the picture does not change between runs, and
 draws it with the firmware's own scope view as scope-sine, scope-square, scope-triangle, scope-pulses, scope-noise
-and scope-step. Not yet proposed to OpenOSC.
+and scope-step.
+
+The footer is turned to its Scales page for these six screens (the channel's coupling, probe and volts per
+division) and back afterwards. Until v0.24.4 that page happened to be on show when they were drawn; at v0.24.7
+the readouts' page is, which shows only dashes where nothing measures the wave. Not yet proposed to OpenOSC.
 
 diff --git a/test/ui_screens/main.cpp b/test/ui_screens/main.cpp
-index f53b947..46623dd 100644
+index 8b3540c5..a7b451c7 100644
 --- a/test/ui_screens/main.cpp
 +++ b/test/ui_screens/main.cpp
-@@ -1111,6 +1111,43 @@ int main(int argc, char **argv) {
+@@ -1337,6 +1337,55 @@ int main(int argc, char **argv) {
          view.capture(frame, false, 0, DataStatus::Ok);
          view.generatorActive(true);
          shot(display);
@@ -25,6 +29,10 @@ index f53b947..46623dd 100644
 +            const uint16_t *bank[] = {wave, nullptr, nullptr, nullptr};
 +            const char *names[] = {"scope-sine", "scope-square", "scope-triangle", "scope-pulses", "scope-noise", "scope-step"};
 +            constexpr double Pi = 3.141592653589793;
++            // The footer on its Scales page (coupling, probe and volts per division), which REL reaches on an
++            // instrument: the readouts' page would show dashes here, where nothing measures the wave. The page
++            // that was on show comes back after these screens.
++            const unsigned pageBefore = view.scopeFooter().pages().page();
 +            for (unsigned shape = 0; shape < 6; ++shape) {
 +                uint32_t seed = 12345;
 +                for (unsigned i = 0; i < Samples; ++i) {
@@ -45,11 +53,19 @@ index f53b947..46623dd 100644
 +                begin(names[shape]);
 +                view.measurement(state);
 +                view.capture(one, false, 0, DataStatus::Ok);
++                for (unsigned i = 0; i < view.scopeFooter().pages().count() && view.scopeFooter().pages().kind() != ui::FooterPages::Kind::Scales; ++i)
++                    view.scopeFooterPage();
++                if (view.scopeFooter().pages().kind() != ui::FooterPages::Kind::Scales) {
++                    std::printf("%s %s FAILED: the footer has no Scales page\n", language.c_str(), screen.c_str());
++                    return 1;
++                }
 +                shot(display);
 +            }
 +            // The two-channel record back in the view, as it was before these screens, so that every screen after
 +            // them (the Trigger panel's record label among them) draws what it drew without them.
 +            view.capture(frame, false, 0, DataStatus::Ok);
++            for (unsigned i = 0; i < view.scopeFooter().pages().count() && view.scopeFooter().pages().page() != pageBefore; ++i)
++                view.scopeFooterPage();
 +        }
          begin("scope-trigger");
          ui::TriggerEditor trigger;
