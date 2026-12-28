@@ -1,4 +1,4 @@
-{#! sources: circuits/sketches (serial_uart, serial_i2c, serial_spi, glitch, onewire); tools/circuits.py (facts read from the sketches); this manual: practice/serial, practice/serial-i2c, practice/serial-spi, practice/glitch, practice/onewire, safety/usb-not-isolated; the Arduino IDE steps are general knowledge of that program, not tried by us; the library and tool versions are from circuits/sketches/tested.yml (sketch_test) !#}
+{#! sources: circuits/sketches (serial_uart, serial_i2c, serial_spi, glitch, onewire); tools/circuits.py (facts read from the sketches); this manual: practice/serial, practice/serial-i2c, practice/serial-spi, practice/glitch, practice/onewire, safety/usb-not-isolated; the Arduino IDE steps are general knowledge of that program, not tried by us; that IDE 2 fetches the AVR boards package on its first start: web:Arduino Forum, answers by the Arduino staff, read as search results; the library and tool versions are from circuits/sketches/tested.yml (sketch_test) !#}
 {% set uart = circuits["serial-uart"].facts %}
 {% set i2c = circuits["serial-i2c"].facts %}
 {% set spi = circuits["serial-spi"].facts %}
@@ -32,8 +32,11 @@ To **upload** a sketch is to copy it from the computer into the board, which kee
 
 The Arduino software and the OneWire library are not in this manual. Get them onto the computer while you have a network.
 
-- **The Arduino software.** Download and install the free Arduino IDE from arduino.cc. The board run used {{ test.tool }}, with the core
-  {{ test.core }}.
+- **The Arduino software.** Download and install the free Arduino IDE from arduino.cc.
+- **The boards package.** The IDE needs a package for the Uno and the Nano, which it may fetch from the network when it first
+  starts. So start the IDE once while you still have a network, and let it finish any installing. Then open **Tools**, then **Board**, and look for
+  **Arduino AVR Boards**. If it is not there, open **Tools**, then **Board**, then **Boards Manager**, search for **Arduino AVR Boards**, and install it.
+  We used {{ test.tool }}, not the IDE, with the package {{ test.core }}, for the run on the board.
 - **The OneWire library**, for the 1-Wire sketch only, once the IDE is installed:
   1. Open **Sketch**, then **Include Library**, then **Manage Libraries**.
   2. Search for **OneWire**.
@@ -51,7 +54,7 @@ instrument's USB port is not isolated either: keep its own cable unplugged while
 {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
 :::
 
-1. Take every probe off the board.
+1. Unplug the board from the power bank. Then take every probe and ground clip off the circuit.
 2. Connect the board to the computer with a USB data cable, not one that only charges.
 3. In the program, open **Tools**, then **Board**, then **Arduino AVR Boards**. Choose **Arduino Uno** if your board is
    an Uno, or **Arduino Nano** if it is a Nano.
@@ -122,6 +125,8 @@ Monitor** shows the temperature while the board is on the computer, with the pro
   While the bank is connected, see whether the board's power light goes out. Then disconnect the bank before you handle the board.
 
 ::: {.callout .try}
-With the probes off, change the word in the `MESSAGE` line of serial_uart and upload it again. Then unplug the
-board from the computer, power it from the bank, and let the decoder show your own word.
+Unplug the power bank and take the probe and its clip off. Change the word in the `MESSAGE` line of serial_uart, to one of at most
+{{ uart.uart_letters }} letters, and upload the sketch again. Then unplug the
+board from the computer, put the probe and its clip back on as in {{ ref("practice/serial", "The serial line") }}, and connect the bank last. The decoder, set as
+in that section, should show your own word.
 :::
