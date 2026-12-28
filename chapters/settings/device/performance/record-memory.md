@@ -1,5 +1,5 @@
 {#! fingerprint: 41fdfb0926e92e80 !#}
-{#! sources: src:src/ui/settings/properties.cpp; src:include/openosc/acquisition/record_depths.hpp; src:src/ui/scope/format.cpp; src:src/application/settings_actions.cpp; wiki:Settings-Menu !#}
+{#! sources: src:src/ui/settings/properties.cpp; src:include/openosc/acquisition/record_depths.hpp; src:src/ui/scope/format.cpp; src:src/application/settings_actions.cpp; src:src/application/data_actions.cpp; src:src/instrument/scope_resume.cpp; src:src/instrument/scope_capture.cpp; wiki:Settings-Menu !#}
 Record memory sets how many points one oscilloscope record can hold. It is one budget, shared by the
 channels that are on.
 
@@ -12,12 +12,15 @@ The K stands for 1024 points. Each channel gets its share of the total:
 - with one channel on, that channel gets the whole budget;
 - with both channels on, each channel gets half.
 
+**Before you change it.** Choosing another budget starts the capture again, and the record on the screen is lost. That
+goes for a finished Single capture too: Single then waits for a new trigger. If you want to keep the record, save it
+first: {{ ref("files/captures", "Saving a waveform") }}.
+A record that you froze with {{ key("HOLD") }} stays until you press {{ key("HOLD") }} again.
+
 1. Hold {{ key("MENU") }} to open Settings.
 2. Choose {{ menu("Device", "Performance", "Record memory") }} and press {{ key("MENU") }}.
 3. Press {{ key("↑") }} or {{ key("↓") }} to reach the budget you want.
 4. Press {{ key("MENU") }} to choose it.
-
-Changing the budget starts the capture again, so the record on screen is replaced by a new one.
 
 To go back, choose 64K again.
 

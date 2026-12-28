@@ -1,8 +1,8 @@
 {#! fingerprint: 15fd54072b5168b9 !#}
-{#! open: Whether the square still runs while HOLD freezes the picture is not checked on a board; the source keeps the scope active while it is held. !#}
+{#! open: Whether the square still runs while HOLD freezes the picture, or on the generator screen opened from the oscilloscope, is not checked on a board; the source keeps the scope active in both. !#}
 {#! open: The sources do not say why a reader would switch the reference off. !#}
 {#! open: ZT-703S: the generator terminals are reported but not checked on a ZT-703S. !#}
-{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/generator/waveform.hpp; src:src/generator/output.cpp; src:src/generator/module_output.cpp; src:src/instrument/poll.cpp; src:include/openosc/instrument/data_access.hpp; src:include/openosc/settings/preferences.hpp; src:src/settings/preferences_json.cpp; docs/SCPI_DESKTOP.md; release:v0.23.5; locales/en.json !#}
+{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/generator/waveform.hpp; src:src/generator/output.cpp; src:src/generator/module_output.cpp; src:src/instrument/poll.cpp; src:include/openosc/instrument/data_access.hpp; src:src/instrument/data_access.cpp; src:include/openosc/settings/preferences.hpp; src:src/settings/preferences_json.cpp; docs/SCPI_DESKTOP.md; release:v0.23.5; locales/en.json !#}
 The 1 kHz reference is a square wave that the instrument puts out by itself, for checking a probe. This row
 switches it on and off. Unless you change it, it is {{ default("settings/device/power/generator/generator-reference") }}.
 
@@ -16,8 +16,12 @@ do not say why you would do that, so the choice is yours.
 
 The choices are {{ choices("settings/device/power/generator/generator-reference") }}.
 
+Before you switch it on, take the generator's signal lead off the circuit: with the oscilloscope in use and your output off,
+the square starts at once.
+
 1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Device", "Power", "Generator", "1 kHz reference") }}, on the {{ row_page("settings/device/power/generator/generator-reference") }} page of its list (Power itself is on the {{ row_page("settings/device/power") }} page of Device), and press {{ key("MENU") }}. The row flips to the other
+2. Choose {{ menu("Device", "Power", "Generator", "1 kHz reference") }} and press {{ key("MENU") }}. Power is on the
+   {{ row_page("settings/device/power") }} page of Device, and Generator on the {{ row_page("settings/device/power/generator") }} page of Power. The row flips to the other
    choice at once.
 
 To go back, press {{ key("MENU") }} on the row again.
@@ -35,8 +39,9 @@ To go back, press {{ key("MENU") }} on the row again.
 {% endif %}
 
 The check looks at which instrument is in use, not at what the screen shows. A menu open over the oscilloscope
-does not stop it. In parallel mode, which a program turns on with SYST:PAR ON, the oscilloscope counts as in use even
-while the multimeter is on screen. The square can then be on the output with the multimeter shown, so disconnect the
+does not stop it. By our reading of the source, neither does the generator screen when you opened it from the
+oscilloscope: switch your output off there, and the square takes its place. In parallel mode, which a program turns on
+with SYST:PAR ON, the oscilloscope counts as in use even while the multimeter is on screen. The square can then be on the output with the multimeter shown, so disconnect the
 lead first.
 
 **What it looks like.** The square is 1 kHz with a 50 % duty.
@@ -45,8 +50,8 @@ On the ZT-703S it is a logic-level signal from the generator output, where your 
 sources give no voltage for it, so measure it on channel 1 to know its size.
 {% else %}
 On the ZT-706S the square comes out of the signal terminal, {{ board.generator_terminals.signal }}, under the
-rubber cover marked **{{ board.markings.generator }}** and USB. The firmware's source gives its amplitude as
-nominally 3.0 V.
+rubber cover marked **{{ board.markings.generator }}** and USB. The firmware's source gives its height, from
+the lowest to the highest point, as nominally 3.0 V.
 {% endif %}
 
 **Remembered.** The instrument keeps the choice with its other settings. An Off stays Off after you switch the

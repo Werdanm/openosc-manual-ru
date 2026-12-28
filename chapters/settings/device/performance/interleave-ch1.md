@@ -35,7 +35,7 @@ The default is {% if board.id == "zt706s" %}Auto{% else %}Off{% endif %}.
   during internal captures and while the generator output is on with a wave made by its converter, not by PWM.
 {% endif +%}
 
-The fastest rates are 200 MS/s in 200/100, 250 MS/s in 250/125, 280 MS/s in 280/140 and 180 MS/s in 360/90. At
+While interleave runs, the fastest rates are 200 MS/s in 200/100, 250 MS/s in 250/125, 280 MS/s in 280/140 and 180 MS/s in 360/90. At
 slower times per division the rates are slower, as usual.
 
 The row shows what is in force, and it starts with the mode: `On` or `Auto`. It reads `On, active` when

@@ -14,11 +14,15 @@ built-in theme. To use your theme file again, open {{ menu("Display", "Appearanc
 {{ row_page("settings/display/appearance") }} page of the Display list, and choose {{ says("Reload theme JSON") }}, the
 last row of the list, as {{ ref("settings/display/appearance/theme", "Theme") }} says.
 
-1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Device", "Restore settings") }}, on the {{ row_page("settings/device/restore-settings") }} page of its list, and press {{ key("MENU") }}.
-3. The screen asks {{ says("RESTORE SETTINGS?") }}. The first choice is {{ says("Cancel") }}. Press
+1. Take the generator's signal lead off the circuit.{% if board.id == "zt706s" %} While the instrument starts, the
+   terminal can carry a square of about 5 V for a moment: {{ ref("settings/device/power/generator/generator-at-startup", "Generator at startup") }}.{% endif %} The
+   {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is On again after the start, even if
+   you had switched it off.
+2. Hold {{ key("MENU") }} to open Settings.
+3. Choose {{ menu("Device", "Restore settings") }}, on the {{ row_page("settings/device/restore-settings") }} page of its list, and press {{ key("MENU") }}.
+4. The screen asks {{ says("RESTORE SETTINGS?") }}. The first choice is {{ says("Cancel") }}. Press
    {{ key("↓") }} to select {{ says("Restore and restart") }}, then press {{ key("MENU") }}.
-4. Wait while the instrument restarts with its default settings.
+5. Wait while the instrument restarts with its default settings.
 
 To stop without changing anything, choose Cancel.
 

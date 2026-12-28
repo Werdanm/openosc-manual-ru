@@ -20,7 +20,8 @@ Use {{ menu("Device", "Power", "Battery correction", "Battery gain") }} for a di
 The range is −250 mV to +250 mV. The default is 0 mV.
 
 1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Device", "Power", "Battery correction", "Battery offset") }}, on the {{ row_page("settings/device/power/battery-correction/battery-offset") }} page of its list (Power itself is on the {{ row_page("settings/device/power") }} page of Device), and press {{ key("MENU") }}. The value is now
+2. Choose {{ menu("Device", "Power", "Battery correction", "Battery offset") }} and press {{ key("MENU") }}. Power is on the
+   {{ row_page("settings/device/power") }} page of Device, and Battery correction on the {{ row_page("settings/device/power/battery-correction") }} page of Power. The value is now
    open for editing.
 3. Press {{ key("→") }} or {{ key("←") }} to change the offset by 5 mV. Press {{ key("↑") }} or
    {{ key("↓") }} to change it by 50 mV.

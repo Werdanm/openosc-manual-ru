@@ -5,5 +5,6 @@ In USB Remote the first hold only leaves Remote: release the key, then hold it a
 measurement lives in Settings: how the screen looks, where files go, how the instrument saves power.
 
 A list in Settings shows four rows at a time. When it has more, the figures at the top right, such as 1/4, say which
-page you are on: press {{ key("↓") }} to move on. The sections below follow the menu on your {{ board.label }}, page
+page you are on: press {{ key("↓") }} to move on. A panel that a row opens, such as {{ says("Theme") }}, counts pages of its
+own, with up to five rows on each. The sections below follow the menu on your {{ board.label }}, page
 by page and row by row.

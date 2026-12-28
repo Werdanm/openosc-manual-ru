@@ -6,4 +6,4 @@ Deletes every screenshot in `/openosc/SCREENSHOTS`. Before it asks, the row coun
 If there are none, the row says {{ says("No screenshots") }} and asks nothing. The row does nothing while a
 screenshot is being saved, and the notice {{ says("Finish screenshot first") }} says so.
 
-Keeping screenshots on a computer before you clear them is taught in {{ ref("files/screenshots", "Screenshots") }}.
+Keeping screenshots on a computer before you clear them is taught in {{ ref("files/screenshots", "Copying them to a computer") }}.

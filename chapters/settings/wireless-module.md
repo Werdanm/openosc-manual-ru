@@ -75,7 +75,8 @@ Bluetooth does not light the icon.
 radio signal received, in dBm, with a word: {{ says("Good") }}, {{ says("Fair") }} or {{ says("Weak") }}. The
 numbers are negative, and one closer to zero is stronger. When the module runs its own network, the Wi-Fi row
 reads {{ says("Min. client RSSI") }} instead: the weakest of the devices joined to it. The Bluetooth figure is the
-middle value of its last five readings, so one odd reading does not move it.
+middle value of its last five readings, so one odd reading moves it no further than
+to the reading next to it in size.
 
 **Bluetooth pairing.** A computer or phone that is already paired connects again without the PIN. If you removed the
 module from that device's list, the module still keeps its copy of the pairing. To pair again, switch

@@ -1,5 +1,5 @@
 {#! fingerprint: d07c2654c55cf2f4 !#}
-{#! sources: src:src/ui/components/battery_indicator.cpp; src:include/openosc/power/battery.hpp; src:include/openosc/settings/preferences.hpp; src:locales/en.json; wiki:Settings-Menu !#}
+{#! sources: src:src/ui/components/battery_indicator.cpp; src:include/openosc/ui/components/battery_indicator.hpp; src:include/openosc/power/battery.hpp; src:include/openosc/settings/preferences.hpp; src:locales/en.json; wiki:Settings-Menu !#}
 Battery chooses how the battery level is shown in the top bar: as bars in an icon, as an estimated voltage,
 or as an estimated percentage of charge.
 
@@ -20,7 +20,8 @@ The choices are {{ says("Icon") }} (the default), {{ says("Volts") }} and {{ say
 - {{ says("Volts") }}: the estimated battery voltage, with two decimal places.
 - {{ says("Percent") }}: the estimated charge. It reads 100 % from an estimated 4.12 V.
 
-While the instrument charges from a power supply, Volts shows CHG instead of the number until the charger reports the battery full. Percent shows CHG until its estimate reaches 100 %, and then shows 100 %.
+While the instrument charges from a power supply, Volts and Percent show CHG instead of the number until the charger
+reports the battery full.
 
 The estimate is only an estimate. To match it to a reference voltage, use
 {{ menu("Device", "Power", "Battery correction", "Battery gain") }} and {{ menu("Device", "Power", "Battery correction", "Battery offset") }}.

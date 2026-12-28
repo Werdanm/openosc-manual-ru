@@ -2,7 +2,9 @@
 {#! sources: src:include/openosc/settings/scope_keys.hpp; src:src/application/instruments/scope_keys.cpp; src:src/application/instruments/recorder.cpp; src:src/ui/settings/key_guide.cpp; src:src/ui/settings/properties.cpp; wiki:Settings-Menu; wiki:Controls !#}
 F1 hold sets what holding the F1 key does on the oscilloscope's waveform screen.
 
-**The choices.** The twelve choices are the same for all four hold keys. Each one does this:
+**The choices.** The twelve choices are the same for all four hold keys. Four act at once,
+without asking: {{ says("AC/DC / MATH") }} with a channel selected, {{ says("Home view") }},
+{{ says("Reset zoom & pan") }} and {{ says("Pretrigger + Level 50%") }}. The others open a panel or a page.
 
 - {{ says("Probe / MATH") }}: opens the probe list of the selected channel, or the MATH panel when MATH is selected.
 - {{ says("AC/DC / MATH") }}: switches the selected channel between AC and DC coupling, or opens the MATH panel when MATH is selected.

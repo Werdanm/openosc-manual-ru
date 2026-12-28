@@ -7,7 +7,9 @@ is frequency, preview, buttons.
 **When to change it.** Change it when you want the control you use most at the top of the generator screen.
 
 1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Display", "Appearance", "Generator layout") }}, on the {{ row_page("settings/display/appearance/generator-layout") }} page of the Display list ({{ key("↓") }}), and press {{ key("MENU") }}. The panel
+2. Choose {{ menu("Display", "Appearance", "Generator layout") }} and press {{ key("MENU") }}. Appearance is on the
+   {{ row_page("settings/display/appearance") }} page of the Display list, and Generator layout on the
+   {{ row_page("settings/display/appearance/generator-layout") }} page of the Appearance list ({{ key("↓") }}). The panel
    {{ says("GENERATOR LAYOUT") }} opens. Its rows are the positions, Position 1 and so on.
 3. Press {{ key("↑") }} or {{ key("↓") }} to reach a position, then press {{ key("MENU") }}. The blocks open as
    a list.

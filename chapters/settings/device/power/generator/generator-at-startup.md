@@ -9,7 +9,8 @@ without a key press. Keep the default, Off, when you want the output to stay off
 The choices are {{ says("Off") }} (the default) and {{ says("Restore last") }}.
 
 1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Device", "Power", "Generator", "Generator at startup") }}, on the {{ row_page("settings/device/power/generator/generator-at-startup") }} page of its list (Power itself is on the {{ row_page("settings/device/power") }} page of Device), and press {{ key("MENU") }}. The choices
+2. Choose {{ menu("Device", "Power", "Generator", "Generator at startup") }} and press {{ key("MENU") }}. Power is on the
+   {{ row_page("settings/device/power") }} page of Device, and Generator on the {{ row_page("settings/device/power/generator") }} page of Power. The choices
    open as a list.
 3. Press {{ key("↑") }} or {{ key("↓") }} to reach the choice you want.
 4. Press {{ key("MENU") }} to choose it.
@@ -26,10 +27,14 @@ use the other instruments.
 
 {% if board.id == "zt706s" %}
 **While the instrument starts.** Whatever this row says, the generator module can put a 1 kHz square of its own, about
-5 V, on the signal terminal for a moment. Leave a circuit clipped to the generator only when it can take 5 V there. See
+5 V, on the signal terminal for a moment. See
 {{ ref("generator/background", "What happens when you switch the instrument on") }}.
 
 {% endif %}
+**The lead at a start.** Take the generator's signal lead off the circuit before you switch the instrument on or restart it,
+whatever this row says. Clip it on again, last, when the instrument has started. With {{ says("Restore last") }}, your
+signal can be on the lead from the moment you clip it on.
+
 **The probe check square.** Off does not stop the 1 kHz reference. While the oscilloscope is in use and the output is
 off, the square can still be on the generator output. Disconnect any lead from the output before you change the wiring or
 connect another circuit. Switching the output off is not enough. See {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}.

@@ -8,5 +8,5 @@ and asks nothing.
 While the clearing runs, the label above {{ key("F4") }} reads {{ says("Stop") }} in place of Back. Pressing it stops
 the clearing, and the waveforms deleted so far stay deleted. The row does nothing while a waveform is being saved.
 
-Copy the ones you want to keep to a computer first. The waveform files are described in
+Copy the ones you want to keep to a computer first: {{ ref("files/captures", "Copying a saved waveform to a computer") }}. The waveform files are described in
 {{ ref("files/captures", "Saving waveforms") }}.

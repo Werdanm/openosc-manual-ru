@@ -6,7 +6,7 @@ runs only when you choose {{ says("Delete all") }}. If there are no files, the s
 If a log is being written, the screen says {{ says("Finish active operations first") }} and does nothing.
 
 **What can go wrong.** A deleted log cannot be brought back by the instrument. Copy the files you want to keep to your
-computer first. {{ ref("dmm-tools/saved-logs", "Read and delete saved readings") }} tells how to look at them first.
+computer first, as {{ ref("files/captures", "Copying a saved waveform to a computer") }} shows for a waveform. {{ ref("dmm-tools/saved-logs", "Read and delete saved readings") }} tells how to look at them first.
 
 1. Hold {{ key("MENU") }} to open Settings.
 2. Choose {{ menu("Files & USB", "Clear files", "DMM CSV logs") }} (Clear files is on the {{ row_page("settings/files-and-usb/clear-files") }} page of Files & USB) and press {{ key("MENU") }}.

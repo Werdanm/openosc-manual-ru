@@ -33,19 +33,19 @@ To give up, press {{ key("F3") }} ({{ says("Cancel") }}): the screen goes back t
 
 The list has {{ says("Built-in") }}, then your themes by name, and at the end {{ says("Reload theme JSON") }}. A kept
 choice is written to the instrument when you switch it off, restart it or go to Recovery, as
-{{ ref("tour/power", "What is saved when you switch off") }} says. If you pull the battery before that, the earlier
-colours come back.
+{{ ref("tour/power", "What is saved when you switch off") }} says.
 
 ### Add a theme from a computer
 
-1. Start Recovery, as {{ ref("settings/files-and-usb/recovery-usb-files", "Recovery / USB files") }} says, and connect the
+1. Take every lead off the circuit, the generator's signal lead first: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}.
+2. Start Recovery, as {{ ref("settings/files-and-usb/recovery-usb-files", "Recovery / USB files") }} says, and connect the
    cable. The instrument's storage appears on the computer as a drive.
-2. Open the folder `openosc/UI` on the drive. If there is no `UI` folder, make one inside `openosc`.
-3. Copy the theme into it. A theme is either a folder that holds a file named `theme.json`, for example
+3. Open the folder `openosc/UI` on the drive. If there is no `UI` folder, make one inside `openosc`.
+4. Copy the theme into it. A theme is either a folder that holds a file named `theme.json`, for example
    `openosc/UI/07_Solarized_dark/theme.json`, or one file whose name ends in `.json`, for example `openosc/UI/Nord.json`.
-4. Wait for the copy to finish and eject the drive. Choose {{ says("START APPLICATION") }} and press {{ key("MENU") }}. If
-   it asks {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }}, then press {{ key("F3") }} at
-   {{ says("START APPLICATION?") }}.
+5. Wait for the copy to finish and eject the drive. Choose {{ says("START APPLICATION") }} and press {{ key("MENU") }}. If
+   it asks {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press {{ key("F2") }}, eject it, and choose
+   the item again. Press {{ key("F3") }} at {{ says("START APPLICATION?") }}.
 
 The list shows the folder's or file's name, without `.json`, with `_` as a space, and without a number and `_` at the
 start: `07_Solarized_dark` appears as *Solarized dark*. The themes are sorted by the whole name, so the numbers set your
@@ -64,7 +64,7 @@ your colours as a theme and edit the copy.
 ### Try colours on a computer first
 
 The project has a program that draws the meter and oscilloscope screens on a Linux computer, or a Mac with XQuartz, in the
-colours of a theme file. It takes some setting up, and you can do without it.
+colours of a theme file. You can do without it.
 
 1. From the [release page](https://github.com/bve/OpenOSC/releases/tag/v{{ version }}) download **Source code (zip)** and
    unpack it.
@@ -72,7 +72,7 @@ colours of a theme file. It takes some setting up, and you can do without it.
    `xcode-select --install`, and XQuartz.
 3. In a terminal in the unpacked folder run
    `python3 scripts/emulator.py{% if board.id == "zt706s" %} --board 706{% endif %} --dump-theme my.json`. It writes the
-   built-in theme to `my.json`; the first run takes a while.
+   built-in theme to `my.json`.
 4. Run the same command with `--theme my.json` in place of `--dump-theme my.json`. A window opens, and shows each change
    that you save in `my.json`. **m** goes between the two screens, **q** closes it.
 5. Copy `my.json` to the instrument as above, under a name such as `Mine.json`.
@@ -88,11 +88,13 @@ Mac.
    {{ key("MENU") }}.
 3. The screen says which theme it made, as in *Saved as My theme 1*. The next one is My theme 2, and so on up to 99.
 
-The new theme holds the colours the oscilloscope screen shows: the theme in use with your changes on top. It is the folder
-`openosc/UI/My_theme_1` with its `theme.json`; rename the folder on the computer if you like. Saving does not switch to it:
-choose it in the theme list.
+The new theme holds the colours the oscilloscope screen shows. It is the folder `openosc/UI/My_theme_1` with its
+`theme.json`; rename the folder on the computer if you like. Saving does not switch to it: choose it in the theme list.
 
 ### Delete a theme
+
+There is no undo, and a theme folder goes with all the files in it. Copy it to a computer first if you may want any of
+them. If it holds another folder, only that one stays on the drive.
 
 1. In the theme list, move to the theme. The screen changes to its colours.
 2. Press {{ key("F1") }} ({{ says("Delete") }}). {{ says("Delete theme") }} asks with the theme's name, with
@@ -100,9 +102,8 @@ choose it in the theme list.
 3. Press {{ key("↓") }} to {{ says("Delete") }} and press {{ key("MENU") }}. The screen says {{ says("Theme deleted") }}
    and shows the next theme.
 
-{{ key("MENU") }} on {{ says("Cancel") }}, or {{ key("F4") }}, keeps the theme. A theme folder goes with all the files in
-it, and there is no undo: copy it to a computer first if you may want it. If it holds another folder, only that one stays
-on the drive. To stay with the colours you had, leave with {{ key("F3") }}; {{ key("F4") }} would keep the theme now shown.
+{{ key("MENU") }} on {{ says("Cancel") }}, or {{ key("F4") }}, keeps the theme. Afterwards leave the list with
+{{ key("F3") }} to stay with the colours you had; {{ key("F4") }} would keep those of the theme now shown.
 
 ### Reload theme JSON
 
@@ -122,7 +123,8 @@ were dropped, of the oscilloscope's picture or of a theme kept since you switche
   Check that it has `"schema": 1`, that each colour is written as `#RRGGBB`, and that it is no larger than 10 KiB.
 - A theme is missing: the folder has no `theme.json`, the name is too long or begins with a full stop, a single file's name
   begins with `theme.`, or it is not in `openosc/UI`.
-- {{ says("Not enough memory for the file list") }}: switch the instrument off and on, and open Theme first.
+- {{ says("Not enough memory for the file list") }}: take the generator's signal lead off the circuit, switch the
+  instrument off and on, and open Theme first.
 - {{ says("STORAGE NOT AVAILABLE") }}: the instrument cannot read its storage.
   {{ ref("install/empty-drive", "If the drive looks empty") }} says what to try.
 - {{ says("A file is open over USB") }} when you delete: wait until the computer has finished with the file, then delete
@@ -136,5 +138,5 @@ were dropped, of the oscilloscope's picture or of a theme kept since you switche
   left and is in use.
 - {{ says("CANNOT READ THEME JSON") }}, {{ says("CANNOT READ THEME RESOURCES") }},
   {{ says("CANNOT PRESERVE INVALID THEME") }}, {{ says("CANNOT CREATE DEFAULT THEME JSON") }} or
-  {{ says("THEME RESTORED; CANNOT WRITE THEME JSON") }}: the storage could not be read or written. Switch off and on, and
-  if it stays, see {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}.
+  {{ says("THEME RESTORED; CANNOT WRITE THEME JSON") }}: the storage could not be read or written. Switch off and on, again
+  without the generator's lead, and if it stays, see {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}.
