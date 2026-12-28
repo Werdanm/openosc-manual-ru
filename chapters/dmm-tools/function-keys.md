@@ -38,9 +38,10 @@ as it was.
 
 **The choices.** {{ choices("panel/meter/measurement/meter-f4-temperature") }}.
 
-With this on, a third press of {{ key("F4") }} in its millivolt group reaches the thermocouple temperature, after DC and AC
-millivolts. The Temperature page appears in the Measurement list only while this is on. The thermocouple itself is
-described in {{ ref("dmm-functions/temperature", "Temperature") }}.
+With this on, a third press of {{ key("F4") }} in its millivolt group reaches the temperature, after DC and AC
+millivolts. The Temperature page appears in the Measurement list only while this is on. The two kinds of probe are
+described in {{ ref("dmm-functions/temperature", "Temperature") }} and
+{{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}.
 
 ### F4 4-20 mA
 

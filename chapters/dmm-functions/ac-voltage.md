@@ -76,9 +76,10 @@ jacks at the top right, with the RMS word before them. The frequency is in hertz
 
 ### The level in dBm
 
-{{ place("dbm") }}For an AC voltage the meter can also show the level in dBm, for a 50 Ω reference. It appears on the line beside the
+{{ place("dbm") }}For an AC voltage the meter can also show the level in dBm, for a reference resistance of 50 Ω on a new
+instrument; {{ ref("dmm-functions/dbm", "dBm and its reference") }} tells you how to choose another. It appears on the line beside the
 frequency, when the meter can work it out. It is not shown for DC readings, or while the meter's REL holds a reference.
-dBm is the power that the measured RMS voltage would give across 50 Ω, compared with one milliwatt: 0 dBm is one milliwatt, and
+dBm is the power that the measured RMS voltage would give across the reference, compared with one milliwatt: 0 dBm is one milliwatt, and
 every 10 dB is ten times the power. It is equivalent to the voltage: the meter does not measure a power. See
 {{ ref("reference/glossary", "Glossary") }} for the word.
 

@@ -1,8 +1,10 @@
-{#! sources: wiki:Multimeter; src:include/openosc/measurement/dmm/temperature.hpp; src:src/measurement/dmm/thermocouple.cpp; src:src/ui/editors/meter_properties.cpp; src:src/application/instruments/meter_keys.cpp; screenshots dmm-tc-menu, dmm-tc-manual, dmm-tc-mcu, dmm-tc-warning !#}
+{#! sources: wiki:Multimeter; src:include/openosc/measurement/dmm/temperature.hpp; src:src/measurement/dmm/thermocouple.cpp; src:src/ui/editors/meter_properties.cpp; src:src/application/instruments/meter_keys.cpp; src:src/measurement/dmm/session.cpp; screenshots dmm-tc-menu, dmm-tc-manual, dmm-tc-mcu, dmm-tc-warning !#}
 The multimeter can read temperature with a **thermocouple**: a probe made of two different metal wires joined at one
 tip. Where the tip is hot or cold, a small voltage appears across the two wires, and the meter turns that voltage into
 a temperature. You do not need any other part, only the probe and the instrument. The manufacturer's manual does not
-describe a thermocouple, so the steps below follow the OpenOSC firmware.
+describe a thermocouple, so the steps below follow the OpenOSC firmware. The meter can also use a
+platinum sensor in place of a thermocouple: see
+{{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}.
 
 **You need:** the {{ board.label }}, a thermocouple probe, and the Measurement panel of the multimeter. The probe's plug goes into the
 instrument, not across a circuit: you measure at the tip.
@@ -27,22 +29,24 @@ or the supplier's data.
    the V side, and the other wire to COM.
 3. Press {{ key("MENU") }} briefly to open the Measurement list. Go down to {{ menu("Measurement", "Temperature") }}. This row
    appears only while the F4 Temperature row is on (see {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}). Press
-   {{ key("MENU") }} to open it. In {{ menu("Measurement", "Temperature", "Thermocouple type") }}, the first row of the
-   page, choose the type that matches your probe. The types are {{ choices("panel/meter/measurement/meter-thermocouple-type") }}.
+   {{ key("MENU") }} to open it. The first row, {{ menu("Measurement", "Temperature", "Sensor") }}, must read
+   **Thermocouple**, as on a new instrument; its other choices are platinum sensors. In
+   {{ menu("Measurement", "Temperature", "Thermocouple type") }}, the row below, choose the type that matches your probe. The types are {{ choices("panel/meter/measurement/meter-thermocouple-type") }}.
 4. Go down to {{ menu("Measurement", "Temperature", "Junction source") }}, the {{ row_number("panel/meter/measurement/meter-junction-source") }} row of the page, and choose it. The default is **Manual**, with a manual junction of 25.0 °C, which is set in the row below it.
    Set it to the temperature where the probe's wires meet the instrument's leads, between −50.0 °C and 100.0 °C. The
    other two choices, **MCU at startup** and **MCU live**, use the temperature inside the instrument's processor instead.
-5. Press {{ key("F4") }} to close the panel. Then press {{ key("F1") }} to return to the voltage group: the top left reads {{ says("DC") }}
+5. Press {{ key("F4") }} twice: once back to the Measurement list, once to close it. Then press {{ key("F1") }} to return to the voltage group: the top left reads {{ says("DC") }}
    and the hint reads {{ says("COM+V") }}. Press {{ key("F4") }} until the thermometer symbol appears: the thermocouple is the third
    press of {{ key("F4") }} in that group, as in {{ ref("dmm-functions/millivolts#third", "The third press") }}, and it comes only
    once the junction is set. The unit is set in {{ menu("Measurement", "Temperature", "Temp units") }}, the
    {{ row_number("panel/meter/measurement/meter-temperature-units") }} row of the page: {{ choices("panel/meter/measurement/meter-temperature-units") }}.
 6. Touch the tip of the probe to the place you want to measure, and read the number. Then lift the tip away from it.
 
-The Temperature page has four rows. The pictures below were made with a resistance reading, so the line under its title
-reads Resistance. With a thermocouple reading, that line names the thermocouple function.
+With a thermocouple the Temperature page has six rows, on two screens: below the four in the pictures, past
+{{ says("More ↓") }}, are {{ menu("Measurement", "Temperature", "Temp offset") }} and Temp units. The pictures below were made with a resistance reading, so the line under its title
+reads Resistance. With a temperature on the screen, that line reads Temperature and the number.
 
-{{ shot("dmm-tc-menu", "The Temperature page: Thermocouple type B, Junction source Manual, Manual junction -10.0 °C, and Temp units °C. The line under the title reads Resistance, because the picture was made with a resistance reading.") }}
+{{ shot("dmm-tc-menu", "The Temperature page: Sensor Thermocouple, Thermocouple type B, Junction source Manual and Manual junction -10.0 °C, with More at the foot. The line under the title reads Resistance, because the picture was made with a resistance reading.") }}
 
 {{ shot("dmm-tc-manual", "The Temperature page with Manual junction selected. Its value here reads -10.0 °C, with the range B 0..100 beside it; a new instrument starts at 25.0 °C.") }}
 
@@ -63,7 +67,11 @@ the value the instrument had when it started. The processor's temperature can di
 terminals while the instrument warms up.
 
 The {{ ref("dmm-tools/statistics", "statistics") }} (the lowest, highest and average values), the trend, {{ key("HOLD") }} and {{ key("REL") }} work with temperature as they do with other readings.
-Changing the unit, or the junction, starts a new period: the hold, the reference set with {{ key("REL") }}, and the statistics start again.
+Changing the unit, the junction, the sensor or the offset starts a new period: the hold, the reference set with {{ key("REL") }}, and the statistics start again.
+
+{{ menu("Measurement", "Temperature", "Temp offset") }} adds a fixed number of degrees, from −10.0 °C to +10.0 °C, to
+every reading; it starts at 0.0 °C. {{ ref("dmm-functions/platinum#offset", "The offset") }} tells you how to set it
+against ice water.
 
 ### The thermocouple types
 
@@ -81,7 +89,7 @@ connected.
 ### What can go wrong {.checks}
 
 - **The reading is far from what you expect.** The type in the panel does not match the probe, or the junction value is
-  not the temperature at the instrument's terminals. Check both.
+  not the temperature at the instrument's terminals. Check both, and that Temp offset reads 0.0 °C unless you set it.
 - **A note about the junction window.** The cold junction temperature is outside the window for the type. Do not change the
   type to clear the note: the type must match the probe. Measure the temperature at the instrument's terminals with a thermometer
   you trust, and type it in as the manual junction. Or use a probe whose type has a window that includes that temperature.
