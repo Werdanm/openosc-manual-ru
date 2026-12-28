@@ -4,10 +4,22 @@ black lead in COM, the red lead in the voltage and resistance jack, and the beep
 
 ### Testing a fuse
 
-A fuse is a thin wire inside a small holder, built to break on purpose if too much current flows. Take it
-out of its holder before you test it, so the meter does not measure the rest of the circuit as well. An
-intact fuse makes the beeper sound: its resistance between the two ends is below the threshold. A blown fuse does
-not, because the two ends are no longer joined.
+A fuse is a thin wire inside a small body, with a metal cap at each end; a car fuse has two flat blades instead. It is
+built to break on purpose if too much current flows. To practise, take a loose spare fuse.
+
+A fuse that sits in a device or a circuit comes out of its holder first, for two reasons. While the device is on, the
+full supply voltage can stand between the two ends of a blown fuse. And in the holder the meter measures the rest of the
+circuit as well. So unplug the device or disconnect its battery, go through
+{{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }} from each end of the fuse to the circuit's
+common point (between its own two ends a whole fuse shows 0 V even when it is live), and then take it out. A fuse in a mains plug or beside a mains socket comes out only after the plug has been pulled out of the wall.{% if board.inside is defined %} The fuses of this instrument are inside its case: see {{ ref("opening/fuse", "Replace a fuse") }}.{% endif +%}
+
+1. Lay the fuse on the bench and press {{ key("F2") }} until the speaker shows. Touch both end caps at the same time, one probe on each. A beep means that the wire inside
+   still joins the two caps.
+2. If the beeper stays silent, lift both probes, press {{ key("F2") }} until the zigzag resistor symbol shows, and touch both
+   caps again. {{ says("OL") }}, also when you try other places on the caps, means that the fuse is blown.
+3. A number means that the wire is still whole. A fuse for a small current has a thinner wire and a higher resistance, which
+   can be too high for the beeper. Compare the number with a new fuse of the same marking, or with the resistance in the
+   maker's data sheet. A number far above that points to a damaged fuse.
 
 ### Testing the leads themselves
 
