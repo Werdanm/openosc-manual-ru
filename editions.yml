@@ -10,7 +10,7 @@
 # edition"), and the entry is then never changed again. `changes` is written for a reader: what is new or
 # corrected since the edition before, most important first. It becomes the text of the release on GitHub.
 - version: 0.24.7-1
-  date:
+  date: 2026-12-28
   changes:
     - "This edition describes OpenOSC v0.24.7, which its author published on 28 December 2026. Three releases of the firmware lie between it and the edition before: v0.24.5, v0.24.6 and v0.24.7."
     - "A computer can now read the oscilloscope's data over USB at every performance profile, and there is a fourth profile, 250 MHz with 125 MS/s. Performance profiles and USB modes say so, and so does every section that sent the reader to the 200 MHz profile first."
