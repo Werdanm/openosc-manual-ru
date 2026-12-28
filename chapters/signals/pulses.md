@@ -34,6 +34,6 @@ You need the 1 kHz reference of the instrument, which is a square wave on the si
 4. Read the period on that trace. Put one time cursor on the rising edge of one pulse and the other on the rising edge of the next, as {{ ref("scope-measure/cursors", "Measure with time cursors") }} shows. The distance between them is the period.
 5. Measure the width on the same trace. Put one time cursor on the rising edge of that pulse and the other on its falling edge. The distance between them is the width.
 
-The check: the width divided by the period, from steps 4 and 5, should agree with the duty the generator was set to and with the Duty readout on that trace, within the readout's last figure. If the two disagree, the cursors are on the wrong edges: look at the picture again before you change the duty.
+The check: the width divided by the period, from steps 4 and 5, should agree with the duty the generator was set to and with the Duty readout on that trace, within the readout's last figure. Switching the cursors on puts their own values in the row where the readouts stand: press {{ key("REL") }} until Duty shows there again. If the two disagree, the cursors are on the wrong edges: look at the picture again before you change the duty.
 
 **Read more.** {{ book() }}.

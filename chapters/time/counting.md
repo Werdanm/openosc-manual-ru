@@ -30,7 +30,7 @@ The result is only as exact as one tick at each end of the span, so a longer spa
 moves to the clock itself.
 
 The timer clock is the processor's clock, and the run mode sets it. The default run mode gives {{ rec.clock }} (run mode
-0). The other two run modes give {{ f.run_mode_1 }} and {{ f.run_mode_2 }}, as
+0). The other three run modes give {{ f.run_mode_3 }}, {{ f.run_mode_1 }} and {{ f.run_mode_2 }}, as
 {{ ref("settings/device/performance/run-mode", "Run mode") }} says, and the example below is worked for the default. A
 timed window ends once two edges are at least {{ rec.window }} apart. A {{ rec.signal }} signal gives about
 {{ rec.periods }} periods over about {{ rec.ticks }} ticks, and one tick is {{ rec.tick }}, so one tick at an end is

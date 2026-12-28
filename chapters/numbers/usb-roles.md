@@ -1,4 +1,4 @@
-{#! sources: course/datasheets.yml (usb20: Universal Serial Bus Specification Revision 2.0, read from usb.org's own bundle: Sections 4.3.1 and 4.4, Table 7-7 in Section 7.3.2 with its Note 2, Sections 7.2.1.3 and 7.2.1.4, each with its printed page); src/usb/instrument/descriptors.cpp (the name of the running configuration, "USBTMC + SCPI serial"); src/usb/descriptors.cpp (the name of the Recovery configuration, "Recovery MSC"); computer/usb-modes (the USB controller setting and the 200/100 profile); scope-controls/performance (the profiles); install/recovery and install/firmware (Recovery starts with F2 and shows its storage as a drive); safety/usb-not-isolated (the cable's rule) !#}
+{#! sources: course/datasheets.yml (usb20: Universal Serial Bus Specification Revision 2.0, read from usb.org's own bundle: Sections 4.3.1 and 4.4, Table 7-7 in Section 7.3.2 with its Note 2, Sections 7.2.1.3 and 7.2.1.4, each with its printed page); src/usb/instrument/descriptors.cpp (the name of the running configuration, "USBTMC + SCPI serial"); src/usb/descriptors.cpp (the name of the Recovery configuration, "Recovery MSC"); computer/usb-modes (the USB controller setting); scope-controls/performance (the profiles); the release notes of OpenOSC v0.24.5 (USB data at 200, 250, 280 and 360 MHz); install/recovery and install/firmware (Recovery starts with F2 and shows its storage as a drive); safety/usb-not-isolated (the cable's rule) !#}
 {% set u = ex("ds-usb20") %}
 ### A host supplies power and starts every exchange
 
@@ -24,7 +24,7 @@ We have not done Part A: this is what it would show, not a measurement.
 
 **Part B: what the instrument shows.**
 
-B1. Take every probe and meter lead off the instrument. Set its USB controller to Enabled, and its performance profile to 200/100, as {{ ref("computer/usb-modes", "The three choices") }} and {{ ref("scope-controls/performance", "Performance profiles") }} say: USB data works only in that profile.
+B1. Take every probe and meter lead off the instrument. Set its USB controller to Enabled, as {{ ref("computer/usb-modes", "The three choices") }} says. Any of the {{ ref("scope-controls/performance", "performance profiles") }} will do: USB data works in all of them.
 
 B2. Connect the instrument to the computer by its cable. The computer lists an instrument-control device and a serial port, as the running firmware's configuration says.
 
