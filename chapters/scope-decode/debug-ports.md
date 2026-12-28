@@ -9,8 +9,9 @@ something else, such as a debug probe, must do the talking.
 
 ### Wiring
 
-Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. The target must be powered. Clip both ground
-clips to its ground, put channel 1 on one signal and channel 2 on the other, and touch nothing but the two debug pins.
+Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. With the target switched off, clip both
+ground clips to its ground, put channel 1 on one signal and channel 2 on the other, and touch nothing but the two debug
+pins. Then switch the target on: it must be powered.
 
 ::: {.callout .safety}
 A debug probe on the same computer as the instrument shares that computer's ground. Make sure you know the target's common

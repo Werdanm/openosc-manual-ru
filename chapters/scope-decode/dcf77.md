@@ -24,8 +24,9 @@ receiver module gives them.
    antenna circuit delivers. {{ says("Idle level") }} is {{ says("High") }}, the setting it starts with, for a module whose pulses go low, or
    {{ says("Low (inverted)") }} for pulses that go high.
 4. For the baseband form, set the threshold on {{ says("Thresholds") }}. The carrier form has no thresholds.
-5. A pulse comes once a second, so the record must span minutes. Set a slow time per division and use
-   {{ ref("scope-controls/roll", "Roll") }}.
+5. A pulse comes once a second and a minute needs all of its pulses, so listen for several minutes. One screen need not be
+   that long: set a slow time per division and use {{ ref("scope-controls/roll", "Roll") }}, in which the decoder puts each
+   minute together across several screens.
 
 {{ says("RATE OUT") }} means the record cannot carry the 77.5 kHz carrier. The AM form needs Roll at 200 ms to 5 s per
 division, or a sample rate of at least 155.16 kS/s, without averaging.
@@ -36,8 +37,8 @@ A full minute is one row. The identifier is the time as four digits (hhmm) and t
 the day. The details add {{ says("CET") }} or {{ says("CEST") }} (winter or summer time). Pulses heard before the first gap
 show as {{ says("fragment") }} with the number of bits.
 
-The first complete minute needs the gap before it, so expect to wait up to two minutes. In Roll the decoder builds each
-minute across several screens and keeps the last 64 completed minutes. A row for a minute that has scrolled off the screen
+The first complete minute needs the gap before it, so expect to wait up to two minutes. In Roll the decoder
+keeps the last 64 completed minutes. A row for a minute that has scrolled off the screen
 reads {{ says("hist") }} in the table's first column, where a row otherwise has its time in the record.
 
 ### A worked reading
@@ -49,7 +50,7 @@ minute 05 of the hour that the following bits give.
 
 ### When it goes wrong
 
-- **Only fragments.** The signal is weak or interrupted. Move the antenna away from switching supplies and the computer, and
-  turn it slowly: a rod antenna hears most when its long side faces the transmitter.
+- **Still only fragments after two minutes.** That points to a weak or interrupted signal. Move the antenna away from
+  switching supplies and the computer, and turn it slowly: a rod antenna hears most when its long side faces the transmitter.
 - **Nothing at all.** Check {{ says("Idle level") }} and the channel, and that the module has power.
 - **{{ says("RATE OUT") }}.** Change the time per division as above.

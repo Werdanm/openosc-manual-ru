@@ -1,4 +1,4 @@
-{#! sources: wiki:Protocol-Decoders (SMBus and PEC); src:include/openosc/decode/protocols/i2c.hpp:5-22 (PEC Off, On, Auto; the 25 ms limit); src:src/decode/table_text.cpp (smbusLine: the message names and the PEC words; status PEC, TIM, NAK); src:src/ui/editors/decoder_properties.cpp (the SMBus rows); locales/en.json !#}
+{#! sources: wiki:Protocol-Decoders (SMBus and PEC); src:include/openosc/decode/protocols/i2c.hpp:5-22 (PEC Off, On, Auto; the 25 ms limit); src:src/decode/table_text.cpp (smbusLine: the message names and the PEC words; status PEC, TIM, NAK); src:src/ui/editors/decoder_properties.cpp (the SMBus rows); locales/en.json; general: the 25 ms and 35 ms of the SMBus clock-low timeout, no paper of the standard here !#}
 {#! open: We have not decoded SMBus on an instrument. The worked reading is worked out from the rules of SMBus and the decoder's source; we did not capture it. !#}
 **SMBus** (System Management Bus) is the bus that battery packs, chargers, fan controllers and power-supply boards use. It
 has the same two wires as **I2C**, SCL (clock) and SDA (data), with the same start, address, acknowledge and stop. It adds
@@ -23,7 +23,7 @@ receiver works it out again. A different result means a byte went wrong on the w
 
 | Checksum | When to use it |
 |---|---|
-| {{ says("Auto") }} (the default) | You do not know the bus. The last byte is taken as the PEC only when it matches, and one message in 256 without a PEC matches by chance |
+| {{ says("Auto") }} (the default) | You do not know the bus. The last byte is taken as the PEC only when it matches. Plain data can match by chance, about once in 256 different messages, and a message that repeats then matches every time. So a match does not prove that the device sends a PEC |
 | {{ says("On") }} | The device sends a PEC. A wrong one is marked. A Quick Command and a Host Notify carry none |
 | {{ says("Off") }} | The device sends none. Every byte is data |
 
@@ -41,8 +41,8 @@ bytes. The status reads:
 |---|---|
 | {{ says("ok") }} | No error found |
 | {{ says("PEC") }} | The check byte does not match |
-| {{ says("TIM") }} | The clock was held low for more than 25 ms inside a transaction, past the SMBus limit |
-| {{ says("NAK") }} | A byte was not acknowledged |
+| {{ says("TIM") }} | The clock was held low for more than 25 ms inside a transaction. From 25 ms on, SMBus lets a device give the message up; by 35 ms it must have done so. The decoder marks the 25 ms only |
+| {{ says("NAK") }} | The address, or a byte written to the device, was not acknowledged. The unacknowledged last byte of a read is its normal end and is not marked |
 
 Press {{ key("MENU") }} on a row for the details: the message's name (for example Read Word), the command byte, the value and
 whether the PEC matched. For a transfer longer than 255 bytes, open the details on its first row.
@@ -64,8 +64,12 @@ bit and the two data bytes.
 
 ### When it goes wrong
 
-- **Nothing decodes.** Swap the channels in {{ says("SDA / SCL") }}, or move the threshold inside the signal's swing.
-- **Every message reads {{ says("PEC") }}.** The device may send none. Set {{ says("Checksum") }} to {{ says("Off") }}.
+- **Nothing decodes.** Look first whether the two waves move. If they do, swap the channels in {{ says("SDA / SCL") }}, or move
+  the threshold inside the signal's swing.
+- **Every message reads {{ says("PEC") }}.** Either the device sends no PEC, or bytes are read wrong. Look in the device's
+  documents whether it sends one, or count the bytes of a message whose length you know: a PEC is one byte more. Only when
+  there is none, set {{ says("Checksum") }} to {{ says("Off") }}. If there is one, leave it {{ says("On") }} and check the threshold and
+  the time per division: {{ says("Off") }} would hide the errors and show the PEC as data.
 - **Rows marked {{ says("?") }}, {{ says("Fs?") }} or {{ says("CUT") }}.** The first two say that the timing is uncertain: use a faster time per
   division. {{ says("CUT") }} says that the message runs off the edge of the record: use a slower one, or
   move the trigger ({{ ref("scope-trigger/pretrigger", "Seeing what happened before") }}).
