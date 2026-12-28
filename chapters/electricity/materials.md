@@ -1,4 +1,4 @@
-{#! sources: physics: a conductor lets charge move through it with little resistance; an insulator lets almost none through; the resistance of a conductor is R = ρL/A (material, length, cross-section); water with dissolved salts and the body conduct a little; this manual: parts/wire (the leads' resistance; REL), dmm-first/resistor (the pencil line; "Keep your fingers off the tips"), dmm-functions/resistance, dmm-first/continuity, dmm-tools/ranges; board:inside.case (the clips and the pick, our take-apart notes of 2026-12-09); photograph inside-opened (4015, one ZT-706S, board V2.7); the copper areas of the board as seen in photographs inside-jack-end-wire and inside-fuse-places !#}
+{#! sources: physics: a conductor lets charge move through it with little resistance; an insulator lets almost none through; the resistance of a conductor is R = ρL/A (material, length, cross-section); water with dissolved salts and the body conduct a little; this manual: parts/wire (the leads' resistance), dmm-tools/relative (REL, and how it is cleared), dmm-first/resistor (the pencil line; "Keep your fingers off the tips"), dmm-functions/resistance, dmm-first/continuity; board:inside.case (the clips and the pick, our take-apart notes of 2026-12-09); photograph inside-opened (4015, one ZT-706S, board V2.7); the copper areas of the board as seen in photographs inside-jack-end-wire and inside-fuse-places !#}
 A **conductor** lets charge move through it with little resistance. An **insulator** lets almost none through. Most materials sit between the two, and the resistance of a path tells you which side a material is on.
 
 ### Metals, plastics and carbon
@@ -13,7 +13,7 @@ A conductor's resistance depends on three things: the material, the length and t
 
 ### Measure it
 
-You need the test leads, a piece of copper wire, a coin, a plastic ruler, a sheet of dry paper, a pencil, and your own hands. Nothing else is connected to the meter, so the meter's own small test current is all that flows.
+You need the test leads, a piece of copper wire, a coin, a plastic ruler, a sheet of dry paper, a pencil, and a few drops of tap water. Nothing else is connected to the meter, so the meter's own small test current is all that flows.
 
 1. Lift both leads. Put the black lead in **COM** and the red lead in **VΩHz**. Select resistance with {{ key("F2") }}, and check the three things: the resistor symbol, the unit {{ says("Ω") }}, and the hint {{ says("COM+V") }}.
 2. Touch the two tips together and press {{ key("REL") }}, as the leads' steps of {{ ref("parts/wire", "Wire, cable and connectors") }} show. The reading goes to zero. This takes the leads' own resistance out of the readings that follow.
@@ -21,9 +21,10 @@ You need the test leads, a piece of copper wire, a coin, a plastic ruler, a shee
 4. Touch the tips to two points of a coin's face. Write down what the meter does.
 5. Touch the tips a short distance apart on a plastic ruler. Then touch them to a sheet of dry paper. Each should show {{ says("OL") }}.
 6. Draw a line of pencil on the paper, a short one, and touch the tips to its two ends. Draw a second line of the same width, twice as long, and measure it again. The longer line reads higher.
-7. This step is the exception to the rule in {{ ref("safety/limits", "Before every measurement") }}, which says: "Keep your fingers behind the protective collar of the probe." It holds only under these conditions: the instrument runs on {% if board.inside is defined %}its cell{% else %}its own power{% endif %}, the USB cable is out, and nothing else is connected to the leads, so that nothing but the instrument's own meter is connected to you. Under those conditions, select a high resistance range by hand, as {{ ref("dmm-tools/ranges", "Manual range") }} says. Hold one tip in each bare hand, and watch the reading. It moves when you press harder, or when your hands are damp. We hold no figure for the test voltage or current the meter sends through the leads on that range, so none is given here.
+7. Tear a strip with no pencil on it from the dry paper, lay it on the plastic ruler, and touch the tips to two points of it: {{ says("OL") }}. Lift the tips, and wet the strip between the two points and under them with a drop or two of tap water. Touch the tips to the same two points. Now a number should show: tap water has a little salt dissolved in it, so it conducts a little. Skin is damp and salty too, so a finger on a tip would change the reading. Your fingers stay behind the collars in every step here.
+8. Wipe the tips dry. Give {{ key("REL") }} a short press to clear the reference, so that the next reading is a plain one.
 
-The check: the copper wire and the coin should read a small number of ohms, because they conduct. The ruler and the paper should show {{ says("OL") }}, because they insulate. If a metal shows {{ says("OL") }}, check the two leads in their jacks first, and then the tips against the metal.
+The check: the copper wire and the coin should read a small number of ohms, because they conduct. The ruler and the dry paper should show {{ says("OL") }}, because they insulate. If a metal shows {{ says("OL") }}, check the two leads in their jacks first, and then the tips against the metal.
 
 {% if board.inside is defined %}
 ### In the instrument
