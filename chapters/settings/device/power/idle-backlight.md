@@ -20,6 +20,8 @@ The choices are {{ says("Off") }} (the default), 5%, 10%, 15%, 20% and 25%.
 
 **What can go wrong.** With Off, the first key press after the screen has gone dark only lights the
 screen. The key does not also do its job, so press it again. With a level of 5 % or more, the screen
-stays visible, and the key works as usual.
+stays visible. On such a dimmed screen {{ key("MENU") }} only wakes it: no menu opens, and holding it does not
+open Settings, so let go and press again. The other keys wake the screen and work as usual. If the level is not
+darker than your working brightness, nothing dims, and {{ key("MENU") }} works as usual too.
 
 To go back, choose Off.

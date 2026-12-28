@@ -1,5 +1,5 @@
 {#! fingerprint: 7ed1aa27a72f98ac !#}
-{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/platform/idle_policy.hpp; src:src/application/power_policy.cpp; locales/en.json; wiki:Settings-Menu !#}
+{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/platform/idle_policy.hpp; src:src/application/power_policy.cpp; docs/PLUGINS.md; locales/en.json; wiki:Settings-Menu !#}
 Auto power off switches the instrument off after a set time with no activity. It protects the battery
 when you forget to switch the instrument off.
 
@@ -19,7 +19,8 @@ The choices are {{ says("Off") }} (the default), 15 min, 30 min and 60 min.
 
 **What keeps it on.** Work in progress keeps the instrument on, and the timer waits. This includes a
 USB connection to a computer, Remote control, generator output, a recording, Auto Setup, a calibration,
-and saving or viewing screenshots. External power does not keep it on: a charger on its own lets the
+and saving or viewing screenshots. A {{ ref("plugins/run", "plugin") }} whose actions you have allowed keeps it on while
+its view is on the screen. External power does not keep it on: a charger on its own lets the
 timer run.
 
 **Older settings.** A settings file from an older version may hold a time that is not in this list. The

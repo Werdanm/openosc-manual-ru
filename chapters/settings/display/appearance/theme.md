@@ -1,5 +1,5 @@
 {#! fingerprint: 8c1c781e34e23b1e !#}
-{#! sources: docs/THEMES.md; src:src/application/instruments/theme_keys.cpp; src:src/settings/theme_catalog.cpp; src:src/settings/theme_catalog_text.cpp; src:src/settings/theme_parser.cpp; src:src/settings/theme_store.cpp; src:src/application/pending_saves.cpp; src:include/openosc/ui/editors/theme_list.hpp; src:include/openosc/settings/theme_colors.hpp; src:locales/en.json !#}
+{#! sources: docs/THEMES.md; src:src/application/instruments/theme_keys.cpp; src:src/settings/theme_catalog.cpp; src:src/settings/theme_catalog_text.cpp; src:src/settings/theme_parser.cpp; src:src/settings/theme_store.cpp; src:src/application/pending_saves.cpp; src:include/openosc/ui/editors/theme_list.hpp; src:include/openosc/settings/theme_colors.hpp; src:locales/en.json; src:scripts/emulator.py !#}
 {#! open: We have not tried this on an instrument. The pictures come from the firmware's screen test, which draws the list with made-up example themes. !#}
 Theme chooses the colours of the instrument's screens. A **theme** is a set of twelve colours: the background, the text,
 the grid, the two channels and so on. One is built into the firmware; you can copy others from a computer or save your
@@ -60,6 +60,25 @@ A theme file holds `"schema": 1` and, under `"colors"`, colours written as `#RRG
 `#2E3440`. The names are `background`, `foreground`, `accent`, `grid`, `channel1`, `channel2`, `panel`, `muted`,
 `generator`, `math`, `reference` and `cursor`. The firmware fills in a colour you leave out. The easiest start is to save
 your colours as a theme and edit the copy.
+
+### Try colours on a computer first
+
+The project has a program that draws the meter and oscilloscope screens on a Linux computer, or a Mac with XQuartz, in the
+colours of a theme file. It takes some setting up, and you can do without it.
+
+1. From the [release page](https://github.com/bve/OpenOSC/releases/tag/v{{ version }}) download **Source code (zip)** and
+   unpack it.
+2. Install what it builds with. On Debian or Ubuntu: `sudo apt install gcc g++ libx11-dev`. On a Mac:
+   `xcode-select --install`, and XQuartz.
+3. In a terminal in the unpacked folder run
+   `python3 scripts/emulator.py{% if board.id == "zt706s" %} --board 706{% endif %} --dump-theme my.json`. It writes the
+   built-in theme to `my.json`; the first run takes a while.
+4. Run the same command with `--theme my.json` in place of `--dump-theme my.json`. A window opens, and shows each change
+   that you save in `my.json`. **m** goes between the two screens, **q** closes it.
+5. Copy `my.json` to the instrument as above, under a name such as `Mine.json`.
+
+We ran step 3 on a Linux computer, and had the program draw a picture without a window. We have not tried the window, nor a
+Mac.
 
 ### Save the Scope's colours as a theme
 
