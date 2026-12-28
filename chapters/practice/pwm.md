@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (pwm); tools/circuits.py (rc_facts, pwm facts); book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; this manual: generator/background, generator/waveforms, generator/level-module, scope-first/probe, scope-first/auto-setup, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-measure/readouts, scope-measure/cursors, scope-measure/math-fft, scope-controls/vertical, scope-controls/horizontal, dmm-first/battery, dmm-functions/dc-voltage, dmm-tools/statistics (three readings a second), bench/safe, reference/specifications; src:src/acquisition/auto_setup.cpp (Auto Setup keeps the trigger's channel); src:include/openosc/instrument/mode_policy.hpp (a held MODE on the generator screen opens the multimeter); release:v0.23.12 !#}
+{#! sources: circuits/circuits.yml (pwm); tools/circuits.py (rc_facts, pwm facts); book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; this manual: generator/background, generator/waveforms, generator/level-module, scope-first/probe, scope-first/auto-setup, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-measure/readouts, scope-measure/cursors, scope-measure/math-fft, scope-controls/vertical, scope-controls/horizontal, dmm-first/battery, dmm-functions/dc-voltage, dmm-tools/statistics (three readings a second), bench/safe, reference/specifications; src:src/acquisition/auto_setup.cpp (Auto Setup keeps the trigger's channel); src:include/openosc/instrument/mode_policy.hpp (a held MODE on the generator screen opens the multimeter); src:src/ui/components/footer_pages.cpp (REL: the two readout pages, then a page of scales); release:v0.23.12 !#}
 {% set c = circuits["pwm"].facts %}
 {% set g = ex("pwm-load") %}
 {% set r = ex("tol-10k") %}
@@ -86,7 +86,7 @@ C1 takes a little charge while a pulse is high and gives it back while it is low
    the wobble is a few divisions tall. Set the time per division to {{ c.wobble_division }}, as in
    {{ ref("scope-controls/horizontal", "Change the time per division") }}. The trigger stays on channel 1, whose pulses have the
    same period, so the picture stands still. The wobble comes once every {{ c.period_pwm }}.
-3. Press {{ key("REL") }} to turn back to the first page of readouts, and read channel 2's {{ says("Vpp") }}. At half duty the wobble is about {{ c.ripple }} of the difference between the
+3. Press {{ key("REL") }} until channel 2's {{ says("Vpp") }} is back above the grid, and read it. At half duty the wobble is about {{ c.ripple }} of the difference between the
    high and low levels. The readout counts the fuzz of the trace too, so it may read a little more.
 4. Take the spectrum of channel 2, as in {{ ref("scope-measure/math-fft", "MATH and FFT") }}. The peak sits at {{ c.pwm_hz }},
    the frequency of the wobble. If it is squeezed against the left edge, choose a slower time per division: the spectrum then
@@ -107,8 +107,8 @@ and you start it by connecting the generator's signal lead.
 3. Take the generator's signal lead off the input row. Push the extra {{ c.drain_r }} resistor into the output row and the
    ground row, the two rows that C1's legs are in, and leave it there for at least {{ c.drain_wait }}. Its legs hold it, so no
    hand is needed.
-4. Press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts and check the three things in
-   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to C1's minus leg, in the ground row, then the
+4. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts and check
+   the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to C1's minus leg, in the ground row, then the
    red lead to its plus leg, in the output row: the meter must read close to 0 V.
 5. Lift both leads, and take the extra resistor out again.
 6. Press {{ key("MODE") }} for the oscilloscope: unless a program has turned on
@@ -149,8 +149,8 @@ voltage, as {{ ref("reference/specifications", "Specifications") }} shows. Only 
 ### When it goes wrong
 
 Before you move a wire, a clip or a part, take the supply away and empty C1, as {{ ref("bench/safe", "Stay safe while you build") }}
-asks: steps 3 to 5 of "Catch the climb" do it. Then make the change, check the circuit against the drawing, and connect the
-generator's signal lead last.
+asks: steps 3 to 5 of "Catch the climb" do it. Then make the change, check the circuit against the drawing, connect the
+generator's signal lead last, and press {{ key("MODE") }} for the oscilloscope.
 
 - **Channel 2 is zero.** Look at its coupling first: on AC coupling the steady level is taken away. If it is on DC coupling and
   channel 1 shows the pulses, the output row is joined to the ground row, or R1 or the channel 2 probe is not in its row.

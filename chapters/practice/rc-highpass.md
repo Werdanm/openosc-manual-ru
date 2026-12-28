@@ -160,8 +160,9 @@ circuit against the drawing, connect the generator's signal lead last, and press
   is absent when that setting is off. Switch the output on, as in {{ ref("generator/background", "Keeping the output on") }}.
 
 ::: {.callout .try}
-Set the generator to a square wave of {{ c.ten_times }} at a duty of {{ c.edges_duty }}. If the multimeter is showing, press
-{{ key("MODE") }} for the oscilloscope. Set the time per division to {{ c.try_division }}, and look at channel 2 against channel 1. The edges
+Set the generator to a square wave of {{ c.ten_times }} at a duty of {{ c.edges_duty }}, and tap {{ key("MODE") }} for the
+oscilloscope. Run Auto Setup, because channel 2 is much taller now than the sine of {{ c.tenth }} was. Set the time per division to
+{{ c.try_division }}, and look at channel 2 against channel 1. The edges
 stay sharp, and the flat tops slope toward zero, each falling by about {{ c.droop }} of the step between one edge and the next. If your picture differs, check the generator's setting and the probe's ratio first.
 :::
 
