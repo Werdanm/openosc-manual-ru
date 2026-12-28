@@ -12,7 +12,8 @@ Both pairs of cursors share one colour. Its lines, their letters and their reado
 
 ### Measure with time cursors
 
-1. Get the signal on screen. {{ key("HOLD") }} keeps it still while you measure.
+1. Get the signal on screen. If it is running, press {{ key("HOLD") }} to keep it still while you measure. If the top line
+   reads {{ says("STOP") }} or {{ says("SINGLE") }}, it is still already, and {{ key("HOLD") }} would start a new capture.
 2. Hold {{ key("F4") }}. The {{ says("Cursor settings") }} page opens. (This is what holding
    {{ key("F4") }} does unless you changed it in {{ menu("Settings", "Keys & tips", "Scope shortcuts", "F4 hold") }}.)
 3. Choose {{ says("Channel") }}, then switch {{ says("Time cursors") }} on with {{ key("MENU") }}.

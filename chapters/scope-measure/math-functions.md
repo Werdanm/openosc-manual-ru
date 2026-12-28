@@ -1,44 +1,40 @@
 {#! sources: docs/SCOPE_MATH.md; src:include/openosc/ui/scope/options.hpp; src:src/ui/scope/source.cpp; src:src/ui/scope/control_groups.cpp; src:src/ui/scope/control_properties.cpp; src:src/ui/scope/markers.cpp; src:src/ui/screens/scope_screen.cpp; locales/en.json; screenshot scope-math-lowpass; screenshot display-math-average-1 !#}
 {#! open: The MATH operations beyond sum and difference have not been tried on an instrument; the text follows the firmware's source. !#}
-MATH can do more than add and subtract
-({{ ref("scope-measure/math-fft", "MATH and FFT") }}). It can multiply or divide the two channels, or work on one channel
-alone: add it up over time, take its slope, filter or average it. One operation runs at a time.
+MATH can do more than add and subtract ({{ ref("scope-measure/math-fft", "MATH and FFT") }}). It can multiply or divide
+the two channels, or work on one: add it up over time, take its slope, filter or average it. One operation runs at a time.
 
-**What it is for.** To see a quantity that no probe can touch, such as power or charge, or to clean a trace.
+**What it is for.** To see a quantity that no probe can touch, such as the power a load takes, or to clean a trace.
 
-**When would I use it?** You want to see the power a load takes as a curve, or how fast an edge rises, or to take noise or
-mains hum off a signal so that you can see what is under it.
+**When would I use it?** You want that power as a curve, or what is under the noise or mains hum on a signal.
 
-We have not tried these operations on an instrument. What follows is what the firmware does. To see it on yours, start with
-the test signal ({{ ref("scope-first/first-signal", "Put a signal on the screen") }}), whose shape you know:
-{{ says("Low-pass") }} rounds its corners, and {{ says("Derivative") }} shows a spike at each edge.
+We have not tried these operations: this is what the firmware does. To see it on your instrument, start with the test
+signal ({{ ref("scope-first/first-signal", "Put a signal on the screen") }}), whose shape you know: {{ says("Low-pass") }} rounds
+its corners, and {{ says("Derivative") }} shows a spike at each edge.
 
 ::: {.callout .safety}
-{{ says("CH1×CH2") }} and {{ says("CH1÷CH2") }} use two probes, and the two ground clips are joined inside the instrument.
-Put **both clips on one common point** of the circuit, and nowhere else. If you cannot say which point that is, stop.
-Measure only circuits you know are separated from the mains. See
+The ground clips of the two probes are joined inside the instrument.
+Put **both ground clips on the circuit's one common point**. If you do not know which point that is, or that the circuit is
+separated from mains, stop. See
 {{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}.
 :::
 
 ### Choose an operation
 
-1. Connect the probes and get the signal on screen in the {{ says("Y-T") }} view. Multiply and divide need both channels
-   on; the others need one.
-2. Press {{ key("F4") }}, choose {{ says("Display") }}, then {{ says("MATH") }}.
-3. On the {{ says("MATH") }} row, choose the operation. Further rows appear where they apply:
-   {{ says("Input") }} (which channel a one-channel operation works on), {{ says("Cutoff") }} (the two filters) and
-   {{ says("Points") }} (the average).
-4. {{ says("MATH coupling") }}: {{ says("DC") }} draws the result as it is; {{ says("Remove DC") }} takes the average of
-   what is on screen out of it.
+1. Get the signal on screen in the {{ says("Y-T") }} view. Multiply and divide need both channels on; the others need one.
+2. Press {{ key("F4") }} (with {{ ref("scope-measure/cursors", "cursors") }} on, then also {{ key("MENU") }}). Choose
+   {{ says("Display") }}, then {{ says("MATH") }}.
+3. On the {{ says("MATH") }} row, choose the operation. Rows appear where they apply: {{ says("Input") }} (the channel, for
+   a one-channel operation), {{ says("Cutoff") }} (the two filters) and {{ says("Points") }} (the average).
+4. {{ says("MATH coupling") }}: {{ says("DC") }} draws the result as it is; {{ says("Remove DC") }} takes out the average
+   of what is on screen.
 5. Press {{ key("F4") }} until you are back on the waveform.
 6. To size the trace, press {{ key("F1") }} until the card reads {{ says("Scale MATH") }}, then {{ key("↑") }} or
-   {{ key("↓") }}. While MATH is selected, {{ key("MENU") }} opens its page again. With a long unit such as V/s, the time
-   per division moves from the first card to the second.
+   {{ key("↓") }}. {{ key("MENU") }} then opens its page again. With a long unit such as V/s, the time per division moves
+   to the second card.
 
 {{ shot("meas-math-panel", "The MATH page set to Average. The rows on it change with the operation. From the firmware's own screen test.") }}
 
-A channel also has a filter of its own, which changes the channel's trace and needs no MATH:
-{{ ref("scope-controls/filter", "Filter a channel") }}. MATH works on the input without that filter.
+MATH works on the input without the channel's own filter ({{ ref("scope-controls/filter", "Filter a channel") }}).
 
 ### What each operation gives
 
@@ -56,35 +52,44 @@ A channel also has a filter of its own, which changes the channel's trace and ne
 On a channel set up for a current clamp
 ({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}) the input is in amperes, and so are
 the results: A, A·s or A/s, and A² for two currents multiplied. With a voltage on one channel and a current on the other,
-{{ says("CH1×CH2") }} is power in watts, and {{ says("CH1÷CH2") }} is resistance in Ω (voltage divided by current) or
-conductance in S (current divided by voltage). {{ says("CH1+CH2") }} and {{ says("CH1-CH2") }} then show
-{{ says("MATH N/A") }}: they need the same {{ says("Type") }} on both channels.
+{{ says("CH1×CH2") }} is power in watts, and {{ says("CH1÷CH2") }} is in ohms (voltage divided by current) or in siemens, S
+(current divided by voltage). The ohms are the load's resistance only where the current follows the voltage in proportion, as
+in a resistor. With a capacitor, a coil or a motor the number changes from moment to moment, and runs off the screen where
+the current passes zero. {{ says("CH1+CH2") }} and {{ says("CH1-CH2") }} need the same {{ says("Type") }} on both channels:
+otherwise they show {{ says("MATH N/A") }}.
 
-A channel without a calibration gives counts (cnt) in place of volts. On the left edge, the tag at the trace's zero shows
-M with a mark for the operation.
+A channel without a calibration gives counts (cnt), not volts. The tag at the trace's zero, on the left edge, shows M with
+a mark for the operation.
 
 {{ shot("meas-math-lowpass", "Low-pass on a noisy sine: CH1 is the yellow trace, the MATH result the green one. It is smooth, and it runs a little late. A made-up signal from the firmware's screen test.") }}
 
 ### Power, charge and slope
 
-A voltage probe cannot read a current. With the circuit's supply off, put a small resistor of known value in the load's
-negative lead: the voltage across it is the current times its resistance. Put both ground clips on the supply's negative end
-of that resistor, the CH2 tip on its other end, and the CH1 tip on the positive end of the load. Then switch the supply on.
+A voltage probe cannot read a current, but a small resistor $R$ in the load's negative lead turns the current $I$ into a
+voltage, $I \cdot R$. Choose it for the largest current the load can draw, switching on included. The load loses that
+voltage, so keep it small, a fiftieth of the supply, say. The resistor turns $I^2 \cdot R$ into heat: take one rated for at
+least twice that. At 0.1 A, 1 Ω drops 0.1 V and heats with 0.01 W, which any resistor takes. At 2 A it would drop 2 V and
+heat with 4 W, which burns a small one; 0.1 Ω drops 0.2 V and heats with 0.4 W: take a 1 W type.
+
+1. Switch the circuit's supply off and go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}.
+   Put the resistor in the load's negative lead.
+2. Put both ground clips on the resistor's end at the supply's negative, the CH2 tip on its other end, and the CH1 tip on
+   the positive end of the load. For CH2's small voltage, use X1 and {{ says("1:1") }}.
+3. Set {{ says("Coupling") }} of both channels, and {{ says("MATH coupling") }}, to {{ says("DC") }}. Switch the supply on.
+
 With $R$ in ohms:
 
 $$P = \frac{V_{\mathrm{CH1}} \cdot V_{\mathrm{CH2}}}{R}$$
 
-So the {{ says("CH1×CH2") }} reading divided by $R$ is the power in watts. With 1 Ω, the reading in V² is already watts.
-It includes the small power the resistor itself takes. The MATH trace has no readout of its own: count how many divisions it
-stands above its zero tag, and multiply by the scale on the {{ says("Scale MATH") }} card.
+The {{ says("CH1×CH2") }} reading divided by $R$ is the power in watts, the resistor's own small share included. The MATH trace
+has no readout: count the divisions it stands above its zero tag, and multiply by the scale on the
+{{ says("Scale MATH") }} card.
 
-With the same resistor, {{ says("Integral") }} of CH2 gives the charge that has passed since the left edge, in coulombs
-(amperes times seconds):
+{{ says("Integral") }} of CH2 then gives the charge since the left edge, in coulombs (amperes times seconds):
 
 $$Q = \frac{1}{R} \int V_{\mathrm{CH2}} \, dt$$
 
-{{ says("Derivative") }} gives the slope $\frac{\Delta V}{\Delta t}$, in volts per second. The current into a capacitor $C$
-follows from it:
+{{ says("Derivative") }} gives the slope $\frac{\Delta V}{\Delta t}$, and from it the current into a capacitor $C$:
 
 $$I = C \cdot \frac{\Delta V}{\Delta t}$$
 
@@ -92,17 +97,13 @@ A 1 µF capacitor whose voltage rises at 2000 V/s takes 2 mA.
 
 ### The limits of each
 
-- **Divide.** Where CH2 is within half a step of the converter from zero, the trace runs off the screen.
-- **Integral.** It starts from zero at the left edge, so moving the picture sideways changes its start. A small steady
-  offset, real or the instrument's own, makes it climb or fall in a straight line.
-- **Derivative.** It takes the change across about one column of the screen. Noise stands out more when you zoom in.
-- **Low-pass and High-pass.** {{ says("Cutoff") }} is the frequency at which a sine comes out at about 71 % of its size,
-  from 10 Hz to 1 MHz. A filter also shifts a wave in time: after {{ says("Low-pass") }} it runs late against the input,
-  after {{ says("High-pass") }} a sine runs ahead of it. Near the start of a capture the filter may still be settling.
+- **Integral.** It starts from zero at the left edge, so moving the picture sideways changes it.
+- **Derivative.** It takes the change across about one screen column. Noise stands out more when you zoom in.
+- **Low-pass and High-pass.** {{ says("Cutoff") }}, from 10 Hz to 1 MHz, is where a sine comes out at about 71 % of its
+  size. After {{ says("Low-pass") }} a wave runs late against the input, after {{ says("High-pass") }} a sine runs ahead of
+  it. Near the start of a capture the filter may still be settling.
 - **Notch.** It estimates the hum, and its second and third harmonics, from what is on screen, and takes off only that.
-  The steady level stays. If the mains frequency drifts from 50 or 60 Hz, some hum remains.
-- **Average.** {{ says("Points") }} goes from 2 to 1024, doubling each time. More points make a smoother line and flatten
-  short pulses.
+- **Average.** {{ says("Points") }} goes from 2 to 1024, doubling each time. More points also flatten short pulses.
 
 ### What can go wrong {.checks}
 
@@ -118,5 +119,8 @@ With a trace on the screen:
 
 - **The power is ten times out.** A probe row does not match the switch on its probe. See
   {{ ref("scope-first/probe", "The probe") }}.
-- **The integral runs away.** That is a steady offset. Setting the channel to AC coupling removes the input's real steady
-  part; what the instrument adds itself remains, so read the integral over a short stretch.
+- **The integral climbs or falls all the time.** With a steady current that is right: the charge adds up. Switch the circuit
+  off and look again: what still climbs is an offset of the instrument or the clamp. Take that slope off your reading. AC
+  coupling would also remove the steady current whose charge you count.
+- **The divided trace runs off the screen.** CH2 is nearly zero there, within half a step of the converter.
+- **Some hum remains after a notch.** The mains frequency has drifted from 50 or 60 Hz.
