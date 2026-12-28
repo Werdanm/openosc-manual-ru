@@ -29,9 +29,10 @@ constants:
   # The counter's clock correction row (time/counting).
   ppm_range:    {file: include/openosc/ui/scope/options.hpp, pattern: 'ppm >= -(\d+) && ppm <= (\d+)', as: plusminus, unit: ppm}
   # The processor's clock in each run mode (time/counting, time/oscillator); the third is given in MHz.
-  run_mode_0:   {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{(\d+), \d+, \d+, \d+\}, \{(\d+), \d+, \d+, \d+\}, overclockedRunMode\((\d+), \d+\)\};', group: 1, unit: Hz}
-  run_mode_1:   {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{(\d+), \d+, \d+, \d+\}, \{(\d+), \d+, \d+, \d+\}, overclockedRunMode\((\d+), \d+\)\};', group: 2, unit: Hz}
-  run_mode_2:   {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{(\d+), \d+, \d+, \d+\}, \{(\d+), \d+, \d+, \d+\}, overclockedRunMode\((\d+), \d+\)\};', group: 3, unit: Hz, scale: 1000000}
+  # v0.24.7: ported so that the build runs; the values are those of v0.24.4. The table has a fourth run mode (250 MHz) and the slow rate is written as SlowSamplesPerSecond: both are not yet taken up here.
+  run_mode_0:   {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{(\d+), \d+, \d+, \d+\}, \{(\d+), \d+, \d+, \d+\}, overclockedRunMode\((\d+), \d+\), \{\d+, \d+, \d+, \d+\}\};', group: 1, unit: Hz}
+  run_mode_1:   {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{(\d+), \d+, \d+, \d+\}, \{(\d+), \d+, \d+, \d+\}, overclockedRunMode\((\d+), \d+\), \{\d+, \d+, \d+, \d+\}\};', group: 2, unit: Hz}
+  run_mode_2:   {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{(\d+), \d+, \d+, \d+\}, \{(\d+), \d+, \d+, \d+\}, overclockedRunMode\((\d+), \d+\), \{\d+, \d+, \d+, \d+\}\};', group: 3, unit: Hz, scale: 1000000}
   # ---- Between voltages and numbers: the converters, the sampling and the steps (the course senior, 2026-12-10) ----
   # The oscilloscope's sample: a signed code. The clip limits are the codes the readouts treat as the ends of the
   # converter (measurements.hpp); the firmware also says in two comments that its samples are 8 bits (record_depths.hpp,
@@ -46,9 +47,9 @@ constants:
   # The clock divider of each run mode (the third number of each RunModes entry). THE SAMPLE RATE IS NOT A CONSTANT: the
   # file's maximumSampleRate() is `coreHz / adcDivider` (100, 140 and 90 MS/s for 200, 280 and 360 MHz), so the tool
   # divides run_mode_N by adc_divider_N. The third mode is written overclockedRunMode(mhz, divider).
-  adc_divider_0: {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{\d+, \d+, (\d+), \d+\}, \{\d+, \d+, (\d+), \d+\}, overclockedRunMode\(\d+, (\d+)\)\};', group: 1}
-  adc_divider_1: {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{\d+, \d+, (\d+), \d+\}, \{\d+, \d+, (\d+), \d+\}, overclockedRunMode\(\d+, (\d+)\)\};', group: 2}
-  adc_divider_2: {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{\d+, \d+, (\d+), \d+\}, \{\d+, \d+, (\d+), \d+\}, overclockedRunMode\(\d+, (\d+)\)\};', group: 3}
+  adc_divider_0: {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{\d+, \d+, (\d+), \d+\}, \{\d+, \d+, (\d+), \d+\}, overclockedRunMode\(\d+, (\d+)\), \{\d+, \d+, \d+, \d+\}\};', group: 1}
+  adc_divider_1: {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{\d+, \d+, (\d+), \d+\}, \{\d+, \d+, (\d+), \d+\}, overclockedRunMode\(\d+, (\d+)\), \{\d+, \d+, \d+, \d+\}\};', group: 2}
+  adc_divider_2: {file: include/openosc/settings/run_mode.hpp, pattern: 'RunModes\[\] = \{\{\d+, \d+, (\d+), \d+\}, \{\d+, \d+, (\d+), \d+\}, overclockedRunMode\(\d+, (\d+)\), \{\d+, \d+, \d+, \d+\}\};', group: 3}
   # What the sample rate is at a time per division (sample_plan.hpp): the record's points less one over ten divisions,
   # at most the run mode's rate. NOT A CONSTANT: rate = (points - 1) x 1e9 / (divisions x timebase in ns), capped. The
   # number below is 1e9 over the ten divisions; the tool checks that 1e9 / it equals scope_columns before it uses the rule.
@@ -125,9 +126,10 @@ constants:
   # The voltage the firmware takes for the highest code, unless the user enters another (one instrument's, upstream #666): an
   # estimate. practice/transistor-switch; DRIVE_DAC in tools/circuits.py rests on it.
   gen_dac_full_scale: {file: include/openosc/generator/dac_scale.hpp, pattern: 'uint16_t Default = (\d+),', unit: V, scale: 0.001}
-  gen_dac_rate_top:  {file: include/openosc/generator/waveform.hpp, pattern: 'MaximumSamplesPerSecond = (\d+), MinimumTimerTicks = (\d+), SlowProfileTimerTicks = (\d+);', group: 1, unit: S/s}
-  gen_dac_ticks_least: {file: include/openosc/generator/waveform.hpp, pattern: 'MaximumSamplesPerSecond = (\d+), MinimumTimerTicks = (\d+), SlowProfileTimerTicks = (\d+);', group: 2}
-  gen_dac_ticks_slow:  {file: include/openosc/generator/waveform.hpp, pattern: 'MaximumSamplesPerSecond = (\d+), MinimumTimerTicks = (\d+), SlowProfileTimerTicks = (\d+);', group: 3}
+  # v0.24.7: ported so that the build runs; the values are those of v0.24.4. The table has a fourth run mode (250 MHz) and the slow rate is written as SlowSamplesPerSecond: both are not yet taken up here.
+  gen_dac_rate_top:  {file: include/openosc/generator/waveform.hpp, pattern: 'MaximumSamplesPerSecond = (\d+), SlowSamplesPerSecond = \d+, MinimumTimerTicks = (\d+);', group: 1, unit: S/s}
+  gen_dac_ticks_least: {file: include/openosc/generator/waveform.hpp, pattern: 'MaximumSamplesPerSecond = (\d+), SlowSamplesPerSecond = \d+, MinimumTimerTicks = (\d+);', group: 2}
+  gen_dac_ticks_slow:  {file: include/openosc/generator/waveform.hpp, pattern: 'the 6.25 MS/s ceiling up to 250 MHz \(200 MHz: (\d+),'}
   gen_dac_points_least: {file: include/openosc/generator/waveform.hpp, pattern: 'static constexpr unsigned MinimumPoints = (\d+), MaximumPoints = (\d+);\s+// The fewest timer ticks', group: 1}
   gen_dac_points_most:  {file: include/openosc/generator/waveform.hpp, pattern: 'static constexpr unsigned MinimumPoints = (\d+), MaximumPoints = (\d+);\s+// The fewest timer ticks', group: 2}
   # The ZT-703S shapes' own highest frequencies (millihertz in the file, in the order sine, square, triangle, half sine,
