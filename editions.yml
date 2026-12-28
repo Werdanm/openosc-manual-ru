@@ -13,6 +13,15 @@
   date:
   changes:
     - "This edition describes OpenOSC v0.24.7, which its author published on 28 December 2026. Three releases of the firmware lie between it and the edition before: v0.24.5, v0.24.6 and v0.24.7."
+    - "A computer can now read the oscilloscope's data over USB at every performance profile, and there is a fourth profile, 250 MHz with 125 MS/s. Performance profiles and USB modes say so, and so does every section that sent the reader to the 200 MHz profile first."
+    - "New in the multimeter: Temperature with a platinum sensor, for Pt100 to Pt2000 sensors, with the resistance of the leads and an offset; dBm and its reference, with the sum behind the figure and how to choose the resistance."
+    - "New in the oscilloscope: Filter a channel, with low-pass, high-pass and mains notch filters, and what a filter does not reach; Holdoff: one trigger for each burst; Current on the oscilloscope with a clamp. Cursors now describes the page of the boxes above the grid that gives the value at each line."
+    - "A new chapter, Plugins: what a plugin can reach and what it cannot, how one of the project's examples gets onto the instrument and runs, the ten examples, and what to do when a plugin refuses or shows nothing."
+    - "The drive is read-only, or files are gone: Repair on a computer, for damage that Recovery cannot mend by itself, with the steps for Windows and Linux and a way to be sure which drive is the instrument's."
+    - "The Wireless Module chapter is walked from end to end for an ESP32-S3 SuperMini in a ZT-706S: the whole job in eight steps; a test of the module alone before any wire is soldered; the supply by one wire from the hole VIN to the pad B+, and never to 3V3; readings in ohms before and after soldering; the first switch-on and the first charge; and a check that the module goes off with the instrument. We have still fitted none, and the chapter names what nobody has measured."
+    - "Also followed: the remote commands for a channel's type, the filters, the dBm reference, plugins and the four profiles; the Recovery screens; the power pages; the generator module of the ZT-706S, which now keeps its supply while the multimeter is in use; and the firmware's smaller changes in the sections they touch."
+    - "In the part Electronics from the beginning, five sections follow the firmware: four run modes with their figures, USB data in each of them, and the cursors' own readouts."
+    - "Nothing that is new in this edition was tried on an instrument. Each new section says so."
 - version: 0.24.4-1
   date: 2026-12-25
   changes:
