@@ -85,7 +85,7 @@ The Bode analyzer, the gain calibration and the channel match measure volts. Eac
 
 - {{ ref("scope-bode/run", "Bode") }}, when you choose Run sweep, if either channel is set to current.
 - {{ ref("calibration/how#gain", "Gain calibration") }}, if the channel being calibrated is.
-- {{ ref("calibration/how#match", "Match the two channels") }}, if either is.
+- {{ ref("calibration/match", "Match the two channels") }}, if either is.
 
 ### What can go wrong {.checks}
 
