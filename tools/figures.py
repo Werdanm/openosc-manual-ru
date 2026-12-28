@@ -2171,6 +2171,46 @@ def slow_rc_trace(ex):
     return frame(w, h, body)
 
 
+def slow_rc_button(ex):
+    """practice/slow-rc: SW1 across the centre gap from above. The makers' sheets of the 6 mm button (Omron B3F, E-Switch TL1105)
+    join the two pins that face each other from opposite sides of the case; pressing joins the two pairs. The two pins used are
+    diagonal; the rows of the other two stay empty. The holes are drawn at a breadboard's own pitch, the gap three pitches wide.
+    No leader crosses a hole of another row: it would read as a wire."""
+    green = "#1b7a43"
+    w, h, pitch, left, top = 560, 326, 20, 220, 58
+    X = lambda column: left + pitch * column
+    Y = lambda row: top + pitch * (row if row < 5 else row + 2)  # rows 0 to 4 above the gap, 5 to 9 below it
+    one, two = 2, 4  # the columns of the button's pins
+    x0, x1, y0, y1 = X(0) - 16, X(6) + 16, Y(0) - 16, Y(9) + 16
+    body = [f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="6" fill="#f3f3f1" stroke="{INK}" stroke-width="1.2"/>',
+            f'<rect x="{x0 + 0.6}" y="{Y(4) + 14}" width="{x1 - x0 - 1.2}" height="{Y(5) - Y(4) - 28}" fill="#dfe0dc"/>']
+    for column, first, used in ((one, 0, True), (two, 5, True), (two, 0, False), (one, 5, False)):  # the five joined holes of a row
+        style = f'fill="#cfe6d8" stroke="{green}"' if used else f'fill="none" stroke="{MUTED}" stroke-dasharray="4 3"'
+        body.append(f'<rect x="{X(column) - 9}" y="{Y(first) - 9}" width="18" height="{4 * pitch + 18}" rx="6" {style} stroke-width="1.2"/>')
+    body += [f'<circle cx="{X(column)}" cy="{Y(row)}" r="3" fill="#555"/>' for column in range(7) for row in range(10)]
+    # the button: its case over the gap, a pin in the hole nearest the gap at each corner, the two inner joints, the contact between them
+    middle, half = (Y(4) + Y(5)) / 2, 25
+    body.append(f'<rect x="{X(3) - half}" y="{middle - half}" width="{2 * half}" height="{2 * half}" rx="4" fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>')
+    for column in (one, two):
+        body.append(line(X(column), Y(4), X(column), Y(5), BLUE, 3))
+        body += [f'<circle cx="{X(column)}" cy="{Y(row)}" r="4.5" fill="{BLUE}"/>' for row in (4, 5)]
+    body += [line(X(one), middle, X(3) - 9, middle, BLUE, 2), line(X(3) + 9, middle, X(two), middle, BLUE, 2),
+             line(X(3) - 9, middle - 9, X(3) + 9, middle - 9, INK, 2), line(X(3), middle - 9, X(3), middle - 17, INK, 2)]
+    # the words: above and below the board for the rows, beside the gap for the two joints
+    for column, y, reach, words, colour, anchor in (
+            (one, y0 - 14, Y(0) - 9, "button row, for one leg of R2", green, "end"), (two, y0 - 14, Y(0) - 9, "stays empty", MUTED, "start"),
+            (one, y1 + 22, Y(9) + 9, "stays empty", MUTED, "end"), (two, y1 + 22, Y(9) + 9, "jumper wire to the ground row", green, "start")):
+        body.append(line(X(column), y + (4 if y < y0 else -12), X(column), reach, colour, 1))
+        body.append(text(X(column) + (6 if anchor == "end" else -6), y, words, size=PS, anchor=anchor, fill=colour))
+    low = middle + 10  # below the contact, so that a leader is not read as a part of it
+    body += [line(x0 - 10, low, X(one) - 2, low, BLUE, 1), text(x0 - 14, low + 4, "always joined", size=PS, anchor="end", fill=BLUE),
+             line(x1 + 10, low, X(two) + 2, low, BLUE, 1), text(x1 + 14, low + 4, "always joined", size=PS, anchor="start", fill=BLUE)]
+    return frame(w, h, body)
+
+
+DRAWINGS["slow-rc-button"] = slow_rc_button
+
+
 def rc_step_charge(ex):
     """practice/rc-step: channel 2, the capacitor charging through R1 after the square's step, with one time constant
     (63 %) marked, and the rise from a tenth to nine tenths of its height: a short dashed line from the axis to each
@@ -2193,9 +2233,11 @@ def rc_step_charge(ex):
              ]
     # the rise: where the charge reaches a tenth and nine tenths, a mark from each down to the time axis
     xa, xb = X(-tau * math.log(0.9)), X(-tau * math.log(0.1))
-    # The 63 % label stands right of the nine-tenths mark, at the height of its own level: between the two upright
-    # lines it is longer than the room, and the mark ran through it.
-    body.append(text(xb + 8, Y(share63) + 4, "one time constant: " + _pct(share63), size=PS, anchor="start", fill=MUTED))
+    # A dot where the curve crosses one time constant, and its name beside that dot, under the curve and between the two
+    # upright lines, in two lines so that it has room there: beside the nine-tenths mark it read as that mark's name.
+    body += [f'<circle cx="{x1:.1f}" cy="{Y(share63):.1f}" r="4" fill="{RED}"/>',
+             text(x1 + 8, Y(share63) + 18, "one time constant:", size=PS, anchor="start", fill=MUTED),
+             text(x1 + 8, Y(share63) + 32, _pct(share63) + " of the height", size=PS, anchor="start", fill=MUTED)]
     for share, x_mark in ((0.1, xa), (0.9, xb)):
         body += [line(left, Y(share), x_mark, Y(share), MUTED, 1, "2 3"), line(x_mark, Y(share), x_mark, pt + ph, MUTED, 1, "2 3")]
     body += [text(xa + 8, pt + ph - 8, "a tenth", size=PS, anchor="start", fill=MUTED),

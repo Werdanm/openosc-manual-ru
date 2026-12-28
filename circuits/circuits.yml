@@ -52,6 +52,7 @@ circuits:
     generator: true
     alt: &rc The generator feeds a {R1} resistor. After the resistor a {C1} capacitor goes to ground. Channel 1 looks at the generator's signal and channel 2 at the capacitor. Both ground clips and the generator's ground wire are on the ground point.
     parts: {R1: r-1k, C1: c-100n}
+    also: {r-10k: 1}   # the swap of R1: a larger resistor from the same pack
     book: [{section: "1.4.2", title: "RC circuits: V and I versus time", page: "21-22"}]
     exercises: [generator/waveforms, scope-first/probe, scope-first/what-it-shows, scope-first/first-signal, scope-first/auto-setup, scope-controls/vertical, scope-controls/horizontal, scope-trigger/edge, scope-trigger/advanced, scope-measure/cursors, scope-measure/readouts, files/screenshots, files/captures, dmm-functions/capacitance]
   rc-lowpass:
@@ -187,6 +188,7 @@ circuits:
     drawing: slow-rc
     alt: A {BT1} battery feeds a {R1} resistor. After the resistor a {C1} capacitor, plus side up, goes to the battery's minus side. Across the capacitor are a {R2} resistor and a push button in series. The multimeter's red lead, from the VΩHz jack, goes to the point between the resistor and the capacitor. The black lead, from the COM jack, goes to the battery's minus side.
     parts: {BT1: bt-9v, R1: r-100k, C1: c-100u, SW1: sw-push, R2: r-1k}
+    also: {r-47k: 1}   # the swap of R1: a smaller resistor from the same pack
     book: [{section: "1.4.2", title: "RC circuits: V and I versus time", page: "21-22"}]
     exercises: [dmm-functions/dc-voltage, dmm-tools/statistics, dmm-tools/analog, dmm-tools/logging, scope-controls/roll]
   pot:
