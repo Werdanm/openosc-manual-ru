@@ -8,7 +8,7 @@ The questions are in {{ ref("chips/try", "Things to try and to work out") }}.
    straight across from each other add up to one more than the number of leads.
 2. **By its pin table:** {{ n.pins }} (page {{ n.pins_page }} of its sheet).
 3. **Yes.** The recommended range is where the maker promises the figures of the sheet; the absolute maximum is a
-   limit never to reach, where the part may be damaged, and no figure is promised near it.
+   limit never to pass: beyond it the part may be damaged, and between the two no figure is promised.
 4. **From {{ h.level }}.** The sheet ensures a high from {{ h.share }} of the supply upwards.
 5. **From {{ u.i_low }} to {{ u.i_high }},** the supply divided by the highest and the lowest pull-up the sheet allows.
    The sheet gives no typical value, so no single current can be named.

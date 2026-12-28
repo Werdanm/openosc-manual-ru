@@ -141,6 +141,8 @@ datasheets:
     url: https://www.vishay.com/docs/82491/tsop382.pdf
     figures:
       pins:      {text: "1 OUT, 2 GND, 3 VS", page: 2, condition: "TSOP382 and TSOP384"}
+      # From the numbered drawing on page 2 (its lens side up) and the front view on page 7: turned legs down, 1 is on the left.
+      pins_view: {text: "from left to right, seen from the front, the side with the round lens, with the legs down", page: 2, condition: "the drawing under \"Mechanical data\""}
       vs_rec:    {text: "2.0 V to 5.5 V", page: 1, condition: "supply voltage, as the features give it"}
       vs_max:    {text: "−0.3 V to +6 V", page: 2, condition: "absolute maximum supply voltage"}
   # From course writer 1, 2026-12-09, each fetched from the maker's own site and read from its printed pages.
@@ -168,6 +170,7 @@ datasheets:
       case:      {text: "axial leads, the cathode marked by a band", page: 1, condition: "the package"}
       use:       {text: "rectifiers in low-voltage, high-frequency inverters, freewheeling and polarity protection", page: 1, condition: "what the maker says the part is for"}
       ir_25:     {text: "1.0 mA at most", page: 2, condition: "the rated 20 V in reverse, 25 °C"}  # read by course writer 1
+      junction:  {text: "between a metal and silicon", page: 1, condition: "the Schottky barrier, as the sheet describes the diode"}
   1n4001:
     document: "onsemi, Axial-Lead Glass Passivated Standard Recovery Rectifiers, 1N4001 to 1N4007, 1N4001/D, Rev. 18, June 2024"
     url: https://www.onsemi.com/pdf/datasheet/1n4001-d.pdf
@@ -182,6 +185,7 @@ datasheets:
     url: https://www.onsemi.com/pdf/datasheet/1n4736at-d.pdf
     figures:
       vz:        {text: "5.1 V typical (4.845 V to 5.355 V)", page: 2, condition: "at its test current of 49 mA, the 1N4733A"}
+      iz:        {text: "49 mA", page: 2, condition: "the test current of the 1N4733A's Zener voltage"}
       pd:        {text: "1.0 W", page: 1, condition: "leads at 50 °C or less, 3/8 in long"}
       case:      {text: "axial leads", page: 1, condition: "the package"}
   # The lead pitches of the packages, from the makers' package drawings, read by course writer 1, 2026-12-09.

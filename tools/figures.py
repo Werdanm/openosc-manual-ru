@@ -390,7 +390,8 @@ def _pair(pictures, symbols, width=600):
         body.append(text(x + w / 2, height - 8, name, size=10.5))
         x += w + 24
     x += 10
-    body.append(line(x - 17, 10, x - 17, height - 10, RULE, 1))
+    if pictures:  # the rule parts the pictures from the symbols; with symbols alone there is nothing to part
+        body.append(line(x - 17, 10, x - 17, height - 10, RULE, 1))
     for build, name in symbols:
         sym, sw, sh = _schematic(build)
         scale = min(1.0, 110 / sh, 130 / sw)
@@ -1292,17 +1293,33 @@ def led_pair(ex):
 
 
 def light_sensing_pair(ex):
+    """A photodiode in a flat clear case from above, as the BPW34's sheet describes its own (ds-bpw34); an infrared
+    receiver from its lens side with its legs numbered and named from the sheet's order (ds-tsop382 pins, pins_view)."""
+    legs = [leg.split(" ", 1) for leg in ex["ds-tsop382"]["pins"].split(", ")]
+
     def photodiode(x, y):
-        return _diode_look(x, y + 50, band=True, body="#cfd8e3", length=60)
+        return [line(x + 65, y + 26, x + 65, y + 34, "#c0c0c0", 5), line(x + 65, y + 98, x + 65, y + 106, "#c0c0c0", 5),
+                f'<rect x="{x + 38}" y="{y + 34}" width="54" height="64" rx="3" fill="#e6ebf1" stroke="{INK}"/>',
+                f'<rect x="{x + 47}" y="{y + 48}" width="36" height="36" fill="#3b4656" stroke="{INK}"/>',
+                text(x + 100, y + 62, ["the area", "that answers", "to light"], size=8.5, anchor="start")]
 
     def receiver(x, y):
-        return [f'<rect x="{x + 10}" y="{y + 20}" width="60" height="70" rx="6" fill="#1b1b1b" stroke="{INK}"/>',
-                f'<circle cx="{x + 40}" cy="{y + 50}" r="16" fill="#3b4656" stroke="{INK}"/>',
-                line(x + 22, y + 90, x + 22, y + 140, MUTED, 2.5), line(x + 40, y + 90, x + 40, y + 140, MUTED, 2.5),
-                line(x + 58, y + 90, x + 58, y + 140, MUTED, 2.5)]
-    return _pair([(photodiode, 150, "a photodiode"), (receiver, 80, "an infrared receiver")],
+        out = [f'<rect x="{x + 40}" y="{y}" width="80" height="84" rx="4" fill="#1b1b1b" stroke="{INK}"/>',
+               f'<path d="M{x + 54},{y + 84} v-40 a26,26 0 0 1 52,0 v40" fill="#3b4656" stroke="#8a97a8"/>',
+               text(x + 80, y + 56, "the lens", size=8.5, fill="#ffffff")]
+        for k, (number, name) in enumerate(legs):
+            lx = x + 50 + k * 30
+            out += [line(lx, y + 84, lx, y + 118, MUTED, 2.5), text(lx, y + 130, [number, name], size=9.5)]
+        return out
+
+    def phototransistor(d, elm, c):
+        d += (q := elm.BjtNpn(circle=True))
+        for dx in (0.0, 0.3):  # light coming in at the base, as at the photodiode
+            d += (elm.Line(arrow="->", arrowwidth=0.16, arrowlength=0.2).at((q.base[0] - 0.5 + dx, q.base[1] + 1.15))
+                  .to((q.base[0] - 0.05 + dx, q.base[1] + 0.6)))
+    return _pair([(photodiode, 150, "a photodiode, from above"), (receiver, 160, "an infrared receiver, lens towards you")],
                  [(lambda d, elm, c: d.add(elm.Photodiode().right()), "photodiode"),
-                  (lambda d, elm, c: d.add(elm.BjtNpn(circle=True).label("light", "left")), "phototransistor")], width=700)
+                  (phototransistor, "phototransistor")], width=700)
 
 
 def _to92(x, y, legs, stagger=False):
@@ -1378,7 +1395,7 @@ def bjt_switch(ex):
         d += elm.Resistor().down().length(2.5).label(c.label(t, "R1"))
         d += elm.LED().down().length(2.5).label(c.label(t, "D1"))
         d += (q := elm.BjtNpn(circle=True, anchor="collector").theta(0).reverse().label("Q1\n2N3904", "left", ofst=0.5))  # upright, base right
-        d += elm.Dot(open=True).at(q.collector).label("red lead: C", "right", ofst=0.3)
+        d += elm.Dot(open=True).at(q.collector).label("red lead: C", "left", ofst=0.1)
         d += elm.Line().at(q.emitter).down().length(1)
         d += elm.Dot(open=True).label("black lead: E", "right")
         d += elm.Line().toy(source.start)
@@ -2236,7 +2253,7 @@ def datasheet_anatomy(ex):
         y = 32 + k * 38
         body.append(f'<rect x="100" y="{y}" width="360" height="30" fill="{colour}" stroke="{RULE}"/>')
         body.append(text(280, y + 19, name, size=9.5))
-    body.append(text(w / 2, 314, "the parts of a data sheet, in the order most makers print them (our layout)", size=10, fill=MUTED))
+    body.append(text(w / 2, 314, "the parts of a data sheet, in the order this section reads them (our layout)", size=10, fill=MUTED))
     return frame(w, h, body)
 
 
