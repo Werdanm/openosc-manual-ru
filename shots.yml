@@ -40,7 +40,7 @@ shots:
   meas-fft:
     tool: screens
     screen: scope-fft-gen
-    alt: The FFT view, stopped, on its readouts page. Thin spikes stand along the bottom, the tallest near the left edge. A line near the top reads FFT CH1 DC Hann N2048, with 0Hz at the left and 384kHz at the right, and a level scale from 0 to -80. The boxes above read f -- and Vpp --. Two dashed level lines are marked a and b, and the reading dL -40dB is at the bottom left.
+    alt: The FFT view, stopped. Thin spikes stand along the bottom, the tallest near the left edge. A line near the top reads FFT CH1 DC Hann N2048, with 0Hz at the left and 384kHz at the right, and a level scale from 0 to -80. The boxes above read Pk 8kHz -10.1dBFS and 38.4kHz/div. Two dashed level lines are marked a and b, and the reading dL -40dB is at the bottom left.
   meas-math-panel:
     tool: screens
     screen: display-math-average-1
@@ -49,6 +49,26 @@ shots:
     tool: screens
     screen: scope-math-lowpass
     alt: A stopped Y-T view with a noisy yellow sine on CH1, a second blue sine on CH2, and a smooth green sine a little behind the yellow one. The card under F1 reads Scale MATH.
+  filter-menu:
+    tool: screens
+    screen: channel-filter-2
+    alt: "The CHANNEL panel, page 2 of 3. The rows are Scale / div 500mV, Analog zero 80/160, Invert off, Filter Low-pass and Cutoff 12.5kHz. The keys below read Measure, Probe, Settings and Back."
+  filter-keypad:
+    tool: screens
+    screen: channel-filter-keypad
+    alt: "The keypad titled CH1 cutoff frequency. The field reads 12.5 kHz, with the range 10Hz .. 50MHz beside it. Keys 0 to 9, a point and a delete key stand in three columns, with Hz, kHz, MHz and Enter at the right. The keys under the screen read Unit kHz, Delete, Enter and Back."
+  filter-lowpass:
+    tool: screens
+    screen: scope-channel-filter
+    alt: A stopped Y-T view. The yellow sine on CH1 is smooth, and a second, blue sine is on CH2. At the bottom left a tag in yellow letters reads CH1 Low-pass 5kHz.
+  filter-refused:
+    tool: screens
+    screen: scope-channel-filter-cutoff
+    alt: "A stopped Y-T view. The yellow sine on CH1 is covered in noise. At the bottom left a tag on a yellow background reads CH1 unfiltered: sample rate too low."
+  meas-fft-dbv-cursors:
+    tool: screens
+    screen: scope-fft-dbv-cursors
+    alt: "A stopped spectrum on the dBV scale with two level cursors, a and b. The right box above the grid reads a -20.9dBV and b -60.9dBV, and the foot of the plot reads dL -40dB."
   meas-fft-dbv:
     tool: screens
     screen: scope-fft-dbv
@@ -56,7 +76,7 @@ shots:
   meas-fft-thdn:
     tool: screens
     screen: scope-fft-thdn
-    alt: A stopped spectrum with several spikes. A box above the grid reads Pk 1.6kHz -4.9dBV, and the foot of the plot reads THD+N 2.41% 25Hz-19.2kHz.
+    alt: A stopped spectrum with several spikes. A box above the grid reads Pk 1.6kHz -4.9dBV, and the foot of the plot reads THD+N 2.41% 25Hz-19.2kHz. Small white triangles stand above the spikes at two, three, four and five times the frequency of the first spike.
   meas-clone:
     tool: screens
     screen: waveform-clone-1
@@ -68,7 +88,7 @@ shots:
   meas-ytfft:
     tool: screens
     screen: scope-ytfft-gen
-    alt: The Y-T plus FFT view, stopped. A yellow sine wave and a blue square wave fill the grid, and a green spectrum with spikes lies along the bottom of the same grid, scaled from 0Hz to 384kHz. The readout boxes above read RMS -- and Duty --.
+    alt: The Y-T plus FFT view, stopped. A yellow sine wave and a blue square wave fill the grid, and a green spectrum with spikes lies along the bottom of the same grid, scaled from 0Hz to 384kHz. The readout boxes above read f -- and Vpp --.
   meas-eye:
     tool: screens
     screen: scope-eye
