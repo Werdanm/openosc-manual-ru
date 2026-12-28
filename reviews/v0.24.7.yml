@@ -5,27 +5,39 @@
 from: v0.24.4
 to: v0.24.7
 releases:
-  v0.24.5: ''
-  v0.24.6: ''
-  v0.24.7: ''
+  v0.24.5: USB data at every performance profile and the fourth profile are in scope-controls/performance, computer/usb-modes
+    and computer/remote; the channel filters are scope-controls/filter; the meter's statistics after a change of function
+    or range are in dmm-tools/statistics, the key for the pass/fail check in dmm-tools/key-guide
+  v0.24.6: Holdoff is scope-trigger/holdoff, current probes are scope-measure/current-probe, platinum sensors dmm-functions/platinum,
+    the dBm reference dmm-functions/dbm; the decoder on a held F key is in the settings of f1-hold to f4-hold, the value
+    at each cursor in scope-measure/cursors, the harmonic marks in scope-measure/fft-levels; plugins are a chapter of their
+    own with settings/plugins
+  v0.24.7: the ten example plugins are plugins/examples, Save and Allow actions are in plugins/run, the PLUG commands in
+    computer/remote-system and plugins/messages, the GD32H737 in mods/gd32; the module's sleep at power-off is in mods/wireless-load,
+    wireless-first and wireless-switch-on; the ZT-703S's 25 MOhm range is in reference/specifications; the maintainer's
+    test statement is in welcome/this-model and mods/wireless; the repair on a computer is in troubleshooting/read-only
 rows:
-  settings/files-and-usb/usb/usb-controller: ''
-  settings/device/performance/run-mode: ''
-  settings/keys-and-tips/scope-shortcuts/f1-hold: ''
-  settings/keys-and-tips/scope-shortcuts/f2-hold: ''
-  settings/keys-and-tips/scope-shortcuts/f3-hold: ''
-  settings/keys-and-tips/scope-shortcuts/f4-hold: ''
-  panel/meter/measurement/meter-temperature-sensor: ''
-  panel/meter/measurement/meter-lead-resistance: ''
-  panel/meter/measurement/meter-temperature-offset: ''
-  panel/meter/measurement/meter-dbm-reference: ''
-  panel/meter/measurement/meter-dbm-custom: ''
-  panel/scope/channel/probe-type: ''
-  panel/scope/trigger/trigger-holdoff: ''
-  panel/scope/display/controls-filter-details: ''
-  panel/scope/channel/channel-filter: ''
-  panel/scope/channel/controls-math-cutoff: ''
-  panel/meter/qc/qc-beep: ''
+  settings/files-and-usb/usb/usb-controller: Choices printed with says(), no '200 MHz only', row text on HSI; fingerprint
+    unchanged.
+  settings/device/performance/run-mode: Rewritten for four profiles, USB in all, computer can set it; fingerprint unchanged.
+  settings/keys-and-tips/scope-shortcuts/f1-hold: Decoder added with its description (fingerprint unchanged).
+  settings/keys-and-tips/scope-shortcuts/f2-hold: Decoder added to the list.
+  settings/keys-and-tips/scope-shortcuts/f3-hold: Decoder added to the list.
+  settings/keys-and-tips/scope-shortcuts/f4-hold: Decoder added to the list.
+  panel/meter/measurement/meter-temperature-sensor: dmm-functions/platinum chooses it; dmm-functions/temperature says it
+    must read Thermocouple.
+  panel/meter/measurement/meter-lead-resistance: 'dmm-functions/platinum: what it is, finding it, entering it, the error
+    per ohm.'
+  panel/meter/measurement/meter-temperature-offset: dmm-functions/platinum (how to set it against ice water), named in dmm-functions/temperature.
+  panel/meter/measurement/meter-dbm-reference: New section dmm-functions/dbm; ac-voltage links to it.
+  panel/meter/measurement/meter-dbm-custom: dmm-functions/dbm, 'Your own value'.
+  panel/scope/channel/probe-type: probe, vertical, current-probe.
+  panel/scope/trigger/trigger-holdoff: scope-trigger/holdoff; pretrigger's row_after prints Holdoff by itself.
+  panel/scope/display/controls-filter-details: scope-controls/filter, Read the tag.
+  panel/scope/channel/channel-filter: scope-controls/filter; in the row list of scope-controls/vertical.
+  panel/scope/channel/controls-math-cutoff: scope-controls/filter, the Cutoff row and keypad; saved only while Low-pass
+    or High-pass is chosen.
+  panel/meter/qc/qc-beep: 'qc-check: the row is described for the ZT-703S only.'
 texts:
   plugins: ''
   plugin_file: ''
@@ -41,13 +53,13 @@ texts:
   probe_type: ''
   probe_voltage: ''
   probe_current: ''
-  trigger_holdoff: ''
-  meter_temperature_sensor: ''
-  meter_lead_resistance: ''
-  meter_temperature_offset: ''
-  meter_dbm_reference: ''
-  meter_dbm_custom: ''
-  meter_dbm_custom_choice: ''
+  trigger_holdoff: scope-trigger/holdoff.
+  meter_temperature_sensor: Row Sensor, by menu() in platinum and temperature.
+  meter_lead_resistance: Row Lead resistance, by menu() in platinum.
+  meter_temperature_offset: Row Temp offset, by menu() in platinum and temperature.
+  meter_dbm_reference: Row dBm reference, by menu() in dbm.
+  meter_dbm_custom: Row Custom dBm ref., by menu() in dbm.
+  meter_dbm_custom_choice: The choice Custom, printed by choices() in dbm.
   decoder_hysteresis_ma: ''
   decoder_manual_milliamperes: ''
   decoder_auto_floor_amperes: ''
@@ -62,251 +74,385 @@ texts:
   plot_filter_period: ''
   'recovery: ALLOW REPAIR ON PC?': ''
   'recovery: COPY YOUR FILES TO THE PC FIRST.': ''
-  'recovery: NEW FAT READY. NO POWER-LOSS PROTECTION.': ''
+  'recovery: NEW FAT READY. NO POWER-LOSS PROTECTION.': quoted in recovery-screens#format.
   'recovery: OPENOSC CHECKS THE DISK AGAIN AFTERWARDS.': ''
   'recovery: THE PC CAN WRITE TO THE DAMAGED USB DISK.': ''
-  'recovery: USB WRITABLE FOR REPAIR ON PC': ''
+  'recovery: USB WRITABLE FOR REPAIR ON PC': quoted in read-only and recovery-screens.
   'recovery: WINDOWS: CHKDSK X: /F   LINUX: FSCK.FAT': ''
 pictures:
-  dmm-ohms-mega: ''
-  dmm-overload: ''
-  dmm-tc-manual: ''
-  dmm-tc-mcu: ''
-  dmm-tc-menu: ''
-  dmm-tc-warning: ''
-  generator-on-scope: ''
-  meas-fft: ''
-  meas-fft-dbv: ''
-  meas-fft-thdn: ''
-  meas-ytfft: ''
-  trig-panel: ''
-  troubleshooting-notice: ''
-  dmm-qc-panel: ''
+  dmm-ohms-mega: 'Now reads 2.81 on the ZT-703S: the words about 2.8 MOhm still fit (resistance, resistor). (electricity/numbers):
+    the reading is 2.81 instead of 2.806 MΩ, because the 25 MΩ range now carries two decimals. The sentence, the caption
+    and the alt text name only megohms and "a test value", so they stay true. No change.'
+  dmm-overload: Now labels the range and bar end; OL and OVERLOAD as the caption says.
+  dmm-tc-manual: Words still fit.
+  dmm-tc-mcu: Words still fit.
+  dmm-tc-menu: 'Caption and alt rewritten: Sensor is now the first row, More at the foot, Temp units on the second screen.'
+  dmm-tc-warning: Words still fit.
+  generator-on-scope: Sine symbol still left of the memory label; only the readout boxes differ. Words and alt text still
+    fit.
+  meas-fft: 'Boxes now show Pk, not f and Vpp: caption, alt text and the math-fft paragraph changed.'
+  meas-fft-dbv: Looks as before; fft-levels text only gained the boxes' cursor values.
+  meas-fft-thdn: 'Triangles added: caption, alt text and a paragraph in fft-levels.'
+  meas-ytfft: 'Boxes read f and Vpp: alt text changed, caption still true.'
+  trig-panel: Alt text now page 1 of 3.
+  troubleshooting-notice: Only the soft-key cards under the notice changed (Scale MATH, MATH DC); captions and alt of calibration/when
+    and troubleshooting/symptoms name neither, so unchanged.
+  dmm-qc-panel: ZT-706S without the Beep row; the caption still fits.
 screens:
-  channel-filter-1: ''
+  channel-filter-1: Not shown; channel-filter-2 has the Filter and Cutoff rows.
   channel-filter-2: ''
-  channel-filter-3: ''
-  channel-filter-hint: ''
-  channel-filter-hint-cutoff: ''
+  channel-filter-3: Not shown; same panel, another page.
+  channel-filter-hint: Not shown; the reminder is quoted.
+  channel-filter-hint-cutoff: Not shown; the reminder is quoted.
   channel-filter-keypad: ''
-  display-filter-details-1: ''
-  display-filter-details-2: ''
-  display-filter-details-3: ''
+  display-filter-details-1: Not shown; the row is named by its path.
+  display-filter-details-2: Not shown; the row is named by its path.
+  display-filter-details-3: Not shown; the row is named by its path.
   dmm-dbm-custom-row: ''
   dmm-dbm-reference: ''
   dmm-dbm-reference-analog: ''
   dmm-dbm-reference-choices: ''
   dmm-dbm-reference-row: ''
-  dmm-qc-beep-silent: ''
+  dmm-qc-beep-silent: 'Not shown: the text quotes the row.'
   dmm-rtd-lead: ''
   dmm-rtd-sensor: ''
-  dmm-temperature-offset: ''
-  notice-current-probe: ''
+  dmm-temperature-offset: 'Not shown: the test puts 1233.5 °C beside a Pt1000, which no platinum sensor reads; dmm-functions/platinum
+    gives the steps in words.'
+  notice-current-probe: Its words are quoted in current-probe; not shown, because the screen test draws it over the Channel
+    menu, where no tool was started.
   scope-channel-current: ''
   scope-channel-filter: ''
   scope-channel-filter-cutoff: ''
-  scope-channel-filter-no-details: ''
-  scope-channel-filters: ''
-  scope-channel-filters-avg: ''
-  scope-channel-filters-cursors: ''
-  scope-channel-filters-cutoff: ''
-  scope-channel-filters-cutoff-narrow: ''
-  scope-channel-filters-cutoff-short: ''
-  scope-channel-filters-period: ''
-  scope-channel-filters-period-narrow: ''
-  scope-channel-filters-period-short: ''
-  scope-channel-filters-refused: ''
-  scope-channel-filters-refused-short: ''
-  scope-channel-filters-short: ''
-  scope-channel-filters-swapped: ''
+  scope-channel-filter-no-details: Not shown; the short marks are told in words.
+  scope-channel-filters: 'Not shown: layout variant of the tags.'
+  scope-channel-filters-avg: 'Not shown: layout variant of the tags.'
+  scope-channel-filters-cursors: 'Not shown: cursors with filter tags (see LATER-first.md).'
+  scope-channel-filters-cutoff: 'Not shown: layout variant of the refusal tag.'
+  scope-channel-filters-cutoff-narrow: 'Not shown: narrow variant, short text.'
+  scope-channel-filters-cutoff-short: 'Not shown: short variant.'
+  scope-channel-filters-period: Not shown; the notch message is quoted.
+  scope-channel-filters-period-narrow: 'Not shown: narrow variant.'
+  scope-channel-filters-period-short: 'Not shown: short variant.'
+  scope-channel-filters-refused: 'Not shown: variant of the refusal tag.'
+  scope-channel-filters-refused-short: 'Not shown: variant.'
+  scope-channel-filters-short: 'Not shown: variant.'
+  scope-channel-filters-swapped: 'Not shown: CH1/CH2 swapped layout.'
   scope-current: ''
-  scope-fft-dbu-cursors: ''
+  scope-fft-dbu-cursors: Not shown; the dBV one is.
   scope-fft-dbv-cursors: ''
-  scope-fft-sinad-cursors: ''
-  scope-fft-thdn-cursors: ''
-  scope-trigger-holdoff: ''
+  scope-fft-sinad-cursors: Not shown; meas-fft-thdn shows the triangles.
+  scope-fft-thdn-cursors: Not shown; meas-fft-thdn shows the triangles.
+  scope-trigger-holdoff: Shot trig-holdoff in scope-trigger/holdoff.
 sources:
-  README.md: ''
-  docs/AWG.md: ''
-  docs/DECODER_RS485_DMX512.md: ''
-  docs/DMM_QC_CHECK.md: ''
-  docs/DMM_SESSION_LOGGING.md: ''
-  docs/GENERATOR_SWEEP_BURST.md: ''
-  docs/RECORDER.md: ''
-  docs/SCOPE_MATH.md: ''
-  docs/SCOPE_TRIGGERS.md: ''
-  docs/SCPI_DESKTOP.md: ''
-  docs/THEMES.md: ''
-  include/openosc/acquisition/analysis.hpp: ''
-  include/openosc/acquisition/frontend.hpp: ''
-  include/openosc/acquisition/interleave.hpp: ''
-  include/openosc/acquisition/measurements.hpp: ''
-  include/openosc/acquisition/request.hpp: ''
-  include/openosc/acquisition/spectrum_level.hpp: ''
-  include/openosc/acquisition/spectrum_thd.hpp: ''
-  include/openosc/board/capabilities.hpp: ''
-  include/openosc/board/generated/zt703s.hpp: ''
-  include/openosc/board/generated/zt706s.hpp: ''
-  include/openosc/board/zt703s.hpp: ''
-  include/openosc/board/zt706s.hpp: ''
-  include/openosc/data/csv.hpp: ''
-  include/openosc/decode/settings.hpp: ''
-  include/openosc/generator/control_bits.hpp: ''
-  include/openosc/generator/module_output.hpp: ''
-  include/openosc/generator/waveform.hpp: ''
-  include/openosc/input/gestures.hpp: ''
-  include/openosc/instrument/data_access.hpp: ''
-  include/openosc/measurement/dmm/charge.hpp: ''
-  include/openosc/measurement/dmm/function.hpp: ''
-  include/openosc/measurement/dmm/session.hpp: ''
-  include/openosc/measurement/dmm/temperature.hpp: ''
-  include/openosc/platform/idle_policy.hpp: ''
-  include/openosc/platform/input.hpp: ''
-  include/openosc/scpi/backend.hpp: ''
-  include/openosc/scpi/engine.hpp: ''
-  include/openosc/settings/instrument_preferences.hpp: ''
-  include/openosc/settings/preferences.hpp: ''
-  include/openosc/settings/run_mode.hpp: ''
-  include/openosc/settings/scope_keys.hpp: ''
-  include/openosc/storage/block_journal.hpp: ''
-  include/openosc/ui/components/profile_glyph.hpp: ''
-  include/openosc/ui/format/meter.hpp: ''
-  include/openosc/ui/scope/display_scale.hpp: ''
-  include/openosc/ui/scope/options.hpp: ''
-  include/openosc/ui/settings/calibration_rows.hpp: ''
-  include/openosc/usb/clock_policy.hpp: ''
-  platformio.ini: ''
-  scripts/i18n.py: ''
-  src/acquisition/adc_clock.cpp: ''
-  src/acquisition/auto_setup.cpp: ''
-  src/acquisition/capture.cpp: ''
-  src/acquisition/frontend.cpp: ''
-  src/acquisition/measurements.cpp: ''
-  src/acquisition/spectrum.cpp: ''
-  src/acquisition/spectrum_thd.cpp: ''
-  src/acquisition/trigger_gate.cpp: ''
-  src/acquisition/trigger_record.cpp: ''
-  src/application/bode.cpp: ''
-  src/application/companion/link.cpp: ''
-  src/application/companion/menu.cpp: ''
-  src/application/controller.cpp: ''
-  src/application/data_actions.cpp: ''
-  src/application/data_display.cpp: ''
-  src/application/gain_match.cpp: ''
-  src/application/images.cpp: ''
-  src/application/instruments/analyze_keys.cpp: ''
-  src/application/instruments/clone_keys.cpp: ''
-  src/application/instruments/decoder_keys.cpp: ''
-  src/application/instruments/editor_keys.cpp: ''
-  src/application/instruments/layout_keys.cpp: ''
-  src/application/instruments/meter_keys.cpp: ''
-  src/application/instruments/meter_qc.cpp: ''
-  src/application/instruments/meter_qc_files.cpp: ''
-  src/application/instruments/recorder.cpp: ''
-  src/application/instruments/scope_adjustments.cpp: ''
-  src/application/instruments/scope_editor_keys.cpp: ''
-  src/application/instruments/scope_keys.cpp: ''
-  src/application/plot_actions.cpp: ''
-  src/application/power_policy.cpp: ''
-  src/application/qc_file_browser.cpp: ''
-  src/application/remote/backend.cpp: ''
-  src/application/remote/menus.cpp: ''
-  src/application/remote/mode.cpp: ''
-  src/application/run_mode_actions.cpp: ''
-  src/application/settings/actions.cpp: ''
-  src/application/settings_actions.cpp: ''
-  src/application/shutdown.cpp: ''
-  src/application/usb_auto.cpp: ''
-  src/application/zero_calibration.cpp: ''
-  src/data/csv.cpp: ''
-  src/data/recorders.cpp: ''
-  src/decode/job.cpp: ''
-  src/decode/result.cpp: ''
-  src/decode/table_text.cpp: ''
-  src/esp32/README.md: ''
-  src/esp32/main/main.cpp: ''
-  src/esp32/main/network.cpp: ''
-  src/generator/module_output.cpp: ''
-  src/i18n/catalog.cpp: ''
-  src/input/gestures.cpp: ''
-  src/instrument/data_access.cpp: ''
-  src/instrument/poll.cpp: ''
-  src/instrument/scope_capture.cpp: ''
-  src/instrument/zero_calibration.cpp: ''
-  src/measurement/dmm/function.cpp: ''
-  src/measurement/dmm/ranges.cpp: ''
-  src/measurement/dmm/session.cpp: ''
-  src/platform/board.cpp: ''
-  src/platform/control_latch.cpp: ''
-  src/recovery/actions.cpp: ''
-  src/recovery/controller.cpp: ''
-  src/recovery/fat_actions.cpp: ''
-  src/recovery/fat_screens.cpp: ''
-  src/recovery/format.cpp: ''
-  src/scpi/channel.cpp: ''
-  src/scpi/common.cpp: ''
-  src/scpi/decode_settings.cpp: ''
-  src/scpi/engine.cpp: ''
-  src/scpi/header.cpp: ''
-  src/scpi/meter.cpp: ''
-  src/scpi/scope.cpp: ''
-  src/settings/instrument_json.cpp: ''
-  src/settings/instrument_preferences.cpp: ''
-  src/settings/preferences_json.cpp: ''
-  src/settings/theme_parser.cpp: ''
-  src/storage/block_journal.cpp: ''
-  src/storage/volume_checkpoint.cpp: ''
-  src/ui/application_view.cpp: ''
-  src/ui/components/footer_pages.cpp: ''
-  src/ui/components/meter_summary.cpp: ''
-  src/ui/components/readout_text.cpp: ''
-  src/ui/components/scope_footer.cpp: ''
-  src/ui/editors/channel_editor.cpp: ''
-  src/ui/editors/decoder_properties.cpp: ''
-  src/ui/editors/meter_properties.cpp: ''
-  src/ui/editors/meter_qc_properties.cpp: ''
-  src/ui/editors/trigger_editor.cpp: ''
-  src/ui/lvgl_display.cpp: ''
-  src/ui/property_panel.cpp: ''
-  src/ui/scope/control_properties.cpp: ''
-  src/ui/scope/controls.cpp: ''
-  src/ui/scope/cursor_drawing.cpp: ''
-  src/ui/scope/format.cpp: ''
-  src/ui/scope/markers.cpp: ''
-  src/ui/scope/phosphor.cpp: ''
-  src/ui/scope/source.cpp: ''
-  src/ui/scope/spectrum_drawing.cpp: ''
-  src/ui/scope/traces.cpp: ''
-  src/ui/scope/viewport.cpp: ''
-  src/ui/screens/meter_screen.cpp: ''
-  src/ui/screens/scope_screen.cpp: ''
-  src/ui/screens/screen_host.cpp: ''
-  src/ui/settings/calibration_rows.cpp: ''
-  src/ui/settings/catalog.cpp: ''
-  src/ui/settings/key_guide.cpp: ''
-  src/ui/settings/properties.cpp: ''
+  README.md: 'Current clamp, plugins and plugin download at build time: not this share; no USB or profile sentence in it.'
+  docs/AWG.md: '200 or 250 MHz in generator/awg; drawing shows 125 million a second; remote-meter-generator, waveform-clone:
+    nothing.'
+  docs/DECODER_RS485_DMX512.md: 'scope-decode/others: both lines need one Type. i2c-spi: covered by what-decoding.'
+  docs/DMM_QC_CHECK.md: 'qc-check: ZT-706S Beep bullet removed; ZT-703S tells of the row Beep: No module.'
+  docs/DMM_SESSION_LOGGING.md: 'logging, saved-logs: range-change readings left out, temperature settings kept by a session,
+    two new CSV columns and # keys; current-loop: the loop columns are no longer the last; recorder/what-for unchanged.'
+  docs/GENERATOR_SWEEP_BURST.md: 200 or 250 MHz, every clock, in generator/sweep-burst.
+  docs/RECORDER.md: 'recorder/record: current-probe readings in amperes, and what a change from a computer does to a running
+    file.'
+  docs/SCOPE_MATH.md: 'New section scope-controls/filter; math-functions gained the channel-filter sentence and current-probe
+    units; computer/remote-scope: filters have no SCPI command, nothing there claims one.'
+  docs/SCOPE_TRIGGERS.md: 'New scope-trigger/holdoff; advanced names holdoff for bus exchanges; modes: Auto/Normal from
+    the menu after a finished Single; TRIG:HOLD is computer/remote-scope (not s3). practice/timer-oneshot. Holdoff is described,
+    and Auto or Normal chosen after a finished Single starts at once. Step 7 sets the mode to Auto and names the top line
+    for every case. No change.'
+  docs/SCPI_DESKTOP.md: 'Current probes, dBm reference, RTD and offset, dim-screen keys, decoder probe_types added to the
+    computer/remote-* sections; holdoff is a table row. Channel numbering with Swap CH1/CH2 is documentation of unchanged
+    behaviour: not added. Cursor footer, THD markers, counter age, held-key Decoder: screen behaviour of other shares; the
+    other citers of this file need nothing from it. practice/infrared. New text on channel numbers, current probes and the
+    footer''s cursor page; the RC-6 rate the section cites is the same. No change.'
+  docs/THEMES.md: 'preview on a computer: new subsection in settings/display/appearance/theme.'
+  include/openosc/acquisition/analysis.hpp: between/limits, time/counting. The trigger settings gained the holdoff, and
+    a comment on the counter's age was rewritten. The edge search, its consensus and the limits the sections print are the
+    same. No change.
+  include/openosc/acquisition/frontend.hpp: 'multimeter() lost its argument: nothing a reader sees beyond the meter word,
+    redone in inside/blocks-leads.'
+  include/openosc/acquisition/interleave.hpp: 'Interleave Auto also at 250 MHz, 250 MS/s: performance, interleave-ch1, interleave-offset,
+    specifications.'
+  include/openosc/acquisition/measurements.hpp: 'readouts: amperes and Ipp on a current channel; what-it-shows and counter
+    need nothing. between/to-number. Units for a current clamp and the age of a counter reading; the clip codes, which give
+    the 8 bits, are the same. No change.'
+  include/openosc/acquisition/request.hpp: 'Current probe type in the request: not this share; no profile or Roll change.
+    numbers/moving. The probe''s type and a smaller store for its ratio; nothing about Roll. No change.'
+  include/openosc/acquisition/spectrum_level.hpp: 'fft-levels: a current channel stays in dBFS; Linear reads Apk.'
+  include/openosc/acquisition/spectrum_thd.hpp: Same triangles, fft-levels.
+  include/openosc/board/capabilities.hpp: Comment only (QC Beep uses the module's buzzer); nothing needed.
+  include/openosc/board/generated/zt703s.hpp: About text for the GD32 build only; the instruments as sold read as before.
+  include/openosc/board/generated/zt706s.hpp: About text for the GD32 build only; nothing needed.
+  include/openosc/board/zt703s.hpp: Comment only; nothing needed.
+  include/openosc/board/zt706s.hpp: 'Bit 10 supplies the module in every word after boot; the source no longer says its
+    role is not established (blocks.py, blocks-leads). Its square as the supply comes on: generator/background, generator-at-startup,
+    faults/generator. mods/wireless: nothing.'
+  include/openosc/data/csv.hpp: Same edits as src/data/csv.cpp.
+  include/openosc/decode/settings.hpp: 'New subsection ''A channel set to Current'' in scope-decode/what-decoding; one sentence
+    in others. computer/remote-decoder: not touched by me.'
+  include/openosc/generator/control_bits.hpp: 'File gone: its cites, row texts and sources lines removed (blocks.py, inside/blocks,
+    inside/blocks-leads).'
+  include/openosc/generator/module_output.hpp: 'Wait after a supply cut removed: no section told of it; scope-first/* unchanged,
+    generator/background says the module stays powered (ZT-706S).'
+  include/openosc/generator/waveform.hpp: '250 MHz profile keeps 6.25 MS/s: generator/awg, waveforms, sweep-burst. faults/*,
+    calibration/check, symptoms, generator-reference, level-dac, background: nothing to change for it. between/pulses and
+    between/to-voltage. The PWM reference (compare value, counts, 1 kHz) is the same. The converter''s slow rate now holds
+    up to 250 MHz: between/to-voltage CHANGED.'
+  include/openosc/input/gestures.hpp: 'MENU on a dimmed screen only wakes: tour/keys, key sheet.'
+  include/openosc/instrument/data_access.hpp: 'generator-reference: the generator module''s supply is h1''s change; nothing
+    else a reader sees there.'
+  include/openosc/measurement/dmm/charge.hpp: 'current-reading: the counter leaves out the false readings of a range change.'
+  include/openosc/measurement/dmm/function.hpp: 'No change in my sections: only the dBm reference became selectable (ac-voltage,
+    dbm).'
+  include/openosc/measurement/dmm/session.hpp: 'statistics: new subsection on false readings; a temperature setting restarts
+    statistics and REL (relative); hold unchanged.'
+  include/openosc/measurement/dmm/temperature.hpp: New section dmm-functions/platinum (Sensor, lead resistance, offset);
+    dmm-functions/temperature says Sensor is the first row and the offset applies to thermocouples too.
+  include/openosc/platform/idle_policy.hpp: idle-backlight, backlight-timeout, tour/keys, tour/power.
+  include/openosc/platform/input.hpp: 'A constant only; tour/keys: nothing.'
+  include/openosc/scpi/backend.hpp: 'computer/remote-system: new paragraph Plugins (PluginField is what it declares).'
+  include/openosc/scpi/engine.hpp: 'computer/remote-scope: channels in amperes on a current probe (channelUnit).'
+  include/openosc/settings/instrument_preferences.hpp: My part is the dBm reference (dbm, ac-voltage). Holdoff and probe
+    kind belong to their own new sections; the storage-width change no reader sees. time/counting. New preferences (holdoff,
+    probe type, dBm reference); the default run mode is still 0. No change.
+  include/openosc/settings/preferences.hpp: 'No preference field changed, only two comments (USB data at every clock profile:
+    u1''s share; Swap CH1/CH2 under Scope shortcuts).'
+  include/openosc/settings/run_mode.hpp: 'Fourth profile 250/125 and menu order by clock written into performance, run-mode,
+    clock letters, screen, specifications, interleave and generator limits. A fourth mode, 250 MHz with divider 2. between/sampling,
+    between/to-voltage and time/counting CHANGED. numbers/moving works with the default mode only and time/oscillator names
+    no list of modes: no change.'
+  include/openosc/settings/scope_keys.hpp: 'Decoder is the last held-key choice: f1-hold to f4-hold say twelve. Other shortcut
+    rows unchanged.'
+  include/openosc/storage/block_journal.hpp: 'discard() is the format without journal; see format.cpp. reference/specifications:
+    nothing needed.'
+  include/openosc/ui/components/profile_glyph.hpp: 'Clock indicator and tour/screen: letter B for 250/125.'
+  include/openosc/ui/format/meter.hpp: 'Pop-up, QC check and saved sessions name the temperature by its sensor (Pt1000):
+    dmm-tools/saved-logs says it for the file, the others explain themselves. faults/meter, continuity-diode, symptoms need
+    nothing.'
+  include/openosc/ui/scope/display_scale.hpp: 'vertical: amperes per division on a current channel; current-probe: a new
+    scale rescales a held trace, a new Type does not.'
+  include/openosc/ui/scope/options.hpp: 'Comment only; the watts of MATH are said in current-probe. computer/remote-scope,
+    math-functions, eye-settings, trace: nothing needed for this file.'
+  include/openosc/ui/settings/calibration_rows.hpp: 'gain/expected-span: reads -- on a current channel.'
+  include/openosc/usb/clock_policy.hpp: 'USB in every profile: performance, run-mode, usb-controller, usb-modes, symptoms,
+    faults/order; dropped-link advice above 200 MHz in usb-modes.'
+  platformio.ini: 'Build and test lists (plugins, GD32 tests): no reader sees it.'
+  scripts/i18n.py: 'table layout only; settings/language: nothing needed.'
+  src/acquisition/adc_clock.cpp: 'Gradual start of a fast capture while a computer is there: no reader sees it; its purpose
+    is in the usb-modes dropped-link advice.'
+  src/acquisition/auto_setup.cpp: 'scope-first/auto-setup: holdoff is switched off; auto-offset (0 V line) needs nothing.'
+  src/acquisition/capture.cpp: 'Soft start and holdoff: pins unchanged, cites moved in blocks.py; inside/leads nothing.
+    numbers/moving. A soft start of the sample clock in the modes other than the default, and the holdoff; the four streams,
+    their blocks and Roll''s ring are the same. No change.'
+  src/acquisition/frontend.cpp: 'Meter word now always carries bit 10: blocks.py table, drawing and cites; opening/live
+    says when each of the two supplies is on; faults/meter, inside/leads, opening/live-ground still true. between/pulses.
+    The multimeter''s control word keeps the ZT-706S generator module powered; the offset PWM is the same. No change.'
+  src/acquisition/measurements.cpp: 'readouts: Short window f/T, From the counter, and its ~ with less than one whole repeat
+    in view; clamp readings follow the sensitivity (s2''s).'
+  src/acquisition/spectrum.cpp: Weak peaks jump less with the rectangular window; no sentence of ours said otherwise.
+  src/acquisition/spectrum_thd.cpp: 'fft-levels: triangles at H2 to H5; math-fft needs nothing.'
+  src/acquisition/trigger_gate.cpp: Holdoff waits before arming; covered by scope-trigger/holdoff. inside/* sections are
+    not s3's share.
+  src/acquisition/trigger_record.cpp: With a holdoff no trigger point before arming; covered by holdoff. 'Which crossing
+    counts' in edge stays true.
+  src/application/bode.cpp: 'scope-bode/run: one condition (current probe refused at Run sweep). what-for and inside/blocks-leads:
+    nothing a reader of them sees.'
+  src/application/companion/link.cpp: 'On power-off the instrument asks the module to sleep and waits up to 1.5 s: wireless-switch-on
+    has the check that the module goes off with the instrument; settings/wireless-module and wireless-first say it.'
+  src/application/companion/menu.cpp: The power-off now goes through that wait (same sections); the added condition on the
+    plugin browser only holds back web file access and is not a change to the module's panel.
+  src/application/controller.cpp: USB supply service (soft capture, rail guard) read for usb-modes; Remote comment follows
+    the profile; plugin, wake-key and language-cache code not this share.
+  src/application/data_actions.cpp: 'No change in my sections: temperature settings path and plugin keys.'
+  src/application/data_display.cpp: 'No change in my sections: plugin hooks, dBm, temperature line, scope status pill.'
+  src/application/gain_match.cpp: One sentence in gain/match-to-other-channel and in calibration/how (match).
+  src/application/images.cpp: 'GD32-only notice while a plugin holds the buffer: not the processor sold.'
+  src/application/instruments/analyze_keys.cpp: Passes filters and cursor lines on; no reader sees it apart from the footer
+    (cursors).
+  src/application/instruments/clone_keys.cpp: Refactor; waveform-clone nothing.
+  src/application/instruments/decoder_keys.cpp: 'scope-decode/uart: the refusal added to Detect baud''s reasons (RS-485
+    on two lines); what-decoding quotes it.'
+  src/application/instruments/editor_keys.cpp: Mode row after a finished Single is s3's trigger item; keypad flag no reader
+    sees.
+  src/application/instruments/layout_keys.cpp: 'No change in my sections: a rebuilt view keeps the scope filters.'
+  src/application/instruments/meter_keys.cpp: 'relative, statistics: Temp offset, sensor or unit restarts them; new rows
+    and the RTD F2 key belong to the temperature and dBm sections.'
+  src/application/instruments/meter_qc.cpp: 'qc-check: Beep: No module; the function name by sensor changes no sentence.'
+  src/application/instruments/meter_qc_files.cpp: 'qc-statistics: a blocked Delete or Delete all says A file is open over
+    USB.'
+  src/application/instruments/recorder.cpp: 'recorder/record: Ipp and amperes with a current probe; later readings missing
+    after a change from a computer.'
+  src/application/instruments/scope_adjustments.cpp: Cursor pop-ups now take the cursor readout's own values and units;
+    adjustment-popups and tour/screen state nothing that changed.
+  src/application/instruments/scope_editor_keys.cpp: Keypad keys in scope-controls/filter; adjustment-popups and channel-menu-cycle
+    need nothing.
+  src/application/instruments/scope_keys.cpp: 'modes, edge, pretrigger: trace follows V/div while waiting; what-decoding
+    and f1-f4: Decoder held key. Current-clamp rescaling not s3''s. between/to-number. The last trace now follows V/div
+    while Normal or Single waits; a stopped, calibrated picture is redrawn as before. No change.'
+  src/application/plot_actions.cpp: Stores Show filter details; xy-reference needs nothing (filter section says a captured
+    reference is filtered).
+  src/application/power_policy.cpp: 'plugin with allowed actions holds off auto power off: auto-power-off, tour/power. faults/*,
+    battery rows, wake-on-measurement: nothing needed.'
+  src/application/qc_file_browser.cpp: 'qc-statistics: same notice.'
+  src/application/remote/backend.cpp: Profile change allowed in Remote (remote, remote-system), probe_types (remote-decoder),
+    MMEM:DEL refused while plugin files are listed (remote-system).
+  src/application/remote/menus.cpp: 'New CONT rows: DBMREF, DBMCUSTOM written out in remote-meter-generator; PROBETYPE and
+    temperature rows have their own commands there and in remote-scope; saved-logs and logging need nothing from them.'
+  src/application/remote/mode.cpp: 'Remote keeps the running profile: performance and computer/remote (u2''s file, one line
+    changed).'
+  src/application/run_mode_actions.cpp: 'A profile set by the computer is saved as the setting: performance and run-mode
+    say so.'
+  src/application/settings/actions.cpp: only adds the Plugins action; the cited rows are unchanged.
+  src/application/settings_actions.cpp: 'Current probe flag for gain rows and a renamed check: no profile or USB change;
+    nothing needed in this share.'
+  src/application/shutdown.cpp: 'wait of up to 1.5 s for the module: tour/power. remote-commands, restart-device: nothing
+    needed (restart waited before).'
+  src/application/usb_auto.cpp: Comment only; nothing needed.
+  src/application/zero_calibration.cpp: 'Refusal said in gain/start-measurement and calibration/how (gain). The zero and
+    interleave pages: the diff touches gain only.'
+  src/data/csv.cpp: 'files/captures: chN_amperes and unit=V|A; dmm-tools/logging, saved-logs, dmm-functions/current-loop:
+    temp_raw_si and temp_offset_c. between/to-number. The `# ch1:` line gained a last field, `unit=`; `mV_div` and `volts_code`
+    are where the section says. No change.'
+  src/data/recorders.cpp: 'logging, saved-logs: temperature columns and session # keys; the scope CSV column names are files/captures''s.'
+  src/decode/job.cpp: 'what-decoding: V/A MIXED.'
+  src/decode/result.cpp: Holds the probe type of a result; seen only as the unit, said in what-decoding.
+  src/decode/table_text.cpp: 'what-decoding: thresholds in A and V/A MIXED; the other decoder sections unchanged.'
+  src/esp32/README.md: 'Power-off and the two minutes: wireless-first, wireless-switch-on, wireless-pins, settings/wireless-module.
+    The Panel''s language: wireless-first. Bluetooth silent while a computer uses the programmer over Wi-Fi: wireless-programmer.
+    Every cite by line read again and moved. Building for one board only: not for this reader.'
+  src/esp32/main/main.cpp: Two minutes without a message end every session (wireless-first, wireless-switch-on); the cite
+    of the sleep at start-up is now lines 543 to 548.
+  src/esp32/main/network.cpp: 'Faster Wi-Fi while the programmer runs: no reader sees it, nothing changed.'
+  src/generator/module_output.cpp: Same; generator-reference and waveform-clone still true.
+  src/i18n/catalog.cpp: generated catalogue; nothing needed.
+  src/input/gestures.cpp: 'take(): same change; dmm-tools/qc-check nothing needed.'
+  src/instrument/data_access.cpp: 'files/captures: a new Probe ratio converts a held trace. blocks-leads and symptoms (module
+    stays powered) are h1''s; interleave start-measurement: no visible change.'
+  src/instrument/poll.cpp: 'followMeterGenerator gone: the meter word row is written only when the meter is switched on.'
+  src/instrument/scope_capture.cpp: Holdoff waits; off for Auto Setup trials and interleave measurement. modes adjusted
+    elsewhere; interleave and wake sections need nothing.
+  src/instrument/zero_calibration.cpp: The same two refusals; nothing else.
+  src/measurement/dmm/function.cpp: 'No change in my sections: dBm from a chosen resistance.'
+  src/measurement/dmm/ranges.cpp: 'ZT-703S 25 MOhm has two decimals: specifications sentence about three decimals removed;
+    ranges, resistance, resistor already right. between/meter. Only the ZT-703S 25 MΩ range changed; the DC ranges the section
+    works with are the same. No change.'
+  src/measurement/dmm/session.cpp: 'statistics, logging, saved-logs, current-reading: what is filtered after a change of
+    range or function.'
+  src/platform/board.cpp: Comment only.
+  src/platform/control_latch.cpp: 'applied() removed, lines moved: cites in blocks.py only. numbers/binary. One unused function
+    was removed; the sixteen-bit word is the same. No change.'
+  src/recovery/actions.cpp: one confirm screen chosen by the report's remedy; written in troubleshooting/read-only (Repair
+    on a computer).
+  src/recovery/controller.cpp: 'status line for a writable damaged drive, permission ends when Recovery takes the drive
+    back: read-only, recovery-screens.'
+  src/recovery/fat_actions.cpp: 'REPAIR ON PC now offers a computer repair: read-only, recovery-screens, install/empty-drive,
+    install/updating.'
+  src/recovery/fat_screens.cpp: new question screen quoted in troubleshooting/read-only.
+  src/recovery/format.cpp: 'format without journal: warning quoted in recovery-screens#format; settings/device/storage links
+    there.'
+  src/scpi/channel.cpp: 'computer/remote-scope: CHAN:UNIT, PROB 10/100/1000, values in A.'
+  src/scpi/common.cpp: 'computer/remote-system: SYST:CLOC:MODE paragraph; remote-commands needed nothing (its examples are
+    unchanged).'
+  src/scpi/decode_settings.cpp: 'computer/remote-decoder: levels in amperes on a current probe''s channel.'
+  src/scpi/engine.cpp: 'Plugin commands in the chain: tools/scpi.py CHAIN; they build in the system table.'
+  src/scpi/header.cpp: 'computer/remote-scope: A, MA, UA accepted; V refused on a current channel.'
+  src/scpi/meter.cpp: 'computer/remote-meter-generator: TEMP:SENS, LEAD, OFFS in the table and a how-to; dmm-functions/clamp
+    needed nothing from it.'
+  src/scpi/scope.cpp: TRIG:HOLD builds in the scope table with its source comment; UNIT fields of ACQ:SETT? are not listed
+    by the manual.
+  src/settings/instrument_json.cpp: No section of mine lists the keys of settings.json; the new keys (probe type, holdoff,
+    sensor, lead, offset, dBm) show only as the settings themselves.
+  src/settings/instrument_preferences.cpp: Only validity checks for stored holdoff and probe kind; no reader sees them.
+  src/settings/preferences_json.cpp: 'A shorter packed form of settings.json when it would be too long: nothing a reader
+    sees on an instrument; no section changed.'
+  src/settings/theme_parser.cpp: a theme file may carry filters; the theme list still takes colours only, so the text holds.
+  src/storage/block_journal.cpp: worn journal slots are passed over; no screen change a reader acts on (its errors show
+    under STORAGE ERROR, already covered).
+  src/storage/volume_checkpoint.cpp: 'a worn sector no longer locks a clean drive: one paragraph in troubleshooting/read-only.'
+  src/ui/application_view.cpp: 'Trigger level in A (said in current-probe); the cursor footer repaint is s1''s cursors section.
+    tour/screen, popups, clock indicator, generator/background: nothing from my subject.'
+  src/ui/components/footer_pages.cpp: 'cursors: page order, REL, what brings the page forward; readouts mentions the page.'
+  src/ui/components/meter_summary.cpp: 'No change in my sections: the dBm line shows the chosen resistance.'
+  src/ui/components/readout_text.cpp: 'readouts: ~ stands in front of the number, not after the name.'
+  src/ui/components/scope_footer.cpp: 'cursors: new page with the value at each line; math-fft and readouts say it comes
+    first; waterfall (no cursors) and counter need nothing.'
+  src/ui/editors/channel_editor.cpp: scope-first/probe and scope-controls/vertical name the row Type above Probe, choices
+    follow it; vertical also lists Filter and Cutoff with a link to scope-controls/filter; new scope-measure/current-probe;
+    channel-menu-cycle names Type and the clamp's three scales.
+  src/ui/editors/decoder_properties.cpp: 'what-decoding: thresholds in A, Hysteresis mA, Manual (mA), the RS-232 floor in
+    A. smbus, debug-ports, dcf77, sdi-12, i3c, i2c-spi: volts with ordinary probes, unchanged.'
+  src/ui/editors/meter_properties.cpp: 'platinum and dbm describe the new rows; temperature, millivolts, function-keys,
+    which-jack reworded for two sensors. dmm-tools/analog, relative, statistics and current-loop: nothing a reader of them
+    sees; row numbers print themselves.'
+  src/ui/editors/meter_qc_properties.cpp: 'qc-check: no Beep row on ZT-706S; Beep: No module on ZT-703S.'
+  src/ui/editors/trigger_editor.cpp: 'Holdoff row, steps (up and down move four) and Off: holdoff section. Level in the
+    clamp''s unit (A): current-probe matter, edge speaks of level only.'
+  src/ui/lvgl_display.cpp: 'Frame buffers shared with GD32 plugins and a frozen picture: no profile or USB effect.'
+  src/ui/property_panel.cpp: Draws the cutoff keypad (scope-controls/filter); nothing wireless, settings/wireless-module
+    unchanged.
+  src/ui/scope/control_properties.cpp: Same toggle, in scope-controls/filter; math-fft and math-functions need nothing.
+  src/ui/scope/controls.cpp: Show filter details in scope-controls/filter; scope-measure/counter needs nothing.
+  src/ui/scope/cursor_drawing.cpp: 'cursors: dI on a current channel. Cursor readouts move above filter tags: nothing to
+    say.'
+  src/ui/scope/format.cpp: A new formatter for the clamp's scale; nothing in settings/device/performance/record-memory changes.
+  src/ui/scope/markers.cpp: 'Level and trigger-point triangles before the first capture: edge, modes, pretrigger. CLIP and
+    arrow marks look the same.'
+  src/ui/scope/phosphor.cpp: 'A filtered channel draws its trace, not Phosphor: belongs to scope-controls/filter and trace,
+    not s3.'
+  src/ui/scope/source.cpp: 'scope-controls/filter (what it reaches, why refused); math-functions: units with a current probe,
+    sum/difference need the same Type.'
+  src/ui/scope/spectrum_drawing.cpp: 'fft-levels: triangles, when none are drawn; math-fft needs nothing.'
+  src/ui/scope/traces.cpp: Filter tags in scope-controls/filter; scope-controls/trace says a filtered channel takes no phosphor
+    mode.
+  src/ui/scope/viewport.cpp: Internal split for Roll positions; no reader sees it in pretrigger.
+  src/ui/screens/meter_screen.cpp: Reader sees the chosen dBm reference (dbm, ac-voltage). The rest of the diff is plugin
+    drawing (Plugins chapter); hold, relative, qc-check, voltage-warning, faults/meter, resistance, clamp need nothing.
+  src/ui/screens/scope_screen.cpp: Footer scales and readings stay current while waiting; no sentence said otherwise.
+  src/ui/screens/screen_host.cpp: Passes the filters to the waveform; nothing for tour/screen.
+  src/ui/settings/calibration_rows.cpp: gain/expected-span; the other gain and interleave rows show what they showed.
+  src/ui/settings/catalog.cpp: 'Adds the last Settings row, Plugins: new section settings/plugins and chapter plugins; added
+    after the other rows, so no other section''s position text changes.'
+  src/ui/settings/key_guide.cpp: 'key-guide: held F1-F4 on the multimeter now say QC check; the Decoder shortcut is in the
+    scope-shortcut and key sections.'
+  src/ui/settings/properties.cpp: 'USB controller choices are Disabled, Enabled, Auto; row ''off on HSI''; Run mode list
+    of four: usb-controller and run-mode. Other sections citing the file name no changed row behaviour of this share.'
 wiki:
-  FAQ: ''
-  Files-on-the-Device: ''
-  Home: ''
-  Memory-and-Flash-Layout: ''
-  Menu-Map: ''
-  Mod-ESP32-C3-Wireless-Module: ''
-  Mod-FPGA-and-Fast-ADC: ''
-  Mod-GD32H737-MCU-Replacement: ''
-  Multimeter: ''
-  Oscilloscope: ''
-  Performance-Profiles: ''
-  Plugins: ''
-  Recovery: ''
-  Releases-and-Versioning: ''
-  SCPI-Reference: ''
-  Settings-Menu: ''
-  Signal-Generator: ''
-  Supported-Devices: ''
-  Troubleshooting: ''
-  USB-and-Remote-Mode: ''
-  Updating: ''
-  Writing-a-Plugin: ''
+  FAQ: 'USB in every profile (done); language picker no longer tied to one version: nothing in the manual tied it.'
+  Files-on-the-Device: 'PLUGINS folder and key settings belong to the plugin and shortcut sections; files/screenshots: nothing
+    needed.'
+  Home: 'Which builds the project tested and which release is stable: quote in welcome/this-model updated from the v0.24.7
+    note; tour/jacks and welcome pages name no version.'
+  Memory-and-Flash-Layout: 'Font cache and plugin memory: nothing on profiles or USB; wireless wiring sections unaffected.'
+  Menu-Map: trees are printed from the firmware; reference/menu-map prose holds. The Plugins page's panels_elsewhere entry
+    is p1's.
+  Mod-ESP32-C3-Wireless-Module: 'Power-off and lost contact, both sides at the same version, the Panel''s version: in wireless-load,
+    wireless-first, wireless-switch-on, settings/wireless-module; the softer ''normally cuts power'' is in wireless-supply.
+    The wiring tables are unchanged.'
+  Mod-FPGA-and-Fast-ADC: 'Only 125 MS/s added: inside/blocks drawing; inside/parts, mods/index state no rates.'
+  Mod-GD32H737-MCU-Replacement: 'mods/gd32: About shows GD32H737VMT6, plugins and the second display buffer, ZT-703S cannot
+    play a plugin''s table; settings/device/about names the chip. mods/index: nothing.'
+  Multimeter: Range filter, 25 MOhm and the QC log notice written; platinum, offset, dBm and plugins are other sections'.
+  Oscilloscope: 'Type row and current-clamp paragraphs: current-probe, probe, vertical. Plugins, WAIT, holdoff, cursor footer
+    and harmonic markers belong to other shares; not checked by me.'
+  Performance-Profiles: 'Table of four profiles, USB in all, reconnect on change, 250 MHz interleave: written into performance
+    and the profile sections.'
+  Plugins: Chapter plugins written from it and checked against the source; the download address is the wiki's.
+  Recovery: 'computer repair written; install/recovery, back-to-stock, firmware, recovery-usb-files, generator/awg: nothing
+    needed; mods/* are another share''s.'
+  Releases-and-Versioning: 'Stable v0.23.32, pre-release v0.24.7: install pages take this from the lock and name no other;
+    nothing changed by me.'
+  SCPI-Reference: Tables quote the new page lines; CLOC:MODE 250 and Plugins written in remote-system. computer/remote and
+    remote-commands quote nothing else that changed.
+  Settings-Menu: rows changed are printed by helpers or belong to other shares; the power rows handled above.
+  Signal-Generator: 'generator/awg: plugin waveforms and 250 MHz; generator/background: module stays powered. scope-first/*,
+    what-for, level-dac, level-module: nothing.'
+  Supported-Devices: 'ZT703S tested, ZT706S checked offline: matches this-model; performance and usb-modes say the profile/USB
+    work was reported tested on a ZT703S.'
+  Troubleshooting: 'USB profiles and WAIT/NO DATA are other shares''; install/empty-drive, tour/panels, tour/power: nothing
+    from this page.'
+  USB-and-Remote-Mode: 'USB in every profile, one reconnect, Remote keeps the profile, SYST:CLOC:MODE: usb-modes, performance,
+    run-mode, remote. Its other citing sections name no profile.'
+  Updating: 'install/updating: the computer repair added; SCPI-in-any-profile belongs elsewhere.'
+  Writing-a-Plugin: 'Only named and linked in the index of plugins: the manual does not teach writing one.'
 languages: {}
 files: {}
