@@ -22,7 +22,8 @@ are in {{ ref("answers/analysis", "Answers: Working a circuit out") }}.
 
 ### Try it
 
-6. Build question 5's circuit, and measure A and B against ground. Do they agree with your working, within the
-   resistors' tolerance?
-7. Build question 4's divider, and measure its output with nothing on it, then with the {{ h.load_47k }} load. Does the
-   loaded reading agree with your single source and single resistance?
+6. Build question 5's circuit, and measure the battery, and A and B against ground. Do they agree with your working,
+   done again with the battery's own reading, within the resistors' tolerance?
+7. Build question 4's divider, and measure its output with nothing on it, then with the {{ h.load_47k }} load. Put the
+   load in with the battery disconnected, as in {{ ref("bench/safe", "Stay safe while you build") }}. Does the loaded
+   reading agree with your single source and single resistance?

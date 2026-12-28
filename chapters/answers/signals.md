@@ -16,9 +16,12 @@ The questions are in {{ ref("signals/try", "Things to try and to work out") }}.
 These are what the parts' figures and the instrument's data lead us to expect, not readings of ours, unless an
 answer says we read it.
 
-4. The two should agree within a count or two. One period of a 1 kHz wave lasts one millisecond; the reference's own
+4. The two should agree to within the half division you can read by eye. One period of a 1 kHz wave lasts one millisecond; the reference's own
    frequency is nominal{% if board.observed is defined and board.observed.probe_reference is defined %}, and on one
    ZT-706S we read {{ board.observed.probe_reference.readout_frequency }} on the frequency readout{% endif %}.
-5. The tip on its own ground clip should give the smallest trace: the instrument's own noise. Held in the fingers, the
-   tip picks up what is around you, mostly from the mains wiring of the room, so the trace should grow and become
-   regular.
+5. The tip on its own ground clip should give the smallest trace: the instrument's own noise. The tip held in the
+   fingers should give a larger and regular one: your body picks up what is around it, mostly from the mains wiring of
+   the room, and the tip passes it on. Hold a bare tip only under the conditions of the question: the instrument
+   on {% if board.inside is defined %}its cell{% else %}its own power{% endif %}, the USB cable out, and nothing else
+   connected. Everywhere else the fingers stay behind the collar of the probe
+   ({{ ref("safety/limits", "Before every measurement") }}).

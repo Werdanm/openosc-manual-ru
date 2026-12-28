@@ -1,5 +1,5 @@
-{#! sources: course/examples.yml (q-wave, q-duty), worked by tools/course.py; this manual: the sections of this chapter !#}
-{% set w = ex("q-wave") %}{% set d = ex("q-duty") %}
+{#! sources: course/examples.yml (q-wave, q-duty, hum-view), worked by tools/course.py; this manual: the sections of this chapter !#}
+{% set w = ex("q-wave") %}{% set d = ex("q-duty") %}{% set h = ex("hum-view") %}
 Work these out first, then try them on the instrument. The answers are in
 {{ ref("answers/signals", "Answers: Signals") }}.
 
@@ -14,10 +14,11 @@ Work these out first, then try them on the instrument. The answers are in
 
 ### Try it
 
-4. Show the 1 kHz reference, count the divisions across one wave, and work out its frequency from the time per
-   division. Compare it with the frequency readout. ({{ ref("signals/signal", "A voltage that changes, and its picture") }})
+4. Show the 1 kHz reference (it is there while the row {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}
+   in Settings is {{ says("On") }}, as it is unless somebody changed it), count the divisions across one wave, and work
+   out its frequency from the time per division. Compare it with the frequency readout. ({{ ref("signals/signal", "A voltage that changes, and its picture") }})
 5. Under the conditions of the exception that {{ ref("signals/noise", "Noise") }} explains, the instrument
    on {% if board.inside is defined %}its cell{% else %}its own power{% endif %}, the USB cable out and nothing else connected,
-   touch the probe's tip to its own ground clip at the smallest volts per division. Then take the clip off, leave it
-   touching nothing, and hold the tip in your fingers.
+   touch the probe's tip to its own ground clip at the smallest volts per division and {{ h.slow }} per division. Then
+   take the clip off, leave it touching nothing, and hold the tip in your fingers.
    Which trace is larger, and why? ({{ ref("signals/noise", "Noise") }})

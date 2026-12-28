@@ -14,16 +14,16 @@ A meter on volts is a light load, because it takes almost no current. A resistor
 
 With a load of {{ x.ohms_1k }} the voltage at the ends is {{ x.v_1k }} and the current is {{ x.i_1k }}. With a load of {{ x.ohms_10k }} the voltage is {{ x.v_10k }} and the current is {{ x.i_10k }}. With a load of {{ x.ohms_100k }} the voltage is {{ x.v_100k }} and the current is only {{ x.i_100k }}. The lighter the load, the closer the voltage is to the open voltage. These figures are worked out from the parts, not measured.
 
-{{ figure("source-load", "The battery with a resistor in series standing for its own resistance, and a load across its two ends. Drawn, not measured.") }}
+{{ figure("source-load", "The battery with a resistor in series standing for its own resistance, and a load across the two ends of that pair. The meter reads the voltage the load gets.") }}
 
 ### Measure it
 
-You need the battery, the resistor of {{ x.rs }} that stands for the source's own resistance, and one load each of {{ x.ohms_1k }}, {{ x.ohms_10k }} and {{ x.ohms_100k }} from the kit. Connect the battery last, as {{ ref("bench/supply", "The order") }} says, and disconnect it before any part changes.
+You need the battery, the resistor of {{ x.rs }} that stands for the source's own resistance, and one load each of {{ x.ohms_1k }}, {{ x.ohms_10k }} and {{ x.ohms_100k }} from the kit. You also need the test leads and a breadboard. Connect the battery last, as {{ ref("bench/supply", "The order") }} says, and disconnect it before any part changes.
 
-1. Plug the black lead into COM and the red lead into VΩHz. Select DC volts, and check the three things as in {{ ref("dmm-first/battery", "Measure a battery") }}. With the battery connected and no load, touch the black lead to the battery's minus and the red lead to its plus. Read the voltage: this is the open voltage. Lift both leads.
-2. Connect the {{ x.rs }} resistor in series with the battery. It stands for the source's own resistance. Lift both leads.
-3. Connect the load of {{ x.ohms_1k }} across the far end of the series resistor and the battery's minus. Read the voltage across the load, with the black lead on the minus and the red lead on the load's far end. Lift both leads.
-4. Repeat step 3 with the {{ x.ohms_10k }} load, and then with the {{ x.ohms_100k }} load. Read each.
-5. Check: for each load, the open voltage minus the load's voltage must equal the drop across the {{ x.rs }} resistor. Measure that drop across the {{ x.rs }} resistor, with the leads on its two ends, as in {{ ref("electricity/resistance", "The voltage across one part") }}. The two must agree within the meter's accuracy.
+1. Plug the black lead into COM and the red lead into VΩHz. Select DC volts, and check the three things as in {{ ref("dmm-first/battery", "Measure a battery") }}. With no resistor on the breadboard yet, connect the battery: its red wire to one row, the plus row, and its black wire to another, the ground row. Touch the black lead to the ground row and the red lead to the plus row. Read the voltage: this is the open voltage. Lift both leads.
+2. Disconnect the battery. Push the {{ x.rs }} resistor that stands for the source's own resistance in from the plus row to a third row, the output row. Push the load of {{ x.ohms_1k }} in from the output row to the ground row. Connect the battery last.
+3. Touch the black lead to the ground row and the red lead to the output row, and read the voltage across the load. Lift both leads. Then touch the black lead to the output row and the red lead to the plus row, and read the drop across the series resistor, as in {{ ref("electricity/resistance", "The voltage across one part") }}. Lift both leads, and write both readings down.
+4. Disconnect the battery, and check for 0 V as in {{ ref("bench/safe", "Stay safe while you build") }}. Put the {{ x.ohms_10k }} load in the place of the first one, connect the battery last, and repeat step 3. Then do the same with the {{ x.ohms_100k }} load.
+5. Check: for each load, the open voltage minus the load's voltage must equal the drop you read with that load in place. The two must agree within the meter's accuracy, and within the little that the battery's own voltage falls when it supplies the current.
 
 **Read more.** {{ book() }}.

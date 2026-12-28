@@ -792,64 +792,93 @@ def _kit_texts(**refs):
     return {name: parts[part]["text"] for name, part in refs.items()}
 
 
+def _current(d, elm, part, words, top=True, reverse=False):
+    """An arrow beside a part, the way the current goes through it, with its name and value."""
+    d += (elm.CurrentLabel(top=top, reverse=reverse, length=1.2, ofst=0.55, headlength=0.25, headwidth=0.16).at(part)
+          .color(BLUE).label(words, color=BLUE, ofst=0.2))
+
+
 def series_pair(ex):
     def build(d, elm, c):
+        x = ex["series-1k-10k"]
         t = _kit_texts(BT1="bt-9v", R1="r-1k", R2="r-10k")
         source = c.cell(d, elm, t, "up", 6, plus="end")
         d += elm.Line().right().length(3)
-        d += elm.Resistor().down().label(c.label(t, "R1"))
+        d += (r1 := elm.Resistor().down().label(c.label(t, "R1")))
         d += elm.Dot()
-        d += elm.Resistor().down().label(c.label(t, "R2"))
+        d += (r2 := elm.Resistor().down().label(c.label(t, "R2")))
         d += elm.Line().left().tox(source.start)
+        for part in (r1, r2):
+            _current(d, elm, part, f"I = {x['current']}")
     return _schematic(build)[0]
 
 
 def parallel_pair(ex):
     def build(d, elm, c):
+        x = ex["parallel-1k-10k"]
         t = _kit_texts(BT1="bt-9v", R1="r-1k", R2="r-10k")
         source = c.cell(d, elm, t, "up", 4, plus="end")
         d += elm.Line().right().length(3)
         d += (a := elm.Dot())
-        d += elm.Resistor().down().length(4).label(c.label(t, "R1"))
+        d += (r1 := elm.Resistor().down().length(4).label(c.label(t, "R1")))
         d += (b := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        d += elm.Line().at(a.center).right().length(3)
-        d += elm.Resistor().down().length(4).label(c.label(t, "R2"))
+        d += elm.Line().at(a.center).right().length(4)
+        d += (r2 := elm.Resistor().down().length(4).label(c.label(t, "R2")))
         d += elm.Line().left().tox(b.center)
+        _current(d, elm, r1, f"I1 =\n{x['i1']}")
+        _current(d, elm, r2, f"I2 =\n{x['i2']}")
     return _schematic(build)[0]
 
 
 def kvl_loop(ex):
-    """The series pair with the meter's leads across each resistor in turn."""
+    """The series pair with the meter across the battery and across each resistor in turn: one meter, three readings."""
     def build(d, elm, c):
+        x = ex["series-1k-10k"]
         t = _kit_texts(BT1="bt-9v", R1="r-1k", R2="r-10k")
         source = c.cell(d, elm, t, "up", 6, plus="end")
-        d += elm.Line().right().length(3)
+        d += elm.Line().right().length(3.4)
         d += (top := elm.Dot())
         d += elm.Resistor().down().label(c.label(t, "R1"))
         d += (mid := elm.Dot())
         d += elm.Resistor().down().label(c.label(t, "R2"))
         d += (bottom := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        for at, name, colour in ((top.center, "a", c.RED), (mid.center, "b", c.INK), (bottom.center, "c", c.INK)):
-            d += elm.Line().at(at).right().length(2)
-            c.tap(d, elm, f"point {name}", "right", colour)
+        for joint, name, dy in ((top, "plus row", 0.1), (mid, "middle row", 0.12), (bottom, "ground row", 0.0)):
+            c.row_name(d, elm, joint.center, name, dx=0.3, dy=dy)
+        # the meter, a circle marked V, on the two ends of one part: its red lead above, its black lead below
+        chain, left = top.center[0], source.start[0]
+        for at, out, high, low, words, side in ((left, -2.8, 5, 1, f"first reading\n{x['volts']}", "top"),
+                                                (chain, 3.4, 5.45, 3.55, f"second reading\n{x['v1']}", "bottom"),
+                                                (chain, 3.4, 2.45, 0.55, f"third reading\n{x['v2']}", "bottom")):
+            d += elm.Line().at((at, high)).to((at + out, high)).color(c.RED)
+            d += elm.MeterV().endpoints((at + out, high), (at + out, low)).label(words, side)
+            d += elm.Line().at((at, low)).to((at + out, low))
     return _schematic(build)[0]
 
 
 def kcl_joint(ex):
     def build(d, elm, c):
+        x = ex["joint-3"]
         t = _kit_texts(BT1="bt-9v", R1="r-1k", R2="r-10k", R3="r-10k")
         source = c.cell(d, elm, t, "up", 4, plus="end")
         d += elm.Line().right().length(1)
-        d += elm.Resistor().right().label(c.label(t, "R1"))
-        d += (j := elm.Dot().label("joint", "top"))
-        d += elm.Resistor().down().length(4).label(c.label(t, "R2"))
+        d += (r1 := elm.Resistor().right().label(c.label(t, "R1")))
+        d += elm.Line().right().length(0.5)
+        d += (j := elm.Dot())
+        d += (r2 := elm.Resistor().down().length(4).label(c.label(t, "R2")))
         d += (b := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        d += elm.Line().at(j.center).right().length(3)
-        d += elm.Resistor().down().length(4).label(c.label(t, "R3"))
+        d += elm.Line().at(j.center).right().length(4)
+        d += (r3 := elm.Resistor().down().length(4).label(c.label(t, "R3")))
         d += elm.Line().left().tox(b.center)
+        d += elm.Label().at((j.center[0], j.center[1] + 0.6)).label("the joint", halign="center", valign="center")
+        c.row_name(d, elm, j.center, "middle row", dx=0.0, dy=1.1, halign="center")
+        c.row_name(d, elm, source.end, "plus row", dx=0.0, dy=0.55)
+        c.row_name(d, elm, b.center, "ground row", dx=0.0, dy=-0.45, halign="center")
+        _current(d, elm, r1, x["i_in"], top=False)
+        _current(d, elm, r2, x["i_a"])
+        _current(d, elm, r3, x["i_b"])
     return _schematic(build)[0]
 
 
@@ -859,45 +888,81 @@ def ladder_two_node(ex):
         source = c.cell(d, elm, t, "up", 4, plus="end")
         d += elm.Line().right().length(1)
         d += elm.Resistor().right().label(c.label(t, "R1"))
-        d += (a := elm.Dot().label("A", "top"))
+        d += (a := elm.Dot())
         d += elm.Resistor().down().length(4).label(c.label(t, "R2"))
         d += (g := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        d += elm.Resistor().at(a.center).right().label(c.label(t, "R3"))
-        d += (b := elm.Dot().label("B", "top"))
+        d += elm.Resistor().at(a.center).right().length(4).label(c.label(t, "R3"))
+        d += (b := elm.Dot())
         d += elm.Resistor().down().length(4).label(c.label(t, "R4"))
         d += elm.Line().left().tox(g.center)
         d += elm.Ground().at(g.center)
+        for node, name in ((a, "node A"), (b, "node B")):
+            d += elm.Label().at((node.center[0], node.center[1] + 0.6)).label(name, halign="center", valign="center")
+        d += elm.Label().at((g.center[0] + 0.5, g.center[1] - 0.5)).label("ground, 0 V", halign="left", valign="center")
     return _schematic(build)[0]
 
 
 def loaded_divider_fig(ex):
+    """The divider with a load on its output, and beside it what the output is with nothing on it and with three loads."""
     def build(d, elm, c):
+        x = ex["loaded-divider"]
         t = _kit_texts(BT1="bt-9v", R1="r-10k", R2="r-10k")
         source = c.cell(d, elm, t, "up", 6, plus="end")
         d += elm.Line().right().length(3)
+        d += (top := elm.Dot())
         d += elm.Resistor().down().label(c.label(t, "R1"))
         d += (mid := elm.Dot())
         d += elm.Resistor().down().label(c.label(t, "R2"))
         d += (bottom := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        d += elm.Line().at(mid.center).right().length(3)
+        d += elm.Line().at(mid.center).right().length(4.4)
         d += elm.Resistor().down().label("RL\nthe load", "bottom")
         d += elm.Line().left().tox(bottom.center)
+        c.row_name(d, elm, top.center, "plus row", dx=0.3, dy=0.0)
+        c.row_name(d, elm, mid.center, "middle row: the output", dx=0.35, dy=0.5)
+        c.row_name(d, elm, bottom.center, "ground row", dx=0.0, dy=-0.45)
+        left, rows = mid.center[0] + 7.6, [("RL", "output"), ("none", x["unloaded"])]
+        rows += [(x[f"load_{name}"], x[f"loaded_{name}"]) for name in ("1m", "100k", "10k")]
+        for k, (load, volts) in enumerate(rows):
+            for dx, words in ((0, load), (2.2, volts)):
+                d += elm.Label().at((left + dx, 5.5 - 0.75 * k)).label(words, halign="left", valign="center")
+        d += elm.Line().at((left, 4.95)).right().length(3.6).linewidth(1)
     return _schematic(build)[0]
 
 
 def thevenin_equivalent(ex):
+    """The divider in a dashed box with its two terminals, and beside it the one source and one resistance that behave
+    the same at two terminals."""
     def build(d, elm, c):
         x = ex["loaded-divider"]
-        source = c.cell(d, elm, {"BT1": x["thevenin_v"]}, "up", 4, plus="end", text=f"source\n{x['thevenin_v']}")
-        d += elm.Line().right().length(1)
-        d += elm.Resistor().right().label(f"its resistance\n{x['thevenin_r']}")
-        d += elm.Line().right().length(1)
-        d += (out := elm.Dot(open=True).label("output", "right"))
-        d += elm.Gap().down().length(4)
-        d += elm.Dot(open=True).label("ground", "right")
+
+        def terminals(high, low):
+            for at, name in ((high, "output"), (low, "ground")):
+                d.add(elm.Dot(open=True).at(at).label(name, "right"))
+
+        t = _kit_texts(BT1="bt-9v", R1="r-10k", R2="r-10k")
+        source = c.cell(d, elm, t, "up", 6, plus="end")
+        d += elm.Line().right().length(2.8)
+        d += elm.Resistor().down().label(c.label(t, "R1"))
+        d += (mid := elm.Dot())
+        d += elm.Resistor().down().label(c.label(t, "R2"))
+        d += (bottom := elm.Dot())
         d += elm.Line().left().tox(source.start)
+        d += (high := elm.Line().at(mid.center).right().length(1.5))
+        d += (low := elm.Line().at(bottom.center).right().length(1.5))
+        d += elm.Rect(corner1=(-2.0, -0.6), corner2=(3.5, 6.6), ls="--", lw=1.2).at((0, 0)).color(c.MUTED)
+        d += elm.Label().at((0.75, 7.0)).label("the network", halign="center", valign="center", color=c.MUTED)
+        terminals(high.end, low.end)
+        d += elm.Label().at((5.4, 1.5)).label("behaves\nlike", halign="center", valign="center", color=c.MUTED)
+        x0 = 8.2
+        d += elm.Rect(corner1=(x0 - 1.1, -0.6), corner2=(x0 + 3.5, 4.2), ls="--", lw=1.2).at((0, 0)).color(c.MUTED)
+        d += elm.Label().at((x0 + 1.2, 4.95)).label("one source,\none resistance", halign="center", valign="center", color=c.MUTED)
+        one = c.cell(d, elm, {}, "up", 3, plus="end", at=(x0, 0), text=f"source\n{x['thevenin_v']}")
+        d += (r := elm.Resistor().at(one.end).right().length(3).label(x["thevenin_r"], ofst=0.2))
+        d += (high := elm.Line().at(r.end).right().length(1.3))
+        d += (low := elm.Line().at(one.start).right().length(4.3))
+        terminals(high.end, low.end)
     return _schematic(build)[0]
 
 
@@ -905,16 +970,19 @@ def source_load_fig(ex):
     def build(d, elm, c):
         t = _kit_texts(BT1="bt-9v", R1="r-1k")
         source = c.cell(d, elm, t, "up", 4, plus="end")
-        d += elm.Line().right().length(1)
-        d += elm.Resistor().right().label(c.label(t, "R1") + "\nstands for the\nsource's own")
+        d += elm.Line().right().length(2.4)
+        d += elm.Resistor().right().label("R1, " + t["R1"] + "\nstands for the\nsource's own")
         d += (a := elm.Dot())
         d += elm.Resistor().down().length(4).label("RL\nthe load", "bottom")
         d += (b := elm.Dot())
         d += elm.Line().left().tox(source.start)
-        d += elm.Line().at(a.center).right().length(2)
+        d += elm.Line().at(a.center).right().length(3)
         c.tap(d, elm, "red lead", "right", c.RED)
-        d += elm.Line().at(b.center).right().length(2)
+        d += elm.Line().at(b.center).right().length(3)
         c.tap(d, elm, "black lead", "right")
+        c.row_name(d, elm, source.end, "plus row", dx=0.0, dy=0.5)
+        c.row_name(d, elm, a.center, "output row")
+        c.row_name(d, elm, b.center, "ground row")
     return _schematic(build)[0]
 
 
@@ -1008,13 +1076,14 @@ def wave_numbers(ex):
 
 
 def pulse_numbers(ex):
-    """A pulse train with its width, period and duty, and one edge between a tenth and nine tenths, from wave-square."""
+    """A pulse train with its width, period and duty, and the edges between a tenth and nine tenths, from wave-square.
+    The width and the period are taken where the trace crosses half its height, so the sloped edges do not change them."""
     x = ex["wave-square"]
-    w, h, left, top, pw, ph = 660, 300, 110, 40, 520, 180
+    w, h, left, top, pw, ph = 660, 320, 110, 46, 520, 180
     low, high = top + ph, top
     period = pw / 2.2
-    width = period * 0.25
-    edge = width * 0.18
+    width = period * 0.25  # drawn at the duty of wave-square
+    edge = width * 0.36
     pts = [(left, low)]
     for k in range(3):
         s = left + k * period + 20
@@ -1022,22 +1091,67 @@ def pulse_numbers(ex):
             break
         pts += [(s, low), (s + edge, high), (s + width, high), (s + width + edge, low)]
     pts.append((left + pw, low))
-    body = [path(pts, BLUE, 2.2), line(left, low, left + pw, low, RULE, 1)]
+    body = [line(left, low, left + pw, low, RULE, 1), path(pts, BLUE, 2.2)]
     s = left + 20
-    t10, t90 = low - 0.1 * ph, low - 0.9 * ph
-    body.append(line(s - 30, t10, s + edge + 6, t10, RED, 1, "3 3"))
-    body.append(line(s - 30, t90, s + edge + 6, t90, RED, 1, "3 3"))
-    body.append(text(s - 34, t10 + 4, "a tenth", size=9.5, anchor="end", fill=RED))
-    body.append(text(s - 34, t90 + 4, "nine tenths", size=9.5, anchor="end", fill=RED))
-    body.append(text(s + edge / 2, top + ph + 30, "rise time", size=10, fill=RED))
-    body.append(line(s, top - 12, s + width, top - 12, INK, 1))
-    body.append(text(s + width / 2, top - 18, "width", size=10))
-    body.append(line(s, top + ph + 48, s + period, top + ph + 48, INK, 1))
-    body.append(text(s + period / 2, top + ph + 64, f"one period, {x['period']}", size=10))
+    t10, t50, t90 = low - 0.1 * ph, low - 0.5 * ph, low - 0.9 * ph
+    end = s + width + edge
+    for y, name in ((t10, "a tenth"), (t90, "nine tenths")):
+        body.append(line(s - 30, y, end + 6, y, RED, 1, "3 3"))
+        body.append(text(s - 34, y + 4, name, size=10, anchor="end", fill=RED))
+    # Each edge, from a tenth to nine tenths: two thin lines down from the crossings, and its name below them.
+    for x10, x90, name in ((s + 0.1 * edge, s + 0.9 * edge, "rise"), (end - 0.1 * edge, end - 0.9 * edge, "fall")):
+        body.append(line(x10, t10, x10, low + 14, RED, 0.8))
+        body.append(line(x90, t90, x90, low + 14, RED, 0.8))
+        body.append(line(x10, low + 11, x90, low + 11, RED, 1.4))
+        body.append(text((x10 + x90) / 2, low + 27, name, size=10, fill=RED))
+    # Width and period at half height, from crossing to crossing.
+    half = s + edge / 2
+    body.append(line(s - 30, t50, half + period, t50, MUTED, 1, "3 3"))
+    body.append(text(s - 34, t50 + 4, "half height", size=10, anchor="end"))
+    body.append(line(half, t50, half + width, t50, INK, 2))
+    body.append(text(half + width / 2, t50 - 7, "width", size=10))
+    for at in (half, half + width, half + period):
+        body.append(f'<circle cx="{at:.1f}" cy="{t50:.1f}" r="3" fill="{INK}"/>')
+    base = low + 50
+    for at in (half, half + period):
+        body.append(line(at, low + 34, at, base + 4, INK, 1))
+    body.append(line(half, base, half + period, base, INK, 1.4))
+    body.append(text(half + period / 2, base + 16, f"one period, {x['period']}", size=10))
     formula, _, _ = maths.placed(r"\text{duty} = \frac{\text{width}}{\text{period}}", w - 10, 18, 10.5, anchor="end")
     body.append(formula)
-    body.append(text(w - 10, 33, f"{x['duty']} here; the average is {x['average']} for a high of {x['high']}",
+    body.append(text(w - 10, 35, f"{x['duty']} here; the average is {x['average']} for a high of {x['high']}",
                      size=10.5, anchor="end"))
+    return frame(w, h, body)
+
+
+def noise_hum(ex):
+    """One voltage, noise on a sine of the mains frequency, on a grid of ten divisions at the two times per division of
+    hum-view: the short picture shows the band of noise only, the long one the ripple. Worked from formulas: the noise is
+    a fixed run of made-up steps, the ripple is sin(2πft)."""
+    x, given = ex["hum-view"], course.resolved("hum-view")
+    mains, columns, rows = given["mains"][0], int(given["columns"]), 6
+    pitch, gap, left, top = 29, 34, 18, 42
+    pw, ph = pitch * columns, pitch * rows
+    w, h = 2 * left + 2 * pw + gap, top + ph + 62
+    body = []
+    for k, (key, words) in enumerate((("fast", "the band is the noise; no ripple can be seen"),
+                                      ("slow", f"the ripple is the hum: {x['cycles_50']} waves at {x['mains_50']}"))):
+        x0 = left + k * (pw + gap)
+        for i in range(columns + 1):
+            body.append(line(x0 + i * pitch, top, x0 + i * pitch, top + ph, RULE, 0.5))
+        for i in range(rows + 1):
+            body.append(line(x0, top + i * pitch, x0 + pw, top + i * pitch, RULE, 0.5))
+        span = given[key] * columns
+        state, pts = 12345, []
+        for i in range(2 * pw + 1):
+            state = (state * 1103515245 + 12345) % 2 ** 32
+            noise = 0.3 * (((state >> 16) & 0x7FFF) / 16383.5 - 1)
+            ripple = 1.6 * math.sin(2 * math.pi * mains * span * (i / (2 * pw) - (0.5 if key == "fast" else 0)))
+            pts.append((x0 + i / 2, top + ph / 2 - pitch * (ripple + noise)))
+        body.append(path(pts, BLUE, 1.1))
+        body.append(text(x0 + pw / 2, top - 12, f"{x[key]} per division, {x[key + '_span']} in all", size=11))
+        body.append(text(x0 + pw / 2, top + ph + 18, words, size=10.5))
+    body.append(text(w / 2, h - 10, "the same voltage in both; worked from a formula, not measured", size=10, fill=MUTED))
     return frame(w, h, body)
 
 
@@ -1045,7 +1159,7 @@ DRAWINGS.update({
     "series-pair": series_pair, "parallel-pair": parallel_pair, "kvl-loop": kvl_loop, "kcl-joint": kcl_joint,
     "ladder-two-node": ladder_two_node, "loaded-divider": loaded_divider_fig, "thevenin-equivalent": thevenin_equivalent,
     "source-load": source_load_fig, "current-flow": current_flow, "power-curve": power_curve, "dc-ac": dc_ac,
-    "wave-numbers": wave_numbers, "pulse-numbers": pulse_numbers,
+    "wave-numbers": wave_numbers, "pulse-numbers": pulse_numbers, "noise-hum": noise_hum,
 })
 
 
@@ -1062,12 +1176,18 @@ def superposition_fig(ex):
         d += (g := elm.Dot())
         d += elm.Line().left().tox(source.start)
         d += elm.Ground().at(g.center)
-        d += elm.Resistor().at(n.center).right().label(c.label(t, "R2"))
+        d += elm.Resistor().at(n.center).right().length(4).label(c.label(t, "R2"))
+        d += (p := elm.Dot())
+        d += elm.Line().right().length(2.6)
         d += elm.Dot(open=True).label("the small board's\npin marked 5V", "right")
         d += elm.Line().at(n.center).up().length(1.5)
-        c.tap(d, elm, "meter's\nred lead", "top", c.INK)
-        d += elm.Line().at(g.center).right().length(6)
+        c.tap(d, elm, "meter's\nred lead", "top", c.RED)
+        c.row_name(d, elm, n.center, "N's row", dx=0.25, dy=-0.55)
+        d += elm.Line().at(g.center).right().length(6.6)
         d += elm.Dot(open=True).label("meter's black lead,\nthe board's GND", "right")
+        c.row_name(d, elm, source.end, "plus row", dx=0.0, dy=0.5)
+        c.row_name(d, elm, p.center, "the pin's row", dx=0.0, dy=-0.55)
+        c.row_name(d, elm, g.center, "ground row")
     return _schematic(build)[0]
 
 
