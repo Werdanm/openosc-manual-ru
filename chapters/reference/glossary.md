@@ -520,7 +520,7 @@ Forward current
 :   The current through a diode or an LED in the direction it lets pass. {{ ref("semiconductors/led", "The light-emitting diode") }}
 
 Forward voltage
-:   The voltage a diode needs across it in order to conduct, with the current passing the way the diode allows. {{ ref("semiconductors/diode", "The diode") }}
+:   The voltage across a diode while a stated current passes the way the diode allows. It rises a little as the current rises. {{ ref("semiconductors/diode", "The diode") }}
 
 FPS
 :   Frames per second: how many times the screen is redrawn each second. {{ ref("settings/display/status-bar/top-bar-counter", "Top bar counter") }}
@@ -867,7 +867,7 @@ Output
 :   A pin the chip sets and drives, high or low. {{ ref("chips/inputs-outputs", "Inputs and outputs of a chip") }}
 
 p-n junction
-:   The place where p-type silicon meets n-type in one crystal. It passes current from p to n once its forward voltage is reached, and almost none the other way. {{ ref("semiconductors/what", "What a semiconductor is") }}
+:   The place where p-type silicon meets n-type in one crystal. It passes current from p to n, far more with each small rise in voltage, and almost none the other way. {{ ref("semiconductors/what", "What a semiconductor is") }}
 
 p-type
 :   Silicon doped to carry current by holes. {{ ref("semiconductors/what", "What a semiconductor is") }}
