@@ -228,7 +228,7 @@ shots:
   dmm-qc-panel:
     tool: screens
     screen: qc-menu-statistics-1
-    alt: "The list titled QC check: Resistance, page 1 of 2: Method Nominal ± tolerance, Nominal 1.000 kΩ, Tolerance 5.0 %, Beep on, Display PASS / FAIL and More at the foot."
+    alt: "The list titled QC check: Resistance, page 1 of 2: Method Nominal ± tolerance, Nominal 1.000 kΩ, Tolerance 5.0 %, further rows with Display PASS / FAIL among them, and More at the foot."
   dmm-qc-pass:
     tool: screens
     screen: dmm-qc-pass

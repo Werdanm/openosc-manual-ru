@@ -10,9 +10,7 @@ good one. A third kind works out a shape for the signal generator.
 **We have not run a plugin on an instrument.** This chapter follows the firmware's source and the project's pages, and
 describes the screens in words.
 
-### What a plugin can reach
-
-This is what the firmware's source says. We have not tested these limits.
+**What a plugin can reach.** This is what the firmware's source says. We have not tested these limits.
 
 - The plugin is given **copies**: a reading, or a block of samples, and its own settings. It hands back numbers, a small
   picture, a shape for the generator, or a request.
@@ -26,18 +24,14 @@ What a plugin can still do is **be wrong**: show a wrong number or a wrong pictu
 digits of the multimeter's main reading, so a faulty one of that kind could make a digit look like another. When a
 result matters, check the plugin with an input you know, or disable it and read again.
 
-### Whose files to copy
-
-Each file carries a **checksum**: a number worked out from all the bytes of the file. The instrument works it out again
+**Whose files to copy.** Each file carries a **checksum**: a number worked out from all the bytes of the file. The instrument works it out again
 and refuses a file where the two differ. That finds a damaged copy. It says **nothing** about who wrote the file or what
 it does. Copy only files from people you trust.
 
 On a converted instrument, whose processor was replaced by a GD32H737, plugins run with some differences:
 {{ ref("mods/gd32", "Another processor: the GD32H737") }}.
 
-### Writing your own
-
-Plugins are written in the C language and built on a computer with the project's **SDK** (software development kit: the
+**Writing your own.** Plugins are written in the C language and built on a computer with the project's **SDK** (software development kit: the
 tools and files a writer needs). The project explains it on its page
 [Writing a Plugin](https://github.com/bve/OpenOSC/wiki/Writing-a-Plugin) and in `docs/PLUGINS.md` with the firmware.
 

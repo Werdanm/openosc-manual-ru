@@ -40,20 +40,20 @@ rows:
     or High-pass is chosen.
   panel/meter/qc/qc-beep: 'qc-check: the row is described for the ZT-703S only.'
 texts:
-  plugins: ''
-  plugin_file: ''
-  plugin_enable: ''
-  plugin_disable: ''
+  plugins: 'The page''s name: settings/plugins and the chapter Plugins.'
+  plugin_file: 'Row File: plugins/run, step 1 of choosing.'
+  plugin_enable: 'Row Enable: plugins/run.'
+  plugin_disable: 'Row Disable: plugins/run.'
   plugin_enable_title: ''
   plugin_replace_title: ''
   plugin_press_key: ''
-  plugin_none: ''
+  plugin_none: plugins/messages quotes it with the folder's path filled in.
   plugin_output_off: ''
   plugin_truncated: ''
   msg_needs_voltage_probe: ''
-  probe_type: ''
-  probe_voltage: ''
-  probe_current: ''
+  probe_type: 'Row Type: scope-measure/current-probe and scope-controls/vertical.'
+  probe_voltage: 'A choice of Type: scope-measure/current-probe.'
+  probe_current: 'A choice of Type: scope-measure/current-probe.'
   trigger_holdoff: scope-trigger/holdoff.
   meter_temperature_sensor: Row Sensor, by menu() in platinum and temperature.
   meter_lead_resistance: Row Lead resistance, by menu() in platinum.
@@ -63,16 +63,16 @@ texts:
   meter_dbm_custom_choice: The choice Custom, printed by choices() in dbm.
   decoder_hysteresis_ma: ''
   decoder_manual_milliamperes: ''
-  decoder_auto_floor_amperes: ''
+  decoder_auto_floor_amperes: scope-decode/what-decoding quotes it with 10 % and 3.0 A.
   decode_probe_types: ''
   controls_filter_details: ''
-  channel_filter: ''
+  channel_filter: 'Row Filter: scope-controls/filter.'
   channel_filter_hint: ''
-  channel_filter_cutoff_title: ''
+  channel_filter_cutoff_title: 'The keypad''s title: scope-controls/filter quotes it for CH1.'
   channel_filter_range: ''
-  keypad_enter: ''
-  plot_filter_cutoff: ''
-  plot_filter_period: ''
+  keypad_enter: 'The keypad''s key: scope-controls/filter.'
+  plot_filter_cutoff: scope-controls/filter, when the tag says unfiltered.
+  plot_filter_period: scope-controls/filter, when the tag says unfiltered.
   'recovery: ALLOW REPAIR ON PC?': ''
   'recovery: COPY YOUR FILES TO THE PC FIRST.': ''
   'recovery: NEW FAT READY. NO POWER-LOSS PROTECTION.': quoted in recovery-screens#format.
@@ -417,6 +417,29 @@ sources:
     scope-shortcut and key sections.'
   src/ui/settings/properties.cpp: 'USB controller choices are Disabled, Enabled, Auto; row ''off on HSI''; Run mode list
     of four: usb-controller and run-mode. Other sections citing the file name no changed row behaviour of this share.'
+  include/openosc/acquisition/frame.hpp: 'scope-measure/current-probe, new with this release: a record already taken follows
+    a new clamp scale, as the section says.'
+  include/openosc/acquisition/probe_attenuation.hpp: 'The three clamp scales and the unit A: scope-measure/current-probe
+    and the Type command in computer/remote-scope. The voltage ratios are the same.'
+  include/openosc/ui/components/footer_pages.hpp: 'The cursors'' page comes first in the footer: scope-measure/cursors;
+    tour/keys says that REL turns the pages.'
+  include/openosc/ui/editors/trigger_editor.hpp: 'The Holdoff row and its steps, four at a time with the up and down keys:
+    scope-trigger/holdoff.'
+  scripts/emulator.py: It now also runs on macOS with XQuartz, and its text names the screenshot folders; settings/display/appearance/theme
+    was read against it.
+  src/esp32/main/sleep_timer.hpp: 'The module sleeps two minutes after the instrument''s last word, or as soon as it is
+    asked: mods/wireless-first, mods/wireless-switch-on, settings/wireless-module.'
+  src/ui/components/meter_reading.cpp: 'A plugin may draw the digits of the main reading; the signs stay the instrument''s:
+    plugins, plugins/examples.'
+  src/ui/editors/meter_menu.cpp: 'The rows Sensor, Lead resistance and Temp offset, and the two dBm rows: dmm-functions/platinum,
+    temperature, dbm.'
+  src/ui/scope/cursors.cpp: 'The value at each line, measured from the zero as drawn, and amperes with a clamp: scope-measure/cursors.'
+  src/ui/scope/model.cpp: 'The markers before the first trigger, the trace that follows V/div while it waits, and the filter''s
+    tags: scope-trigger/edge, modes, pretrigger; scope-controls/filter.'
+  src/ui/scope/painter.cpp: 'Draws the trigger''s markers while Normal or Single waits, and the harmonic marks: scope-trigger/edge,
+    modes, pretrigger; scope-measure/fft-levels.'
+  src/ui/scope/projection.cpp: 'Filters the drawn trace only, and says why it cannot: scope-controls/filter.'
+  src/usb/msc_storage.cpp: 'The computer may write to a damaged drive once the repair is allowed: troubleshooting/read-only.'
 wiki:
   FAQ: 'USB in every profile (done); language picker no longer tied to one version: nothing in the manual tied it.'
   Files-on-the-Device: 'PLUGINS folder and key settings belong to the plugin and shortcut sections; files/screenshots: nothing
