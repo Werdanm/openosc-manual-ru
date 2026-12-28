@@ -476,6 +476,44 @@ def coil_pair(ex):
     return _pair([(leaded, 130, "a coil with leads"), (chip, 72, "a chip coil")], [(_sym(lambda e: e.Inductor2()), "coil")])
 
 
+def coil_diode(ex):
+    """parts/coil: where a switched coil's current goes. Left, a coil driven one way: one diode, its band at the end that
+    goes to the supply's plus. Right, a coil driven both ways: two Zener diodes in series, facing opposite ways."""
+    def one_way(d, elm, c):
+        d += (plus := elm.Dot(open=True).label("+ of the supply", "top", ofst=0.25))
+        d += elm.Line().at(plus.center).down().length(1)
+        d += (top := elm.Dot())
+        d += elm.Inductor2().down().length(3).label("coil", "bottom")
+        d += (low := elm.Dot())
+        d += elm.Switch().down().length(2).label("switch", "bottom")
+        d += elm.Dot(open=True).label("\N{MINUS SIGN} of the supply", "bottom")
+        d += elm.Line().at(low.center).left().length(2.2)
+        d += elm.Diode().up().toy(top.center).label("band end\nat the plus", "top")
+        d += elm.Line().tox(top.center)
+
+    def both_ways(d, elm, c):
+        d += (one := elm.Dot(open=True).label("driver", "top", ofst=0.25))
+        d += elm.Line().at(one.center).down().length(1)
+        d += (top := elm.Dot())
+        d += elm.Inductor2().down().length(3).label("coil", "bottom")
+        d += (low := elm.Dot())
+        d += elm.Line().down().length(2)
+        d += elm.Dot(open=True).label("driver", "bottom")
+        d += elm.Line().at(low.center).left().length(2.2)
+        d += elm.Zener().up().length(1.5)
+        d += elm.Zener().down().at((d.here[0], top.center[1])).length(1.5)
+        d += elm.Line().at((d.here[0], top.center[1])).tox(top.center)
+
+    w, h = 600, 300
+    body = [line(300, 14, 300, 262, RULE, 1)]
+    for build, middle, name in ((one_way, 150, "driven one way: one diode"), (both_ways, 450, "driven both ways: two Zener diodes")):
+        sym, sw, sh = _schematic(build)
+        scale = min(1.0, 250 / sh)
+        body.append(_place(sym, middle - sw * scale / 2, 10, scale))
+        body.append(text(middle, h - 14, name, size=10.5))
+    return frame(w, h, body)
+
+
 def transformer_pair(ex):
     def look(x, y):
         body = [f'<rect x="{x + 10}" y="{y + 10}" width="140" height="110" fill="none" stroke="#6c7480" stroke-width="10"/>']
@@ -513,20 +551,22 @@ def switch_pair(ex):
 
 
 def button_pins(ex):
+    """The four-pin button from above. The two pins that face each other across the body are one piece of metal inside
+    (Omron, B3F, Cat. No. A070-E1-08, p4, terminal arrangement). The numbers are ours: none is printed on a button."""
     w, h = 420, 220
-    body = [f'<rect x="130" y="40" width="140" height="140" rx="8" fill="#3b4656" stroke="{INK}" stroke-width="1.2"/>',
-            f'<circle cx="200" cy="110" r="36" fill="#1b1b1b" stroke="{INK}"/>']
-    pins = {"A": (130, 60), "B": (270, 60), "C": (130, 160), "D": (270, 160)}
+    body = [f'<rect x="130" y="40" width="140" height="140" rx="8" fill="#e3e8ee" stroke="{INK}" stroke-width="1.2"/>']
+    pins = {"1": (130, 62), "2": (270, 62), "3": (130, 158), "4": (270, 158)}
     for name, (x, y) in pins.items():
         side = -1 if x < 200 else 1
         body.append(line(x, y, x + side * 30, y, MUTED, 3))
         body.append(text(x + side * 44, y + 4, name, size=12, weight=700))
-    body.append(path([(100, 60), (100, 160)], BLUE, 2.5))
-    body.append(path([(300, 60), (300, 160)], BLUE, 2.5))
-    body.append(text(60, 114, "joined", size=10, fill=BLUE))
-    body.append(text(340, 114, "joined", size=10, fill=BLUE))
+    for y in (62, 158):
+        body.append(line(130, y, 270, y, BLUE, 2.5))
+    body.append(f'<circle cx="200" cy="110" r="32" fill="#1b1b1b" stroke="{INK}"/>')
+    body.append(text(200, 55, "joined inside", size=10, fill=BLUE))
+    body.append(text(200, 173, "joined inside", size=10, fill=BLUE))
     body.append(text(200, 26, "seen from above", size=10, fill=MUTED))
-    body.append(text(200, 206, "pressed, the button joins the left pair to the right pair", size=10.5))
+    body.append(text(200, 206, "pressed, the button joins the upper pair to the lower pair", size=10.5))
     return frame(w, h, body)
 
 
@@ -574,7 +614,7 @@ DRAWINGS.update({
     "relay-pair": relay_pair, "crystal-pair": crystal_pair, "capacitor-pair": capacitor_pair,
     "resistor-pair": resistor_pair, "coil-pair": coil_pair, "transformer-pair": transformer_pair,
     "pot-pair": pot_pair, "switch-pair": switch_pair, "button-pins": button_pins, "cell-pair": cell_pair,
-    "sound-pair": sound_pair,
+    "sound-pair": sound_pair, "coil-diode": coil_diode,
 })
 
 

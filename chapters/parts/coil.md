@@ -1,4 +1,4 @@
-{#! sources: physics: the voltage across a coil is its inductance times the rate at which the current through it changes, a coil stores energy in the magnetic field of its current, and a core saturates when its field can grow no more; this manual: practice/tank (the kit's coil, its ringing), dmm-functions/resistance, dmm-tools/relative; board:inside.parts ids 4r7 and 220 (marking, count, where, what and known_from: R25) and photographs part-charger and part-coil-220; circuits/parts.yml (the kit's 1 mH coil and its typical wire resistance); circuits["tank"].facts (coil_resistance, resonance); course/examples.yml (coil-kit); figure coil-pair !#}
+{#! sources: physics: the voltage across a coil is its inductance times the rate at which the current through it changes, a coil stores energy in the magnetic field of its current, a core saturates when its field can grow no more, and a wire's resistance turns its current into heat; a diode across a coil that is driven one way blocks while the switch is closed when its cathode is at the supply's plus, and carries the coil's current when the switch opens; TE Connectivity, The Application of Relay Coil Suppression with DC Relays, application note 13C3311, published September 2020, read on te.com (for a coil with no fixed polarity a two-way suppressor, which behaves like two Zener diodes joined cathode to cathode or anode to anode); this manual: practice/tank (the kit's coil, its ringing), parts/relay (the latching relay with one winding), switching/transistor-switch (a coil switched, with its diode), semiconductors/diode and semiconductors/diode-kinds (the band, the Zener diode), dmm-functions/resistance, dmm-tools/relative; board:inside.parts ids 4r7 and 220 (marking, count, where, what and known_from: R25) and photographs part-charger and part-coil-220; circuits/parts.yml (the kit's 1 mH coil and its typical wire resistance); circuits["tank"].facts (coil_resistance, resonance); course/examples.yml (coil-kit); figures coil-pair and coil-diode !#}
 {% set k = ex("coil-kit") %}
 {% set tank = circuits["tank"].facts %}
 ### What it does
@@ -15,9 +15,28 @@ in a very short time gives a voltage far larger than the supply's. You meet it f
 ::: {.callout .safety}
 That voltage can damage the part that cut the current, a transistor or the contacts of a switch, and it can arc across
 contacts as they open. The way it is handled is to give the coil's current somewhere else to go the moment the switch
-opens: a diode across the coil is the usual way, and a later part of this manual explains it. When you switch a coil in a
-circuit of your own, add that protection first, and keep your fingers off the contacts and leads while its current is cut.
+opens. Which part does that depends on how the coil is driven.
+
+- **Always the same way round: one diode across the coil**, as on the left of the figure below. The diode's band end goes to the
+  end of the coil that is at the supply's plus, and its other end to the side of the switch. While the switch is closed, the
+  diode blocks. When the switch opens, the coil's current runs round through the diode and dies away. The other way
+  round, the diode conducts as soon as the switch closes: it is then a short across the supply.
+- **Both ways round, by turns: never one diode.** The one winding of a latching relay is driven so, a pulse one way to set
+  it and a pulse the other way to reset it ({{ ref("parts/relay", "The relay") }}). A single diode would short the driver
+  during one of the two pulses. Such a coil needs a part that blocks both ways at the driver's voltage, and conducts both
+  ways above it: two Zener diodes in series, facing opposite ways, as on the right of the figure, or one part made to do the
+  same, a two-way suppressor. The voltage at which it conducts is higher than the driver's voltage, and the two added
+  together stay below what the part that cuts the current can stand.
+
+When you switch a coil in a circuit of your own, add that protection first, check which way round it is, and keep your
+fingers off the contacts and leads while its current is cut.
 :::
+
+{{ figure("coil-diode", "Where a coil's current goes when it is cut. Left, a coil that is always driven the same way: one diode, with its band end at the supply's plus. Right, a coil that is driven both ways: two Zener diodes in series, facing opposite ways.") }}
+
+The band of a diode is in {{ ref("semiconductors/diode", "The diode") }}, the Zener diode in
+{{ ref("semiconductors/diode-kinds", "Kinds of diode") }}, and {{ ref("switching/transistor-switch", "Switching a coil") }} builds
+a switched coil with its diode and measures it.
 
 ### What it looks like
 
@@ -31,10 +50,11 @@ A row of loops, drawn as the turns of a wire. It is drawn beside the part in the
 
 ### How it is specified, and what may replace it
 
-A coil is specified by its inductance, in microhenries (µH) or millihenries (mH); by the current it can carry before its core saturates; and by the resistance of its wire. **Saturation** is the point where the core can hold no more magnetic field, and the inductance then falls away. A replacement needs:
+A coil is specified by its inductance, in microhenries (µH) or millihenries (mH); by the resistance of its wire; and by two currents, the one at which its core saturates and the one it can carry for long without getting too warm. **Saturation** is the point where the core can hold no more magnetic field, and the inductance then falls away. A replacement needs:
 
 - **The same inductance**, within what the circuit tolerates.
 - **The same or a higher saturation current.** A lower one saturates in use, and the coil stops doing its job.
+- **The same or a higher current for its heat,** which sheets call the rated or the temperature-rise current. It is a figure of its own, set by the wire and not by the core, so compare both currents with the ones in the circuit.
 - **The same or a lower wire resistance.** The wire's resistance turns current into heat and drops voltage.
 - **The same kind of core and the same size,** where the circuit relies on them or the board has room for only one.
 
@@ -55,7 +75,7 @@ We know them from their shape and their marking. What each coil does in the inst
 
 ### Measure it
 
-You need the kit's coil and the test leads.
+You need the kit's coil, out of any circuit, and the test leads. A coil that is in a circuit is measured only after the supplies are off and the capacitors are empty, as {{ ref("bench/safe", "Stay safe while you build") }} says.
 
 1. With both leads lifted, plug the black lead into COM and the red lead into VΩHz, select resistance, and check the zigzag symbol, an Ω unit and {{ says("COM+V") }}. Touch the tips together and press {{ key("REL") }}: the leads' own resistance is taken away ({{ ref("dmm-tools/relative", "Relative measurement") }}).
 2. Touch the black lead to one leg of the coil, then the red lead to the other. Read the number. Lift both leads, and press {{ key("REL") }} again to clear it.

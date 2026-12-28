@@ -45,8 +45,8 @@ Besides these, the board carries many small parts, some printed with a value cod
 
 You need the three resistors that {{ ref("bench/kit", "Check the pack when it arrives") }} names, {{ ex("bands-1k").ohms }}, {{ ex("bands-10k").ohms }} and {{ ex("bands-100k").ohms }}, out of any circuit.
 
-1. Disconnect every supply first, and check the points you will touch with DC volts, as in {{ ref("bench/safe", "Stay safe while you build") }}. Then lift the part out of its circuit, if it is in one.
-2. Put the black lead in COM and the red lead in the VΩHz jack. Select resistance as in {{ ref("dmm-first/resistor", "Measure a resistor") }}, and check the three things: the zigzag symbol at the top left, the unit beside the number, and the hint, which reads {{ says("COM+V") }}.
+1. Put the black lead in COM and the red lead in the VΩHz jack. If the part is still in a circuit, disconnect every supply first, check the points you will touch with DC volts, as in {{ ref("bench/safe", "Stay safe while you build") }}, and then take the part out.
+2. With both leads lifted, select resistance as in {{ ref("dmm-first/resistor", "Measure a resistor") }}, and check the three things: the zigzag symbol at the top left, the unit beside the number, and the hint, which reads {{ says("COM+V") }}.
 3. Touch the black lead to one end of the resistor, then the red lead to the other end. Read the number and its unit. Lift both leads.
 4. Check the resistor of {{ t.value }}. Its reading should lie inside the band from {{ t.low }} to {{ t.high }}, widened by the meter's own figure for its range, as in {{ ref("reference/specifications", "Reading an accuracy figure") }}. A value inside its tolerance is the check that the part and the meter both agree.
 

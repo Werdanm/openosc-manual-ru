@@ -17,7 +17,9 @@ The questions are in {{ ref("parts/try", "Things to try and to work out") }}.
 4. **{{ q4.other }}.** The two parts of the track, from the wiper to each end, add up to the whole track:
    {{ q4.one }} and {{ q4.other }} make {{ q4.ohms }}.
 5. **{{ q5.current }}, {{ q5.power }}, {{ q5.share }} of its rating.** The current is the voltage divided by the
-   resistance. The power is the voltage times the current. A resistor kept well inside its rating stays only warm.
+   resistance. The power is the voltage times the current. A resistor far below its rating gets less hot than one at its limit.
+   The rating is about what the resistor can stand. It does not say how hot its surface is to a finger: that also depends on
+   its size, on what is around it and on how warm the air is.
 6. **{{ q6.tau }}, and {{ q6.five_tau }}.** The time constant is the resistance times the capacitance. After five time
    constants {{ q6.left_five }} of the voltage is left, which is less than one hundredth.
 7. **{{ q7.total }}.** Cells in series add their voltages: {{ q7.count }} times {{ q7.each }}.
@@ -36,11 +38,15 @@ answer says we read it.
 11. Each resistor should read inside the band of its tolerance, a hundredth either side of its marking, widened by the
     meter's own accuracy for its range ({{ ref("reference/specifications", "Reading an accuracy figure") }}). If one does
     not, read its bands again from the other end: the tolerance band is the one set a little apart from the others.
-12. One pair of pins should beep whether the button is pressed or not: they are joined inside. Across the diagonal,
-    there should be a beep only while the button is pressed.
+12. Each pin should beep with one other pin whether the button is pressed or not: the one that faces it across the
+    body, to which it is joined inside. Between two pins at opposite corners there should be a beep only while the button
+    is pressed, whichever way round the button stands.
 13. Close to zero: a coil is a length of wire, and its resistance is only that of the wire. Coils like the kit's have a
     wire resistance of a few tens of ohms at most (the practice data takes {{ tank.coil_resistance }}). {{ says("OL") }}
     would mean the wire inside is broken.
-14. On capacitance, about its marked value, within its tolerance. On resistance, a reading that should climb towards
-    {{ says("OL") }}, because the meter's own current charges it. On DC volts afterwards, a small voltage should remain:
-    the charge the resistance function left in it. Through a resistor, that voltage should fall to close to 0 V.
+14. On capacitance, about its marked value, within its tolerance. To measure a capacitance, a meter
+    moves charge into the part, and some of it can stay there. The resistance function must not meet that voltage, so
+    DC volts comes in between. On resistance,
+    a reading that should climb towards {{ says("OL") }}, because the meter's own current charges it. On DC volts
+    afterwards, a small voltage should remain: the charge the resistance function left in it. Through a resistor, that
+    voltage should fall to close to 0 V.

@@ -11,7 +11,7 @@ A short, thick wire has very little resistance, but not none. That small resista
 
 ### What it looks like
 
-A solid wire has one metal core. A stranded wire has many fine strands twisted together, and bends more easily. A jumper wire is a short length of solid wire with a stripped end, of the kind a breadboard takes. A flat cable is several wires side by side in one flat sheath. A lead is a wire with a plug or a clip at each end: the test leads of the meter have probes, and the generator's two hook-clip leads have hooks.
+A solid wire has one metal core. A stranded wire has many fine strands twisted together, and bends more easily. A jumper wire is a short wire with a stiff pin or a stiff bare end at each side, of the kind a breadboard takes. A flat cable is several wires side by side in one flat sheath. A lead is a wire with a plug or a clip at each end: the test leads of the meter have probes, and the generator's two hook-clip leads have hooks.
 
 {% if board.inside is defined %}
 On our instrument there is a bare wire at the jack end of the board. At the fuse that lies along the bottom edge ({{ board.inside.fuses.a_jack.marking }}): {{ board.inside.traced.fuse_to_bare_wire }}. We traced this by eye, on photographs of one board. With the cell out, a second meter on ohms {% if board.inside.measured.wire_end_to_com_tab %}read {{ board.inside.measured.wire_end_to_com_tab_ohms }} from the wire's upper end to the COM jack's tab, with its own leads at {{ board.inside.measured.leads_shorted_ohms }} touched together{% else %}found no path from the wire's upper end to the COM jack's tab{% endif %}: seen once. {{ photo("inside-jack-end-wire", "A bare wire at the jack end of one ZT-706S, board " ~ board.inside.board.revision ~ ".") }}
