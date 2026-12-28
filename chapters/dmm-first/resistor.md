@@ -1,97 +1,91 @@
-{#! sources: wiki:Multimeter; src:src/measurement/dmm/function.cpp; src:include/openosc/measurement/dmm/function.hpp; src:src/measurement/dmm/ranges.cpp; zoyi:resistance; screenshots dmm-ohms, dmm-ohms-mega !#}
+{#! sources: wiki:Multimeter; src:src/measurement/dmm/function.cpp; src:include/openosc/measurement/dmm/function.hpp; src:src/measurement/dmm/ranges.cpp; src:src/application/instruments/meter_keys.cpp; src:src/application/instruments/meter_hold.cpp; src:src/ui/screens/meter_screen.cpp; zoyi:resistance; zoyi:specifications (ZT-706S manual, PDF pp35-36); screenshots dmm-ohms, dmm-ohms-mega !#}
 A resistor is a small part that makes it harder for electricity to pass. How hard it is, is its
-**resistance**. A multimeter reads it as a number in ohms, and it is one of the simplest things to
-measure, as long as the part is not connected to anything that has power.
+**resistance**. Its unit is the **ohm**, written Ω, the Greek letter omega.
 
 **You need:** the {{ board.label }}, the red and the black test lead, and a loose resistor from a kit or
-a drawer. A length of pencil lead also works: graphite conducts a little, so it has a resistance you can
-read.
+a drawer, or a length of pencil lead, which conducts a little.
 
 ::: {.callout .safety}
-{{ place("supply") }}Before you select resistance, disconnect every source the circuit uses: the battery, the USB cable of a
-computer board, and the generator's signal lead, unclipped (switching the output off is not enough). Then go through
+{{ place("supply") }}A loose part has nothing to disconnect. For a part in a circuit, disconnect
+every source the circuit uses: the generator's signal lead first, unclipped (switching the output off is not
+enough), then the battery and the USB cable of a computer board. Go through
 {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}, and only then select resistance. See
 {{ ref("bench/safe", "Stay safe while you build") }}. It is strictly prohibited to apply voltage in this range.
 :::
 
 1. Switch the instrument on. If the screen shows a grid with waveforms, press {{ key("MODE") }} once to
    get the multimeter.
-2. Plug the black lead into the jack marked **COM**. Plug the red lead into the jack for voltage and
-   resistance. The hint at the top of the screen names the jacks of the function now selected; step 3 checks it.
-3. Press {{ key("F2") }}. A zigzag symbol appears at the top left, which is the resistor symbol, and the
-   resistance group at the bottom of the screen is highlighted. If the symbol is a speaker, a diode or a
-   capacitor, press {{ key("F2") }} again: the key moves through continuity, diode and capacitance in turn,
-   and then back to resistance. Check the three things before you touch the part: the resistor symbol at the top left, the
-   unit (Ω, kΩ or MΩ) and the hint, {{ says("COM+V") }}.
-4. Lay the resistor on the bench. Touch the red probe to one end and the black probe to the other end, so that both hands are on the probes and none is needed for the resistor. A resistor has no
+2. Plug the black lead into the jack marked **COM** and the red lead into the jack marked **VΩHz** (the screen calls it **V**).
+3. Press {{ key("F2") }} until a zigzag, the resistor symbol, shows at the top left.
+4. Check three things before you touch the part: the resistor symbol at the top left, the hint {{ says("COM+V") }} beside
+   it, and the unit (Ω, kΩ or MΩ) in the highlighted group at the bottom. While the tips touch nothing, the screen shows
+   {{ says("OL") }}.
+5. Lay the resistor on the bench. Touch both its ends at the same time, one probe on each. A resistor has no
    polarity, so either way round gives the same number.
-5. Read the large number. Its unit is at the top right: Ω, kΩ or MΩ.
+6. Read the large number, with its unit at the top right. Then lift both probes.
 
 {{ shot("dmm-ohms", "Resistance in kilohms. The reading here is 10.602 kΩ; yours will differ.") }}
 
 ### Kilo and mega
 
-The unit changes as the number grows, so you do not have to convert anything. The letters in front of
-the ohm are prefixes:
+The unit changes as the number grows. The letter in front of the Ω is a **prefix**, which multiplies the unit:
 
 - **k** means a thousand. 10.602 kΩ is 10 602 Ω.
-- **M** means a million. The next picture is about 2.8 MΩ, which is about 2 800 000 Ω.
+- **M** means a million. The next picture shows about 2.8 MΩ, or 2 800 000 Ω.
 
 {{ shot("dmm-ohms-mega", "Resistance in megohms: about 2.8 MΩ.") }}
 
-::: {.callout .jargon}
-**Ohm** is the unit of resistance, written Ω (the Greek letter omega). **Prefix** is the letter
-put in front of a unit to multiply it: k for a thousand, M for a million.
-:::
-
 ### Why the part must be out of the circuit
 
-The meter reads everything that is connected between its two probes at the same time. A resistor that is
-still soldered or wired into a board shares the path with the rest of that circuit, so the number you see
-is not the resistor's own value. Lift one end of the part out of the circuit, or take it out completely,
-before you measure. Before you lift it, disconnect the supply and check its points as below.
+The meter reads everything connected between its probes. On a board, the rest of the circuit is often a
+second path beside the resistor: the number is then usually too low, and nothing on the screen tells you so. So disconnect
+the supply, check the part's two ends as below, and lift one end out or take the part out.
 
 ### Check that no voltage is left
 
 {{ place("no-voltage") }}Disconnecting the supply is not proof. Another source may still be connected, and a capacitor, a part that stores
-charge, can hold its voltage long after the supply is gone. A meter can also show 0 V where there is a voltage: a held
-reading, a relative reading, a lead in the wrong jack or a broken lead all do it. So the check begins and ends on a
-battery. It belongs to low-voltage circuits whose sources you know; it does not make mains wiring fit to touch
-({{ ref("safety/mains", "Mains electricity") }}).
+charge, can hold its voltage long afterwards. A meter can also show 0 V where there is a voltage: a held or relative
+reading, a lead in the wrong jack or a broken lead is enough. So the check begins and ends on a battery. It is for
+low-voltage circuits whose sources you know, not for mains wiring ({{ ref("safety/mains", "Mains electricity") }}). On another
+meter, take the same steps with its own keys.
 
-1. Look at the plugs: the black lead in **COM**, the red lead in the jack marked **VΩHz**. The screen can say
-   {{ says("DC") }} while the red lead sits in a current jack, and there it shorts the two points that you touch.
-2. Press {{ key("F1") }} until the three things of {{ ref("dmm-first/battery#check", "Measure a battery") }} are right. The badge
-   above them must read {{ says("LIVE") }} and nothing more: {{ key("HOLD") }} ends {{ says("HOLD") }}, and a short press of
-   {{ key("REL") }} ends {{ says("REL") }}.
-3. Touch the probes to a battery you know, an AA for example. The meter must show its voltage.
-4. Put the probes on the two points you are going to measure between, and wait until the number has settled. A number that
-   falls slowly is a capacitor emptying itself: wait until it is close to 0 V. One that stays is a source you have not
-   disconnected: find it.
-5. Does the circuit have an AC source, or the generator? Press {{ key("F1") }} once more, until the top left reads
-   {{ says("AC") }}, and read the same two points again: DC volts shows an alternating voltage as nearly nothing.
-6. Touch the battery once more, on DC volts. The same figure as in step 3 says that the meter and its leads still work, and that the
-   0 V was real.
+1. Keep both probes clear of everything. Plug the black lead into **COM** and the red lead into the jack marked **VΩHz**: in a
+   current jack it would short the two points that you touch.
+2. Press {{ key("MODE") }} until the multimeter shows, and look at the badge in the top left corner. If {{ says("HOLD") }} or
+   {{ says("WAIT") }} stands in it, press {{ key("HOLD") }} once: {{ key("F1") }} is refused while a reading is held.
+3. Press {{ key("F1") }} until the line under the badge shows {{ says("DC") }}, {{ says("COM+V") }} and the unit
+   {{ says("V") }}, as in {{ ref("dmm-first/battery#check", "Measure a battery") }}. The badge must now read {{ says("LIVE") }}.
+   If {{ says("REL") }} follows it, press {{ key("REL") }} briefly. With {{ says("REC") }} there too, it takes two presses: the first
+   one only ends the recording.
+4. Touch the probes to a battery you know, an AA for example. The meter must show its voltage.
+5. Put one probe on each of the two points you are going to touch or measure between, and wait until the number settles.
+   In a circuit, also read from each of them to the common point, its ground: two points at the same voltage show 0 V
+   between them. Every reading must be close to 0 V.
+   - A number that stays is a source still connected: take the probes off and find it.
+   - A number that falls slowly is a capacitor emptying itself: wait, or empty it through a resistor as in
+     {{ ref("dmm-functions/capacitance", "Discharge a capacitor") }}, and read again.
+6. Lift both probes, press {{ key("F1") }} until the line begins with {{ says("AC") }}, and read the same points again: DC volts
+   shows an alternating voltage as nearly nothing. Skip this only where a battery was the only source. A fast signal can
+   read too low even here, so a generator's lead must be off the circuit already.
+7. Lift both probes, press {{ key("F1") }} until {{ says("DC") }} shows again, and touch the battery once more. The same figure as
+   in step 4 means that the meter and its leads still work: the 0 V counts. Now select the function you came for.
 
 ### Keep your fingers off the tips
 
-Hold each probe by its handle, with your fingers behind the protective collar. If you hold the bare tips, the meter
-reads your own body, because the path between its probes runs through your hands. The number is not the resistance of
-anything you are holding. A reading only means something when you know what the meter is connected to.
+Hold each probe by its handle, with your fingers behind the protective collar. If your fingers touch both bare tips, your
+body is a second path beside the part, and the meter reads the two together: too low. A body path of 1 MΩ
+beside a 1 MΩ resistor gives 0.5 MΩ; beside a 1 kΩ resistor it changes almost nothing.
 
 ### What can go wrong
 
-If the probes touch nothing, or the path between them is broken, the value is beyond what the meter can
-measure. The screen then shows {{ says("OL") }} and the red {{ says("OVERLOAD") }} badge at the top left.
-Move the probes onto the part, or check that the leads are fully pushed into their jacks.
+**{{ says("OL") }} and the red {{ says("OVERLOAD") }} badge stay while the probes are on the part.** A tip does not touch
+the metal, a lead is not fully pushed into its jack, the part is broken inside, or its resistance is above the meter's
+highest range.
 
 ::: {.callout .try}
-Draw a short, thick line with a soft pencil on a piece of paper and touch the probes to its two ends.
-Then draw a longer line of the same thickness and measure again. The longer line reads higher. Write both
-numbers down, then compare what each one tells you about the line.
+Draw a short, thick line with a soft pencil on paper and touch the probes to its two ends.
+Then measure a longer line of the same thickness: it reads higher.
 :::
 
-For the other ways to measure a part, see {{ ref("dmm-first/continuity", "Find a broken wire") }} for a quick
-check of a connection, and {{ ref("dmm-functions/resistance", "Resistance") }} for the ranges and the relative
-function. If you are not sure which jack or function to use, {{ ref("dmm-first/which-jack", "Which jack, which function") }}
-lists every one.
+See also {{ ref("dmm-functions/resistance", "Resistance") }} and
+{{ ref("dmm-first/which-jack", "Which jack, which function") }}.

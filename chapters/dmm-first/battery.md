@@ -1,4 +1,4 @@
-{#! sources: wiki:Multimeter; wiki:Controls; src:include/openosc/settings/instrument_preferences.hpp; src:src/application/instruments/meter_keys.cpp; screenshots dmm-vdc, dmm-hold, dmm-analog, dmm-trend !#}
+{#! sources: wiki:Multimeter; wiki:Controls; src:include/openosc/settings/instrument_preferences.hpp; src:src/application/instruments/meter_keys.cpp; src:src/ui/screens/meter_screen.cpp; screenshots dmm-vdc, dmm-hold, dmm-analog, dmm-trend !#}
 A battery is the best first thing to measure, and you
 already know roughly what the answer should be.
 
@@ -9,10 +9,12 @@ or a 9 V block).
    oscilloscope: press {{ key("MODE") }} once to get the multimeter.
 2. Plug the black lead into the jack marked **COM** and the red lead into the jack marked **VΩHz** (the screen calls it **V**). The
    hint at the top of the screen names the jacks of the function now selected; step 3 checks it.{% if board.front_panel is defined %} The jacks are drawn on {{ ref("tour/keys#front", "the front view") }}.{% endif +%}
-3. {{ place("check") }}Before you touch the battery, check three things: the top left reads {{ says("DC") }}, the unit beside the number is
-   {{ says("V") }}, and the hint at the top reads {{ says("COM+V") }}. {{ says("DC") }} alone is not enough: the current
+3. {{ place("check") }}Look at the top left of the screen. The badge in the corner gives the state of the reading: {{ says("LIVE") }}
+   means that the meter is measuring. If it reads {{ says("HOLD") }}, press {{ key("HOLD") }}. The line under it says what is measured. Before you touch the battery, check
+   three things on that line: it begins with {{ says("DC") }}, the hint after it reads {{ says("COM+V") }}, and the unit at its
+   right end is {{ says("V") }}. {{ says("DC") }} alone is not enough: the current
    functions show it too. If any of the three differs, check that the red lead is in the V jack, then press {{ key("F1") }}
-   until all three are right. If the unit stays A, a {{ ref("dmm-functions/clamp", "current clamp scale") }} is set: turn it off first.
+   until all three are right. If the unit stays A or mA, a {{ ref("dmm-functions/clamp", "current clamp scale") }} is set: turn it off first.
 4. Hold the red probe on the battery's **+** end and the black probe on its **−** end. The meter shows the voltage
    between the two tips. Neither tip has to touch earth: {{ ref("dmm-functions/dc-voltage", "DC voltage") }} explains the ground point.
 5. Read the large number.
@@ -20,8 +22,8 @@ or a 9 V block).
 {{ shot("dmm-vdc", "The multimeter measuring DC volts. Your reading will be your battery's voltage.") }}
 
 A fresh alkaline AA or AAA battery reads a little over 1.5 V; another kind of cell, a rechargeable one for example, reads
-differently. A reading with nothing
-connected does not show how much charge is left under load. A 9 V block reads a little over 9 V when new.
+differently. A 9 V block reads a little over 9 V when new. The meter takes almost no current, so the reading does not show
+how well the battery holds its voltage when something uses it.
 
 ::: {.callout .try}
 Lift both probes, put the red one on **−** and the black one on **+**, and connect them again. The number stays the same
@@ -46,7 +48,7 @@ The bar under the numbers
 ::: {.callout .jargon}
 **DC** means direct current: a current that flows in one direction only. A DC voltage keeps the same polarity, like a
 battery's, and DC volts is the meter function that measures it. **AC** is alternating current: a current that changes
-direction many times a second, like the mains. An AC voltage changes its polarity in the same way. Batteries, USB power
+direction again and again. In the mains it does so many times a second. An AC voltage changes its polarity in the same way. Batteries, USB power
 and most electronics give or use DC.
 :::
 
