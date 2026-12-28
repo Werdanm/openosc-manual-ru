@@ -1352,8 +1352,10 @@ Time delay
 Timer
 :   A chip, or a part of a chip, that marks moments in time: from a resistor and a capacitor, as the 555 does, or by counting a clock. {{ ref("time/timer", "The 555 timer") }}{% if board.inside is defined %} In the instrument's processor, a timer is a counter that counts clock steps by itself and can change a pin or raise an interrupt at a set count; TIM1, TIM8 and TIM15 are three of its timers. {{ ref("inside/blocks-leads", "The leads of each block") }}{% endif +%}
 
+{% if board.inside is defined %}
 Tin (a wire)
 :   To melt a little solder into the bare end of a wire before it is joined to anything, so that the joint then takes at once. {{ ref("mods/wireless-fit", "Solder the module in, and check it") }}
+{% endif %}
 
 TO-92
 :   A three-leg package for small transistors and sensors. {{ ref("chips/packages", "Packages") }}
