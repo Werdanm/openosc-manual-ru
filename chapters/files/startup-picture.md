@@ -33,14 +33,15 @@ by 240 pixels yourself.
 
 ### Copy it to the instrument
 
-1. Start Recovery: hold {{ key("F2") }} while the instrument starts.
-2. Connect the cable. The instrument's storage appears on the computer as a drive.
-3. Copy `BOOT.RGB` into the folder `openosc` on that drive, and not into a folder inside it: its place is
+1. Take every lead off the circuit. {{ ref("safety/usb-not-isolated#before-cable", "What to do") }} gives the order.
+2. Start Recovery: hold {{ key("F2") }} while the instrument starts.
+3. Connect the cable. The instrument's storage appears on the computer as a drive.
+4. Copy `BOOT.RGB` into the folder `openosc` on that drive, and not into a folder inside it: its place is
    `/openosc/BOOT.RGB`.
-4. Wait for the copy to finish, eject the drive and wait until the computer says you can remove it.
-5. On the instrument, choose {{ says("START APPLICATION") }} and press {{ key("MENU") }}. If it asks
-   {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }}. Then press {{ key("F3") }} at
-   {{ says("START APPLICATION?") }}.
+5. Wait for the copy to finish, eject the drive and wait until the computer says you can remove it.
+6. On the instrument, choose {{ says("START APPLICATION") }} and press {{ key("MENU") }}. If it asks
+   {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press {{ key("F2") }}, eject it, and choose the
+   item again. At {{ says("START APPLICATION?") }}, press {{ key("F3") }}.
 
 The built-in picture shows first, while the storage is being made ready, and yours then takes its place until the
 instrument's screen is drawn. Recovery always shows its own start screen.
@@ -61,6 +62,6 @@ nothing. Look at these in turn:
 
 ### Taking it away
 
-Start Recovery as above, delete `BOOT.RGB` from the folder `openosc`, eject the drive and start the application. The built-in
-picture is back. Formatting the storage removes your picture along with every other file, so keep the picture on your
-computer.
+Take the leads off, start Recovery and connect the cable, as in steps 1 to 3 above. Delete `BOOT.RGB` from the folder
+`openosc`, eject the drive and start the application. The built-in picture is back.
+Formatting the storage removes your picture along with every other file, so keep the picture on your computer.

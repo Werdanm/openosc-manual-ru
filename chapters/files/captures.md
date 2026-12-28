@@ -1,15 +1,13 @@
-{#! sources: wiki:Screenshots-and-Captures; wiki:Third-Party-Applications; src:src/data/recorders.cpp; src:src/data/csv.cpp; src:include/openosc/data/csv.hpp; src:src/instrument/data_access.cpp; src:src/application/captures.cpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; src:src/data/fat_file.cpp; src:src/application/instruments/service.cpp; src:src/storage/fat_time.cpp; build inventory (Analyze, Save waveform; Settings, Files & USB, Clear files) !#}
+{#! sources: wiki:Screenshots-and-Captures; wiki:Third-Party-Applications; src:src/data/recorders.cpp; src:src/data/csv.cpp; src:include/openosc/data/csv.hpp; src:src/instrument/data_access.cpp; src:src/application/captures.cpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; src:src/data/fat_file.cpp; src:src/application/instruments/service.cpp; src:src/storage/fat_time.cpp; docs/SCOPE_MATH.md; src:src/ui/scope/projection.cpp; build inventory (Analyze, Save waveform; Settings, Files & USB, Clear files) !#}
 A **saved waveform** is a file holding a copy of the oscilloscope's record: the numbers behind the picture on the screen, not the
 picture itself. Use one when you want to measure a trace on a computer, compare two saved waveforms, or keep a signal for later.
-The instrument saves it in a compressed form.
 
 **You need:** the {{ board.label }} with a waveform on the screen, and, to open the saved file, a computer with a
 decompression tool and a spreadsheet.
 
 ### Saving a waveform
 
-1. Set up the oscilloscope so the waveform you want is on the screen. The record the screen shows is the one that is saved, so the
-   trace you see is the trace in the file.
+1. Set up the oscilloscope so the waveform you want is on the screen. The record the screen shows is the one that is saved.
 2. On the oscilloscope, press {{ key("F4") }} to open the **ANALYZE** menu, when no cursor is on the screen. (With cursors
    shown, {{ key("F4") }} works on the cursor lines instead.) {{ ref("tour/panels", "How every menu works") }}
    explains how menus open.
@@ -37,6 +35,11 @@ read the data. A long record needs room on the storage.
 
 ### What the files contain
 
+Both files hold the samples as the input measured them. A channel filter or averaging changes only the drawn trace, so with
+one of them on, the numbers in the file differ from the picture
+({{ ref("scope-controls/filter", "What the filter reaches") }}). To keep the picture itself, take a
+{{ ref("files/screenshots", "screenshot") }}.
+
 After decompression, the **CSV** file is text. It begins with a few lines that start with `#`. They describe the saved waveform:
 a timestamp in microseconds from the instrument's own counter (not a date or a time of day), the sample rate, the channels,
 and where the trigger was. Then comes a line of column names:
@@ -48,12 +51,11 @@ and holds current. The `#` line of each channel ends with `unit=V` or `unit=A`. 
 ratio while the trace is held, a file saved afterwards uses the new ratio.
 
 After that each line is one sample: its number, its time in seconds, the raw code of each channel, and the value of each
-channel in volts or amperes. Open the decompressed file in a spreadsheet and the table is there. The `#` lines are the description of the saved waveform
-and can be skipped when you read the table.
+channel in volts or amperes. Open the decompressed file in a spreadsheet and the table is there. Skip the `#` lines.
 
 The **RAW** file is not text. It holds the samples in the form the instrument stores them, and it needs a viewer. The
 OpenOSC RAW Viewer, a third-party program for Windows, opens `.RAW` files, and it asks you to extract a `.RAW.GZ` archive
-first. A spreadsheet cannot open a RAW file.
+first.
 
 ::: {.callout .jargon}
 **Decompress** means unpacking a compressed file so its original contents come back. **Gzip** is the compression used for
@@ -81,11 +83,12 @@ question opens on Cancel, so a stray press does not delete anything: press {{ ke
 While the clear runs, {{ key("F4") }} stops it, and the files already deleted stay deleted.
 
 The list shows the older `.CSV` and `.RAW` exports from earlier firmware as well as the `.GZ` files. You cannot delete a
-saved waveform while a save is still running: finish the save first.
+saved waveform while a save is still running.
 
 ### Copying a saved waveform to a computer
 
-A saved waveform can be copied in two ways. The first is to open {{ menu("Settings", "Files & USB", "Recovery / USB files") }},
+A saved waveform can be copied in two ways. Before a USB cable goes in for either, take every lead off the circuit;
+{{ ref("safety/usb-not-isolated#before-cable", "What to do") }} gives the order. The first is to open {{ menu("Settings", "Files & USB", "Recovery / USB files") }},
 which shows the storage as a USB drive ({{ ref("install/updating", "Updating later") }} describes the Recovery screens), and
 copy the file from the `CAPTURES` folder. The second is a
 program on the computer, which lists the folder and downloads a file by its name with the SCPI `MMEM` commands.
@@ -93,6 +96,6 @@ program on the computer, which lists the folder and downloads a file by its name
 
 ::: {.callout .try}
 Save one CSV.gz file of a slow signal: the capacitor charging in
-{{ ref("practice/slow-rc", "A capacitor slow enough to watch") }}, built and powered as that section says. Copy the file to the computer,
+{{ ref("practice/slow-rc", "A capacitor slow enough to watch") }}, built and powered as that section says. Take every lead off the circuit. Copy the file to the computer,
 decompress it, and open it in a spreadsheet. Find the column of voltages and note the highest and lowest values.
 :::

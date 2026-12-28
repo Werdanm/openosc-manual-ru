@@ -14,14 +14,17 @@ The plugin does the sum, and the multimeter shows bar under the volts.
 2. Unpack the ZIP file and find `PRESSURE.OPL`.
 3. On the instrument, open {{ menu("Settings", "Plugins") }} once. This makes the folder `/openosc/PLUGINS` on the drive.
    Press {{ key("F4") }} to leave.
-4. Take every lead off any circuit: {{ ref("safety/usb-not-isolated", "the USB port is not isolated") }}.
+4. Take every lead off the circuit: the USB port is not isolated. {{ ref("safety/usb-not-isolated#before-cable", "What to do") }} gives
+   the order.
 5. Open {{ menu("Settings", "Files & USB", "Recovery / USB files") }}. At {{ says("OPEN RECOVERY?") }}, press
    {{ key("↓") }}, then {{ key("MENU") }}. The instrument restarts into {{ ref("troubleshooting/recovery-screens", "Recovery") }}.
    Connect the USB cable. The drive appears on the computer.
 6. Copy the files on it that you want to keep to the computer first:
    {{ ref("install/empty-drive#save", "Save your files first") }}. Then copy `PRESSURE.OPL` into `openosc/PLUGINS` on the drive.
-7. Eject the drive on the computer, and wait until the computer says you can remove it. On the instrument, highlight
-   {{ says("START APPLICATION") }}, press {{ key("MENU") }}, then {{ key("F3") }}.
+7. Eject the drive on the computer, and wait until the computer says you can remove it.
+8. On the instrument, highlight {{ says("START APPLICATION") }} and press {{ key("MENU") }}. If it asks
+   {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press {{ key("F2") }}, eject it, and choose the
+   item again. At {{ says("START APPLICATION?") }}, press {{ key("F3") }}.
 
 With a {{ ref("settings/wireless-module", "Wireless Module") }} you can instead upload the file from a web browser. If the
 oscilloscope is rolling or waiting for a trigger, press {{ key("HOLD") }} first.
@@ -42,15 +45,15 @@ oscilloscope is rolling or waiting for a trigger, press {{ key("HOLD") }} first.
 | `Pressure` | the plugin's name, with `r1`, its revision |
 | {{ says("Input") }} | what it reads: DC V |
 
-3. For a sensor with other figures, change the four numbers to the ones on its data sheet. Highlight one, press
+3. For a sensor with other figures, change the four numbers to the ones on its data sheet. The sensor must be **linear**:
+   equal steps of pressure give equal steps of voltage. With another kind the figure is wrong between the ends. Highlight a number, press
    {{ key("MENU") }}, step with {{ key("←") }} {{ key("→") }} (fine) or {{ key("↑") }} {{ key("↓") }} (coarse), and press
    {{ key("MENU") }} to keep it. {{ key("F4") }} brings the old value back.
 4. Highlight {{ says("Enable") }} and press {{ key("MENU") }}. The question {{ says("Enable plugin?") }} names the plugin,
    its revision and its **id** (the fixed name its author gave it). {{ says("Cancel") }} is selected.
 5. Press {{ key("↓") }} to reach {{ says("Enable") }}, and press {{ key("MENU") }} **on the instrument itself**.
 
-A computer connected to the instrument can send key presses. They do not count here: code from a file starts only for a
-person who is at the instrument.
+A key press that a computer sends does not count here: code from a file starts only for a person at the instrument.
 
 ### Read the sensor
 
@@ -59,20 +62,23 @@ Only ever join this to a low-voltage sensor circuit, never to anything on the ma
 1. Unplug the USB cable from the instrument, and switch the sensor's circuit **off**.
 2. Put the black lead in the COM jack and the red lead in the V jack.
 3. In the plugin panel, highlight {{ says("View") }} and press {{ key("MENU") }}. The panel closes on the multimeter.
-4. Choose {{ ref("dmm-functions/dc-voltage", "DC voltage") }} with {{ key("F1") }}.
+4. Choose {{ ref("dmm-functions/dc-voltage", "DC voltage") }} with {{ key("F1") }}. The top left must read {{ says("DC") }}
+   and the unit must be V or mV. If it is A, mA or kA, a {{ ref("dmm-functions/clamp", "current clamp scale") }} is
+   set: turn it off first.
 5. Join the black lead to the sensor's ground (its minus) and the red lead to its output wire.
 6. Switch the circuit on. The big reading stays the voltage. Below it stand the bar figure and the name `Pressure`.
    With the four numbers as they come, 2.50 V reads as 5.00 bar:
 
 $$p = 0 + (2.50 - 0.5) \times \frac{10 - 0}{4.5 - 0.5} = 5.00\ \text{bar}$$
 
-On the trend display and the analog dial there is room only for the figure, in a small label near the top. Outside
-0.5 to 4.5 V the figure is `--`. When something is missing, a line under the figure says what
-(with the trend display or the analog dial, look in the plugin panel):
+On the trend display and the analog dial there is room only for the figure, in a small label near the top. Below
+`Input low V` or above `Input high V`, 0.5 and 4.5 V as they come, the figure is `--`. When something is missing, a line
+under the figure says what (with the trend display or the analog dial, look in the plugin panel):
 {{ ref("plugins/messages", "When a plugin refuses or shows nothing") }}.
 
 ::: {.callout .try}
-No sensor is needed to check the plugin. Measure one 1.5 V cell. A reading of 1.50 V must give
+No sensor is needed to check the plugin. With the four numbers as they come, measure one 1.5 V cell. A
+reading of 1.50 V must give
 $(1.50 - 0.5) \times \frac{10}{4} = 2.50$ bar. Work it out for the voltage you really read.
 :::
 
@@ -83,7 +89,9 @@ Leaving the panel does not stop it: a multimeter plugin goes on working on the m
 only while its panel or picture is open. Choosing another file while one runs asks
 {{ says("Stop the running plugin?") }}; {{ says("Load") }} stops it and reads the new file.
 
-After a restart no plugin runs. Choose the file and enable it again.
+After a restart no plugin runs. Choose the file and enable it again. Stopping a plugin does not switch
+the generator's output off, and a restart follows that output's own setting
+({{ ref("generator/background", "What happens when you switch the instrument on") }}).
 
 ### Save and Allow actions
 
