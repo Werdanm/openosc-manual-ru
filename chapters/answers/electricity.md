@@ -19,7 +19,9 @@ The questions are in {{ ref("electricity/try", "Things to try and to work out") 
    current does flow, but the short takes no voltage, and the first resistor takes it all. A resistor may be sound and its
    place wrong: a leg that is not in its row is an open circuit, and two legs in one row are a short. To tell which, take
    the battery off and check for 0 V. Look at the rows, then take both resistors out and read each on resistance: a sound
-   one reads its marking, an open one {{ says("OL") }}, a shorted one close to 0 Ω.
+   one reads its marking, an open one {{ says("OL") }}, a shorted one close to 0 Ω. A resistor of
+   the wrong value, much too large where the {{ s.r1 }} one belongs or much too small where the {{ s.r2 }} one belongs, gives nearly
+   the same voltages, and its reading in ohms shows that too.
 7. **The point is lower than the common.** The size of the reading is the voltage between the two points; the sign
    says which of them is the higher.
 
@@ -32,5 +34,5 @@ answer says we read it.
    met here before its chapter.
 9. It should: two resistors in parallel always make less than the smaller of them. Two equal ones make half.
 10. The strip with the salted water should read lower. Water conducts by the salts dissolved in it: tap water has a little,
-    and more salt means more charge that can move. Neither figure is steady, because the paper dries and the water spreads.
-    Damp skin conducts in the same way, so the fingers stay off the tips when a resistance is read.
+    and more salt means more charge that can move. Neither figure stays steady: the paper dries, the water spreads, and the meter's
+    own current changes the water at the tips. Damp skin conducts in the same way, so the fingers stay off the tips when a resistance is read.

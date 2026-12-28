@@ -34,7 +34,7 @@ Keep the black lead on the common point and move the red lead from point to poin
 5. Keep the black lead on the ground row. Touch the red lead to the plus row, the top of the chain. The reading is close to the battery's voltage from step 2.
 6. Check the arithmetic a second way. Lift both leads. Put the black lead on the middle row first, then the red lead on the plus row. This reading is the voltage across the upper resistor. It equals the top reading of step 5 minus the middle reading of step 4, to within the accuracy of the three readings ({{ ref("reference/specifications", "Reading an accuracy figure") }}). Lift both leads, and disconnect the battery.
 
-If the readings have a minus sign, the leads are the wrong way round. If the middle row seems to read the whole battery voltage, the red lead may be on the plus row. If it is not, both legs of the upper resistor are in one row, or a leg of the lower one is not in its row. Lift the leads, disconnect the battery, look, and measure again.
+If the readings have a minus sign, the leads are the wrong way round. If the middle row seems to read the whole battery voltage, the red lead may be on the plus row. If it is not, both legs of the upper resistor may be in one row, or a leg of the lower one may not be in its row. Lift the leads, disconnect the battery, look, and measure again.
 
 ### In the instrument
 

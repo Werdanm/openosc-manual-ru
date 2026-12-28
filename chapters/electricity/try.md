@@ -29,7 +29,7 @@ again.
 8. Build question 4's chain on the breadboard and measure the voltage across each resistor, with nothing taken out
    ({{ ref("electricity/resistance", "The voltage across one part") }}). Do the two add up to the battery's reading?
 9. Measure question 5's pair on resistance, out of any circuit. Is the reading less than either resistor alone?
-10. Cut two strips of the same size from one sheet of paper and lay them on a plastic ruler. Wet one with tap water, and the
+10. Cut two strips of the same size from one sheet of paper and lay them on a plastic ruler, apart from each other. Wet one with tap water, and the
     other with tap water in which you have dissolved a pinch of salt. With the meter on resistance, touch the tips to the
     two ends of the first strip, then of the second. Which reads lower, and why? Wipe the tips dry afterwards.
     ({{ ref("electricity/materials", "Conductors and insulators") }})

@@ -21,10 +21,10 @@ You need the test leads, a piece of copper wire, a coin, a plastic ruler, a shee
 4. Touch the tips to two points of a coin's face. Write down what the meter does.
 5. Touch the tips a short distance apart on a plastic ruler. Then touch them to a sheet of dry paper. Each should show {{ says("OL") }}.
 6. Draw a line of pencil on the paper, a short one, and touch the tips to its two ends. Draw a second line of the same width, twice as long, and measure it again. The longer line reads higher.
-7. Lay a strip of the dry paper on the plastic ruler, and touch the tips to two points of it: {{ says("OL") }}. Lift the tips, and wet the strip between the two points and under them with a drop or two of tap water. Touch the tips to the same two points. Now a number should show: tap water has a little salt dissolved in it, so it conducts a little. Skin is damp and salty too, which is why your fingers stay behind the collars in every step here.
+7. Tear a strip with no pencil on it from the dry paper, lay it on the plastic ruler, and touch the tips to two points of it: {{ says("OL") }}. Lift the tips, and wet the strip between the two points and under them with a drop or two of tap water. Touch the tips to the same two points. Now a number should show: tap water has a little salt dissolved in it, so it conducts a little. Skin is damp and salty too, so a finger on a tip would change the reading. Your fingers stay behind the collars in every step here.
 8. Wipe the tips dry. Give {{ key("REL") }} a short press to clear the reference, so that the next reading is a plain one.
 
-The check: the copper wire and the coin should read a small number of ohms, because they conduct. The ruler and the paper should show {{ says("OL") }}, because they insulate. If a metal shows {{ says("OL") }}, check the two leads in their jacks first, and then the tips against the metal.
+The check: the copper wire and the coin should read a small number of ohms, because they conduct. The ruler and the dry paper should show {{ says("OL") }}, because they insulate. If a metal shows {{ says("OL") }}, check the two leads in their jacks first, and then the tips against the metal.
 
 {% if board.inside is defined %}
 ### In the instrument

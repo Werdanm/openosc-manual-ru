@@ -101,7 +101,7 @@ it counts for a thousandth.
 ::: {.callout .try}
 Predict first: with the {{ ohm10.ohms }} resistor the current should be {{ ohm10.current }}. With the battery still off, change
 the resistor and put the jumper wire back between the resistor row and the ground row. Connect the battery, take the voltage
-across the resistor as in step 3, and work out the current.
+across the resistor as in step 3, work out the current, and disconnect the battery.
 :::
 
 ### In the instrument

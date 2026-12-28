@@ -30,7 +30,7 @@ Before you choose the jack, work out the largest current the loop could carry, a
 
 The check uses a second way. Divide the voltage of step 2 by the resistance: the resistor's own reading in ohms if you have taken it, as in {{ ref("dmm-first/resistor", "Measure a resistor") }}, or its marking, {{ ohm.ohms }}. The answer should come close to the milliamp reading of step 4. Three things keep the two apart. The resistor may be {{ t.tolerance }} away from its marking. Each reading carries the meter's own error ({{ ref("reference/specifications", "Reading an accuracy figure") }}). And in step 4 the meter stands in the loop where the jumper wire was: it has a small resistance of its own, so the current it reads is a little smaller than the one you work out from step 2.
 
-A reading that stays at zero in step 4 means that no current passes through the meter. Disconnect the battery before you look for the cause. A leg, a wire or a clip may not be in its row, both leads may be on the same side of the gap, the battery may be flat, or the fuse behind the mA jack may have blown ({{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}).
+A reading that stays at zero in step 4 means that no current passes through the meter. Disconnect the battery before you look for the cause. A leg, a wire or a clip may not be in its row, both clips may be in one row, the battery may be flat, or the fuse behind the mA jack may have blown ({{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}).
 
 {% if board.inside is defined %}
 ### In the instrument
