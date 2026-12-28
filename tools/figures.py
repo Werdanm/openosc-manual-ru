@@ -1882,29 +1882,25 @@ def tank_response(ex):
 
 
 def tank_ring(ex):
-    """practice/tank: channel 2 just after a rising edge of a square through R1: the coil and the capacitor ring at
-    their resonance and die away; worked by stepping the circuit's two equations from the kit's values."""
+    """practice/tank: channel 2 from a rising edge of the section's square wave to the next edge: the coil and the capacitor
+    ring at their resonance and die away; the exact solution of the circuit's two equations from the kit's values."""
+    from circuits import tank_after_edge
     parts = _parts_values()
     r1, l, wire, c = parts["r-1k"]["value"], parts["l-1m"]["value"], parts["l-1m"]["resistance"], parts["c-100n"]["value"]
     res = 1 / (2 * math.pi * math.sqrt(l * c))
-    span = 8 / res
-    dt = span / 4000
-    def deriv(vc, il, vin=1.0):
-        return ((vin - vc) / r1 - il) / c, (vc - wire * il) / l
-    vc, il, pts = 0.0, 0.0, [(0.0, 0.0)]
-    for k in range(1, 4001):  # fourth-order Runge-Kutta, so "worked by stepping" is as exact as the drawing needs
-        a1 = deriv(vc, il); a2 = deriv(vc + a1[0] * dt / 2, il + a1[1] * dt / 2)
-        a3 = deriv(vc + a2[0] * dt / 2, il + a2[1] * dt / 2); a4 = deriv(vc + a3[0] * dt, il + a3[1] * dt)
-        vc += dt / 6 * (a1[0] + 2 * a2[0] + 2 * a3[0] + a4[0]); il += dt / 6 * (a1[1] + 2 * a2[1] + 2 * a3[1] + a4[1])
-        pts.append((k * dt, vc))
+    square = float(f"{res / 10:.2g}")  # as the reader sets it
+    pts = tank_after_edge(r1, l, wire, c, square, 800)
+    span = pts[-1][0]
     vmax = max(abs(v) for _, v in pts) * 1.15
     w, h, left, top, pw, ph = 600, 280, 50, 30, 520, 200
     mid = top + ph / 2
-    body = [line(left, mid, left + pw, mid, RULE, 1), line(left, top, left, top + ph)]
+    body = [line(left, mid, left + pw, mid, RULE, 1), line(left, top, left, top + ph),
+            line(left + pw, top, left + pw, top + ph, MUTED, 1, "3 3")]
     body.append(path([(left + pw * tt / span, mid - v / vmax * ph / 2) for tt, v in pts], RED, 2))
-    body += [text(left + 6, top + 10, "channel 2, just after the edge", size=10, anchor="start", fill=RED),
+    body += [text(left + 66, top + 10, "channel 2, from one edge", size=10, anchor="start", fill=RED),
+             text(left + pw - 6, top + 10, "the next edge", size=10, anchor="end", fill=MUTED),
              text(left - 6, mid + 4, "0", size=9.5, anchor="end"),
-             text(left + pw / 2, h - 6, f"time: eight periods of the resonance, {eng(res, 'Hz', 2)}", size=10.5),
+             text(left + pw / 2, h - 6, f"time: half a period of the {eng(square, 'Hz', 2)} square wave, about {eng(span, 's', 2)}", size=10.5),
              text(w / 2, 16, "the shape, worked from the kit's values, not measured", size=10, fill=MUTED)]
     return frame(w, h, body)
 
