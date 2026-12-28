@@ -29,7 +29,7 @@ The ZT-703S edition does not give the processor's leads. The counting above is t
 
 ### Measure it
 
-You need the NE555 and the LM358 from the kit and a breadboard. Both chips are eight-lead DIPs, placed across the middle channel of the breadboard as {{ ref("bench/breadboard", "The breadboard") }} describes.
+You need the NE555 and the LM358 from the kit and a breadboard with no battery and no cable on it. Both chips are eight-lead DIPs, placed across the middle channel of the breadboard as {{ ref("bench/breadboard", "The breadboard") }} describes.
 
 1. Place the NE555 with its notch at the end away from you. Point at each lead in turn, without touching it, and say its number, counting from lead 1 as above.
 2. Check: lead 8 sits across the notch from lead 1, and lead 4 is across from lead 5.
