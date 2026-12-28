@@ -1,4 +1,4 @@
-{#! sources: src:src/scpi/scope.cpp; src:src/scpi/channel.cpp; src:src/scpi/waveform.cpp; src:src/scpi/engine.cpp (Engine::dispatch); src:include/openosc/scpi/engine.hpp (a comment quoted); src:src/scpi/errors.cpp (the text of error -241); src:src/application/remote/menus.cpp (the MATH and FFT names; refusals); src:include/openosc/ui/scope/options.hpp; docs/SCOPE_MATH.md; docs/SCPI_DESKTOP.md; docs/SCOPE_TRIGGERS.md; wiki:SCPI-Reference; the table: tools/scpi.py !#}
+{#! sources: src:src/scpi/scope.cpp; src:src/scpi/channel.cpp; src:src/scpi/waveform.cpp; src:src/scpi/engine.cpp (Engine::dispatch); src:include/openosc/scpi/engine.hpp (a comment quoted); src:src/scpi/errors.cpp (the text of error -241); src:src/application/remote/menus.cpp (the MATH and FFT names; refusals); src:include/openosc/ui/scope/options.hpp; src:include/openosc/acquisition/probe_attenuation.hpp; src:include/openosc/acquisition/request.hpp; src:src/instrument/data_access.cpp; src:src/scpi/header.cpp; docs/SCOPE_MATH.md; docs/SCPI_DESKTOP.md; docs/SCOPE_TRIGGERS.md; wiki:SCPI-Reference; the table: tools/scpi.py !#}
 {#! open: Read from the firmware's source by tools/scpi.py on every build; none of these commands was run against an instrument of ours. A reply that is a block says only that it is a block and how it begins; what its data is, where the source does not say, is not described. !#}
 These are the oscilloscope's commands: the channels, the timebase, the trigger, the acquisition, and the waveform, spectrum and Bode data that a computer reads. A name is written as the firmware writes it: the capital letters are the short form that you may type, and the small letters after them are optional, so `TRIGger:EDGE:LEVel` may be sent as `TRIG:EDGE:LEV`, in capitals or not. A **query** is the name with `?` after it, and the instrument answers. A **set** tells the instrument to do something or to change a setting. **Answers in** says which profile must be on the screen: `RUN` answers in the oscilloscope profile, so while the multimeter is showing the instrument does not recognise it, unless parallel mode is on ({{ ref("computer/remote#parallel", "Parallel mode") }}). How to send a command is in {{ ref("computer/remote", "How the computer connects") }}. The rows are read from the firmware's source, as {{ ref("computer/remote-system", "How to read a table") }} explains in full, and we have run none of them against an instrument.
 
@@ -7,6 +7,30 @@ Some replies are **blocks**: a reply that begins with `#`, then one digit that s
 {{ scpi_table("scope") }}
 
 A command can also answer with an error when the instrument cannot carry it out, or does not offer what it asks. Where the command's own code answers the error with the message Hardware missing (the instrument lacks the hardware) or Execution error (it could not carry the command out), the row says so. The syntax and parameter errors that a wrong argument draws are not in the rows, and neither is a refusal that another part of the firmware makes for the command.
+
+### A current probe on a channel
+
+A clamp with a voltage output on a scope input reads in amperes once the channel knows what it is
+({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}). From the computer:
+
+1. Send `CHAN1:UNIT AMP`. It does what **Type** in the Channel menu does. `CHAN1:UNIT?` answers `AMP` or `VOLT`.
+2. Send the clamp's sensitivity as amperes for each volt: `CHAN1:PROB 10` for 100 mV/A, `100` for 10 mV/A, `1000` for 1 mV/A.
+3. Afterwards, send `CHAN1:UNIT VOLT` before you put a voltage probe back on.
+
+On such a channel the scale, the range, the offset, the trigger level when this channel is the source, the decoder's
+thresholds for its line and the waveform data are in amperes. These commands accept `A`, `MA` and `UA`, refuse `V`, `MV`
+and `UV`, and read a number without a unit as amperes. A reply keeps its form and does not say which unit it is in: where
+a description says volts, the number is amperes, so ask `CHAN1:UNIT?`. A new `CHAN1:PROB` also converts a trace that
+is held on the screen, and a file saved from it uses the new ratio. The Bode analyzer, the gain calibration and the channel
+match measure volts, and refuse a current probe.
+
+The project's documentation says that the program OpenOSC Panel v0.57.0 does not ask for the type: it labels such a channel
+in V and mV although the numbers are amperes. Check **Type** on the instrument. We have not tried any of this on an instrument.
+
+### A filtered channel
+
+A {{ ref("scope-controls/filter", "Filter a channel") }} setting changes what the screen draws. A program does not see it:
+the waveform data, `WAV:MEAS?` and a saved waveform are unfiltered, and no command sets a channel's filter.
 
 ### MATH and the FFT readout
 
@@ -35,7 +59,8 @@ low-pass on CH1, with CH1 on, send `DISP:CONT MATH,7`, then `DISP:CONT MATHINPUT
 - `revision` is the number that `WAV:SPEC?` gives for the same spectrum. If the two differ, the spectrum changed in between.
 - `thd` and `thdn` are percentages. `harmonic` is the highest harmonic that `thd` counts, from 2 to 5.
 - `sinad` is in dB.
-- `noise_dbfs`, in dBFS, and `noise_vrms`, in volts RMS at the probe tip, are given only when no tone is found.
+- `noise_dbfs`, in dBFS, and `noise_vrms`, in volts RMS at the probe tip (amperes on a current probe's channel), are given
+  only when no tone is found.
   `noise_vrms` also needs a calibrated channel.
 - `band_hz` and `band_low_hz` are the highest and the lowest frequency counted, in Hz.
 

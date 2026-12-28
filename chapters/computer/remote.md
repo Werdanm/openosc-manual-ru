@@ -1,4 +1,4 @@
-{#! sources: wiki:USB-and-Remote-Mode; wiki:SCPI-Reference (the identity, parallel mode); src:src/application/remote/mode.cpp; src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:docs/SCPI_DESKTOP.md (identity and profile; released waveform records, error -230); locales/en.json !#}
+{#! sources: wiki:USB-and-Remote-Mode; wiki:SCPI-Reference (the identity, parallel mode); src:src/application/remote/mode.cpp; src:include/openosc/usb/clock_policy.hpp; src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:docs/SCPI_DESKTOP.md (identity and profile; released waveform records, error -230); locales/en.json !#}
 **SCPI** (Standard Commands for Programmable Instruments) is a plain-text language that a computer uses to talk to an
 instrument. A program sends a line such as `*IDN?` and the instrument answers with `OpenOSC`, a profile name, its serial
 number and its firmware version. Commands can set a range, read a measurement, start a capture or save a file, so a computer can
@@ -63,7 +63,8 @@ being saved. In Remote:
 
 - the computer has control, and the local keys are locked;
 - the screen stays on and keeps showing live data;
-- with the USB controller on **Enabled**, entering Remote switches to the 200/100 profile if needed.
+- the performance profile that runs stays as it is, because USB data works at every profile. A program may change the
+  profile with `SYST:CLOC:MODE` ({{ ref("computer/remote-system", "Remote commands: system, status, files and menus") }}).
 
 To leave Remote, hold {{ key("MENU") }} until the notice reads {{ says("USB Remote off") }}, or send `SYST:REM OFF`. That
 hold only leaves Remote. It does not open Settings, as a held {{ key("MENU") }} does on a local screen: for Settings, let

@@ -1,4 +1,4 @@
-{#! sources: src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:src/scpi/settings.cpp; src:src/scpi/upload.cpp; src:src/scpi/menu.cpp (Rows[] and Actions[]); src:src/scpi/engine.cpp (Engine::dispatch); src:src/scpi/header.cpp (how a header is matched); src:src/scpi/errors.cpp (the text of error -241); src:include/openosc/scpi/backend.hpp (a comment quoted); docs/SCPI_DESKTOP.md; wiki:SCPI-Reference (the syntax rules, the tables); the table: tools/scpi.py !#}
+{#! sources: src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:src/scpi/settings.cpp; src:src/scpi/upload.cpp; src:src/scpi/menu.cpp (Rows[] and Actions[]); src:src/scpi/engine.cpp (Engine::dispatch); src:src/scpi/header.cpp (how a header is matched); src:src/scpi/errors.cpp (the text of error -241); src:include/openosc/scpi/backend.hpp (a comment quoted); src:src/scpi/plugin.cpp; src:src/application/remote/plugin.cpp; src:src/application/remote/backend.cpp; src:src/application/run_mode_actions.cpp; src:include/openosc/platform/idle_policy.hpp; docs/SCPI_DESKTOP.md; wiki:SCPI-Reference (the syntax rules, the tables); the table: tools/scpi.py !#}
 {#! open: Every row is read from the firmware's source by tools/scpi.py, on every build. None of these commands was run against an instrument of ours. Whether a command is a query, a set or both is read from its code; where the code does not make that plain the row says so. The project's words are quoted from its own pages with their file and line. !#}
 This section and the three after it list the commands that the firmware answers, one table to each group of them. We did not type the lists: a program reads them from the firmware's source every time this manual is built, so each row is a command that the instrument of this release recognises. We have run none of them against an instrument.
 
@@ -15,3 +15,14 @@ Each row has two columns of facts. **How it is used** says whether the command i
 
 A command can also answer with an error when the instrument cannot carry it out, or does not offer what it asks. Where the command's own code answers the error with the message Hardware missing (the instrument lacks the hardware) or Execution error (it could not carry the command out), the row says so. The syntax and parameter errors that a wrong argument draws are not in the rows, and neither is a refusal that another part of the firmware makes for the command.
 
+### The performance profile
+
+`SYST:CLOC:MODE 200`, `250`, `280` or `360` chooses one of the {{ ref("scope-controls/performance", "Performance profiles") }}, in Remote or out of it, and `SYST:CLOC:MODE?` answers with the number. The choice is kept, as one made on the instrument is. A change of profile drops the USB link once, and it comes back by itself: reopen the connection and ask `SYST:CLOC:MODE?`, which answers with the profile that runs. Error -221 means that the instrument refused because it was busy, for example during a Bode sweep, and that nothing changed; -224, that the number is not one of the four.
+
+### Keys that a program presses
+
+A key sent with `SYST:KEY` counts as a key pressed by hand. On a dark screen the first one only wakes the screen. On a dimmed screen this holds for {{ key("MENU") }} alone, and the other keys act at once. If the key only woke the screen, send it again.
+
+### Plugins
+
+A plugin is a small program added to the instrument ({{ ref("plugins/messages", "When a plugin refuses or shows nothing") }}). While one is enabled, a program can ask for its name (`PLUG:ID?`), count and read its settings (`PLUG:COUN?`, `PLUG:PAR? 1`), change one (`PLUG:PAR 1,2.5`), read its results (`PLUG:RES? 1`) and, for an oscilloscope plugin, choose the input (`PLUG:CHAN 2`). Settings and results are numbered from 1. A program cannot load or enable a plugin, or give it a permission. A change is refused with error -221 while the plugin is allowed to act. With no plugin enabled, `PLUG:ID?` answers `""` and the others give error -221. While the instrument shows its list of plugin files, `MMEM:DEL` of a file in their folder is refused. We have not tried this on an instrument.

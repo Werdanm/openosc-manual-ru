@@ -35,6 +35,14 @@ The session records in the background while the multimeter screen shows, and wri
 A running session keeps the settings it started with, so a change applies to the next session. While a session runs, the
 instrument does not switch itself off for being idle.
 
+The session log leaves out the false readings of a change of range, as
+{{ ref("dmm-tools/statistics", "Statistics and the trend chart") }} explains, and the unsettled resistance readings that follow
+{{ says("OL") }}. A time span that holds nothing else gets the status `no_data` in the file.
+
+A temperature session keeps the sensor, the thermocouple type and the {{ says("Temp offset") }} that it started with. If you
+change one of them, the readings after the change are recorded without a value, as `other_function`. Set it back, or stop the
+session and start a new one.
+
 A session ends, and its file is completed, when you select **Stop session**; when you tap {{ key("REL") }}/POWER on the
 multimeter screen while {{ says("REC") }} shows; when its duration is reached; when you switch to another instrument with
 {{ key("MODE") }}; when the instrument is switched off or restarted; when the file reaches its size limit of 4 MiB; or when
@@ -49,10 +57,15 @@ Tapping {{ key("REL") }}/POWER while {{ says("REC") }} shows stops both files an
 The first line of the file names the columns, and each following line is one reading, about three a second:
 
 ```{.wide}
-timestamp_us,sequence,status,quantity,value_si,unit,display,packet_hold,user_hold,peer_relative,loop_percent,loop_value,loop_unit,loop_state
+timestamp_us,sequence,status,quantity,value_si,unit,display,packet_hold,user_hold,peer_relative,loop_percent,loop_value,loop_unit,loop_state,temp_raw_si,temp_offset_c
 ```
 
-The last four are filled only while the 4-20 mA mode shows: {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }} explains them.
+The four `loop_` columns are filled only while the 4-20 mA mode shows: {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}
+explains them. The last two are filled for a temperature. `value_si` is the reading with the {{ says("Temp offset") }}, as the
+screen shows it. `temp_raw_si` is the reading before the offset, in °C, and `temp_offset_c` is the offset in °C. Under the
+meter's own REL both are empty, and {{ says("OL") }} has no `temp_raw_si`.
+
+This file keeps every reading as it came, the false readings of a change of range too.
 
 {% if board.id == "zt703s" %}
 ### Send readings to a computer
