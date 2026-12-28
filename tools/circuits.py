@@ -86,6 +86,11 @@ def texts(circuit, parts):
     return found
 
 
+# kT/q at 20 °C, in volts: it divided by a transistor's emitter current is the emitter's own small resistance, which stands
+# in series with the resistor in the emitter's lead (practice/amplifier, switching/amplifier).
+THERMAL_VOLTAGE = 1.380649e-23 * 293.15 / 1.602176634e-19
+
+
 def eng(value, unit, digits=3):
     """1590 Hz -> '1.59 kHz', 0.0001 s -> '100 µs', to `digits` significant digits. A no-break space joins
     number and unit."""
@@ -776,6 +781,13 @@ def tap(d, elm, name, where="right", colour=None, at=None):
     return dot
 
 
+def row_name(d, elm, at, name, dx=0.2, dy=0.42, halign="left"):
+    """The name a build's steps give to a breadboard row, grey beside the joint that the row is: the words begin
+    dx to the right of the joint and stand dy above it (halign="right": they end there). The names are words ("plus row",
+    "middle row"), never letters: a breadboard prints letters of its own, with another meaning (bench/breadboard)."""
+    d += elm.Label().at((at[0] + dx, at[1] + dy)).label(name, fontsize=12.5, color=MUTED, halign=halign, valign="center")
+
+
 def label(t, reference):
     return f"{reference}\n{t[reference]}"
 
@@ -852,15 +864,19 @@ def battery(d, elm, t, at, decoupling=None):
 
 def draw_divider(d, elm, t):
     source = cell(d, elm, t, "up", 6, plus="end")
-    d += elm.Line().right().length(3)
-    d += elm.Resistor().down().label(label(t, "R1"))
+    d += (top := elm.Line().right().length(3))
+    d += elm.Dot()
+    row_name(d, elm, top.end, "plus row", dy=0.0)
+    d += elm.Resistor().at(top.end).down().label(label(t, "R1"))
     d += (middle := elm.Dot())
+    row_name(d, elm, middle.center, "middle row")
     d += elm.Resistor().down().label(label(t, "R2"))
     d += (bottom := elm.Dot())
+    row_name(d, elm, bottom.center, "ground row")
     d += elm.Line().left().tox(source.start)
-    d += elm.Line().at(middle.center).right().length(2)
+    d += elm.Line().at(middle.center).right().length(2.7)
     tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
-    d += elm.Line().at(bottom.center).right().length(2)
+    d += elm.Line().at(bottom.center).right().length(2.7)
     tap(d, elm, "black lead\n(COM jack)", "right")
 
 
