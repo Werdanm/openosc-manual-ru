@@ -449,6 +449,12 @@ datasheets:
       ml_coin:   {text: "3 V", page: 56, condition: "ML2020, in the lithium coin series that the catalog heads rechargeable"}
       cr_aa:     {text: "3 V", page: 47, condition: "CR-AAU, size AA or 14500, in the CR lithium cylindrical series, non-rechargeable (page 46)"}
       ur_aa:     {text: "3.6 V", page: 33, condition: "UR14500AC, a lithium-ion cell of 14.30 mm by 49.50 mm"}
+      er:        {text: "3.6 V", page: 42, condition: "nominal voltage of the ER kind, lithium thionyl chloride, in the comparison headed BR and CR primary"}
+  ultralife_er14505:
+    document: "Ultralife, UHE-ER14505-X: AA size bobbin cell (Generation X), Technical Datasheet, UBM-0142 Rev: C, 3 July 2025"
+    url: https://ultralifecorporation.com/wp-content/uploads/2025/12/TDS_UHE-ER14505-X.pdf
+    figures:
+      kind:      {text: "non-rechargeable", page: 1, condition: "cell type: primary, non-rechargeable; lithium thionyl chloride, size AA"}
   # The course lead, job 11 (2026-12-10), from the senior's reading of Arduino's own schematics (job9/job11/SUPPLY-facts.md).
   uno_r3_usb:
     document: "Arduino, UNO R3 schematic, A000066, title block UNO-TH_Rev3e (06/03/19)"

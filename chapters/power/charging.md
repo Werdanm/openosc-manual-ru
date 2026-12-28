@@ -1,8 +1,8 @@
-{#! sources: physics: a lithium-ion cell is charged in two stages, at a steady current until its end voltage is reached and then at that voltage until the current falls (the general method of charging such a cell; no published figure copied); through ex(), each with its page: ds-energizer-lithium (Energizer, Cylindrical Primary Lithium, Handbook and Application Manual, Form No. 12004-A), ds-panasonic-primary (Panasonic Energy, Safety Precautions and Usage Guidance, Primary Lithium Batteries, 31 July 2026), ds-panasonic-catalog (Panasonic Energy, product catalog, the file of April 2026); this manual: bench/supply, dmm-first/continuity, parts/cell (the example cell's charge: constant current, then constant voltage, to its maker's figure), safety/battery (charging the instrument's own battery), opening/cell-choice (the charge voltage a replacement must match); board: inside.cell and onboard("charger") (our print and the wiki's table, as the wiki gives them: wiki Mod-Battery-Charger, "confirm the fitted part"); circuits/parts.yml (no charger, no lithium cell in the kit: the power bank is not a kit part) !#}
+{#! sources: physics: a lithium-ion cell is charged in two stages, at a steady current until its end voltage is reached and then at that voltage until the current falls (the general method of charging such a cell; no published figure copied); through ex(), each with its page: ds-energizer-lithium (Energizer, Cylindrical Primary Lithium, Handbook and Application Manual, Form No. 12004-A), ds-panasonic-primary (Panasonic Energy, Safety Precautions and Usage Guidance, Primary Lithium Batteries, 31 July 2026), ds-panasonic-catalog (Panasonic Energy, product catalog, the file of April 2026), ds-ultralife-er14505 (Ultralife, UHE-ER14505-X, Technical Datasheet, UBM-0142 Rev: C); this manual: bench/supply, dmm-first/continuity, parts/cell (the example cell's charge: constant current, then constant voltage, to its maker's figure), safety/battery (charging the instrument's own battery; where a used one goes), opening/cell (where a used one goes), opening/cell-choice (the charge voltage a replacement must match); board: inside.cell and onboard("charger") (our print and the wiki's table, as the wiki gives them: wiki Mod-Battery-Charger, "confirm the fitted part"); circuits/parts.yml (no charger, no lithium cell in the kit: the power bank is not a kit part) !#}
 {% set load = ex("load-220") %}
-{% set el = ex("ds-energizer-lithium") %}{% set pp = ex("ds-panasonic-primary") %}{% set pc = ex("ds-panasonic-catalog") %}
+{% set el = ex("ds-energizer-lithium") %}{% set pp = ex("ds-panasonic-primary") %}{% set pc = ex("ds-panasonic-catalog") %}{% set ul = ex("ds-ultralife-er14505") %}
 Some lithium cells are made to be charged again and again, and others are made to be used once. The instrument's cell
-and the cells in a power bank are of the first kind, which is called **lithium-ion**. A lithium cell of the second kind is never charged,
+and the cells in a power bank are of the first kind, and their type is called **lithium-ion**. A lithium cell of the second kind is never charged,
 in no charger and with no current, however small. So before anything is said about charging, this section says how the two
 are told apart.
 
@@ -14,17 +14,28 @@ The word "lithium" on a cell does not say that it can be charged. Read everythin
 | --- | --- | --- |
 | "Li-ion", "lithium-ion" or "rechargeable", with 3.6 V or 3.7 V | yes, but only in a charger made for its chemistry and its charge voltage | {{ ref("parts/cell", "Cells and batteries") }} |
 | "Lithium" with {{ el.nominal }}, in size AA or AAA, without "rechargeable" | never | {{ el.charge }}: Energizer's handbook, page {{ el.charge_page }} |
-| letters CR or BR and a number, with {{ pc.cr_coin }}, such as CR2032 or CR123A | never | {{ pc.cr_br }}: Panasonic's catalog, from page {{ pc.cr_br_page }} on |
+| a name that begins with CR or BR, with {{ pc.cr_coin }}, such as CR2032 or CR123A | never | {{ pc.cr_br }}: Panasonic's catalog, from page {{ pc.cr_br_page }} on |
+| a name that begins with ER, with {{ pc.er }}, such as ER14505 | never | {{ ul.kind }}: Ultralife's sheet for its ER14505-X, page {{ ul.kind_page }} |
 
 The size does not tell the two kinds apart, and the voltage alone does not either. Panasonic makes a lithium cell of
 {{ pc.cr_aa }} that is not rechargeable (page {{ pc.cr_aa_page }} of its catalog) and a lithium-ion cell of {{ pc.ur_aa }}
 (page {{ pc.ur_aa_page }}), and both are about as big as an AA cell. Its flat coin cells of {{ pc.cr_coin }} are of both kinds: the
-CR2032 (page {{ pc.cr_coin_page }}) is not rechargeable, the ML2020 (page {{ pc.ml_coin_page }}) is. So the rule goes the other way round: a cell is charged only when its print or its maker's data
-sheet says that it is rechargeable. When neither says so, or when the print cannot be read, it is not charged.
+CR2032 (page {{ pc.cr_coin_page }}) is not rechargeable, the ML2020 (page {{ pc.ml_coin_page }}) is. The ER kind is the easiest to
+mistake: an ER14505 has the size of an AA cell too, and its {{ pc.er }} (page {{ pc.er_page }}) is also the voltage of a lithium-ion cell.
+
+So the rule goes the other way round: a cell is charged only when its print or its maker's data sheet says that it is
+rechargeable, and only in a charger made for that kind of cell. When neither says so, or when the print cannot be read,
+treat it as a cell that is used once: it is not charged.
+
+The cell that came in the instrument is charged in the instrument, through its USB socket, because the instrument's manufacturer says so
+({{ ref("safety/battery", "Charge it") }}).{% if board.inside is defined %} Its print alone does not settle it. Ours says {{ board.inside.cell.marking }}, and
+neither "Li-ion" nor "rechargeable". The letters CR stand inside that name and do not begin it, so the third row of the
+table does not speak of it.{% endif +%}
 
 ::: {.callout .safety}
 Charging a lithium cell that is not rechargeable can cause {{ pp.charge }}: that is Panasonic's warning ({{ pp.document }}, page
-{{ pp.charge_page }}). Take such a cell out when it is empty, and put a new one in. Do not put one into a holder that a charger is wired
+{{ pp.charge_page }}). Take such a cell out when it is empty, and put a new one in. The old one goes to a battery collection point, with tape over both ends:
+{% if board.inside is defined %}{{ ref("opening/cell", "Replace the cell") }}{% else %}{{ ref("safety/battery", "Replacing the battery") }}{% endif %} says why. Do not put one into a holder that a charger is wired
 to, such as the one in the instrument.
 :::
 

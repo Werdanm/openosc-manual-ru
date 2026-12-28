@@ -150,6 +150,7 @@ examples:
   ds-energizer-lithium: {kind: datasheet, datasheet: energizer_lithium}
   ds-panasonic-primary: {kind: datasheet, datasheet: panasonic_primary}
   ds-panasonic-catalog: {kind: datasheet, datasheet: panasonic_catalog}
+  ds-ultralife-er14505: {kind: datasheet, datasheet: ultralife_er14505}
   ds-ua78l:        {kind: datasheet, datasheet: ua78l}
   # switching/transistor-switch: the coil switched by the 2N7000 from the 555 of practice/timer-astable (its timing
   # parts A, B, C). rds_on: ds-2n7000 at 10 V on the gate, at most; vf: ds-1n5817 vf_01 at 0.1 A, at most; rating:
