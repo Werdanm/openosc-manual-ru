@@ -49,19 +49,20 @@ How a breadboard joins its holes is in {{ ref("bench/breadboard", "The breadboar
 11. Check it. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. With both leads lifted, select DC
     volts, and check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to
     the ground row, then the red lead to the row of R5's free leg, the point GEN. It should read close to 0 V, a few
-    thousandths of a volt at most. If it stays above that, C1 lets a steady current through: it is shorted or worn out,
-    or it is the wrong way round. Then leave the generator's lead off, disconnect the battery, and check C1 for 0 V as "When it
-    goes wrong" says before you touch it or change it. When the reading is right, lift both leads and press {{ key("MODE") }} to go back to the scope.
+    thousandths of a volt at most. If it stays above that, C1 lets a steady current through, because it is shorted, worn out
+    or the wrong way round, or R6 does not join the input row to the ground row, and C1 then charges only slowly, through
+    the meter and the probe. In either case leave the generator's lead off, disconnect the battery, and check C1 for 0 V as
+    "When it goes wrong" says before you touch it or change anything. When the reading is right, lift both leads and press {{ key("MODE") }} to go back to the scope.
 12. Last, connect the generator's signal lead to the point marked GEN, as in
     {{ ref("practice/building#generator", "How to build a circuit") }}.
 
-Each time the battery has been off, wait again before the generator's signal lead goes on.
+Each time the battery has been off, do steps 10 and 11 again before the generator's signal lead goes on.
 
 The generator's lead meets R5, and C1 follows it, so once C1 has charged, no steady voltage of the circuit has a path to the generator's output.
 The most that could flow through the output, with C1 shorted, is the supply's {{ x.volts }} over R5's {{ x.ohms }}:
 {{ x.current }}.
 
-The manufacturer's manual for the ZT-706S says of the generator's output: "{{ g.generator_output }}" (page {{ g.generator_output_page }} of its PDF). The ZT-703S manual does not mention it. We have no figure for the output's resistance, or for the current it can take. In this circuit the generator's lead goes on last, after C1 has charged, and it comes off first, before the battery. The order and the wait together keep C1's charge from passing through the output in either direction. The figures that follow say what the wrong order would do. They are the circuit's own charge, worked from the parts with the output at rest and its own resistance left out. If the lead were already clipped on when the battery went on, C1 would charge through R5 and the output: up to {{ c.charge_peak }}, for about {{ c.charge_five }}. If the battery came off with the lead still on, C1 would empty back through R5: the current starts at {{ c.junction_peak }}, because the transistor's base junction takes current as well while C1 is above about 0.7 V (worked with 0.65 V for a conducting junction), which lasts {{ c.junction_time }}; the resistors alone then carry {{ c.junction_end }} and falling, and it is over in under {{ c.empty_five }}. {% if board.observed is defined %}The instrument's own 1 kHz square is a further current: it is on the signal terminal while the output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off, and at the height read once on one ZT-706S ({{ board.observed.probe_reference.peak_to_peak }}) it would drive about {{ c.reference_peak }} through R5 while it is high, worked as one step across R5 with R6 and the bias resistors behind C1.{% else %}The instrument's own 1 kHz square is a further current: it is on the signal terminal while the output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off. We have no reading of its height on this model, so we give no figure.{% endif +%}
+The manufacturer's manual for the ZT-706S says of the generator's output: "{{ g.generator_output }}" (page {{ g.generator_output_page }} of its PDF). The ZT-703S manual does not mention it. We have no figure for the output's resistance, or for the current it can take. In this circuit the wait and the order, the generator's lead on last and off first, keep C1's charge from passing through the output in either direction. The figures that follow are for the wrong order: the circuit's own charge, worked from the parts with the output at rest and its own resistance left out. If the lead were already clipped on when the battery went on, C1 would charge through R5 and the output: up to {{ c.charge_peak }}, for about {{ c.charge_five }}. If the battery came off with the lead still on, C1 would empty back through R5: the current starts at {{ c.junction_peak }}, because the transistor's base junction takes current as well while C1 is above about 0.7 V (worked with 0.65 V for a conducting junction), which lasts {{ c.junction_time }}; the resistors alone then carry {{ c.junction_end }} and falling, and it is over in under {{ c.empty_five }}. {% if board.observed is defined %}The instrument's own 1 kHz square is a further current: it is on the signal terminal while the output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off, and at the height read once on one ZT-706S ({{ board.observed.probe_reference.peak_to_peak }}) it would drive about {{ c.reference_peak }} through R5 while it is high, worked as one step across R5 with R6 and the bias resistors behind C1.{% else %}The instrument's own 1 kHz square is a further current: it is on the signal terminal while the output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off. We have no reading of its height on this model, so we give no figure.{% endif +%}
 
 ### Measure it
 
@@ -109,7 +110,7 @@ The manufacturer's manual for the ZT-706S says of the generator's output: "{{ g.
 7. Press {{ key("F4") }} to leave the Bode screen. Show the spectrum of channel 2 as in {{ ref("scope-measure/math-fft", "MATH and FFT") }}. With a small input, the
    output shows one line at the input's frequency.
 
-{{ figure("amplifier-screen", "What the screen should show at the settings of step 1: channel 2 is upside down, and it stands about as tall as channel 1 because each of its divisions is more volts. Drawn from the circuit's numbers, not measured.") }}
+{{ figure("amplifier-screen", "What the screen should show at the settings of step 1: channel 2 upside down, and about as tall as channel 1. Drawn from the circuit's numbers, not measured.") }}
 
 ### When it goes wrong
 

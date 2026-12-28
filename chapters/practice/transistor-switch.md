@@ -120,7 +120,8 @@ two edges are well apart: see {{ ref("scope-controls/horizontal", "Time per divi
 The sheet gives the transistor's own times: delay {{ q.td }}, rise {{ q.tr }}, storage {{ q.ts }} and fall {{ q.tf }} ({{ q.td_condition }}, page {{ q.td_page }}).
 These are the longest times the maker allows, in a test circuit that is not ours. Our base current is smaller, and our delay
 runs from the middle of one edge to the middle of another. So the sheet does not say what your delay will be. Write down
-what you read, for the edge that switches the transistor on and for the edge that switches it off.
+what you read, for the edge that switches the transistor on and for the edge that switches it off. For the first,
+trigger on the rising edge of channel 1; for the second, set the trigger's {{ says("Edge") }} row to {{ says("Falling") }}.
 
 Channel 1 is on the generator's side of R1, so this is the delay from the drive to the collector. To time from the
 base itself, channel 1 moves to the other end of R1:

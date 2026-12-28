@@ -25,7 +25,7 @@ measured.
    in two pairs. In Omron's buttons of this kind a pair is {{ b.pairs }}, and so across the gap (its B3F sheet, page
    {{ b.pairs_page }}). The kit's button names no maker: {{ ref("parts/switch", "Measure it") }} finds the pairs of yours.
    In a button made that way, two pins at opposite corners are never a pair, whichever way it is turned, so the steps
-   use two of these. The row of one of them is the **node row**. The row of the other, across the gap, is joined to the
+   use two of these. The row of the first is the **node row**. The row of the second, across the gap, is joined to the
    ground row in step 4. Put nothing into the rows of the two pins that are left: inside the button, each of them is
    joined to a pin you use.
 2. Test the button before anything else goes in. If the oscilloscope is showing, press {{ key("MODE") }} for the meter.
@@ -64,7 +64,7 @@ measured.
    {{ ref("scope-controls/horizontal", "Time per division") }}, and the pretrigger to {{ c.press_pretrigger }}, as in
    {{ ref("scope-trigger/pretrigger", "Seeing what happened before") }}. One maker, Omron, gives its buttons of this kind a
    bounce of {{ b.bounce }} (its B3F sheet, page {{ b.bounce_page }}), and that much fits on the screen after the trigger
-   point. That is Omron's figure for its own buttons, so yours may bounce for longer.
+   point. Yours may bounce for longer.
 6. Set the mode to {{ says("Single") }}, as in {{ ref("scope-trigger/modes", "Auto, Normal and Single") }}. Read the top line
    before you press the button. If it reads {{ says("SGL WAIT") }}, the scope is armed: press the button once, and the picture
    catches the press. If it reads {{ says("SINGLE") }} or {{ says("STOP") }}, press {{ key("HOLD") }} to arm it, and press the
@@ -78,9 +78,10 @@ measured.
    panel, set the mode to {{ says("Normal") }}: the scope then runs at once, and waits for each press without being armed.
    Then set persistence to {{ says("Infinite") }}, as described in
    {{ ref("scope-measure/xy-reference", "XY mode, reference traces and persistence") }}, and press several times. Each press
-   bounces a little differently, and the overlaid picture shows where the bounces fall. Check: every trace starts at the
-   high level and ends at the low level that you read in step 1. A press can bounce for a shorter or a longer time than
-   the one you measured in step 7, so some bounces can fall outside the two cursors. The longest one you see is what a
+   bounces a little differently, and the overlaid picture shows where the bounces fall. Check: the trace of a press starts
+   at the high level and ends at the low level that you read in step 1. A trace that ends at the high level is the button
+   being let go: the contacts can bounce then too, and each touch is a fall that can fire the trigger. A press can bounce
+   for a shorter or a longer time than the one you measured in step 7, so some bounces can fall outside the two cursors. The longest one you see is what a
    circuit that counts presses has to wait out. The expected picture of one press is in the figure below.
 
 {{ figure("bounce-press", "Expected: one press of the button, the node falling from the high level to the low level through several bounces. Drawn from the circuit's numbers, with the bounce times an illustration, not measured.") }}
@@ -91,9 +92,7 @@ measured.
    three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to the ground row first,
    then the red lead to the node row, and check that the node reads close to 0 V. Lift both leads.
 2. Put **C1** across the button, with one leg in the node row and the other in the ground row. It is a ceramic capacitor, so
-   either leg can go to either row. Check its mark against the parts list. The mark's three digits give the value. A part
-   that is a fifth above or below its value is common, and the rise in the second part is then that much slower or faster
-   than the figure.
+   either leg can go to either row. Check its mark against the parts list: the three digits give the value.
 3. Check the wiring against the drawing. C1 is in now, and the probe and its ground clip are where they were. Connect the
    battery last, and press {{ key("MODE") }} to go back to the scope.
 
@@ -131,8 +130,8 @@ measured.
 - **The node never changes.** Disconnect the battery, and check with DC volts that the node, and C1 if it is in, reads
   close to 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}. If the node was always high, the button does not
   join it to ground: check that one pin is in the node row, and that the jumper wire goes from the row of the pin at the
-  opposite corner to the ground row. If it was always low, R1 does not reach the plus rail or the node row, or the
-  button joins the node to ground all the time: its two pins are a joined pair, its four pins are all on one side of the
+  opposite corner to the ground row. If it was always low, the battery is open or flat, or R1 does not reach the plus rail
+  or the node row, or the button joins the node to ground all the time: its two pins are a joined pair, its four pins are all on one side of the
   gap, or its contacts are stuck. The test in step 2 of "Build it: the first part" tells you about the button: take R1
   and C1 out for it. Then connect the battery last.
 - **No bounce shows.** Some buttons bounce very little. Press several times, reading the top line and arming the scope before
@@ -144,7 +143,7 @@ measured.
   volts that C1 reads close to 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}. Then move it so that
   it joins the node row to the ground row, and connect the battery last.
 - **The rise takes more or less time than {{ c.rise }}.** C1 may not be the value in the parts list: check its mark. A
-  part of the right value can still be a fifth away from it. A used battery gives less than a new one, so set the
+  part of the right value is often a fifth above or below it, and the rise is then that much slower or faster. A used battery gives less than a new one, so set the
   two levels from what the node read, as step 2 of "Measure it: the second part" says.
 - **The rise-time trigger never fires.** Check the levels and the limit: the low level is {{ c.low_level }} and the high
   level {{ c.high_level }}, or a tenth and nine tenths of the upper level your battery gives (step 2 of
@@ -154,7 +153,7 @@ measured.
 ::: {.callout .try}
 This needs the circuit of the first part again. Disconnect the battery, check with DC volts that C1 reads close to 0 V, as
 in {{ ref("bench/safe", "Stay safe while you build") }}, and take C1 out. Connect the battery last, and go back to the
-scope. Set the trigger, the time per division and the pretrigger as in steps 4 to 6 of "Measure it: the first part". Press
+scope. Set the trigger's type back to {{ says("Edge") }}, and then the trigger, the time per division, the pretrigger and the mode as in steps 4 to 6 of "Measure it: the first part". Press
 the button slowly and look at the bounces, then arm the scope again and press quickly, with the same time per division.
 Compare the two presses. Does a quicker press bounce more or less, and why might that be?
 :::
