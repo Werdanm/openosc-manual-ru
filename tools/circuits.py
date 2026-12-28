@@ -319,15 +319,17 @@ def rectifier_facts(v):
 
 def astable_facts(v):
     high, low = 0.693 * (v["R1"] + v["R2"]) * v["C1"], 0.693 * v["R2"] * v["C1"]
-    slow = 0.693 * (v["R1"] + 2 * v["R2"]) * 10e-6
-    return {"frequency": eng(1 / (high + low), "Hz"), "period": eng(high + low, "s"), "high": eng(high, "s"),
+    slow = 0.693 * (v["R1"] + 2 * v["R2"]) * v["c-10u_value"]
+    swap = v["r-100k_value"]  # the resistor of the last exercise, in R2's place
+    return {"try_r": eng(swap, "Ω"), "try_high": eng(0.693 * (v["R1"] + swap) * v["C1"], "s"),
+            "frequency": eng(1 / (high + low), "Hz"), "period": eng(high + low, "s"), "high": eng(high, "s"),
             "low": eng(low, "s"), "duty": percent(high / (high + low)), "supply": volts(v["BT1"], 0),
             "third": volts(v["BT1"] / 3, 0),
             "two_thirds": volts(2 * v["BT1"] / 3, 0), "blink": eng(1 / slow, "Hz", 2), "blink_period": eng(slow, "s", 2)}
 
 
 ONESHOT_PRETRIGGER = 0.25   # the capture that triggers on the pulse's first edge: the pulse follows the point
-CAPACITOR_ABOVE = 0.2       # how far above its mark an electrolytic capacitor can be, as the section says
+CAPACITOR_ABOVE = 0.2       # how far from its mark, above or below, an electrolytic capacitor can be, as the section says
 
 
 def oneshot_facts(v):
@@ -338,7 +340,7 @@ def oneshot_facts(v):
     division = time_per_division(longest / ((1 - ONESHOT_PRETRIGGER) * SCREEN_DIVISIONS))
     return {"pulse": eng(pulse, "s", 2), "two_thirds": volts(2 * v["BT1"] / 3, 0),
             "pulse_limit": eng(pulse / 2, "s", 2),  # a pulse-width trigger's "longer than", well inside the pulse
-            "longest": eng(longest, "s", 2), "division": eng(division, "s", 2),
+            "longest": eng(longest, "s", 2), "shortest": eng(pulse * (1 - CAPACITOR_ABOVE), "s", 2), "division": eng(division, "s", 2),
             "level": volts(v["BT1"] / 2),  # for the edge trigger: the button's pin and the output both cross it
             "pretrigger": percent(ONESHOT_PRETRIGGER), "pretrigger_end": percent(1 - ONESHOT_PRETRIGGER)}
 
@@ -460,6 +462,14 @@ def amplifier_facts(v):
                                observed("zt706s", "probe_reference", "peak_to_peak"))}
 
 
+def coupling_charge(held, charge_r, r6, c):
+    """C1 of practice/opamp after the battery goes on, with nothing on GEN: it charges from the bias node (`held` volts
+    behind `charge_r`) through R6 alone, and the current lifts the input row, and with it GEN, to `gen_start_up` at first.
+    `charge_wait` is five time constants with C1 a fifth above its mark, rounded up to whole seconds."""
+    seconds = max(1, math.ceil(5 * (charge_r + r6) * c * (1 + CAPACITOR_ABOVE)))
+    return {"gen_start_up": eng(held * r6 / (charge_r + r6), "V", 2), "charge_wait": f"{seconds} second{'s' if seconds > 1 else ''}"}
+
+
 def opamp_facts(v):
     gain = 1 + v["R2"] / v["R1"]
     entry = 1 / (2 * math.pi * (v["R3"] * v["R4"] / (v["R3"] + v["R4"])) * v["C1"])  # C1 into the two bias resistors
@@ -483,6 +493,7 @@ def opamp_facts(v):
             "low_cutoff": eng(low, "Hz", 2),
             **generator_output(v["BT1"] / 2, v["R3"] * v["R4"] / (v["R3"] + v["R4"]), v["R4"], v["R5"], v["R6"], v["C1"],
                                reference=observed("zt706s", "probe_reference", "peak_to_peak")),
+            **coupling_charge(v["BT1"] / 2, v["R3"] * v["R4"] / (v["R3"] + v["R4"]), v["R6"], v["C1"]),
             **drain(v["R1"], v["C2"])}  # C2: its only other path is through the unpowered chip
 
 
@@ -762,7 +773,8 @@ FACTS = {"serial-uart": serial_uart_facts, "serial-i2c": serial_i2c_facts, "seri
          "bounce": bounce_facts, "glitch": glitch_facts, "slow-rc": slow_rc_facts, "pot": pot_facts,
          "onewire": onewire_facts, "infrared": infrared_facts,
          "divider": divider_facts, "led": led_facts, "rc-step": rc_facts, "rc-lowpass": rc_facts, "rc-highpass": highpass_facts,
-         "pwm": pwm_facts, "rectifier": rectifier_facts, "timer-astable": astable_facts, "timer-oneshot": oneshot_facts,
+         "pwm": pwm_facts, "rectifier": rectifier_facts, "timer-astable": astable_facts,
+         "timer-astable-slow": lambda v: {"r3": eng(v["R3"], "Ω")}, "timer-oneshot": oneshot_facts,
          "transistor-switch": switch_facts, "amplifier": amplifier_facts, "opamp": opamp_facts,
          "relaxation": relaxation_facts, "tank": tank_facts}
 
@@ -1038,9 +1050,45 @@ def draw_tank(d, elm, t):
     tap(d, elm, "CH2", "right")
 
 
+def chip_leads(sheet):
+    """The names of a chip's eight leads, lead 1 first, as its maker's sheet prints them: the `pins` line of
+    course/datasheets.yml ("1 GND, 2 TRIG, ..."). A line that does not number them 1 to 8 stops the build."""
+    line = yaml.safe_load((REPO / "course/datasheets.yml").read_text())["datasheets"][sheet]["figures"]["pins"]["text"]
+    pairs = [item.split(" ", 1) for item in line.split(", ")]
+    if [pair[0] for pair in pairs] != [str(k) for k in range(1, 9)] or any(len(pair) != 2 for pair in pairs):
+        raise SystemExit(f"circuits: course/datasheets.yml: the pins of {sheet} are not the leads 1 to 8 with their names: {line!r}")
+    return [pair[1] for pair in pairs]
+
+
+def battery_and_chip(d, elm, t, sheet, decoupling, spare=False):
+    """The battery under the circuit (battery_below), and to its right the chip U1 as it stands in the breadboard, from
+    above: the notch at the top, lead 1 to the left of it, every lead with its number and the sheet's name for it. The
+    symbol in the circuit arranges the leads by their work, so it cannot show which way round the chip goes; this can.
+    `spare` draws the wiring of an LM358's second op-amp, which no other part of the drawing shows: 7 to 6, 5 to 3."""
+    box = d.get_bbox()
+    battery_below(d, elm, t, decoupling=decoupling)
+    left, top = box.xmin + 8.4, box.ymin - 1.8
+    chip = elm.IcDIP(pins=8, names=chip_leads(sheet), width=3.4, pinw=0.6, spacing=0.34, fontsize=12.5, pfontsize=12.5)
+    height = 4 * 0.6 + 5 * 0.34
+    d += (chip := chip.theta(0).at((left, top - height)).fill("#eef1f5"))
+    middle = left + 1.7
+    d += elm.Label().at((middle, top + 0.32)).label(f"{t['U1']} from above,\nnotch at the top", fontsize=12.5, halign="center", valign="bottom")
+    if spare:
+        d += elm.Line().at(chip.p7).right().length(0.7)
+        d += elm.Line().down().toy(chip.p6)
+        d += elm.Line().left().tox(chip.p6)
+        d += elm.Line().at(chip.p5).right().length(0.7)
+        d += elm.Label().at((chip.p5[0] + 0.85, chip.p5[1])).label("to pin 3", fontsize=12.5, halign="left", valign="center")
+
+
 def _timer(d, elm):
-    """A 555 with its supply, reset and ground connected. Returns the chip and the two joints on the supply."""
-    d += (timer := elm.Ic555())
+    """A 555 with its supply, reset and ground connected. Returns the chip and the two joints on the supply. The symbol is
+    the library's Ic555 with the leads named as the maker's sheet names them, the same as on the chip from above."""
+    names = chip_leads("ne555")
+    pins = [elm.IcPin(name=names[int(pin) - 1], side=side, pin=pin, anchorname=anchor) for pin, side, anchor in
+            (("2", "left", "TRG"), ("6", "left", "THR"), ("7", "left", "DIS"), ("5", "right", "CTL"), ("3", "right", "OUT"),
+             ("4", "top", "RST"), ("8", "top", "Vcc"), ("1", "bot", "GND"))]
+    d += (timer := elm.Ic(pins=pins, edgepadW=0.5, edgepadH=1, pinspacing=1.5, leadlen=1))
     d += elm.Line().at(timer.Vcc).up().length(1.2)
     d += (rail := elm.Dot())
     supply(d, elm, rail.center)
@@ -1052,6 +1100,7 @@ def _timer(d, elm):
 
 
 def draw_astable(d, elm, t):
+    """timer-astable, and timer-astable-slow: the same circuit with an electrolytic C1, and R3 and D1 at the output."""
     timer, rail, reset = _timer(d, elm)
     # Timing chain on the left: R1 from the supply to DIS, R2 from DIS to THR and TRG, C1 to ground.
     d += elm.Line().at(reset.center).left().length(4.4)
@@ -1064,18 +1113,31 @@ def draw_astable(d, elm, t):
     d += elm.Line().at(threshold.center).down().toy(timer.TRG)
     d += (trigger := elm.Dot())
     d += elm.Line().at(trigger.center).to(timer.TRG)
-    d += (capacitor := elm.Capacitor().at(trigger.center).down().length(2.4).label(label(t, "C1")))
+    d += elm.Capacitor(polar="C1" in t.polar).at(trigger.center).down().length(2.4).label(label(t, "C1"))
     d += elm.Ground()
     d += elm.Line().at(trigger.center).left().length(1.6)
     tap(d, elm, "CH2", "left")
     # Output and the control pin's capacitor.
-    d += elm.Line().at(timer.OUT).right().length(1.6)
-    tap(d, elm, "CH1", "right")
-    d += elm.Capacitor().at(timer.CTL).right().length(1.8).label(label(t, "C2"))
-    d += (corner := elm.Line().down().length(1.2))
-    d += elm.Ground()
-    clips(d, elm, corner.end, generator=False)
-    battery_below(d, elm, t, decoupling="C3")
+    if "D1" in t:
+        d += elm.Line().at(timer.OUT).right().length(2.8)
+        d += (out := elm.Dot())
+        d += elm.Line().right().length(1.0)
+        tap(d, elm, "CH1", "right")
+        d += elm.Resistor().at(out.center).down().length(3.1).label(label(t, "R3"), "bottom")
+        d += (light := elm.LED().down().length(2.2).label(label(t, "D1"), "bottom"))
+        _long_leg(d, elm, light.start, -1.25, -0.4)
+        d += elm.Ground()
+        clips(d, elm, light.end, generator=False)
+        d += elm.Capacitor().at(timer.CTL).down().length(2.4).label(label(t, "C2"), "bottom")
+        d += elm.Ground()
+    else:
+        d += elm.Line().at(timer.OUT).right().length(1.6)
+        tap(d, elm, "CH1", "right")
+        d += elm.Capacitor().at(timer.CTL).right().length(1.8).label(label(t, "C2"))
+        d += (corner := elm.Line().down().length(1.2))
+        d += elm.Ground()
+        clips(d, elm, corner.end, generator=False)
+    battery_and_chip(d, elm, t, "ne555", decoupling="C3")
 
 
 def draw_oneshot(d, elm, t):
@@ -1110,7 +1172,7 @@ def draw_oneshot(d, elm, t):
     _long_leg(d, elm, light.start, -1.25, -0.4)
     d += elm.Ground()
     clips(d, elm, light.end, generator=False)
-    battery_below(d, elm, t, decoupling="C2")
+    battery_and_chip(d, elm, t, "ne555", decoupling="C2")
 
 
 def draw_switch(d, elm, t):
@@ -1197,6 +1259,8 @@ def draw_opamp(d, elm, t):
     d += elm.Ground()
     d += (coupling := elm.Capacitor(polar=True).at(plus.center).left().label(label(t, "C1")))
     _reduced(d, elm, t, coupling.end, "R5", "R6")
+    row_name(d, elm, plus.center, "bias row")
+    row_name(d, elm, coupling.end, "input row", dx=-0.2, dy=-0.5, halign="right")
     # Feedback: R2 from the output to the minus input, R1 and C2 from the minus input to ground.
     d += elm.Line().at(amp.out).right().length(1.2)
     d += (out := elm.Dot())
@@ -1210,7 +1274,7 @@ def draw_opamp(d, elm, t):
     d += elm.Resistor().at(corner.center).down().length(2.4).label(label(t, "R1"))
     d += elm.Capacitor(polar=True).down().length(2.2).label(label(t, "C2"))
     d += elm.Ground()
-    battery_below(d, elm, t, decoupling="C3")
+    battery_and_chip(d, elm, t, "lm358", decoupling="C3", spare=True)
 
 
 def draw_relaxation(d, elm, t):
@@ -1242,7 +1306,7 @@ def draw_relaxation(d, elm, t):
     d += elm.Ground()
     d += elm.Line().at(minus.center).left().length(1.6)
     tap(d, elm, "CH2", "left")
-    battery_below(d, elm, t, decoupling="C2")
+    battery_and_chip(d, elm, t, "lm358", decoupling="C2", spare=True)
 
 
 def _board(d, elm, t, pins, grounds=True, spacing=1.3):
