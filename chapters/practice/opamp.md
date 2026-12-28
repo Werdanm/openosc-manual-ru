@@ -116,7 +116,8 @@ wire or a probe:
 3. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. With both leads lifted, select DC volts, and check the
    three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Put the black lead on the ground row. Touch the red
    lead to the row where R1 and C2 meet, and then to the supply row, where C3 is. Both must read close to 0 V.
-4. Take both probes, their ground clips and the generator's ground lead off the circuit, so that only the meter is on it. Then put the black lead on the input row and the red lead on the
+4. Take both probes, their ground clips and the generator's ground lead off the circuit, so that only the meter is on it. The clips
+   and that lead are joined inside the instrument. Then put the black lead on the input row and the red lead on the
    bias row: that is across C1. It must read close to 0 V too. If a reading does not, go on as
    {{ ref("bench/safe", "Stay safe while you build") }} says.
 5. Lift both leads, and make the change.
