@@ -14,7 +14,7 @@ your own instrument's.
 {{ ref("settings/device/performance/interleave-ch1", "Interleave CH1") }} row must read **Auto, active** (or
 **On, active**, if you chose On).
 
-1. Disconnect channel 1 from any circuit, and clip the probe tip to its own ground clip.
+1. Take the channel 1 probe off any circuit, the tip first, and clip its tip to its own ground clip.
 2. Hold {{ key("MENU") }} to open Settings. Set {{ menu("Device", "Performance", "Run mode") }} to **280/140**:
    in the list choose `CPU 280 MHz  ADC 140`, and the row then reads `280 MHz`. This model measures the offset only
    there. See {{ ref("settings/device/performance/run-mode", "Run mode") }}.

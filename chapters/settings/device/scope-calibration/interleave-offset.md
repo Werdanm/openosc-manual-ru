@@ -18,7 +18,7 @@ for that run mode, {{ says("Measuring...") }} while the measurement runs, and th
    {{ says("Auto: CH1, 10/25 ns") }}. Auto works only in the 200/100, 250/125 and 280/140 run modes.
 2. Set the oscilloscope to channel 1 alone, the trigger to Auto, Roll off, and RUN on. Set the time per division to
    10 or 25 ns/div too: that is recommended, and Auto interleave needs it.
-3. Take the channel 1 probe off any circuit, and connect its tip to its own ground clip.
+3. Take the channel 1 probe off any circuit, the tip first, and connect its tip to its own ground clip.
 
 **The measurement.**
 

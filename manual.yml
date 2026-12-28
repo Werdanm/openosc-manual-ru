@@ -726,19 +726,26 @@ parts:
             sources: [board:observed, src:include/openosc/generator/waveform.hpp, wiki:Calibration]
           - id: when
             title: When to calibrate
-            brief: "What user calibration fixes, what it cannot, and that factory calibration is never touched."
+            brief: "What user calibration fixes, when each result takes effect and how it is undone, what it cannot fix, and that factory calibration is never touched."
             sources: [wiki:Calibration, "zoyi:Baseline Calibration (ZT-703S manual, PDF p. 23)", src:include/openosc/calibration/scope_calibration.hpp, src:src/application/data_display.cpp, src:src/calibration/record.cpp, src:src/update/internal_flash.cpp, src:include/openosc/storage/layout.hpp, locales/en.json, screenshot troubleshooting-notice]
             open:
               - "The notice picture comes from the firmware's screen test fixture, not from an instrument with a missing factory record. Whether a real instrument shows the same box is not in any source here."
           - id: how
             title: Running the calibrations
-            brief: "Each calibration step by step."
-            sources: [wiki:Calibration, zoyi:Safety Instructions (PDF p. 6), locales/en.json, src:src/application/zero_calibration.cpp, src:src/application/settings/actions.cpp, src:src/application/confirmation.cpp, src:src/application/interleave_calibration.cpp, src:src/application/gain_match.cpp]
+            brief: "Each calibration step by step, the first half: what holds for all of them; Hardware zero and Software zero; the gain of one range against a DC voltage that the reader knows."
+            sources: [wiki:Calibration, zoyi:Safety Instructions (PDF p. 6), locales/en.json, src:src/application/zero_calibration.cpp, src:src/application/settings/actions.cpp, src:src/application/confirmation.cpp, src:include/openosc/calibration/gain_calibration.hpp, src:src/calibration/gain_calibration.cpp, src:src/calibration/scope_scale.cpp]
             open:
               - "No picture of the Settings rows: the emulator does not reach them. The steps name the rows and follow the source and the wiki. The on-screen texts are checked against locales/en.json, not against a picture."
-              - "The wiki gives time figures (for example about 15 s for Hardware zero, and 300 s without an answer to a gain prompt). The source does not confirm them here, so they are left out."
+              - "The wiki's time for a Hardware zero run (about 15 s) is not confirmed by the source, so it is left out here."
+              - "Gain: that the probe's ground clip stays on the source's return while only the tip moves is ordinary practice built on the ground clip's role, not a step the wiki spells out. So is the advice to measure at X1; the wiki allows a 10x probe."
+          - id: match
+            title: "Matching the two channels, and the interleave offset"
+            brief: "The second half, split from Running the calibrations (job 16, length): the gain of one channel matched to the other on one square wave, one range at a time, with the exchange of the probes; the interleave offset, measured or set by hand on the ZT-706S, measured on the ZT-703S, with its gain and timing."
+            sources: [wiki:Calibration, locales/en.json, src:src/application/gain_match.cpp, src:include/openosc/calibration/channel_match.hpp, src:src/calibration/channel_match.cpp, src:src/ui/editors/gain_match_progress.cpp, src:src/calibration/scope_scale.cpp, src:include/openosc/generator/waveform.hpp, src:src/application/interleave_calibration.cpp, board:observed.interleave_offset_measured]
+            open:
+              - "No picture of the Settings rows or of the match page: the steps follow the source and the wiki, and the on-screen texts are checked against locales/en.json, not against a picture."
+              - "The match: we have not run it. That three to six divisions suit it is a sum from the source (at least 60 codes, about 27 codes a division at the usual factory gain, the limit at 119 codes either side of the middle)."
               - "ZT-706S, Interleave offset: the wiki says the page that sets it by hand has not been tested on a ZT-706S. Start measurement was run once on one ZT-706S by the owner (boards/zt706s.yml, observed); no other report of it on this model is known."
-              - "Gain: that the probe's ground clip stays on the source's return while only the tip moves is ordinary practice built on the ground clip's role, not a step the wiki spells out."
 
   # Our teardown of one ZT-706S (board V2.7), December 2026: board.inside in boards/zt706s.yml. The editors' rules for
   # this part, in short: the cell comes out first, a part is what is printed on it, a drawing says how far it was

@@ -8,10 +8,11 @@ for a larger error.
 is stored in a calibration file, `scope_zero.json`.
 
 **When to change it.** Use it when the zero has drifted a little. Do not use it while a hardware zero is in
-force: the instrument refuses the run until you undo that.
+force: the instrument refuses the run until you have chosen
+{{ menu("Device", "Scope calibration", "Use factory zero") }}.
 
-**Warning.** The run does not check your connections for you. Disconnect both inputs before you start. A
-signal on an input can stop the run.
+**Warning.** The run does not check your connections for you. Before you start, take both probes off any circuit, then
+unplug them from the inputs. A signal on an input can stop the run.
 
 1. Hold {{ key("MENU") }} to open Settings. The oscilloscope must be the selected instrument.
 2. Choose {{ menu("Device", "Scope calibration", "Software zero") }} and press {{ key("MENU") }}.
