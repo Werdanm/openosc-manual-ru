@@ -63,8 +63,9 @@ not for this function.
 
 ### The third press
 
-{{ place("third") }}A third press of {{ key("F4") }} goes to the thermocouple temperature, but only while the F4 Temperature row is on
-(see {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}) and the junction is set. The temperature uses the junction set in the
+{{ place("third") }}A third press of {{ key("F4") }} goes to the temperature, but only while the F4 Temperature row is on
+(see {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}) and, with a thermocouple, the junction is set. With a
+platinum sensor chosen, no junction is needed ({{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}). The temperature uses the junction set in the
 Temperature page, which holds the manual junction in its own row. The temperature section explains the junction and the probe.
 
 ::: {.callout .jargon}

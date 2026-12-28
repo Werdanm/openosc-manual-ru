@@ -172,11 +172,39 @@ shots:
   dmm-tc-menu:
     tool: screens
     screen: dmm-thermocouple
-    alt: "The Temperature page: Thermocouple type B, Junction source Manual, Manual junction -10.0 °C, and Temp units °C. The line under the title reads Resistance, because the picture was made with a resistance reading."
+    alt: "The Temperature page, first of two screens: Sensor Thermocouple, Thermocouple type B selected, Junction source Manual, Manual junction -10.0 °C, and More at the foot. The line under the title reads Resistance, because the picture was made with a resistance reading."
   dmm-tc-warning:
     tool: screens
     screen: dmm-thermocouple-warning
     alt: "The Temperature page with a note at its foot that reads Type B: junction 0..100 °C."
+  dmm-rtd-sensor:
+    tool: screens
+    screen: dmm-rtd-sensor
+    alt: "The Temperature page with Sensor selected and set to Pt1000, then Lead resistance 0.35 Ω, Temp offset 0.0 °C and Temp units °C. The line under the title reads Resistance."
+  dmm-rtd-lead:
+    tool: screens
+    screen: dmm-rtd-lead
+    alt: "The same Temperature page with Lead resistance selected, reading 0.35 Ω."
+  dmm-dbm-reference:
+    tool: screens
+    screen: dmm-dbm-reference
+    alt: "The multimeter measuring AC millivolts: 0.100 mV, 999.99 Hz, and at the right -90.00 dBm @9999Ω."
+  dmm-dbm-reference-analog:
+    tool: screens
+    screen: dmm-dbm-reference-analog
+    alt: "The dial display on AC millivolts, with 999.99 Hz and -90.00 dBm @9999Ω under the dial's unit and 0.100 mV below."
+  dmm-dbm-reference-row:
+    tool: screens
+    screen: dmm-dbm-reference-row
+    alt: "The Measurement list, third screen, with dBm reference selected and reading 9999 Ω; above it 4-20 mA loop and Current clamp, below it Custom dBm ref. 9999 Ω."
+  dmm-dbm-reference-choices:
+    tool: screens
+    screen: dmm-dbm-reference-choices
+    alt: "The open list of dBm reference choices, scrolled to its end: 110 Ω, 150 Ω, 300 Ω, 600 Ω and Custom."
+  dmm-dbm-custom-row:
+    tool: screens
+    screen: dmm-dbm-custom-row
+    alt: "The Measurement list with Custom dBm ref. selected, reading 9999 Ω."
   dmm-current-loop:
     tool: screens
     screen: dmm-current-loop
