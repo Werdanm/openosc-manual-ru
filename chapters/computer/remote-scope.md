@@ -24,8 +24,8 @@ a description says volts, the number is amperes, so ask `CHAN1:UNIT?`. A new `CH
 is held on the screen, and a file saved from it uses the new ratio. The Bode analyzer, the gain calibration and the channel
 match measure volts, and refuse a current probe.
 
-The project's documentation says that the program OpenOSC Panel v0.57.0 does not ask for the type: it labels such a channel
-in V and mV although the numbers are amperes. Check **Type** on the instrument. We have not tried any of this on an instrument.
+OpenOSC Panel, the project's browser program, does not ask for the type (we read version 0.58.1): it labels such a channel
+in volts although the numbers are amperes. Check **Type** on the instrument. We have not tried any of this on an instrument.
 
 ### A filtered channel
 

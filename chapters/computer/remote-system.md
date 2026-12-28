@@ -21,7 +21,7 @@ A command can also answer with an error when the instrument cannot carry it out,
 
 ### Keys that a program presses
 
-A key sent with `SYST:KEY` counts as a key pressed by hand. On a dark screen the first one only wakes the screen. On a dimmed screen this holds for {{ key("MENU") }} alone, and the other keys act at once. If the key only woke the screen, send it again.
+A key sent with `SYST:KEY` counts as a key pressed by hand, except where a {{ ref("plugins/run", "plugin") }} asks for a person: its rows Enable, Allow actions, Save and Send to generator refuse such a key. On a dark screen the first one only wakes the screen. On a dimmed screen this holds for {{ key("MENU") }} alone, and the other keys act at once. If the key only woke the screen, send it again.
 
 ### Plugins
 

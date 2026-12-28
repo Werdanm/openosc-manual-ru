@@ -853,7 +853,7 @@ parts:
             sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:src/esp32/partitions.csv]
           - id: wireless-first
             title: The module's first start, on its own
-            brief: "After loading and before any wire: how the reader tells that the load worked (the module's own network appears under its name, the web page opens), the default password and changing it at once (settings/wireless-module, Who can reach it), sleep and waking, and what to do when nothing appears. Prints for both boards."
+            brief: "After loading and before any wire: how the reader tests the module on its own (GPIO7 to ground starts its Recovery: a network and a web page, then the application), why it shows nothing by itself, the default password and changing it at once (settings/wireless-module, Who can reach it), sleep and waking, and what to do when nothing appears. Prints for both boards."
             sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md]
           - id: wireless-holes
             boards: [zt706s]
@@ -863,7 +863,7 @@ parts:
           - id: wireless-supply
             boards: [zt706s]
             title: What the supply hole carries
-            brief: "What the sources say VIN carries (three figures that disagree), how the reader measures it on theirs, the check against the cell's own voltage, and the arithmetic of the ESP32-C3's 3.0 V to 3.6 V range against 3.4 V to 4.2 V."
+            brief: "What the sources say VIN carries (figures that disagree), how the reader measures it on theirs, the check against the cell's own voltage, and the arithmetic of the ESP32-C3's 3.0 V to 3.6 V range against 3.4 V to 4.2 V."
             sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:include/openosc/power/battery.hpp]
           - id: wireless-route
             boards: [zt706s]

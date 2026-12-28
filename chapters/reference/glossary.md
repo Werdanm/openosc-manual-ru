@@ -231,6 +231,9 @@ Collector
 Colour code
 :   The bands on a leaded resistor, each colour a digit, a multiplier or a tolerance. {{ ref("parts/resistor-codes", "Reading a resistor's value") }}
 
+Command Prompt
+:   The window of Windows in which you type commands. *Run as administrator* gives it the right to repair a drive. {{ ref("troubleshooting/read-only", "Repair on a computer") }}
+
 Common point
 :   The point in a circuit that voltages are counted from, and the one the black lead stays on. It is also called ground or 0 V. {{ ref("electricity/voltage", "Voltage: a difference between two points") }}
 
@@ -645,6 +648,9 @@ Integral
 
 Interval mode (session log)
 :   A session mode in which each row covers a fixed period, such as one second, and holds the count, first, last, minimum, maximum and average of the readings in it. {{ ref("dmm-tools/logging", "Logging to a file") }}
+
+Ipp
+:   The peak-to-peak reading of a channel set to Current: from the lowest to the highest current. {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}
 
 Isolated
 :   Two things are isolated when no current can pass directly between them. This instrument's measurement side and its USB side are not. {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}
@@ -1151,6 +1157,9 @@ SCPI
 SDI-12
 :   A slow one-wire bus for field sensors, 1200 baud, idling low. {{ ref("scope-decode/sdi-12", "SDI-12") }}
 
+SDK
+:   Software development kit: the tools and files that a person needs to write programs for a device. {{ ref("plugins", "Plugins") }}
+
 {% if board.inside is defined %}
 Sector
 :   The smallest part of a flash chip that can be erased at once. The chip in the instrument erases 4 KiB at a time. {{ ref("mods/flash", "A larger storage chip") }}
@@ -1315,6 +1324,9 @@ THD+N
 
 Theme
 :   A set of twelve colours for the instrument's screens. {{ ref("settings/display/appearance/theme", "Theme") }}
+
+Thermistor
+:   A part whose resistance changes strongly with temperature. In an NTC thermistor it falls as the part warms. {{ ref("plugins/examples", "The ten example plugins") }}
 
 Threshold voltage
 :   The gate voltage, measured from the source, at which a field-effect transistor starts to conduct. {{ ref("semiconductors/fet", "The field-effect transistor") }}
