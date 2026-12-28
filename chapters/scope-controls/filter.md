@@ -42,7 +42,8 @@ one removes more noise, and also begins to shrink and delay the signal.
 3. Check that the {{ says("Channel") }} row names your channel.
 4. Move to {{ says("Filter") }} with {{ key("↓") }} and press {{ key("MENU") }}. Pick a filter with {{ key("↑") }} or
    {{ key("↓") }} and press {{ key("MENU") }}. {{ key("F4") }} instead leaves it as it was. While
-   {{ says("Filter") }} or {{ says("Cutoff") }} is selected, the panel says above its rows: {{ says("Changes the trace and its Screen measurements. Trigger, FFT, MATH and saved records use the unfiltered input.") }}
+   {{ says("Filter") }} or {{ says("Cutoff") }} is selected, a line above the rows says what the filter reaches:
+   {{ says("Changes the trace and its Screen measurements. Trigger, FFT, MATH and saved records use the unfiltered input.") }}
 5. For {{ says("Low-pass") }} or {{ says("High-pass") }}, a {{ says("Cutoff") }} row appears under {{ says("Filter") }}.
    Move to it and press {{ key("MENU") }}. A keypad titled {{ says("CH1 cutoff frequency") }} opens (CH2 for channel 2).
    It shows the cutoff in force, which is 1 kHz until you change it.
