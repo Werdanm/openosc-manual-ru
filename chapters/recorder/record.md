@@ -31,7 +31,9 @@ as in the first pictures on this page, which were made without one.
   the channel, or choose the multimeter function, on that instrument first.
 - {{ key("F2") }} is {{ says("Field") }}. It cycles through the peak-to-peak voltage ({{ says("Vpp") }}), the frequency
   ({{ says("f") }}), the duty cycle ({{ says("Duty") }}), the RMS voltage ({{ says("RMS") }}) and the mean voltage
-  ({{ says("Avg") }}). For the multimeter, the function you have chosen decides the reading. With the
+  ({{ says("Avg") }}). With a current probe set on the channel, as in
+  {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}, the voltages become currents in amperes:
+  peak-to-peak ({{ says("Ipp") }}), RMS and mean. For the multimeter, the function you have chosen decides the reading. With the
   {{ ref("dmm-functions/clamp", "current clamp") }} set, that reading is a current.
 
 If the source is on a manual {{ says("HOLD") }} on its own screen, the Recorder shows that and waits. Press {{ key("F4") }}
@@ -90,6 +92,9 @@ level until the next one arrives.
 
 A red mark at the top of the graph shows an overload. A red mark at the bottom shows missing data, which includes a source
 that has been silent for two seconds, or for longer on a slow sweep of the oscilloscope.
+
+A computer can change the probe type of a channel, or the temperature sensor or {{ says("Temp offset") }}, while a recording
+runs. The readings after such a change are then missing from the file, which keeps the unit it was started with.
 
 ::: {.callout .try}
 Set the multimeter to DC voltage, with the red lead in the **V** jack and the black lead in **COM**, and touch the leads

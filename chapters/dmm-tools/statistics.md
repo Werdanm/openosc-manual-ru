@@ -1,4 +1,5 @@
 {#! sources: src:src/measurement/dmm/session.cpp; src:include/openosc/measurement/dmm/session.hpp; wiki:Multimeter; wiki:Controls; src:src/measurement/dmm/statistics.cpp; src:src/application/instruments/meter_keys.cpp; src:src/ui/editors/meter_properties.cpp; src:include/openosc/settings/instrument_preferences.hpp; screenshots dmm-vdc, dmm-statistics, dmm-large, dmm-trend, dmm-trend-wave, dmm-analog !#}
+{#! open: Which readings are left out at a change of range is read from the firmware's source; not tried on an instrument. !#}
 A single reading shows one moment. **Statistics** remember the others: the **MIN** (the lowest value since you started),
 the **MAX** (the highest) and the **AVG** (the average of all of them). The **trend chart** shows how the reading has moved
 over the last minute or so. Together they catch what a single reading misses, such as a short drop, a slow drift, or a
@@ -45,9 +46,33 @@ The statistics run on from the moment the meter starts, until something starts t
 
 - the **Reset statistics** row, {{ menu("Measurement", "Statistics", "Reset statistics") }}, the {{ row_number("panel/meter/measurement/meter-reset-statistics") }} row of the Statistics page;
 - a change of function, such as from DC volts to AC volts, or from volts to ohms;
+- on a temperature, a change of a setting it uses under {{ menu("Measurement", "Temperature") }}: the sensor, its type or lead
+  resistance, the junction, the {{ says("Temp offset") }} or the unit;
 - a change to the reference set with {{ key("REL") }}, as described in {{ ref("dmm-tools/relative", "Relative measurement") }}.
 
 Reset the statistics before a test, so that the MIN and MAX belong only to the test.
+
+### False readings at a change of range
+
+The meter can send a few false readings just after it changes its range or its function. One is a zero. Another is the old
+digits with the decimal point of the new range, ten times too large or too small. The big reading shows them as they come,
+so a number may flash past. The instrument keeps them out of what builds up over time:
+
+- **After a change of range** in volts, millivolts, amps or milliamps, MIN, MAX, AVG, the trend, the charge counter and the
+  session log leave them out. The same applies to a temperature from a platinum sensor.
+- **After a change to a voltage function,** the zeros that come first stay out of MIN, MAX and AVG. The trend may still show
+  them.
+
+At most three zeros in a row are left out, which is about one second. A zero that lasts longer counts from then on. Of the
+readings with a shifted decimal point, at most one is left out at each change of range, and only when the next reading shows
+that it was false.
+
+This can also hide a real event. A dip to zero that makes {{ says("AUTO") }} change range, and is over within about a second,
+can be missing from MIN and from the trend: it is kept only if the meter sends a zero before it changes range. A dip that
+stays above zero counts, unless it is a single reading at about a tenth of the value before it: that looks like a shifted
+decimal point. To hunt for such a dip, choose the range by hand, as in
+{{ ref("dmm-tools/ranges", "Auto and manual range") }}, so that the range does not change. We have not tried
+this on an instrument: it comes from the firmware's source.
 
 ### The trend chart
 

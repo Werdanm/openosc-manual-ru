@@ -36,7 +36,8 @@ can change within one file.
 Use Up and Down for one reading, {{ key("F1") }} and {{ key("F2") }} or Left and Right for a page, and hold Left or Right for
 larger steps. {{ key("F3") }} jumps to the last reading, then back to the first, and {{ key("F4") }} returns to the list.
 
-The viewer opens both the original ten-column files and the extended files with four current-loop columns. A loop row
+The viewer opens the original ten-column files, the files with four current-loop columns, and the newest ones, which add two
+temperature columns. A loop row
 shows the percentage recorded with it, even if you have changed the scale since. The loop columns are described in
 {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}.
 
@@ -54,7 +55,9 @@ when you open it has no header line of the meter, or no row that can be read.
 ### What a session file holds
 
 A session file, `SESnnnnn.CSV`, is plain text with a few lines that begin with `#`. They give the mode, the interval or
-the event band, the function, and the board. The table follows, with this header:
+the event band, the function, and the board. For a temperature they also name the thermocouple type or the platinum sensor,
+and, except under the meter's own REL, the {{ says("Temp offset") }} as `temp_offset_c`. The values in the file include that
+offset: subtract it to get the reading before it. The table follows, with this header:
 
 ```{.wide}
 index,start_s,end_s,status,trigger,readings,first,last,min,max,avg,overloads
@@ -69,8 +72,8 @@ or `state`. Each row's **status** says what the meter received:
 | `overload` | Overload readings only. |
 | `no_reading` | A blank reading, dashes, or a display the meter cannot read. |
 | `held` | The meter's own HOLD froze the reading. |
-| `other_function` | Another function or quantity, or the meter's own REL changed. |
-| `no_data` | No packet arrived. |
+| `other_function` | Another function or quantity, another thermocouple type, sensor or temperature offset, or the meter's own REL changed. |
+| `no_data` | No reading to count: none arrived, or only the false readings of a change of range or unsettled resistance readings. |
 
 The last line, `# end=...`, is the session's summary: how it ended, its elapsed time, and the counts of rows, readings and
 overloads. A file without that line is unfinished. A session's times count from its start, so add the start time yourself
