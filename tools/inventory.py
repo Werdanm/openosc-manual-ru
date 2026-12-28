@@ -57,7 +57,9 @@ import openosc  # noqa: E402
 REPO = Path(__file__).resolve().parents[1]
 MANUAL = REPO
 # The Settings menu as the instrument builds it: __arm__ keeps the rows a host build leaves out
-# (Wireless Module), and the board define selects the pages its capabilities give it.
+# (Wireless Module), OPENOSC_PLUGINS the row that the application's build adds with its plugin engine
+# (Settings > Plugins, v0.24.6: scripts/plugin_runtime.py defines it for both boards' firmware and for no
+# host build), and the board define selects the pages its capabilities give it.
 SETTINGS_SOURCES = [str(REPO / "tools/inventory/settings_dump.cpp"), "src/ui/settings/menu.cpp", "src/ui/settings/catalog.cpp",
                     "src/i18n/text.cpp", "src/i18n/utf8.cpp", "src/i18n/catalog.cpp"]
 
@@ -118,7 +120,7 @@ def languages(read=None):
 def dump_settings(model, out):
     binary = out / "settings_dump"
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["g++", "-std=c++17", "-O1", f"-DOPENOSC_BOARD={model}", "-D__arm__", "-Iinclude",
+    subprocess.run(["g++", "-std=c++17", "-O1", f"-DOPENOSC_BOARD={model}", "-D__arm__", "-DOPENOSC_PLUGINS=1", "-Iinclude",
                     *SETTINGS_SOURCES, "-o", str(binary)], cwd=openosc.root(), check=True)
     return json.loads(subprocess.run([str(binary)], check=True, capture_output=True, text=True).stdout)
 
@@ -133,6 +135,8 @@ NOT_PANELS = {
     "Confirmation": "the question an action asks before it runs",
     "ArrangementProperties": "Layout: one row per place on the screen, each a choice among the same blocks",
     "ThemeList": "Theme (v0.24.4): Built-in, one row per theme file found in /openosc/UI, and Reload: a list of files, not fixed rows",
+    "PluginProperties": "Plugins (v0.24.6): the rows are those of the plugin file chosen (its settings, what it asks to do), "
+                        "read through the plugin engine, which only the application's build has",
 }
 
 

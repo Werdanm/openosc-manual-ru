@@ -1,16 +1,16 @@
 {
   "repository": "https://github.com/bve/OpenOSC.git",
-  "ref": "v0.24.4",
-  "commit": "d5d24850c030c5ab1abba661a8ed7525541f0afa",
-  "wiki": "9c2bdc5932ec4ce87caafa4b9cfcbc8cf262aab0",
+  "ref": "v0.24.7",
+  "commit": "dab723a867f83cffe010b9e7566963a86cd3bfdf",
+  "wiki": "81628ed685540abc39e74514461abf9191c22088",
   "prerelease": true,
   "files": [
-    "OpenOSC-ESP32-C3-v0.24.4.zip",
-    "OpenOSC-ESP32-S3-v0.24.4.zip",
-    "OpenOSC-Firmware-ZT703S-v0.24.4.OSC",
-    "OpenOSC-Firmware-ZT706S-v0.24.4.OSC",
-    "OpenOSC-Localized-Firmware-v0.24.4.zip",
-    "OpenOSC-Recovery-ZT703S-v0.24.4.ZTK",
-    "OpenOSC-Recovery-ZT706S-v0.24.4.ZTK"
+    "OpenOSC-ESP32-C3-v0.24.7.zip",
+    "OpenOSC-ESP32-S3-v0.24.7.zip",
+    "OpenOSC-Firmware-ZT703S-v0.24.7.OSC",
+    "OpenOSC-Firmware-ZT706S-v0.24.7.OSC",
+    "OpenOSC-Localized-Firmware-v0.24.7.zip",
+    "OpenOSC-Recovery-ZT703S-v0.24.7.ZTK",
+    "OpenOSC-Recovery-ZT706S-v0.24.7.ZTK"
   ]
 }
