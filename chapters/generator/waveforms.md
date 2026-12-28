@@ -99,7 +99,8 @@ note {{ says("Frequency clamped to shape maximum") }} says so.
 - **The frequency is not the one you set.** Look for the note {{ says("Frequency clamped to shape maximum") }}. The
   shape's highest frequency is lower than your value.
 - **The square wave looks like a different shape on the scope.** Check the shape in the Wave panel. Then check the
-  time per division, as in {{ ref("scope-first/what-it-shows", "What the grid means") }}.
+  time per division, as in {{ ref("scope-first/what-it-shows", "What the grid means") }}. Rounded or spiky corners
+  point to the probe: {{ ref("scope-first/probe", "Compensate the probe") }}.
 
 ::: {.callout .try}
 Set a square wave at 1 kHz. Look at it on the oscilloscope, count the divisions across one wave, and note the number.

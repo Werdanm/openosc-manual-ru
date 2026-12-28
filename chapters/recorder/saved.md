@@ -46,9 +46,10 @@ in the same folder are kept. Finish any download to the computer before you dele
 
 ### Read a file on a computer
 
-To copy a file to a computer, use the USB drive that {{ ref("install/recovery", "Recovery") }} shows for the instrument's
-storage. Copy the `RECnnnnn.CSV` file from `LOGS`, then open it in a spreadsheet. The time column is in microseconds, so
-divide by 1 000 000 to get seconds.
+To copy a file to a computer, first take every lead off the circuit you recorded, before the USB cable goes in:
+{{ ref("safety/usb-not-isolated#before-cable", "What to do") }}. Then use the USB drive that
+{{ ref("install/recovery", "Recovery") }} shows for the instrument's storage. Copy the `RECnnnnn.CSV` file from `LOGS`, and
+open it in a spreadsheet. The time column is in microseconds, so divide by 1 000 000 to get seconds.
 
 ::: {.callout .tip}
 Copy the file to the computer before you delete it from the instrument. Once a file is deleted, the instrument cannot

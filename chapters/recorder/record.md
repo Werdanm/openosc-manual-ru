@@ -58,15 +58,17 @@ to go back to that instrument and tap {{ key("HOLD") }} there, so that it runs a
 
 {{ shot("recorder-recording", "The Recorder while it records. The REC badge is red at the top left, the file REC00001.CSV is named at the bottom left, and the key under F3 reads Stop F3.") }}
 
-The instrument does not switch itself off for being idle while it records, so look at the battery during a long
-recording. A battery that runs too low still switches it off, as
+The instrument does not switch itself off for being idle while it records, so charge it before a long recording and look
+at the battery during it. Before a charger's cable goes in, every lead comes off the circuit:
+{{ ref("safety/usb-not-isolated#before-cable", "What to do") }}. A battery that runs too low still switches it off, as
 {{ ref("tour/power", "Switching on and off") }} says. When the instrument switches off, it finishes the recording first. If
 that takes more than ten seconds, the screen says {{ says("Recording cancelled; powering off") }}, and the recording is left
 as a `.TMP` file, which {{ ref("recorder/saved", "the file list") }} can open.
 
 A recording also stops by itself when the file reaches about 4 MiB, or when the storage runs low. If the file cannot be
 written, the Recorder stays open and shows the error. If the screen says {{ says("Not enough memory for Recorder") }} instead of
-opening it or its file list, switch the instrument off and on, and open the Recorder first.
+opening it or its file list, take the generator's signal lead off if you use it, switch the instrument off and on, and
+open the Recorder first.
 
 ### Freeze the graph to read it
 
@@ -90,15 +92,18 @@ The oscilloscope works out the chosen measurement from each full acquisition, up
 sweep or a long wait for a trigger lowers that rate. The multimeter's graph follows each new reading: each value stays
 level until the next one arrives.
 
-A red mark at the top of the graph shows an overload. A red mark at the bottom shows missing data, which includes a source
+A red mark at the top of the graph shows an overload. What to do first with the meter is in
+{{ ref("dmm-tools/ranges", "When the range is overloaded") }}: when you measure current, switch the circuit off before you
+move a lead. A red mark at the bottom shows missing data, which includes a source
 that has been silent for two seconds, or for longer on a slow sweep of the oscilloscope.
 
 A computer can change the probe type of a channel, or the temperature sensor or {{ says("Temp offset") }}, while a recording
 runs. The readings after such a change are then missing from the file, which keeps the unit it was started with.
 
 ::: {.callout .try}
-Set the multimeter to DC voltage, with the red lead in the **V** jack and the black lead in **COM**, and touch the leads
-across a small battery. Then open the Recorder from the multimeter screen with {{ key("HOLD") }} and {{ key("MODE") }}.
+Set the multimeter to DC voltage, with the red lead in the **V** jack and the black lead in **COM**, and tape the
+tips to the two ends of a small battery, an AA for example, so that your hands are free. Then open the Recorder from
+the multimeter screen with {{ key("HOLD") }} and {{ key("MODE") }}.
 Hold {{ key("F3") }} until the badge reads {{ says("REC") }}, and let the recording run for a minute. Then tap
 {{ key("F3") }} and look at the whole recording.
 :::
