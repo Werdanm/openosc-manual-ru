@@ -75,21 +75,21 @@ row "for the variations" of the parts list in place of **R1**.
 2. Take **R1** out, and push the variations resistor in where it was: one leg in the plus row, the other in the middle row.
 3. With the red lead still in the air, select the millivolt function, as in {{ ref("dmm-functions/millivolts", "Millivolts") }}: the top left reads {{ says("DC") }}, the
    unit is {{ says("mV") }}, and the hint reads {{ says("COM+V") }}.
-4. Connect the battery last, as in {{ ref("practice/building#supply", "How to build a circuit") }}.
+4. Connect the battery last, as in {{ ref("bench/supply", "Power for a circuit") }}.
 5. Touch the red lead to the middle row, and to no other: the plus row is far above what the millivolt function can show.
    The reading should be {{ c.mv_out }}. If the screen shows {{ says("OL") }}, lift the red lead and disconnect the battery: **R1** may still be
-   in its old place.
+   in its old place, or a leg of **R2** may be loose.
 
 The reading may be lower than that. The meter is connected across the lower resistor, and its own input resistance
 may pull the reading down. The manufacturer's manual does not give that resistance for the volts functions, so this
-section cannot say by how much. If the reading is far below the figure, rule out the other causes first: a loose leg, a battery
-that reads low on DC volts, or a wrong resistor in one of the two places. If none of them is the cause, the meter
-is loading the divider. The lower resistor is the one it loads.
+section cannot say by how much. If the reading is far below the figure, rule out the other causes first: a battery that reads
+low on DC volts, and then, with the battery disconnected, a loose leg or a wrong resistor in one of the two places. If none of
+them is the cause, the meter may be loading the divider. The lower resistor is the one it loads.
 
 ### When it goes wrong
 
-- **The middle row reads the battery's whole voltage.** The red lead is on the plus row, both legs of **R1** are in one row, or
-  **R2** makes no contact. When **R2** is open no current flows, and **R1** takes no share of the voltage. Disconnect the
+- **The middle row reads the battery's whole voltage.** The red lead is on the plus row, the plus row and the middle row are
+  one and the same run of holes, or **R2** makes no contact. When **R2** is open no current flows, and **R1** takes no share of the voltage. Disconnect the
   battery first, as in {{ ref("bench/safe", "Stay safe while you build") }}, then check each leg against the drawing.
 - **The reading has a minus sign.** The meter's two leads, or the battery's two wires, are the wrong way round. Disconnect the
   battery first, as in {{ ref("bench/safe", "Stay safe while you build") }}, then turn round the pair that is wrong.

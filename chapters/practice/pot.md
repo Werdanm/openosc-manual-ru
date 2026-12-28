@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (pot); tools/circuits.py (pot_facts); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: dmm-functions/dc-voltage, dmm-tools/ranges, dmm-tools/hold, dmm-tools/relative, dmm-tools/statistics, dmm-tools/analog, scope-controls/roll, practice/building, bench/breadboard, bench/supply, bench/safe !#}
+{#! sources: circuits/circuits.yml (pot); tools/circuits.py (pot_facts); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: dmm-functions/dc-voltage, dmm-tools/ranges, dmm-tools/hold, dmm-tools/relative, dmm-tools/statistics, dmm-tools/analog, scope-controls/roll, scope-first/probe, bench/breadboard, bench/supply, bench/safe !#}
 {% set c = circuits["pot"].facts %}
 A potentiometer is a resistor with a knob. Turning the knob moves a contact along the resistor, so the voltage at
 the middle leg changes smoothly between the two ends. It is a voltage divider that you can turn.
@@ -56,7 +56,8 @@ How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/br
    close to 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}. Then take both meter leads off the circuit.
 4. Clip the channel 1 probe's ground clip on the ground row, and its hook on the wiper's row. The two jumper wires that held
    the meter's leads give them something to grip.
-5. Press {{ key("MODE") }} to leave the multimeter for the oscilloscope. Set channel 1
+5. Press {{ key("MODE") }} to leave the multimeter for the oscilloscope. Check that channel 1 is switched on and that its probe
+   ratio matches the switch on the probe, as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}. Set channel 1
    to DC coupling, as in
    {{ ref("scope-controls/vertical", "Open the channel panel") }}: on AC the steady level of the trace is lost. Set the volts
    per division so that the whole swing of the knob, from zero to {{ c.top }}, fits on the screen.
@@ -64,7 +65,7 @@ How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/br
    Roll mode as in {{ ref("scope-controls/roll", "Slow signals and Roll mode") }}: the {{ says("Rolling") }} row on {{ says("Auto") }}, the
    trigger mode {{ says("Auto") }} with the {{ says("Edge") }} type, and the oscilloscope running: the top line reads
    {{ says("ROLL") }} once the picture scrolls, not {{ says("STOP") }}.
-7. Connect the battery last, as in {{ ref("practice/building#supply", "How to build a circuit") }}. Turning the knob slowly draws a trace that rises and
+7. Connect the battery last, as in {{ ref("bench/supply", "Power for a circuit") }}. Turning the knob slowly draws a trace that rises and
    falls across the screen, like a chart.
 8. Disconnect the battery when you have seen it: the trace falls to the 0 V level. Then take the probe's hook and its ground clip off.
 
@@ -83,7 +84,7 @@ How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/br
   the red lead is on the wiper's row, and push every leg and wire fully into its row: only the middle leg moves with the knob.
 - **The reading is negative.** If the status word at the top ends with {{ says("REL") }}, the reading is a difference: press {{ key("REL") }} to clear it. If it does not, the battery's wires or the meter's leads are the wrong way round. Disconnect the battery
   first, as in {{ ref("bench/safe", "Stay safe while you build") }}, then swap the pair that is wrong.
-- **The reading jumps as you turn the knob.** The legs of the potentiometer are loose in the breadboard. Disconnect the
+- **The reading jumps as you turn the knob.** A leg of the potentiometer may be loose in the breadboard. Disconnect the
   battery first, as in {{ ref("bench/safe", "Stay safe while you build") }}, then press each leg firmly into its row.
 - **The top reading is less than the battery's voltage.** That is expected. R1 is in series with the potentiometer, so
   the figure above is the most the reading can reach.

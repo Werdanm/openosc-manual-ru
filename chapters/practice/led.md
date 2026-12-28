@@ -75,8 +75,8 @@ Step 6 above has left the battery disconnected and the red lead in VΩHz.
 2. Push a jumper wire in, from the resistor row to the anode row.
 3. Clip the black lead on the cathode row, then the red lead on the anode row.
 4. Connect the battery last. The LED lights, and the reading is its forward drop. Compare it with {{ c.forward }} in the
-   table above: at this current it should be close to that figure. If the LED is lit and the reading is far from it, the LED is
-   of another kind.
+   table above: at this current it should be close to that figure. If the LED is lit and the reading is far from it, see first that the
+   black lead is on the cathode row and the red lead on the anode row. If they are, the LED is probably of another kind.
 5. Disconnect the battery. Then take both leads and the jumper wire off.
 
 The diode test is a second way to look at the LED. It sends a small current of its own through the part and reads the voltage that
@@ -87,24 +87,26 @@ The manufacturer also strictly prohibits applying a voltage in this function. So
 
 ### When it goes wrong
 
-Each of these begins in the same way. Disconnect the battery. Then take both test leads off the circuit, and if the red lead is in the mA
-jack, move it back to the VΩHz jack. Only then select DC volts and check for 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}. In a current jack, that lead is a
-short between the two points it touches. When the fault is put right, start again at step 2 of "Measure the current".
+Each of these begins in the same way. Disconnect the battery, and look which jack the red lead is in and which rows the two test leads are on.
+Then take both test leads off the circuit, and if the red lead is in the mA or the 10A jack, move it back to the VΩHz jack. Only then select DC volts and check for 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}. In a current jack, that lead is a
+short between the two points it touches. When the fault is put right, take out any jumper wire that still joins the resistor row to the
+anode row, and start again at step 2 of "Measure the current".
 
-- **The LED stays dark.** Check the LED's direction: the flat side goes to the cathode row, toward the battery's negative side.
+- **The LED stays dark.** Check the LED's direction: the flat side goes to the cathode row, toward the battery's negative side. One
+  that was the wrong way round may be damaged: if it stays dark after you have turned it, try another.
   Check the gap too: the test leads belong on the resistor row and the anode row. Then look for a loose leg, and measure the battery by itself.
-  A blown fuse behind the mA jack also leaves the loop open.
+  The loop is also open, or as good as open, when the red lead was in the VΩHz jack instead of the mA jack, or when the fuse behind the mA jack has blown.
 - **The reading is zero, or the screen shows no current.** If the LED was lit, a current flowed and the
   meter did not count it: the function did not match the jack the red lead was in, or a wire still joins the resistor row to the
-  anode row beside the meter. The hint at the top of the screen names the jacks in use, as in {{ ref("dmm-first/which-jack", "Which jack, which function") }}. If the LED was dark too,
+  anode row beside the meter. The hint at the top of the screen names the jacks that the selected function needs, as in {{ ref("dmm-first/which-jack", "Which jack, which function") }}. If the LED was dark too,
   the loop is open somewhere, as in the point above.
 - **The current jack stops giving a reading.** Its fuse may have blown: read
   {{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}.
 - **The battery is shorted through the meter.** A red lead in the mA jack across the battery is a short through the
   fuse. Disconnect the battery at once.
-- **The current is much larger than you expect.** The current is not limited by **R1** as it should be. Both legs of **R1** may be in one row, the red lead
-  may be on the plus row instead of the resistor row, or a resistor of a much lower value may be in the place of **R1**. When the current goes round the resistor, almost nothing limits it,
-  and the LED and the fuse are at risk. Disconnect the battery at once. After the check for 0 V, take **R1** out and measure it, as in {{ ref("dmm-first/resistor", "Measure a resistor") }}. Then put it back with its legs in the plus row and the resistor row.
+- **The current is much larger than you expect.** The current is not limited by **R1** as it should be. The plus row and the resistor row may be one and the same run of holes, with both legs of **R1** in it. The red lead
+  may have been on the plus row instead of the resistor row. Or a resistor of a much lower value may be in the place of **R1**. When the current goes round the resistor, almost nothing limits it,
+  and the LED and the fuse are at risk. Disconnect the battery at once. After the check for 0 V, take **R1** out and measure it, as in {{ ref("dmm-first/resistor", "Measure a resistor") }}. If it reads close to {{ c.resistor }}, put it back with its legs in two different rows, the plus row and the resistor row. If it does not, put the right resistor there.
 
 ::: {.callout .try}
 Disconnect the battery, and check that the red lead is in the VΩHz jack. With both leads lifted, select DC volts (the top left reads {{ says("DC") }}, the unit {{ says("V") }}, the hint {{ says("COM+V") }}) and check that the plus row reads close to 0 V against the cathode row, as in {{ ref("bench/safe", "Stay safe while you build") }}. Then replace **R1** with a larger resistor from the resistor pack in the shopping list, and leave the battery disconnected. A
