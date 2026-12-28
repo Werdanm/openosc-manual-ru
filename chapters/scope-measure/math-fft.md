@@ -14,7 +14,9 @@ two points: the two clips are joined inside the instrument, so that can short th
 :::
 
 1. Switch on both channels. See {{ ref("scope-controls/vertical", "Volts per division") }}.
-2. Press {{ key("F4") }}, choose {{ says("Display") }}, then {{ says("MATH") }}.
+2. Press {{ key("F4") }}. {{ says("ANALYZE") }} opens. (With {{ ref("scope-measure/cursors", "cursors") }} on,
+   {{ key("F4") }} selects the {{ says("Cursor") }} card instead: press {{ key("MENU") }} as well.) Choose
+   {{ says("Display") }}, then {{ says("MATH") }}.
 3. On that page, set {{ says("MATH") }} to {{ says("CH1+CH2") }} or {{ says("CH1-CH2") }}.
 4. Press {{ key("F4") }} until you are back on the waveform.
 
@@ -46,8 +48,8 @@ which is 0.
 Use the instrument's own test signal ({{ ref("scope-first/first-signal", "Put a signal on the screen") }}).
 
 1. Get the square wave on screen.
-2. Press {{ key("F4") }} and choose {{ says("FFT spectrum") }}, then press {{ key("MENU") }}. The
-   screen switches to the FFT view, unless it already shows the spectrum, and the FFT settings open.
+2. Open {{ says("ANALYZE") }} with {{ key("F4") }} (cursors on: then {{ key("MENU") }}), choose {{ says("FFT spectrum") }}
+   and press {{ key("MENU") }}. The screen switches to the FFT view and the FFT settings open.
 3. Check that {{ says("FFT source") }} names the channel with the signal. Press {{ key("F4") }} to close the settings,
    and again until you are back on the picture.
 
@@ -68,14 +70,15 @@ The FFT settings are:
 | {{ says("FFT averages") }} | {{ says("Off") }}, 4, 16 or 64 pictures averaged |
 | {{ says("THD") }} | {{ says("Off") }}, {{ says("THD") }}, {{ says("THD+N") }} or {{ says("SINAD") }}: how clean the tallest tone is |
 
-The spectrum uses N points of the capture. N is 2048 for a long record, and the top line shows it. A shorter record uses
-half as many, and so on, until N fits.
+The spectrum is worked out from $N = 2048$ points; the top line shows it. A capture usually holds more. With
+{{ says("FFT full rate") }} off, every $d$ points of the capture are combined into one: $d$ is the number of captured points
+divided by $N$, rounded down. With it on, $N$ neighbouring points are used as they are, and $d$ is 1.
 
 What {{ says("dBV") }} and {{ says("dBu") }} measure, and how to read the distortion, is in
 {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}.
 
-To see waveform and spectrum at once, press {{ key("F4") }}, choose {{ says("Display") }}, then
-{{ says("View") }}, and set {{ says("View") }} to {{ says("Y-T+FFT") }}.
+To see waveform and spectrum at once, open {{ says("ANALYZE") }} the same way, choose {{ says("Display") }}, then
+{{ says("View") }}, and set it to {{ says("Y-T+FFT") }}.
 
 {{ shot("meas-ytfft", "Waveforms and spectrum together: the spectrum is the green trace along the bottom.") }}
  To leave the FFT, set
@@ -85,16 +88,17 @@ To see waveform and spectrum at once, press {{ key("F4") }}, choose {{ says("Dis
 
 - **A tall spike at the far left.** That is the steady part of the signal. A wave that goes from a low level to a high one has one
   too. Its mean is $\text{low} + \text{duty} \cdot (\text{high} - \text{low})$: with the low at 0 V and 25 % duty, a quarter of the high level. Check that {{ says("FFT remove DC") }} is on.
-- **Even multiples of the frequency.** The duty cycle is not 50 %. On the {{ says("Linear") }} scale of {{ says("FFT scale") }}, at 25 % duty the second spike is about 71 % as tall
-  as the first, and the fourth is missing. Set the duty of the square wave as in
-  {{ ref("generator/waveforms", "Set the duty of a square wave") }}.
+- **Even multiples of the frequency.** On a square wave they often point to a duty cycle that is not 50 %. Look at the
+  waveform and read {{ says("Duty") }} ({{ ref("scope-measure/readouts", "Automatic measurements") }}). At 25 % duty, on the
+  {{ says("Linear") }} scale of {{ says("FFT scale") }}, the second spike is about 71 % as tall as the first, and the fourth
+  is missing. To set the duty, see {{ ref("generator/waveforms", "Set the duty of a square wave") }}. If it reads 50 %, look
+  for rising and falling edges of different steepness, a top or bottom cut off, or a second signal.
 - **A line in the wrong place.** Frequencies above half the sample rate cannot be shown. They fold back into the
-  spectrum at a lower frequency, and the band close to the top is not shown, because aliases cannot be told apart there. The top quarter of the band is not shown only when the record is decimated ($d$ above 1). With {{ says("FFT full rate") }}
-  on, or a record shorter than twice $N$ points, $d$ is 1.
-  The sample rate is on the Acquisition panel: see {{ ref("scope-controls/horizontal", "Change the time per division") }}.
-- **More detail after zooming.** Zooming a stopped trace adds no samples. The step between lines is the sample rate divided
-  by $dN$ ($N$: the points on the top line; $d$: the decimation). With {{ says("FFT full rate") }} on, $d$ is 1: the sample rate
-  divided by $N$, 2048 on a long record. With it off, $d$ is the points divided by $N$, rounded down: about one over the record
-  length, so 10 ms gives 100 Hz.
+  spectrum at a lower frequency. When $d$ is above 1, the picture ends lower, at three eighths of the sample rate divided by
+  $d$: beyond that, folded lines could not be told apart. The sample rate is on the Acquisition panel: see {{ ref("scope-controls/horizontal", "Change the time per division") }}.
+- **No more detail after zooming.** Zooming a stopped trace adds no samples. The step from one line of the spectrum to the
+  next is the sample rate divided by $d \cdot N$. With {{ says("FFT full rate") }} off, that is about one divided by the time
+  the capture lasts: a capture of 10 ms has lines about 100 Hz apart. For finer lines, take a longer capture: choose more time
+  per division.
 - **Nothing at the frequency you expect.** The screen covers a limited range; change the time per division
   and look again.
