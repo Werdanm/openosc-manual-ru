@@ -23,7 +23,8 @@ kind its decoder reads.
    normal for these.
 2. Find the capacitors marked **103** and **104**. They are 10 nF and 100 nF. Measure one of each, as
    in {{ ref("dmm-functions/capacitance", "Capacitance") }}. Capacitors are less exact than resistors:
-   a reading a fifth away from the value is common.
+   a reading a fifth away from the value is common. The three digits say nothing about that; a letter after them does, as
+   {{ ref("parts/capacitor-codes", "Reading a capacitor's value") }} lists.
 3. Test one LED with the diode test, as in
    {{ ref("dmm-functions/continuity-diode", "Continuity and diode test") }}.
 

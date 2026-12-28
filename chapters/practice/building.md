@@ -21,7 +21,9 @@ Before you build anything, find out which holes of your breadboard are joined, a
 
 ### Read the drawing
 
-The drawings of this chapter are read as {{ ref("electricity/drawings", "How a circuit drawing is read") }} explains: a dot is a joint, an open circle is a place to connect something, named beside it, and every part has its name beside it, such as R1 or C1, which is also in the circuit's parts list.
+The drawings of this chapter are read as {{ ref("electricity/drawings", "How a circuit drawing is read") }} explains: a dot is a joint, an open circle is a place to connect something, named beside it, and every part has its name beside it, such as R1 or C1, which is also in the circuit's parts list. Grey words beside a joint, such as "middle row", are the name that the steps give to the breadboard row there: {{ ref("bench/breadboard#rows", "Rows have names here") }}.
+
+A drawing shows what is joined, not where a part lies on the board or how its legs stand. For a chip, find lead 1 from the notch, as {{ ref("chips/pins", "Pins and their numbers") }} counts, and connect each lead by its number.
 
 ### Where the ground goes
 
@@ -90,20 +92,23 @@ steps say otherwise:
 
 ### Build it
 
-1. Check the holes you will use, as in {{ ref("bench/breadboard", "The breadboard") }}.
-2. Put in the parts as the drawing shows. Push each leg all the way in: a leg that is only half in can look connected
-   and is not.
+1. Check that every supply is off: the battery open, the small computer board's USB cable out, the generator's signal lead
+   off the breadboard. Check the holes you will use, as in {{ ref("bench/breadboard", "The breadboard") }}.
+2. Put in the parts as the drawing shows, each row of the drawing in its own run of holes. Push each leg all the way in: a leg that is only half in can look connected
+   and is not. Check the side of every part that has one: the stripe of an electrolytic capacitor, the flat side of an LED, the
+   band of a diode, the notch of a chip.
 3. Put the wires in one at a time, and check each against the drawing.
 4. Join the ground row. Put the generator's ground lead and the probes' ground clips on it, and each probe's hook on
    the point the drawing marks for its channel. Leave the generator's signal lead off the circuit.
 5. Check every part, wire, probe and clip against the drawing once more. After the next step only
    the generator's signal lead still goes on, in step 8. Any other change starts again at "Stay safe while you build".
 6. {{ place("supply") }}Now connect the supplies, and only the ones the drawing shows. A battery: its red wire to the rail for +{{ bt.volts }}, its
-   black wire to the ground row. The small computer board: its USB cable to the power bank.
+   black wire to the ground row, and then the clip onto the block, or the last cell into its holder, as
+   {{ ref("bench/supply", "Power for a circuit") }} says. The small computer board: its USB cable to the power bank.
 7. With a battery, measure the +{{ bt.volts }} rail. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. With
    both meter leads in the air, select DC volts with the black lead in COM and the red lead in VΩHz: the top left reads {{ says("DC") }}, the unit is {{ says("V") }}, and the hint reads {{ says("COM+V") }}, as in
-   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Then put the black lead on the ground row and the red lead
-   on the rail. A battery is rarely exactly {{ bt.volts }}, so the reading is close to {{ bt.volts }}, not equal to it. If the reading
+   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Then touch the black lead to the ground row and the red lead
+   to the rail. A battery is rarely exactly {{ bt.volts }}, so the reading is close to {{ bt.volts }}, not equal to it. If the reading
    has a minus sign, disconnect the battery at once: its wires are the wrong way round. Lift both leads when you have
    the reading.
 8. Last, if the drawing shows the generator: clip its signal lead to the point marked GEN, as in "Connect the
@@ -123,7 +128,10 @@ steps say otherwise:
   until it has cooled. Then check for 0 V as in {{ ref("bench/safe", "Stay safe while you build") }}, and check that the battery is the
   right way round and that every polarised part is turned as the drawing shows. Put right what you find with the
   supplies still off, then connect them again as in steps 5 to 8 of "Build it".
-- **The reading in step 7 is not close to {{ bt.volts }}.** The battery is flat, a cell is loose in its holder, or the clip is not pressed onto the block.
+- **The reading in step 7 is not close to {{ bt.volts }}.** Disconnect the battery at once: a short in the wiring pulls the voltage
+  down, and heats the wires and the battery while it lasts. With the battery off the breadboard, measure it alone. If it reads close to {{ bt.volts }} there,
+  look for a wire or a leg in the wrong row, or a part the wrong way round, before you connect it again. If it reads low by
+  itself, it is flat, a cell is loose or the wrong way round in its holder, or the clip is not pressed onto the block.
 
 ::: {.callout .try}
 Draw the joined holes of your breadboard on paper, with the short runs, the centre gap and the rails marked. Then build

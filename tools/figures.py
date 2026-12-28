@@ -704,7 +704,40 @@ def breadboard_holes(ex):
     return frame(w, h, body)
 
 
-DRAWINGS.update({"wire-kinds": wire_kinds, "chip-codes": chip_codes, "ceramic-code": ceramic_code,
+def breadboard_rows(ex):
+    """bench/breadboard: the divider of practice/divider on one half of a breadboard: each run of five holes that the circuit
+    uses is shaded and carries the name the steps give it. The board's own printed letters and numbers stand at its edges, so that the
+    two cannot be taken for each other."""
+    w, h, cols, x0, dx, y0, dy = 600, 268, 16, 92, 29, 96, 22
+    x = lambda number: x0 + (number - 1) * dx
+    body = [f'<rect x="46" y="56" width="{x(cols) - 46 + 30}" height="152" rx="6" fill="#f4f4f2" stroke="{INK}" stroke-width="1.2"/>',
+            f'<rect x="46" y="200" width="{x(cols) - 46 + 30}" height="8" fill="#e2e2de"/>']
+    named = ((3, "plus row"), (8, "middle row"), (13, "ground row"))
+    for number, name in named:
+        body.append(f'<rect x="{x(number) - 9}" y="{y0 - 10}" width="18" height="{4 * dy + 20}" rx="9" fill="#cfe3d6" stroke="#2e8b57" stroke-width="1.4"/>')
+        body.append(line(x(number), y0 + 4 * dy + 10, x(number), 222, "#2e8b57", 1.2))
+        body.append(text(x(number), 238, name, size=12.5, weight=700))
+    for number in range(1, cols + 1):
+        for r in range(5):
+            body.append(f'<circle cx="{x(number)}" cy="{y0 + r * dy}" r="2.8" fill="#555"/>')
+        if number == 1 or number % 5 == 0:
+            body.append(text(x(number), 76, str(number), size=10, fill=MUTED))
+    for r, letter in enumerate("abcde"):
+        body.append(text(64, y0 + r * dy + 4, letter, size=10, fill=MUTED))
+    for (left, right, row, name) in ((3, 8, 1, "R1"), (8, 13, 3, "R2")):
+        y, a, b = y0 + row * dy, x(left), x(right)
+        middle = (a + b) / 2
+        body += [line(a, y, b, y, MUTED, 2.6), f'<rect x="{middle - 34}" y="{y - 9}" width="68" height="18" rx="8" fill="#d9c7a1" stroke="{INK}" stroke-width="1.2"/>',
+                 text(middle, y + 4.5, name, size=12, weight=700),
+                 f'<circle cx="{a}" cy="{y}" r="3.6" fill="{INK}"/>', f'<circle cx="{b}" cy="{y}" r="3.6" fill="{INK}"/>']
+    body += [path([(x(3), 22), (x(3), y0)], RED, 3), f'<circle cx="{x(3)}" cy="{y0}" r="4" fill="{RED}"/>',
+             path([(x(13), 22), (x(13), y0)], INK, 3), f'<circle cx="{x(13)}" cy="{y0}" r="4" fill="{INK}"/>',
+             text(x(3) + 8, 34, "battery, red wire", size=11, fill=RED, anchor="start"), text(x(13) + 8, 34, "battery, black wire", size=11, anchor="start"),
+             text(w / 2, 260, "the board's own letters and numbers are grey: no step uses them", size=11, fill=MUTED)]
+    return frame(w, h, body)
+
+
+DRAWINGS.update({"breadboard-rows": breadboard_rows, "wire-kinds": wire_kinds, "chip-codes": chip_codes, "ceramic-code": ceramic_code,
                  "electrolytic-marks": electrolytic_marks, "battery-clip": battery_clip, "breadboard-holes": breadboard_holes})
 
 

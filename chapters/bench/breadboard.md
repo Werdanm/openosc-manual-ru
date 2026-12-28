@@ -1,4 +1,4 @@
-{#! sources: circuits/parts.yml (breadboard, wires, clip-leads); this manual: dmm-first/continuity, bench/kit. Moved from practice/building (job 9). !#}
+{#! sources: circuits/parts.yml (breadboard, wires, clip-leads); this manual: dmm-first/continuity, bench/kit, practice/divider (the two resistors of the drawing); figure breadboard-rows. Moved from practice/building (job 9). !#}
 A breadboard is a board of holes with springs inside that hold a wire or a part's leg and join it to its neighbours. It lets you build a circuit without soldering, and take it apart again.
 
 {{ figure("breadboard-holes", "Which holes of a breadboard are usually joined inside it. Test your own board: the pattern is not the same on every one.") }}
@@ -19,6 +19,21 @@ own board before you trust it.
 
 Keep the list you wrote. Every circuit assumes the pattern you found, and the drawings show the joints as dots.
 
+### Rows have names here
+
+{{ place("rows") }}One short run of joined holes is called a **row** in this part. On the usual board that is five holes on one side of the
+centre gap. Whatever is pushed into one row is joined; two rows are apart until a part or a wire joins them.
+
+The steps of a build give each row a name that says what it is for: the plus row takes the battery's red wire, the ground
+row its black wire, the middle row the joint between two parts. You choose which run of holes becomes which row, a
+different run for each name, and the drawing prints the same names in grey beside its joints.
+
+{{ figure("breadboard-rows", "Two resistors on a breadboard, seen from above, one half of the board. Each shaded run of five holes is one row, and its name is the one that the steps and the drawings use. The letters and numbers at the edge are the board's own.") }}
+
+Many boards print letters along one edge and numbers along the other. They only help to find a hole again. On the usual
+board the holes a to e beside one number are one row, already joined: two wires that must stay apart never go into holes
+with the same number on the same side of the gap. No step of this manual names a row or a hole by such a letter.
+
 ### Hold the meter's tips with clip leads
 
 {{ place("clip-leads") }}Many steps need the meter's two leads on two rows while your hands do something else: press a
@@ -31,9 +46,10 @@ button, turn a knob, cover a part, connect the battery. Two clip leads from the 
 2. Clip one end of a clip lead on the free end of the jumper wire, and the other end on the tip of the test lead.
 3. Do the same for the other test lead in its own row. Check that neither clip touches the other clip or any other wire.
 
-A clip lead's own colour does not matter. When a step says "clip the black lead on row C", it means a jumper wire in
-row C and a clip lead from it to the tip of the black test lead; "the red lead" is the same with the red test lead. The
-black lead goes on first, as in every measurement here. Without clip leads, wind the bare end of a jumper wire tightly
+A clip lead's own colour does not matter. When a step says "clip the black lead on the ground row", it means a jumper
+wire in the ground row and a clip lead from it to the tip of the black test lead; "the red lead" is the same with the red
+test lead. The black lead goes on first, as in every measurement here. Clip the leads on, move them and take them off with
+the supplies off. A lead held in the hand may touch a row while the circuit runs. Without clip leads, wind the bare end of a jumper wire tightly
 round the tip, a few turns, and push its other end into the row.
 
 Every circuit in this part is built on a breadboard, as {{ ref("practice/building", "How to build a circuit") }} describes.
