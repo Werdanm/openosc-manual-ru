@@ -27,6 +27,8 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
 1. Turn the 555 so that its notch is at the end away from you. Push it into the breadboard across the centre gap, so that
    no two pins share a row. Pin 1 is now to the left of the notch, as on the chip from above in the drawing.
 2. Join pin 8 and pin 4 to the +9 V rail. Join pin 1 to a free row, the ground row.
+   The ground row takes more legs and wires than one row has holes, so join a second free row to it with a wire.
+   Both together are the ground row.
 3. Put **R1** between the +9 V rail and pin 2. Pin 2 is the trigger pin, and it stays high until the button is pressed.
    Push **SW1** in across the centre gap, two of its four pins on each side, so that each pin has a row of its own. Join one
    pin to pin 2 of the chip, and the pin at the opposite corner to the ground row. Inside, the four pins are joined in pairs. On
@@ -122,8 +124,8 @@ both leads, and make the change. Then check the circuit against the drawing, and
 
 - **The LED is lit all the time.** The two wires of SW1 may be on two pins that are joined inside, which is always closed. With the
   battery off and the capacitors empty, see that the button sits across the gap, and that its wires go to pins at opposite corners.
-  Turning the button does not help. If the button is right, look at R2 and at the wire from pin 6
-  to pin 7: without either, the pulse may not end.
+  With the wires at opposite corners it does not matter which way round the button stands. If the button is right, look at R2
+  and at the wire from pin 6 to pin 7: without either, the pulse may not end.
 - **The LED never lights.** Check pins 8, 4 and 1 as in step 1 of "Measure it". If they read right, pin 2 may not be
   reached, the button may not make contact, or the LED may be the wrong way round. With the battery off and the capacitors empty,
   check that the LED's longer leg is towards R3. Then lift both leads and select resistance. Check its

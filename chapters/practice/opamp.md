@@ -27,7 +27,9 @@ How a breadboard joins its holes is in {{ ref("bench/breadboard", "The breadboar
 1. Turn the LM358 so that its notch is at the end away from you, and push it across the gap in the breadboard. Pin 1 is now
    to the left of the notch, as on the chip from above in the drawing. The leads are counted as {{ ref("chips/pins", "How the leads of a chip are counted") }} says.
    The sheet's pin table is {{ l.pins }} ({{ l.pins_condition }}, page {{ l.pins_page }}).
-2. Join pin 8 to a free row, the supply row, and pin 4 to another free row, the ground row. Push **C3** between the supply row and the ground row.
+2. Join pin 8 to a free row, the supply row, and pin 4 to another free row, the ground row.
+   The ground row takes more legs and wires than one row has holes, so join a second free row to it with a wire.
+   Both together are the ground row. Push **C3** between the supply row and the ground row.
 3. Push **R3** from the supply row to a free row, the bias row, and **R4** from the bias row to the ground row.
    Join the bias row to pin 3.
 4. Push **C1** in with its plus leg in the bias row and its minus leg in a free row, the input row. Push **R6**
@@ -46,8 +48,9 @@ How a breadboard joins its holes is in {{ ref("bench/breadboard", "The breadboar
     showing, press {{ key("MODE") }} for the multimeter. With both leads lifted, select DC volts, and check the three things in
     {{ ref("dmm-first/battery#check", "Measure a battery") }}. Put the black lead on the ground row, and touch the red lead to
     GEN. It must read close to 0 V. Just after the battery went on it stood at up to {{ c.gen_start_up }}, and it falls as C1 charges. If
-    it still stands there, C1 lets a steady current through. If it reads more than that, R6 does not join the input row to the ground
-    row. In both cases leave the generator's lead off, and put it right as in "Before you change anything" below. Lift both leads.
+    it still stands there, C1 lets a steady current through: see that its plus leg is in the bias row. If it reads more than that, look
+    at R6 first: it may not join the input row to the ground row. In both cases leave the generator's lead off, lift both
+    leads, and put it right as in "Before you change anything" below. If it reads close to 0 V, lift both leads.
 11. Last, connect the generator's signal lead to GEN, as in
     {{ ref("practice/building#generator", "How to build a circuit") }}.
 
@@ -101,7 +104,7 @@ The manufacturer's manual for the ZT-706S says of the generator's output: "{{ g.
    frequency. One more line does not prove it, though. It can come in with the generator's wave: look at channel 1's spectrum too,
    and see whether it has the same line. It can be picked up from outside: then it need not be at a multiple. And the tallest line
    itself can have a wide foot, which comes from the calculation. Lines at the multiples that only channel 2 shows, and
-   that grow when you raise the level, are the op-amp's. Set {{ says("FFT source") }} back to {{ says("Off") }} when you have finished.
+   that grow when you raise the level, are most likely the op-amp's. Set {{ says("FFT source") }} back to {{ says("Off") }} when you have finished.
 
 {{ figure("opamp-trace", "Expected, each channel on its own scale: the small input on channel 1 above, and the output on channel 2 below, in step with it and taller. Drawn from the circuit's numbers, not measured.") }}
 

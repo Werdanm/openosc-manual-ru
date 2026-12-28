@@ -75,6 +75,7 @@ datasheets:
       vcm_rec:   {text: "from V− up to V+ minus 2 V", page: 5, condition: "recommended, the LM358, common-mode voltage"}
       vout_high_max: {text: "1.5 V below V+ at most", page: 10, condition: "a 5 V supply, a load of 2 kΩ or more"}  # read by course writer 1
       vout_low_max: {text: "20 mV at most", page: 10, condition: "a 5 V supply, a load of 10 kΩ or less, 0 to 70 °C"}
+      vout_sink: {text: "about 0.6 V", page: 23, condition: "typical curve, 0.05 mA to 0.1 mA flowing into the output"}  # Figure 5-47
   ne555:
     document: "Texas Instruments, NE555 and family, SLFS022K, revised March 2026"
     url: https://www.ti.com/lit/ds/symlink/ne555.pdf

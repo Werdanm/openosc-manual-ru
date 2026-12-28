@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (relaxation); tools/circuits.py (relaxation_facts, draw_relaxation; chip_leads: the chip from above, its leads and their names from course/datasheets.yml lm358, the sheet's page 3); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: practice/building, practice/timer-oneshot, scope-first/probe, scope-first/auto-setup, scope-trigger/edge, scope-measure/counter, scope-measure/cursors, scope-measure/xy-reference !#}
+{#! sources: circuits/circuits.yml (relaxation); tools/circuits.py (relaxation_facts, draw_relaxation; chip_leads: the chip from above, its leads and their names from course/datasheets.yml lm358, the sheet's page 3); the output's low end: the same sheet, page 23, Figure 5-47 (the current through R3 and R4 is 0.05 mA to 0.08 mA while the output is low); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: practice/building, practice/timer-oneshot, scope-first/probe, scope-first/auto-setup, scope-trigger/edge, scope-measure/counter, scope-measure/cursors, scope-measure/xy-reference !#}
 {% set c = circuits["relaxation"].facts %}
 {% set l = ex("ds-lm358") %}
 {% set tc = ex("tol-103") %}
@@ -26,6 +26,8 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
 1. Turn the LM358 so that its notch is at the end away from you. Push it into the breadboard across the centre gap, so that
    no two pins share a row. Pin 1 is now to the left of the notch, as on the chip from above in the drawing.
 2. Join pin 8 to the +9 V rail. Join pin 4 to a free row, the ground row.
+   The ground row takes more legs and wires than one row has holes, so join a second free row to it with a wire.
+   Both together are the ground row.
 3. Put **R1** between the +9 V rail and pin 3. Put **R2** between pin 3 and the ground row. Put **R3** between pin 3
    and pin 1, the output.
 4. Put **R4** between pin 1 and pin 2.
@@ -47,9 +49,12 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
    the battery's voltage, and pin 4 close to 0 V. Lift the meter leads and press {{ key("MODE") }} to go back to the scope. Then let Auto Setup find the picture:
    {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
 2. Trigger on channel 1's rising edge, as in {{ ref("scope-trigger/edge", "The edge trigger") }}. Channel 1, the output,
-   rises to about {{ c.top }} and falls to close to the ground row. The output is a square-like wave, and its edges slope
+   rises to about {{ c.top }} and falls to {{ l.vout_sink }}, not quite to the ground row. An LM358 does not pull its output all the
+   way down while a current flows into it, and here R3 and R4 send it one ({{ l.vout_sink_condition }},
+   page {{ l.vout_sink_page }}). The output is a square-like wave, and its edges slope
    a little: the LM358's slew rate is {{ l.sr }} ({{ l.sr_condition }}, page {{ l.sr_page }}). The slope is not a fault.
-3. Channel 2, the capacitor, ramps between about {{ c.lower }} and about {{ c.upper }}. Put two cursors on the peaks of
+3. Channel 2, the capacitor, ramps between about {{ c.lower }} and about {{ c.upper }}. The lower level can read a little
+   higher, because the output stops above the ground row. Put two cursors on the peaks of
    that ramp, as in {{ ref("scope-measure/cursors", "Cursors") }}, and read the two levels.
 4. Read the frequency of channel 1 with the counter: {{ ref("scope-measure/counter", "The frequency counter") }}. The reading should be
    close to {{ c.frequency }}. The mark on C1 gives its value, and a letter M after it says that the part can be {{ tc.tolerance }} away, which is {{ tc.low }} to {{ tc.high }}. A

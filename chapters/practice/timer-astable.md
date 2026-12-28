@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (timer-astable); tools/circuits.py (astable_facts; chip_leads: the chip from above, its leads and their names from course/datasheets.yml ne555, the sheet's page 3); time/timer and time/counting (the spread of the chip's levels, the counter's step); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: scope-trigger/edge, scope-measure/readouts, scope-measure/counter, scope-measure/xy-reference, scope-controls/roll, scope-first/probe !#}
+{#! sources: circuits/circuits.yml (timer-astable); tools/circuits.py (astable_facts; chip_leads: the chip from above, its leads and their names from course/datasheets.yml ne555, the sheet's page 3); time/timer and time/counting (the spread of the chip's levels, the counter's step); src:include/openosc/acquisition/measurements.hpp and src:src/acquisition/measurements.cpp (CounterCheck: how far the counter and the picture's readout may differ); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: scope-trigger/edge, scope-measure/readouts, scope-measure/counter, scope-measure/xy-reference, scope-controls/roll, scope-first/probe !#}
 {% set c = circuits["timer-astable"].facts %}
 {% set n = ex("ds-ne555") %}
 {% set tc = ex("tol-103") %}
@@ -25,6 +25,8 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
 1. Turn the 555 so that its notch is at the end away from you. Push it into the breadboard across the gap in the middle,
    so that no two pins share a row. Pin 1 is now to the left of the notch, as on the chip from above in the drawing.
 2. Join pin 8 and pin 4 to a free row, the +9 V row. Join pin 1 to another free row, the ground row.
+   The ground row takes more legs and wires than one row has holes, so join a second free row to it with a wire.
+   Both together are the ground row.
 3. Put **R1** between the +9 V row and pin 7, and **R2** between pin 7 and pin 6.
 4. Join pin 6 to pin 2 with a wire.
 5. Put **C1** between pin 2 and the ground row, and **C2** between pin 5 and the ground row.
@@ -72,8 +74,8 @@ channel 2 lines up with an edge of channel 1.
 2. Compare its reading with the frequency you read from the picture, and with {{ c.frequency }} above. The two readings are
    made in different ways. The readout times the cycles in the captured picture. The counter counts the edges of the signal
    for a set time, so its reading moves in steps of one edge: {{ g.step }} for a {{ g.frequency }} signal, as
-   {{ ref("time/counting", "Counting edges in a gate") }} works out. Neither is exact, and the two should agree to about
-   such a step.
+   {{ ref("time/counting", "Counting edges in a gate") }} works out. Neither is exact, and the two should agree to
+   within a few such steps.
 
 ### See how steady it is
 
