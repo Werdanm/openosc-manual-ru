@@ -1,8 +1,7 @@
-{#! sources: circuits/circuits.yml (rc-highpass); tools/circuits.py (rc-highpass facts); course/examples.yml (gen-r1: what flows for each volt across R1; tol-10k and tol-104: the kit's resistor and ceramic capacitor tolerances); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: scope-bode/run, scope-controls/vertical, scope-trigger/edge, generator/waveforms, generator/background, scope-controls/horizontal, scope-measure/cursors, scope-measure/readouts, scope-first/auto-setup, scope-first/probe, dmm-functions/dc-voltage, dmm-first/battery, bench/safe, generator/level-dac, generator/level-module !#}
+{#! sources: circuits/circuits.yml (rc-highpass); tools/circuits.py (rc-highpass facts); course/examples.yml (gen-r1: what flows for each volt across R1; tol-10k: the kit's resistors' tolerance); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: scope-bode/run, scope-controls/vertical, scope-trigger/edge, generator/waveforms, generator/background, scope-controls/horizontal, scope-measure/cursors, scope-measure/readouts, scope-first/auto-setup, scope-first/probe, dmm-functions/dc-voltage, dmm-first/battery, bench/safe, generator/level-dac, generator/level-module !#}
 {% set c = circuits["rc-highpass"].facts %}
 {% set g = ex("gen-r1") %}
 {% set tr = ex("tol-10k") %}
-{% set tc = ex("tol-104") %}
 A high-pass filter is the low-pass filter turned round. It lets quick changes through and holds back slow ones,
 so a steady level does not come through at all.
 
@@ -169,6 +168,6 @@ stay sharp, and the flat tops slope toward zero, each falling by about {{ c.droo
 {{ figure("rc-highpass-try", "An expected trace of the square through the filter at the try setting: the edges sharp, and the flat tops sloping toward zero. Drawn, not captured.") }}
 
 The numbers are exact only as far as the parts are: a resistor is within {{ tr.tolerance }} of its value, but a
-ceramic capacitor can be {{ tc.tolerance }} away, and the cutoff moves with it.
+ceramic capacitor is commonly a fifth away, and the cutoff moves with it.
 
 **Read more.** {{ book("rc-highpass") }}.

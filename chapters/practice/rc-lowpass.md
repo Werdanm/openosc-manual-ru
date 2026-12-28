@@ -1,7 +1,6 @@
-{#! sources: circuits/circuits.yml (rc-lowpass); tools/circuits.py (rc_facts); course/examples.yml (tol-10k: the kit's resistors' tolerance; tol-104: the ceramic capacitor's band); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: scope-bode/run, scope-bode/what-for, scope-measure/cursors, scope-measure/readouts, scope-measure/xy-reference, scope-measure/math-fft, generator/waveforms, scope-first/auto-setup, scope-controls/vertical, scope-controls/horizontal, dmm-first/battery, dmm-first/resistor, bench/safe !#}
+{#! sources: circuits/circuits.yml (rc-lowpass); tools/circuits.py (rc_facts); course/examples.yml (tol-10k: the kit's resistors' tolerance); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: scope-bode/run, scope-bode/what-for, scope-measure/cursors, scope-measure/readouts, scope-measure/xy-reference, scope-measure/math-fft, generator/waveforms, scope-first/auto-setup, scope-controls/vertical, scope-controls/horizontal, dmm-first/battery, dmm-first/resistor, bench/safe !#}
 {% set c = circuits["rc-lowpass"].facts %}
 {% set tr = ex("tol-10k") %}
-{% set tc = ex("tol-104") %}
 A filter lets some frequencies through and holds others back. This one is the simplest there is: one
 resistor and one capacitor. Slow signals pass almost unchanged. Fast signals come out smaller, and
 later.
@@ -66,7 +65,7 @@ $$f = \frac{1}{2\pi R_1 C_1} = {{ c.cutoff | tex }}$$
 | {{ c.ten_times }} | {{ c.share_ten_times }} | Channel 2 is much lower. |
 
 Your numbers will differ a little. A resistor of this kind is within {{ tr.tolerance }} of its value, but a
-ceramic capacitor can be {{ tc.tolerance }} away from the value printed on it, and the cutoff moves with it.
+ceramic capacitor is commonly a fifth away from the value printed on it, and the cutoff moves with it.
 
 ### Measure it in one sweep
 
