@@ -56,7 +56,7 @@ We have not examined the crystals of the ZT-703S, so we cannot say which chip ea
 The 1 kHz reference is on both instruments, and its frequency can be read with the counter. The crystal itself is not measured here.
 
 1. The square wave to read is the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}, and a setting can switch it off. Look at that row, as its section says. It must read {{ says("On") }}, as on an instrument nobody has changed.
-2. Press {{ key("MODE") }} for the oscilloscope if the meter is showing, and leave the generator's output off. The reference comes out only in this state.
+2. Press {{ key("MODE") }} for the oscilloscope if the meter is showing, and make sure that the generator's output is off. The reference comes out only in this state.
 3. Hook the channel 1 probe on the generator's signal terminal.{% if not board.generator_terminals_checked %} Nobody on this project has checked the terminals of the {{ board.label }}; compare the drawing with your instrument.{% endif %} Set the probe and the channel as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}. If there is no square wave, look at steps 1 and 2 again.
 4. Show the counter on channel 1, as in {{ ref("scope-measure/counter", "Show the counter on the waveform") }}.
 5. Read the counter beside the {{ says("f") }} readout, as in {{ ref("scope-measure/readouts", "Automatic measurements") }}.

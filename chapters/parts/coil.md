@@ -1,4 +1,4 @@
-{#! sources: physics: the voltage across a coil is its inductance times the rate at which the current through it changes, a coil stores energy in the magnetic field of its current, a core saturates when its field can grow no more, and a wire's resistance turns its current into heat; a diode across a coil that is driven one way blocks while the switch is closed when its cathode is at the supply's plus, and carries the coil's current when the switch opens; TE Connectivity, The Application of Relay Coil Suppression with DC Relays, application note 13C3311, published September 2020, read on te.com (for a coil with no fixed polarity a two-way suppressor, which behaves like two Zener diodes joined cathode to cathode or anode to anode); this manual: practice/tank (the kit's coil, its ringing), parts/relay (the latching relay with one winding), switching/transistor-switch (a coil switched, with its diode), semiconductors/diode and semiconductors/diode-kinds (the band, the Zener diode), dmm-functions/resistance, dmm-tools/relative; board:inside.parts ids 4r7 and 220 (marking, count, where, what and known_from: R25) and photographs part-charger and part-coil-220; circuits/parts.yml (the kit's 1 mH coil and its typical wire resistance); circuits["tank"].facts (coil_resistance, resonance); course/examples.yml (coil-kit); figures coil-pair and coil-diode !#}
+{#! sources: physics: the voltage across a coil is its inductance times the rate at which the current through it changes, a coil stores energy in the magnetic field of its current, a core saturates when its field can grow no more, and a wire's resistance turns its current into heat; a diode across a coil that is driven one way blocks while the switch is closed when its cathode is at the supply's plus, and carries the coil's current when the switch opens; TE Connectivity, The Application of Relay Coil Suppression with DC Relays, application note 13C3311, published September 2020, read on te.com (for a coil with no fixed polarity a two-way suppressor, which behaves like two Zener diodes joined cathode to cathode or anode to anode); Vishay, Solid State Relays Overvoltage Protection, application note 57, document 83859, p1 (Zener diodes back to back clamp both ways); Texas Instruments, Using Motor Drivers to Drive Solenoids, SLVAE59A, revised April 2022, section 2.2 (a bridge of four transistors drives a single coil both ways, and with all four off the coil's current runs through their own diodes) and section 3.2.2 (with a clamp across the coil, the switch sees the supply's voltage and the clamp's added together); this manual: practice/tank (the kit's coil, its ringing), parts/relay (the latching relay with one winding), switching/transistor-switch (a coil switched, with its diode), semiconductors/diode and semiconductors/diode-kinds (the band, the Zener diode), dmm-functions/resistance, dmm-tools/relative; board:inside.parts ids 4r7 and 220 (marking, count, where, what and known_from: R25) and photographs part-charger and part-coil-220; circuits/parts.yml (the kit's 1 mH coil and its typical wire resistance); circuits["tank"].facts (coil_resistance, resonance); course/examples.yml (coil-kit); figures coil-pair and coil-diode !#}
 {% set k = ex("coil-kit") %}
 {% set tank = circuits["tank"].facts %}
 ### What it does
@@ -18,15 +18,16 @@ contacts as they open. The way it is handled is to give the coil's current somew
 opens. Which part does that depends on how the coil is driven.
 
 - **Always the same way round: one diode across the coil**, as on the left of the figure below. The diode's band end goes to the
-  end of the coil that is at the supply's plus, and its other end to the side of the switch. While the switch is closed, the
-  diode blocks. When the switch opens, the coil's current runs round through the diode and dies away. The other way
-  round, the diode conducts as soon as the switch closes: it is then a short across the supply.
+  end of the coil that is at the supply's plus, and its other end to the coil's other end, where the figure has the switch.
+  While the switch is closed, the diode blocks. When the switch opens, the coil's current runs round through the diode and
+  dies away. The other way round, the diode conducts as soon as the switch closes: it is then a short across the supply.
 - **Both ways round, by turns: never one diode.** The one winding of a latching relay is driven so, a pulse one way to set
   it and a pulse the other way to reset it ({{ ref("parts/relay", "The relay") }}). A single diode would short the driver
-  during one of the two pulses. Such a coil needs a part that blocks both ways at the driver's voltage, and conducts both
-  ways above it: two Zener diodes in series, facing opposite ways, as on the right of the figure, or one part made to do the
-  same, a two-way suppressor. The voltage at which it conducts is higher than the driver's voltage, and the two added
-  together stay below what the part that cuts the current can stand.
+  during one of the two pulses. What goes across such a coil is a part that blocks both ways at the driver's voltage, and
+  conducts both ways above it: two Zener diodes in series, facing opposite ways, as on the right of the figure, or one part
+  made to do the same, a two-way suppressor. The voltage at which it conducts is higher than the driver's voltage, and the
+  two added together stay below what the part that cuts the current can stand. Some drivers for both directions take the
+  coil's current themselves when they switch off, through diodes inside them: the driver's own sheet says whether yours does.
 
 When you switch a coil in a circuit of your own, add that protection first, check which way round it is, and keep your
 fingers off the contacts and leads while its current is cut.

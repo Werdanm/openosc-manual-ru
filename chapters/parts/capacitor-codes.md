@@ -40,11 +40,11 @@ Our board has a part printed {{ o.marking }}, {{ o.where }}. What that part is h
 
 You need the kit's ceramics, printed {{ c3.code }} and {{ c4.code }}, and the meter.
 
+A capacitor is measured empty. One that was in a circuit, or on another function of the meter, can hold a voltage: check it with DC volts and empty it first, as {{ ref("parts/capacitor", "Emptying a capacitor") }} says.
+
 1. Lift both leads. Plug the black lead into COM and the red lead into VΩHz. Select capacitance as in {{ ref("dmm-functions/capacitance", "Capacitance") }}, and check the three things: the capacitor symbol at the top left, the unit beside the number, which is a farad unit (pF, nF or µF), and the hint, which reads {{ says("COM+V") }}.
 2. Touch the black lead to one leg of the 104, then the red lead to the other. The way round does not matter for a ceramic. Wait until the reading settles, and read the number. Lift both leads.
 3. Repeat step 2 for the 103, black lead first and then the red. Lift both leads after the reading.
 4. Check the readings. Look for a tolerance letter after the three digits. For a letter M, the 104 must read inside the band from {{ u.low }} to {{ u.high }}, and the 103 inside the band from {{ v.low }} to {{ v.high }}, each widened by the meter's own figure for its range, as in {{ ref("reference/specifications", "Reading an accuracy figure") }}. For J or K the band is narrower: work it out from the letter. With no letter, a reading inside the band for M fits the code as you read it. A reading outside it does not yet show a bad part, because nothing on the part promises that band. If a reading is ten times too large or too small, read the code and the unit again.
-
-A capacitor is measured empty. One that was in a circuit, or on another function of the meter, can hold a voltage: check it with DC volts and empty it first, as {{ ref("parts/capacitor", "Emptying a capacitor") }} says.
 
 **Read more.** {{ book() }}.

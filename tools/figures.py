@@ -551,8 +551,8 @@ def switch_pair(ex):
 
 
 def button_pins(ex):
-    """The four-pin button from above. The two pins that face each other across the body are one piece of metal inside
-    (Omron, B3F, Cat. No. A070-E1-08, p4, terminal arrangement). The numbers are ours: none is printed on a button."""
+    """The four-pin button from above. The two pins that face each other across the body are joined inside
+    (Omron, B3F, Cat. No. A070-E1-08, p4 and p5, terminal arrangement). The numbers are ours: none is printed on a button."""
     w, h = 420, 220
     body = [f'<rect x="130" y="40" width="140" height="140" rx="8" fill="#e3e8ee" stroke="{INK}" stroke-width="1.2"/>']
     pins = {"1": (130, 62), "2": (270, 62), "3": (130, 158), "4": (270, 158)}

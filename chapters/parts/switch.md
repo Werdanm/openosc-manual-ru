@@ -1,4 +1,4 @@
-{#! sources: circuits/parts.yml (the push button of the kit: six millimetres, with pins; the note that its four pins straddle the centre gap); datasheet:Omron, B3F Tactile Switch, Cat. No. A070-E1-08, copy on Omron's own site, omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf, p4 (the 6 x 6 mm models from above, their pins at two opposite sides; the terminal arrangement: the pins that face each other across the body are joined, the switch is between the two pairs; no terminal numbers on the switch); practice/bounce (the bounce of contacts); bench/breadboard (its runs of holes and its centre gap); opening/board ("Where the loose parts sit": the rubber keypad and its domes); board:inside.parts (no switch identified by a marking on our board); dmm-first/continuity ("Testing a fuse" and the leads' test); physics: a switch opens and closes a path by hand !#}
+{#! sources: circuits/parts.yml (the push button of the kit: six millimetres, with pins; the note that its four pins straddle the centre gap); datasheet:Omron, B3F Tactile Switch, Cat. No. A070-E1-08, copy on Omron's own site, omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf, p4 and p5 (the 6 x 6 mm models from above, their pins at two opposite sides; the terminal arrangement: the pins that face each other across the body are joined, the switch is between the two pairs; no terminal numbers on the switch); practice/bounce (the bounce of contacts); bench/breadboard (its runs of holes and its centre gap); opening/board ("Where the loose parts sit": the rubber keypad and its domes); board:inside.parts (no switch identified by a marking on our board); dmm-first/continuity ("Testing a fuse" and the leads' test); physics: a switch opens and closes a path by hand !#}
 ### What it does
 
 A switch opens and closes a path for current by hand. Its contacts are two pieces of metal that touch when the switch is closed and part when it is open.
@@ -7,7 +7,7 @@ A switch has poles and throws. A pole is one separate circuit that the switch op
 
 ### What it looks like
 
-The kit's push button is a small square tactile switch with four pins. Two of them leave it on one side, and two on the opposite side. Inside, the pins are joined in pairs, straight across the body: each pin is one piece of metal with the pin that faces it on the other side. In the figure, pin 1 is joined to pin 2, and pin 3 to pin 4. Pressing the button joins the two pairs. The numbers are ours: none is printed on the button. Omron's sheet shows these pairs for its own buttons of this size. We have not opened a button of the kit, so "Measure it" below finds the pairs of yours.
+The kit's push button is a small square tactile switch with four pins. Two of them leave it on one side, and two on the opposite side. Inside, the pins are joined in pairs, straight across the body: each pin is joined to the pin that faces it on the other side. In the figure, pin 1 is joined to pin 2, and pin 3 to pin 4. Pressing the button joins the two pairs. The numbers are ours: none is printed on the button. Omron's sheet shows these pairs for its own buttons of this size. We have not opened a button of the kit, so "Measure it" below finds the pairs of yours.
 
 {{ figure("button-pins", "The four-pin push button from above. The two pins that face each other across the body are joined inside.") }}
 
@@ -51,7 +51,7 @@ We have not examined the switches of the ZT-703S.
 
 ### Measure it
 
-Find the joined pins of the kit's push button with the continuity function. This follows {{ ref("dmm-first/continuity", "Find a broken wire") }}. You need the button, a breadboard with nothing else in it, and two clip leads. The pin numbers are those of the figure.
+Find the joined pins of the kit's push button with the continuity function. This follows {{ ref("dmm-first/continuity", "Find a broken wire") }}. You need the button, a breadboard with nothing else in it, two clip leads and two short jumper wires. The pin numbers are those of the figure.
 
 1. Push the button into the breadboard across the centre gap, two pins on each side of it. No supply is connected.
 2. Lift both leads. Put the black lead in **COM** and the red lead in **VΩHz**, then select continuity, and check the three things: the speaker symbol, the unit {{ says("Ω") }}, and the hint {{ says("COM+V") }}.
@@ -61,6 +61,6 @@ Find the joined pins of the kit's push button with the continuity function. This
 
 The check: in step 4 one pin beeps, and it should be pin 2, the one across the gap from pin 1. In step 5 the opposite corners beep while the button is pressed, and are silent when it is let go. If pin 3 beeps in step 4 and not pin 2, your button has its pairs the other way, and the opposite corners still work.
 
-If the opposite corners beep with the button released, turning it does not help: no turn joins them. Look at how the button sits. With all four pins on one side of the gap, the breadboard's own runs of holes can join the two pairs. Put it across the gap and test again. If it still beeps, the contacts are stuck, and you take another button.
+If the opposite corners beep with the button released, turning it does not help: no turn joins them. Check first that the two clips do not touch each other. Then look at how the button sits. With all four pins on one side of the gap, the breadboard's own runs of holes can join the two pairs. Put it across the gap and test again. If it still beeps, the contacts are stuck, and you take another button.
 
 **Read more.** {{ book() }}.

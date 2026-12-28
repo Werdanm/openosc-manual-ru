@@ -99,7 +99,7 @@ You need the test leads, a breadboard, the kit's ceramic capacitor of {{ t104.va
 
 **Check.** The ceramic reads near its {{ t104.value }}, and the electrolytic near its {{ t1u.value }}. How near depends on the
 part's tolerance, which the kit's list does not name. A reading a fifth away from the value is common for both kinds. For parts
-of {{ t104.tolerance }}, that is {{ t104.low }} to {{ t104.high }} for the one and {{ t1u.low }} to {{ t1u.high }} for the
+with a tolerance of {{ t104.tolerance }}, that is {{ t104.low }} to {{ t104.high }} for the one and {{ t1u.low }} to {{ t1u.high }} for the
 other ({{ ref("parts/capacitor-codes", "Reading a capacitor's value") }}). The emptied capacitor reads close to 0 V.
 
 **Read more.** {{ book() }}.
