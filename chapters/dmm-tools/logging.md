@@ -7,7 +7,8 @@ computer starts it over the remote commands; the instrument's menu does not star
 {{ ref("dmm-tools/saved-logs", "Read and delete saved readings") }}.
 
 **You need:** the {{ board.label }}, the test leads, and the thing to record, such as a battery with a load on it. To
-copy the files off later, see {{ ref("files", "Screenshots and saved data") }}.
+copy the files off later, see {{ ref("files", "Screenshots and saved data") }}, and take every lead off the circuit before
+the USB cable goes in ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}).
 
 ### The session log: a timed run
 
@@ -51,7 +52,8 @@ the storage reports an error. If the power fails first, the file stays unfinishe
 ### The per-packet CSV file
 
 A computer starts this file with the remote command `SYST:DMM:CONT LOGGING,1` and stops it with
-`SYST:DMM:CONT LOGGING,0`. It writes one file, `DMMnnnnn.CSV`, to the same folder, and it can run alongside a session.
+`SYST:DMM:CONT LOGGING,0`. Over USB, the cable is in while the leads are on the circuit: keep to
+{{ ref("safety/usb-not-isolated#what-to-do", "What to do") }} in "The USB port is not isolated". The command writes one file, `DMMnnnnn.CSV`, to the same folder, and it can run alongside a session.
 Tapping {{ key("REL") }}/POWER while {{ says("REC") }} shows stops both files and saves them.
 
 The first line of the file names the columns, and each following line is one reading, about three a second:
@@ -76,7 +78,8 @@ instrument.
 1. Press {{ key("MENU") }} briefly to open the Measurement list, and go to {{ menu("Measurement", "Logging") }}.
 2. Go to {{ menu("Measurement", "Logging", "Serial 115200") }}, the last row of the Logging page, the
    {{ row_number("panel/meter/measurement/meter-serial") }} row, and press {{ key("MENU") }} briefly to switch it on.
-3. Connect the signal generator output port to the computer, and set the program to 115200 baud. The manufacturer does
+3. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Then connect the signal
+   generator output port to the computer, and set the program to 115200 baud. The manufacturer does
    not describe the wiring, so this manual does not name a cable or an adapter.
 
 The port is the one the signal generator uses, so the row refuses to start while the generator output is on. The screen
@@ -107,8 +110,10 @@ measurement inputs.
   a session counts from its start. To get real times, write down when you started, and add the seconds to that time.
 
 ::: {.callout .try}
-Start a session on a battery at a one-second interval, let it run for one minute, stop it, then open it under
-{{ menu("Measurement", "Logging", "Saved sessions") }} and look at its rows.
+Start a session on a battery at a one-second interval, let it run for one minute, and stop it. Lift the leads off the battery,
+open the session under {{ menu("Measurement", "Logging", "Saved sessions") }} and move the cursor with {{ key("←") }} and
+{{ key("→") }}. Read the time at the cursor, and the lowest, highest and average voltage there. The instrument
+shows a session as this curve only. To read its rows, about sixty here, open its `SES` file on a computer.
 :::
 
 For the readings on the screen rather than in a file, see {{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}. To

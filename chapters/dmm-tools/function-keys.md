@@ -24,7 +24,7 @@ list changes how the keys choose a function. Its rows are below. The same page o
 With Remember function on, a group key returns to the function you last used in that group. Without it, a group key
 starts on that group's first function. For example, with both leads lifted, press {{ key("F2") }} until the diode function
 shows, then {{ key("F1") }} for voltage. Pressing {{ key("F2") }} again then returns to the diode function, not to that
-group's first function. The remembered functions last only until the instrument is switched off.
+group's first function, as long as F2 priority, below, is on Default. The remembered functions last only until the instrument is switched off.
 
 ### F2 priority
 
@@ -38,8 +38,7 @@ as it was.
 
 **The choices.** {{ choices("panel/meter/measurement/meter-f4-temperature") }}.
 
-With this on, a third press of {{ key("F4") }} in its millivolt group reaches the temperature, after DC and AC
-millivolts. The Temperature page appears in the Measurement list only while this is on. The two kinds of probe are
+With this on, {{ key("F4") }} in its millivolt group steps from DC to AC millivolts and then to the temperature. The Temperature page appears in the Measurement list only while this is on. The two kinds of probe are
 described in {{ ref("dmm-functions/temperature", "Temperature") }} and
 {{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}.
 
@@ -63,6 +62,6 @@ Turn a row off when you do not need it. The F4 cycle then has fewer stops, and t
   chosen function wins over the remembered one.
 
 ::: {.callout .try}
-Turn on Remember function. Press {{ key("F2") }} until the diode function shows, then {{ key("F1") }} for voltage, then
+Lift both leads. Turn on Remember function, and leave F2 priority on Default. Press {{ key("F2") }} until the diode function shows, then {{ key("F1") }} for voltage, then
 {{ key("F2") }} again. The meter should return to the diode function you left.
 :::
