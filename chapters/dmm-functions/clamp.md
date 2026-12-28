@@ -34,14 +34,16 @@ one.
    {{ key("MENU") }}.
 4. Choose the scale printed on the clamp and press {{ key("MENU") }}. Press {{ key("F4") }} to close the list.
    The choices are {{ choices("panel/meter/measurement/meter-current-clamp") }}.
-5. Press {{ key("F1") }} until the top left reads {{ says("DC") }} or {{ says("AC") }}, to match the current. Not every
-   clamp measures DC: its instructions say. Then check the words beside it: the scale and the jacks, such as
+5. Press {{ key("F1") }} until the top left reads {{ says("DC") }} or {{ says("AC") }}, to match the clamp's **output**,
+   which its instructions give. Many clamps give an AC voltage for an AC current and a DC voltage for a DC current. Some
+   turn an AC current into a steady DC voltage: those need {{ says("DC") }}. Not every clamp measures a DC current. Then
+   check the words beside it: the scale and the jacks, such as
    {{ says("100 mV/A") }} {{ says("COM+V") }}. The unit is A, mA or kA (1 kA is 1000 A). That unit alone is not
    enough: the meter's own current functions show {{ says("DC") }} and A too, but with another jack and no scale.
-6. For DC, with the clamp switched on and nothing in the jaws, take out its small offset: use the clamp's own zero
+6. On {{ says("DC") }}, with the clamp switched on and nothing in the jaws, take out its small offset: use the clamp's own zero
    control, or press {{ key("REL") }} ({{ ref("dmm-tools/relative", "Relative measurement") }}).
 7. Switch the circuit off. Close the jaws fully around **one** insulated wire. Then switch the circuit on.
-8. Read the number. A minus sign on DC means the current runs the other way through the jaws.
+8. Read the number. With a DC current, a minus sign means that it runs the other way through the jaws.
 9. Switch the circuit off and take the clamp off the wire.
 10. Set {{ says("Current clamp") }} to {{ says("Off") }}, as in steps 3 and 4, and check that the unit is V (or mV)
     again. Then unplug the clamp.
@@ -54,7 +56,7 @@ two cancel and the clamp shows about nothing, although current flows.
 :::
 
 A small signal shows more digits on millivolts: after step 5, press {{ key("F4") }} until the top left again reads
-{{ says("DC") }} or {{ says("AC") }}, as you need. The unit is still A or mA, but the {{ key("F4") }} card at the bottom
+{{ says("DC") }} or {{ says("AC") }}, as in step 5. The unit is still A or mA, but the {{ key("F4") }} card at the bottom
 is now the highlighted one. The red plug stays in the **V** jack. If the screen shows {{ says("OL") }}, the signal is
 too big for millivolts: go back with {{ key("F1") }}.
 
@@ -83,7 +85,8 @@ The setting acts on DC and AC volts and millivolts. The other functions are as b
 - {{ ref("dmm-tools/logging", "Logging") }} and the {{ ref("recorder/record", "Recorder") }} store amperes. If you
   change between volts and amperes during a session, the later rows are marked {{ says("other_function") }}.
 - Readings read from a computer are in amperes too
-  ({{ ref("computer/remote-meter-generator", "Remote commands: the multimeter and the generator") }}).
+  ({{ ref("computer/remote-meter-generator", "Remote commands: the multimeter and the generator") }}). Take the clamp off the
+  wire before the USB cable goes in ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}).
 {% if board.id == "zt703s" %}
 - The serial output of the ZT-703S keeps sending the volts.
 {% endif %}
@@ -93,7 +96,8 @@ The setting acts on DC and AC volts and millivolts. The other functions are as b
 - **No scale stands beside the jacks.** The row reads {{ says("Off") }}, or the meter is on another function, such as
   its own amperes. Set the scale and press {{ key("F1") }}.
 - **A reading near zero with current flowing.** Both wires are in the jaws, the jaws are not closed, the clamp is
-  switched off or its battery is flat, or DC is selected for an AC current, or the other way round.
+  switched off or its battery is flat, or the meter is on {{ says("AC") }} while the clamp's output is DC, or the other way
+  round (step 5).
 - **The number is ten times too big or too small.** The scale chosen is not the one on the clamp, or the clamp has a
   switch of its own that is set to another scale.
 - **A DC reading with nothing in the jaws.** That is the offset: repeat step 6.

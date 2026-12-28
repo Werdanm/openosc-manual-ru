@@ -35,19 +35,19 @@ push; current tells you the flow, and the flow is what drains a battery.
    loop you may use the **mA** jack. Choose the jack from the largest current the loop could carry, including the surge when it is first connected, not from
    the first value you see. Check that number against the rating marked on the meter's mA jack, as in
    {{ ref("safety/current-jacks", "The current jacks") }}. With either kind of 9 V battery and a 1 kΩ resistor, the current is at most about 9 mA at nominal values: 9 V across 1 kΩ, with the LED's forward drop left out, which only lowers it. A battery above its nominal voltage, or a resistor below its nominal value, gives a little more, and we have no figure of our own for either. Either way it is far below the mA jack's marking, {{ board.markings.ma_jack }}.
-5. Press {{ key("F3") }}, and check the three things before the probes touch anything: the top left reads {{ says("DC") }}, the unit at the
+5. Press {{ key("F3") }} until three things are right, before the probes touch anything: the top left reads {{ says("DC") }}, the unit at the
    top right is A, and the hint reads {{ says("COM+10A") }}. DC alone is not enough: the voltage functions show it too. The current
-   group at the bottom is highlighted.
-6. For the milliamp jack, press {{ key("F4") }} while the current group is shown. Check the three things again: the top left reads
-   {{ says("DC") }}, the unit is mA, and the hint reads COM+mA. Press {{ key("F4") }} again for AC milliamps. With the 4-20 mA row on (see {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}), one more press gives the loop described in {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}. To go back to amps, press {{ key("F3") }}: that gives DC
-   amps, and a further press gives AC amps.
+   group at the bottom is highlighted. A further press gives AC amps.
+6. For the milliamp jack, press {{ key("F4") }} while the current group is shown, until the top left reads
+   {{ says("DC") }}, the unit is mA, and the hint reads {{ says("COM+mA") }}. The next press gives AC milliamps. With the 4-20 mA row on (see {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}), one more gives the loop described in {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}. To go back to amps, repeat step 5.
 7. With the battery still off, fix the meter across the gap, so that the current has to pass through it. Connect the black
    lead to one side of the gap first, then the red lead to the other. Use a clip lead from each probe tip to its side of the gap,
    or wind the bare end of a jumper wire tightly round each tip and push the wire's other end into that side's breadboard row.
    Lay the meter on the bench; the clip leads or the wires hold the connection, and no hand has to hold them.
 8. Reconnect the battery last, when both leads are fixed. Read the number. The unit at the top right is the one the meter
    is using.
-9. Disconnect the battery again, then lift both leads off the gap before you move them or change the jack.
+9. Disconnect the battery again, then lift both leads off the gap before you move them or change the jack. To use the circuit
+   without the meter, join the gap again before you connect the battery.
 
 {{ shot("safety-current-a", "DC amps: the hint reads COM+10A, and the reading is 1.2342 A in this picture. The function is in the current group at the bottom.") }}
 

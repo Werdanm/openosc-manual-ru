@@ -7,8 +7,8 @@ not tried this on an instrument.
 The name says what the sensor reads at 0 °C: a **Pt100** has 100 Ω there, a **Pt1000** has 1000 Ω. The meter also
 knows Pt200, Pt500 and Pt2000. Take the name from the sensor or its data sheet. The meter follows the standard curve
 for platinum sensors (IEC 60751) from −200 °C to 850 °C. Your sensor and its cable may be made for far less: follow its
-data sheet. Check there too that the sensor is made to IEC 60751: a platinum sensor made to another curve agrees with the
-meter at 0 °C, and less and less as it warms.
+data sheet. Check there too that the sensor is made to IEC 60751, which some sheets write as 0.00385 or 3850 ppm/°C: a platinum
+sensor made to another curve agrees with the meter at 0 °C, and less and less as it warms.
 
 ### When you would use it
 
@@ -39,14 +39,17 @@ Find the resistance of your leads first:
 1. Put the black lead in **COM** and the red lead in the **V** jack. Press {{ key("MODE") }} once if the screen shows a
    waveform grid.
 2. Press {{ key("F2") }} until the top left shows the zigzag of a resistor. With the leads apart, the screen shows
-   {{ says("OL") }}.
+   {{ says("OL") }}. If the status word at the top ends with {{ says("REL") }}, a reference is set and the leads would read
+   zero: give {{ key("REL") }} a short press to clear it.
 3. Hold the two ends of the leads firmly together, with the clips you will use. Wait until the number settles, and write
-   it down. Do not press {{ key("REL") }}. If the status word at the top ends with {{ says("REL") }}, a
-   reference is set and the leads would read zero: give {{ key("REL") }} a short press first to clear it.
+   it down. Do not press {{ key("REL") }}.
 
 This does not include the sensor's own cable, which you cannot reach at its far end. Its data sheet may give the
-resistance for each metre; add the two wires together. What is left over you can correct with the offset below. An offset is
-right near the temperature at which you set it, and less so far from it.
+resistance for each metre; add the two wires together. The meter takes off 2.55 Ω at most. If yours comes to more, use shorter or
+thicker leads and better clips, or a Pt1000, where each ohm counts for a tenth as much.
+
+What is left over you can correct near one temperature with
+{{ ref("dmm-functions/temperature-offset", "The temperature offset, and how close a reading is") }}.
 
 ### Choose the sensor and enter the number
 
@@ -81,45 +84,21 @@ The screen shows the temperature in the unit set in the last row of the Temperat
 and {{ says("COM+V") }}. It does not name the sensor: look at the Sensor row. The meter chooses the range by
 itself. {{ key("HOLD") }}, {{ key("REL") }} and the {{ ref("dmm-tools/statistics", "statistics") }} work as on other
 readings. Changing the sensor, the lead resistance, the offset or the unit starts them again.
-
-### The offset
-
-{{ place("offset") }}{{ menu("Measurement", "Temperature", "Temp offset") }} adds a fixed number, from −10.0 °C to +10.0 °C, to every
-temperature, from a platinum sensor or a thermocouple. It starts at 0.0 °C, and it is
-always in °C, even when the screen shows °F. Change it only after you have compared the
-reading with a temperature you know, such as a glass packed with crushed ice, topped up with water and stirred, which
-stays close to 0 °C. Put only a sealed sensor in water: water between bare wires changes the resistance.
-
-1. With the temperature on the screen and the sensor in the ice water, open the Temperature page. The line under its
-   title shows the temperature.
-2. Go down to Temp offset, press {{ key("MENU") }}, and press {{ key("←") }} or {{ key("→") }} until that line reads
-   what it should.
-3. Press {{ key("MENU") }} to keep the value, or {{ key("F4") }} to return to the old one.
-
-### How close is it?
-
-We computed these figures from the maker's accuracy for resistance
-({{ ref("reference/specifications", "Specifications") }}); nobody measured them. For the meter alone, at 0 °C:
-
-- Pt100, 100.00 Ω: ±(0.5 % + 3 steps of 0.01 Ω) is ±0.53 Ω, about **±1.4 °C**.
-- Pt1000, 1.0000 kΩ: ±(0.2 % + 3 steps of 0.1 Ω) is ±2.3 Ω, about **±0.6 °C**.
-
-At 100 °C it is about ±1.9 °C and ±0.8 °C. The sensor's own error comes on top, and so does the warming
-of the sensor by the meter's own test current, which we have not measured. Where you can choose, take a Pt1000: the
-leads and the meter's error both count for less.
+{{ ref("dmm-functions/temperature-offset", "How close is it?") }} says how far off the number can be.
 
 ### What can go wrong {.checks}
 
 - **OL, and {{ says("OVERLOAD") }} at the top.** The resistance is outside what the chosen sensor can have: a broken
-  wire or a loose clip, the two wires touching, or the wrong Pt number. Read the sensor's resistance with
-  {{ key("F2") }}: at 20 °C a Pt100 has about 108 Ω and a Pt1000 about 1078 Ω, which the screen writes as 1.078 kΩ.
+  wire or a loose clip, the two wires touching, or the wrong Pt number. Read the sensor's resistance (press
+  {{ key("F2") }} until the zigzag shows): at 20 °C a Pt100 has about 108 Ω and a Pt1000 about 1078 Ω, which the screen writes as 1.078 kΩ.
 - **A temperature far from the truth, but no OL.** The Sensor row may name another Pt number, such as Pt200 for a Pt100.
-- **Always a little high or low.** Check Lead resistance and Temp offset.
+- **Always a little high or low.** Check Lead resistance and
+  {{ ref("dmm-functions/temperature-offset#offset", "Temp offset") }}.
 - **A sensor with three or four wires.** Wires of the same colour usually go to the same end of the element. Use one
   from each end; the data sheet shows which is which.
 - **{{ key("F4") }} skips temperature.** F4 Temperature is off.
 
 ::: {.callout .try}
-With the sensor lying on the table, read its resistance with {{ key("F2") }}, then press {{ key("F4") }} until the thermometer shows its temperature.
+With the sensor lying on the table, read its resistance (press {{ key("F2") }} until the zigzag shows), then press {{ key("F4") }} until the thermometer shows its temperature.
 A Pt1000 that reads near 1.078 kΩ should show about 20 °C.
 :::
