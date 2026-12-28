@@ -8,7 +8,7 @@ A converter does not follow a voltage. It takes the voltage at set moments, a fi
 
 You choose the time per division. The instrument chooses the sample rate. It spreads the points of the record across the screen's {{ s.columns }} divisions, so the rate is the record's points, less one, over {{ s.columns }} times the time per division, until that would be faster than the converters can go. Then their top rate rules. The record holds {{ s.points }} points in all at the least record memory, the setting the instrument starts with ({{ ref("scope-controls/horizontal", "How much the instrument keeps") }}); with both channels on, each gets half of them.
 
-The top rate follows the run mode, which sets the processor's clock and the divider between it and each converter ({{ ref("scope-controls/performance", "Performance profiles") }}). The first run mode, the default, has {{ s.clock_0 }} over {{ s.divider_0 }}, which is {{ s.rate_0 }}. The second has {{ s.clock_1 }} over {{ s.divider_1 }}, {{ s.rate_1 }}, and the third {{ s.clock_2 }} over {{ s.divider_2 }}, {{ s.rate_2 }}. What follows is worked for the default.
+The top rate follows the run mode, which sets the processor's clock and the divider between it and each converter ({{ ref("scope-controls/performance", "Performance profiles") }}). The first run mode, the default, has {{ s.clock_0 }} over {{ s.divider_0 }}, which is {{ s.rate_0 }}. The other three have {{ s.clock_3 }} over {{ s.divider_3 }}, {{ s.rate_3 }}; {{ s.clock_1 }} over {{ s.divider_1 }}, {{ s.rate_1 }}; and {{ s.clock_2 }} over {{ s.divider_2 }}, {{ s.rate_2 }}. What follows is worked for the default.
 
 | Time per division | Sample rate | Between two samples | What sets it |
 | --- | --- | --- | --- |
@@ -30,6 +30,6 @@ You need the generator's signal terminal and ground terminal, and the oscillosco
 
 ### In the instrument
 
-{% if board.inside is defined %}The converters are the block our drawing of the ZT-706S calls **ADC (MXT2088)** ({{ ref("inside/blocks", "How the parts work together") }}). The firmware's source names the part, and we have not seen it on the board. There is one converter for each channel, each clocked by a timer of the processor, whose clock is the processor's clock over the divider of the run mode: that is where {{ s.rate_0 }}, {{ s.rate_1 }} and {{ s.rate_2 }} come from. The processor reads their output lines straight into its memory.{% else %}We have not examined the board of the ZT-703S.{% endif +%}
+{% if board.inside is defined %}The converters are the block our drawing of the ZT-706S calls **ADC (MXT2088)** ({{ ref("inside/blocks", "How the parts work together") }}). The firmware's source names the part, and we have not seen it on the board. There is one converter for each channel, each clocked by a timer of the processor, whose clock is the processor's clock over the divider of the run mode: that is where {{ s.rate_0 }}, {{ s.rate_3 }}, {{ s.rate_1 }} and {{ s.rate_2 }} come from. The processor reads their output lines straight into its memory.{% else %}We have not examined the board of the ZT-703S.{% endif +%}
 
 **Read more.** {{ book() }}.

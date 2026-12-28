@@ -531,14 +531,15 @@ def sample_plan(v, entry):
     times = [n * 1e-9 for n in _firmware_table("include/openosc/acquisition/timebases.hpp", "Values")]
     for key in ("fast", "slow"):
         _in_table(entry[key], times, f"sample_plan: the time per division {key}")
-    rates = [entry[f"clock_{i}"] / entry[f"divider_{i}"] for i in range(3)]
+    modes = range(sum(key.startswith("clock_") for key in entry))  # every run mode the entry names, by its number
+    rates = [entry[f"clock_{i}"] / entry[f"divider_{i}"] for i in modes]
     points, columns = entry["points"], entry["columns"]
     rate_fast, cap = _plan(entry, entry["fast"])
     rate_slow, _ = _plan(entry, entry["slow"])
     if not (rate_fast == cap and rate_slow < cap):
         raise SystemExit("course: sample_plan: the fast time per division must run at the cap and the slow one below it")
     cross = (points - 1) / (columns * cap)
-    out = {f"{name}_{i}": text for i in range(3) for name, text in
+    out = {f"{name}_{i}": text for i in modes for name, text in
            (("clock", eng(entry[f"clock_{i}"], "Hz")), ("divider", f"{entry[f'divider_{i}']:g}"), ("rate", eng(rates[i], "S/s")))}
     out.update({"points": f"{points:g}", "columns": f"{columns:g}", "fast": eng(entry["fast"], "s"), "slow": eng(entry["slow"], "s"),
                 "rate_fast": eng(rate_fast, "S/s"), "rate_slow": eng(rate_slow, "S/s"), "cap": eng(cap, "S/s"),
@@ -868,22 +869,22 @@ def module_steps(v, entry):
 
 def dac_points(v, entry):
     """between/to-voltage, the ZT-703S: the count of points a period holds at `hz`, the one dacPoints picks
-    (src/generator/waveform.cpp). The fastest update at the clock is the clock over minimumDivider (waveform.hpp): 32
-    ticks on the 200 MHz run mode (slow_ticks), else the ceiling of the clock over the update ceiling (top), at least
-    least_ticks. The count from the rate over the frequency is at most `most` (even for a triangle); from there down, the
+    (src/generator/waveform.cpp). The fastest update at the clock is the clock over minimumDivider (waveform.hpp): the
+    ceiling of the clock over the update ceiling, which is the slow rate (slow) at a clock of slow_clock or less and the top
+    rate (top) above it, and at least least_ticks. The count from the rate over the frequency is at most `most` (even for a triangle); from there down, the
     first count whose divider is a whole number of ticks with no error is taken, else the one of least error; the divider
     stays between the minimum and 65536. The point limits are DacCapabilities' MinimumPoints (least) and MaximumPoints
     (most).
 
     The firmware chooses only this count. TimerPlan::calculate then sets the timer from frequency x count, so the divider
-    and the rate printed here are the firmware's only where the chosen count's error is zero, as it is at 10 kHz on both
-    run modes. Anywhere else the build stops, naming the frequency, rather than print a rate the firmware may not use."""
+    and the rate printed here are the firmware's only where the chosen count's error is zero, as it is at 10 kHz on every
+    run mode. Anywhere else the build stops, naming the frequency, rather than print a rate the firmware may not use."""
     from circuits import _firmware_time_bases
-    clock, hz, ref = float(entry["clock"]), float(entry["hz"]), float(entry["run_mode0"])
-    slow, least_ticks, top = int(entry["slow_ticks"]), int(entry["least_ticks"]), float(entry["top"])
+    clock, hz, least_ticks = float(entry["clock"]), float(entry["hz"]), int(entry["least_ticks"])
+    ceiling = int(entry["slow"] if clock <= entry["slow_clock"] else entry["top"])
     least, most = int(entry["least"]), int(entry["most"])
     triangle = entry.get("shape") == "triangle"
-    minimum = slow if clock == ref else max(-(-int(clock) // int(top)), least_ticks)
+    minimum = max(-(-int(clock) // ceiling), least_ticks)
     rate = clock / minimum
     upper = most if hz <= rate / most else int(rate / hz)
     if triangle:

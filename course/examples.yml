@@ -169,7 +169,7 @@ examples:
   coil-step:       {kind: coil_step, parts: {V: bt-9v, L: l-1m, R: r-1k, A: r-10k, B: r-47k, C: c-10n}, drop: 1.7, rating: 0.25}
   # switching/opamp: practice/opamp's stage. gbw, gbw_b: parts.yml u-opamp (typical); aol_min: ds-lm358 aol (25 V/mV
   # at least); sr: ds-lm358 sr (0.3 V/µs typical); ch1_pp: practice/opamp's input height; tol: the kit's 1 % resistors.
-  # f_high: a sine the ZT-703S makes in both its profiles (generator/waveforms: 344 kHz, and 223.2 kHz in 200/100)
+  # f_high: a sine the ZT-703S makes in every profile (generator/waveforms: 344 kHz, and 223.2 kHz at a clock of 200 or 250 MHz)
   # and the ZT-706S makes at the low amplitude used (generator/level-module).
   feedback:        {kind: feedback, parts: {A: r-10k, B: r-100k}, gbw: 7.0e+5, gbw_b: 1.2e+6, aol_min: 25000, sr: 3.0e+5, ch1_pp: 0.05, f_high: 2.0e+5, tol: 0.01}
   # switching/attenuator: a 1 MΩ over 100 kΩ divider across the battery.
@@ -218,7 +218,7 @@ examples:
   # between/sampling and between/limits: the oscilloscope's sample plan at run mode 0, the default (tools/course.py sample_plan,
   # alias). Every figure of the firmware is read through ex("firmware")'s keys; `fast` and `slow` are the times per division the
   # section sets (steps of timebases.hpp: the build stops otherwise) and `signal` the generator's sine in each section.
-  sample-plan: &plan {kind: sample_plan, clock_0: {fw: run_mode_0}, clock_1: {fw: run_mode_1}, clock_2: {fw: run_mode_2}, divider_0: {fw: adc_divider_0}, divider_1: {fw: adc_divider_1}, divider_2: {fw: adc_divider_2}, points: {fw: record_least}, columns: {fw: scope_columns}, rate_factor: {fw: record_rate_factor}, fast: 1.0e-5, slow: 1.0e-3, signal: 1000}
+  sample-plan: &plan {kind: sample_plan, clock_0: {fw: run_mode_0}, clock_1: {fw: run_mode_1}, clock_2: {fw: run_mode_2}, clock_3: {fw: run_mode_3}, divider_0: {fw: adc_divider_0}, divider_1: {fw: adc_divider_1}, divider_2: {fw: adc_divider_2}, divider_3: {fw: adc_divider_3}, points: {fw: record_least}, columns: {fw: scope_columns}, rate_factor: {fw: record_rate_factor}, fast: 1.0e-5, slow: 1.0e-3, signal: 1000}
   # a sine above half the rate of the slow time per division: 50 ms, a rate of about 131 kS/s, and 160 kHz, which reads as about 29 kHz
   alias-plan:  {<<: *plan, kind: alias, slow: 0.05, signal: 160000, lowest: {fw: tone_lowest}, highest: {fw: tone_highest}}
   # between/to-number: the converter's codes, and the two volts per division of the staircase measurement (steps of ranges.hpp: the build
@@ -239,11 +239,12 @@ examples:
   # edition E, writer 2 (numbers/program): the wait the program sets at each level, the period it makes, and the same wait changed.
   program-half:    {kind: sketch_number, sketch: program_loop, name: HALF_US, bits: 16}
   program-period:  {kind: sketch_period, sketch: program_loop, name: HALF_US, to: 1500, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  # edition E, writer 2 (between/to-voltage): the ZT-706S module's frame for a 1 kHz sine, and the ZT-703S converter's update rate and steps per period at 10 kHz, in each run mode the firmware gives (200 and 280 MHz).
+  # edition E, writer 2 (between/to-voltage): the ZT-706S module's frame for a 1 kHz sine, and the ZT-703S converter's update rate and steps per period at 10 kHz, in each run mode the firmware gives.
   module-sine:     {kind: module_steps, hz: 1000, clock: {fw: gen_module_clock}, least: {fw: gen_module_points_least}, most: {fw: gen_module_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  dac-200: {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_0}, run_mode0: {fw: run_mode_0}, slow_ticks: {fw: gen_dac_ticks_slow}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  dac-280: {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_1}, run_mode0: {fw: run_mode_0}, slow_ticks: {fw: gen_dac_ticks_slow}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  dac-360:         {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_2}, run_mode0: {fw: run_mode_0}, slow_ticks: {fw: gen_dac_ticks_slow}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
+  dac-200: &dac {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_0}, slow: {fw: gen_dac_rate_slow}, slow_clock: {fw: gen_dac_slow_clock_top}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
+  dac-250: {<<: *dac, clock: {fw: run_mode_3}}
+  dac-280: {<<: *dac, clock: {fw: run_mode_1}}
+  dac-360: {<<: *dac, clock: {fw: run_mode_2}}
   # edition F, course senior (numbers/moving): the capture's DMA and the meter link's, all from the firmware (course/firmware.yml);
   # the Roll measurement runs at roll_time per division, a step at which Roll starts (the build stops otherwise), with the
   # ZT-706S generator's least frequency, so that a period is one division of it.
