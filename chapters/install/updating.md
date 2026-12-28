@@ -1,4 +1,4 @@
-{#! sources: wiki:Updating; wiki:Releases-and-Versioning; wiki:FAQ; src:src/recovery/screens.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.20; release:v0.23.32; release:v0.24.0 !#}
+{#! sources: wiki:Updating; wiki:Releases-and-Versioning; wiki:FAQ; src:src/recovery/screens.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.20; release:v0.23.32; release:v0.24.0; release:v0.24.5; src:src/recovery/fat_actions.cpp !#}
 {% set files = namespace() %}
 {% for name in release_files %}
 {% if "Localized" in name %}{% set files.localized = name %}{% endif %}
@@ -48,7 +48,8 @@ what you want to keep before you put the file on it. Then install the `.OSC` as 
 
 The Recovery of OpenOSC {{ version }} ends a copy to the drive cleanly when the storage reports an error partway
 through it, and tells the computer that the copy failed. It also checks the drive's file system before it writes to it, and
-asks you to disconnect only when the computer still has the drive or a copy is not finished. Updating the firmware alone
+asks you to disconnect only when the computer still has the drive or a copy is not finished. When the drive is damaged
+beyond its own repair, it can let a computer try ({{ ref("troubleshooting/read-only", "Repair on a computer") }}). Updating the firmware alone
 leaves your Recovery as it was: you get this Recovery only by installing the matching `.ZTK`. If yours is older, do that
 once with this update.
 

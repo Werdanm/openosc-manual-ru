@@ -1,4 +1,4 @@
-{#! sources: wiki:Recovery; src:src/recovery/catalog.cpp; src:src/recovery/screens.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/recovery/volume.cpp; src:src/recovery/backup.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/fat_screens.cpp; src:src/recovery/format.cpp; src:src/recovery/disconnect.cpp; src:src/update/image.cpp; src:include/openosc/recovery/action.hpp; README.md (Storage journal); src:include/openosc/storage/block_journal.hpp; src:src/storage/block_journal.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.16; release:v0.23.20; release:v0.23.32; release:v0.24.0; src:src/usb/device.cpp; src:include/openosc/usb/host_probe.hpp; release:v0.24.4; src:src/storage/fat/directories.cpp !#}
+{#! sources: wiki:Recovery; src:src/recovery/catalog.cpp; src:src/recovery/screens.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/recovery/volume.cpp; src:src/recovery/backup.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/fat_screens.cpp; src:src/recovery/format.cpp; src:src/recovery/disconnect.cpp; src:src/update/image.cpp; src:include/openosc/recovery/action.hpp; README.md (Storage journal); src:include/openosc/storage/block_journal.hpp; src:src/storage/block_journal.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.16; release:v0.23.20; release:v0.23.32; release:v0.24.0; src:src/usb/device.cpp; src:include/openosc/usb/host_probe.hpp; release:v0.24.4; src:src/storage/fat/directories.cpp; release:v0.24.5 !#}
 Recovery installs firmware, shows you the drive and repairs the storage. It opens by itself when no firmware
 is installed, or when you hold {{ key("F2") }} while the instrument starts. For how to install with it, see
 {{ ref("install/recovery", "Step 1: install Recovery") }}.
@@ -31,7 +31,8 @@ then eject it.
 
 The status line says {{ says("USB DISK AVAILABLE") }} when the drive is shown to the computer,
 {{ says("USB READ ONLY. CHECK FAT") }} when it is shown but cannot be written
-({{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}), and
+({{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}),
+{{ says("USB WRITABLE FOR REPAIR ON PC") }} after you have allowed a computer to repair it, and
 {{ says("USB DISK START FAILED") }} when it is not shown. It says {{ says("STORAGE NOT AVAILABLE") }}, or the storage's
 own message, when the storage cannot be read. The red line {{ says("UPDATE FOLDER ERROR. RUN CHECK / REPAIR FAT.") }}
 means `/openosc/UPDATE/` is not ready.
@@ -77,12 +78,13 @@ you confirm either, your files must be on the computer: {{ ref("install/empty-dr
 with {{ key("F4") }}, copy them, eject the drive and run the check again. Both confirmations say
 {{ says("KEEP POWER ON UNTIL COMPLETE.") }}
 
-If the report says {{ says("REPAIR ON PC REQUIRED") }}, this Recovery cannot repair the drive. Copy what you can
-still read to a computer. A Recovery older than {{ version }} also says it of a drive cut off during a write, which the new
-one can repair: then update Recovery ({{ ref("install/updating", "When Recovery needs updating too") }}) and check
-again. Format only as a last resort: see
-{{ ref("troubleshooting/recovery-screens#format", "Formatting") }} and
-{{ ref("install/empty-drive", "If the drive looks empty") }}.
+If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself. Copy what you can
+still read to a computer. If your Recovery is older than {{ version }}, or you do not know, update it next
+({{ ref("install/updating", "When Recovery needs updating too") }}) and check again: an older one may say this of a drive
+that the new one repairs itself. Then you can press {{ key("MENU") }} and let the computer do the repair: Recovery asks
+{{ says("ALLOW REPAIR ON PC?") }}, and {{ ref("troubleshooting/read-only", "Repair on a computer") }} gives every step.
+An older Recovery may only go back to the menu. Format only as a last resort: see
+{{ ref("troubleshooting/recovery-screens#format", "Formatting") }}.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
@@ -107,9 +109,13 @@ another language. It is the last thing to try.
 5. Wait for {{ says("FORMAT COMPLETE") }} and press {{ key("MENU") }}. The drive comes back with the
    `/openosc/UPDATE/` folder already made.
 
+Under {{ says("FORMAT COMPLETE") }} you may read {{ says("NEW FAT READY. NO POWER-LOSS PROTECTION.") }} The drive is made
+and works, but Recovery could not set up the journal on the memory chip. A power cut during a write can then damage the
+drive, so keep the battery charged, eject before you pull the cable, and keep copies of your files on a computer.
+
 A {{ says("FORMAT FAILED") }} line gives the reason, and {{ says("CANNOT VERIFY NEW FAT") }} that the new file system did
 not check out: format again. A cut-off format may leave
-{{ says("FORMAT INTERRUPTED. FORMAT DISK AGAIN") }} in the menu's status line: format again. The new drive has a
+{{ says("FORMAT INTERRUPTED. FORMAT DISK AGAIN") }} in the menu's status line: format again. The new drive normally has a
 journal, described under {{ ref("settings/device/storage", "Storage") }}: format it here, not on your computer.
 
 ### The USB drive

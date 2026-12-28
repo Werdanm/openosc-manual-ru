@@ -1,4 +1,4 @@
-{#! sources: wiki:Troubleshooting; wiki:Recovery; issue:298; src:src/recovery/screens.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/format.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/storage/fat/repair.cpp; src:src/storage/directories.cpp; src:src/application/main.cpp !#}
+{#! sources: wiki:Troubleshooting; wiki:Recovery; issue:298; src:src/recovery/screens.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/format.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/storage/fat/repair.cpp; src:src/storage/directories.cpp; src:src/application/main.cpp; src:src/recovery/fat_screens.cpp; release:v0.24.5 !#}
 Some new units arrive with their storage only partly set up. If you meet it on your very first
 install, your instrument is not broken.
 
@@ -58,10 +58,13 @@ instrument.
 
 ### If it says REPAIR ON PC REQUIRED
 
-The drive is too damaged for this repair. A Recovery older than {{ version }} also says so of some drives that the new one
-can repair. If yours is older, save your files, update it
-({{ ref("install/updating", "When Recovery needs updating too") }}) and run the check again. A format **erases the drive**,
-so use it only as a last resort.
+The drive is too damaged for Recovery to repair it itself. A computer can try. Save your files first. If your Recovery is
+older than {{ version }}, or you do not know, update it
+({{ ref("install/updating", "When Recovery needs updating too") }}) and run the check again: an older one may not offer this.
+Then follow {{ ref("troubleshooting/read-only", "Repair on a computer") }}.
+
+A format **erases the drive**. It is the last resort, for a drive that the computer could not mend either, when the check
+still does not say {{ says("CLEAN") }}:
 
 1. Copy every file you can still read to your computer first. If one you cannot replace will not copy, do not
    format: stop and ask, as above.

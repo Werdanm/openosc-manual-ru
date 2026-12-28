@@ -16,7 +16,8 @@ The choices are {{ says("Off") }} (the default), 30 s, 60 s, 120 s, 5 min, 10 mi
 
 **How it behaves.** The timer starts again after every key press. Any key press brings the screen
 back to the brightness set under {{ menu("Display", "Brightness") }}. A measurement that counts as
-activity under {{ menu("Device", "Power", "Wake on measurement") }} does the same.
+activity under {{ menu("Device", "Power", "Wake on measurement") }} does the same. Some presses only wake the screen:
+{{ ref("tour/keys", "A dimmed or dark screen") }} says which.
 
 With Off, the screen never dims on its own. The Idle backlight row has no effect while this is Off.
 

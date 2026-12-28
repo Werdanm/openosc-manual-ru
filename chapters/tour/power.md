@@ -1,4 +1,4 @@
-{#! sources: zoyi:Panel Function Keys (ZT-706S and ZT-703S manuals, PDF p. 11); zoyi:Battery Charging (PDF p. 33); wiki:Controls; wiki:Settings-Menu; wiki:Troubleshooting; src:include/openosc/input/gestures.hpp; src:include/openosc/settings/preferences.hpp; src:src/application/power_policy.cpp; src:src/application/instruments/meter_keys.cpp; src:locales/en.json !#}
+{#! sources: zoyi:Panel Function Keys (ZT-706S and ZT-703S manuals, PDF p. 11); zoyi:Battery Charging (PDF p. 33); wiki:Controls; wiki:Settings-Menu; wiki:Troubleshooting; src:include/openosc/input/gestures.hpp; src:include/openosc/settings/preferences.hpp; src:src/application/power_policy.cpp; src:src/application/instruments/meter_keys.cpp; src:locales/en.json; src:src/application/shutdown.cpp; src:src/application/companion/link.cpp; docs/PLUGINS.md; release:v0.24.7 !#}
 The red {{ key("POWER") }} key is also {{ ref("dmm-tools/relative", "REL") }}. A short press is {{ key("REL") }}.
 While the multimeter writes a logging file or a session, a short press stops it and finishes its files. Holding the key is
 how you switch the {{ board.label }} on and off. Switching off is the moment the instrument saves its settings, so it
@@ -23,6 +23,9 @@ The time to hold is set in
 {{ ref("settings/device/power/power-off-hold", "Power-off hold") }}: 1 s, 1.5 s or 2 s. The
 default is 2 s.
 
+With a {{ ref("settings/wireless-module", "Wireless Module") }} switched on, the instrument first tells the module to sleep,
+and waits up to 1.5 seconds for its answer. Switching off can take that much longer.
+
 Let go before the bar is full, and the instrument stays on. Let go before half a second has passed and
 you have made a short press, which is {{ key("REL") }}, not a power-off.
 
@@ -40,7 +43,11 @@ key before you remove the battery, or before you reset the instrument.
 Settings can switch the instrument off after a period with no use. The row is
 {{ ref("settings/device/power/auto-power-off", "Auto power off") }}. Its choices are Off, or 15, 30 or
 60 minutes of inactivity. Off is the default. An active USB host, an active generator output, a Recorder recording
-or a multimeter log keeps the instrument on.
+or a multimeter log keeps the instrument on. So does a {{ ref("plugins/run", "plugin") }} while its view is on the
+screen and you have allowed its actions.
+
+The screen can also dim after a while, long before that:
+{{ ref("tour/keys", "A dimmed or dark screen") }} says what the keys do then.
 
 When the battery runs low, the instrument warns you with {{ says("Low battery: power off in 20 seconds") }}
 and then switches itself off. The battery chapter explains what to do:
@@ -55,6 +62,6 @@ the settings.
 ::: {.callout .try}
 Press {{ key("POWER") }} quickly, for less than half a second, and let go. The instrument stays on. On
 the multimeter, relative measurement ({{ key("REL") }}) turns on or off. On the oscilloscope, the
-measurements page changes. On the multimeter, press it again to turn {{ key("REL") }} off. On the oscilloscope, press
+foot of the screen turns to its next page. On the multimeter, press it again to turn {{ key("REL") }} off. On the oscilloscope, press
 until you are back at the page you started on.
 :::
