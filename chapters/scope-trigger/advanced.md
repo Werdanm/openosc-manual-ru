@@ -35,7 +35,9 @@ trailing edge, when the part of it that was saved is longer than the lower limit
 {{ place("idle-high-bus") }}A bus that idles high is the example. Set {{ says("Polarity") }} to {{ says("Positive") }}, {{ says("Time") }} to
 {{ says("More than") }}, and the lower limit longer than every gap inside an exchange but shorter than the pause between
 exchanges. In {{ says("Normal") }} mode the trigger then fires on the first falling edge of the next exchange. The pretrigger must
-be long enough to show that the limit is passed.
+be long enough to show that the limit is passed. If you know how long the longest exchange lasts, an edge
+trigger can do the same with a holdoff longer than that: see
+{{ ref("scope-trigger/holdoff", "Holdoff: one trigger for each burst") }}.
 
 ### Runt
 

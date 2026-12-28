@@ -3,7 +3,8 @@
 F4 hold chooses what holding the F4 key does on the oscilloscope's waveform screen. Each choice opens
 a panel or a row where you can review its settings.
 
-**The choices.** The same eleven as for F1: {{ says("Probe / MATH") }}, {{ says("AC/DC / MATH") }}, {{ says("Home view") }}, {{ says("Reset zoom & pan") }}, {{ says("Pretrigger + Level 50%") }}, {{ says("Cursor settings") }}, {{ says("Measurements") }}, {{ says("Acquisition") }}, {{ says("Record memory") }}, {{ says("Recorder") }} and {{ says("Interleave CH1") }}.
+**The choices.** The same twelve as for F1: {{ says("Probe / MATH") }}, {{ says("AC/DC / MATH") }}, {{ says("Home view") }}, {{ says("Reset zoom & pan") }}, {{ says("Pretrigger + Level 50%") }}, {{ says("Cursor settings") }}, {{ says("Measurements") }}, {{ says("Acquisition") }}, {{ says("Record memory") }}, {{ says("Recorder") }}, {{ says("Interleave CH1") }} and
+{{ says("Decoder") }}.
 {{ ref("settings/keys-and-tips/scope-shortcuts/f1-hold", "F1 hold") }} says what each one does.
 
 The default is {{ says("Cursor settings") }}.

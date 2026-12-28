@@ -40,6 +40,8 @@ Before connecting anything to a computer-powered board, read
 1. Press {{ key("F4") }} to open {{ says("ANALYZE") }}. If {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("F4") }} selects the
    {{ says("Cursor") }} card instead; then press {{ key("MENU") }}.
 2. Choose {{ says("Protocol decoder") }} and press {{ key("MENU") }}. The {{ says("DECODER") }} panel opens.
+   If you open it often, set {{ ref("settings/keys-and-tips/scope-shortcuts/f1-hold", "F1 hold") }}, or the row of
+   another F key, to {{ says("Decoder") }}: holding that key then opens the panel.
 3. Choose {{ says("Protocol") }} and pick yours. {{ says("Off") }} switches the decoder off.
 4. Set the other things if needed: {{ says("Protocol settings") }} holds the rows of your bus and {{ says("Thresholds") }} the
    levels, with {{ says("Hysteresis") }} and {{ says("Min pulse") }}, which you leave as they are unless noise gives false edges. {{ key("MENU") }} opens each; {{ key("F4") }} goes back one level. Press {{ key("F4") }} until the table shows, and no
