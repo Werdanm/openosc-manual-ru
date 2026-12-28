@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Settings-Menu; docs/SCOPE_TRIGGERS.md; release:v0.23.4; src:src/ui/scope/markers.cpp; src:src/application/instruments/scope_keys.cpp; src:src/ui/editors/trigger_editor.cpp; src:src/ui/scope/viewport.cpp; src:src/settings/instrument_preferences.cpp; locales/en.json !#}
+{#! sources: wiki:Oscilloscope; wiki:Settings-Menu; docs/SCOPE_TRIGGERS.md; release:v0.23.4; src:src/ui/scope/markers.cpp; src:src/application/instruments/scope_keys.cpp; src:src/ui/editors/trigger_editor.cpp; src:src/ui/scope/viewport.cpp; src:src/settings/instrument_preferences.cpp; src:src/ui/scope/model.cpp; src:src/ui/scope/painter.cpp; locales/en.json !#}
 Often the interesting part is what happened **just before** something: what led up to a glitch, or
 what a signal did before a button was pressed. The oscilloscope can show you that.
 
@@ -26,6 +26,9 @@ see 0.5 ms before the trigger and 1.5 ms after it.
 A short press changes the value by 1 %; holding the key changes it by 5 % at a time. While the oscilloscope runs, the
 triangle moves with every step, also while you hold the key, without waiting for a new capture. At the ends, the
 message reads {{ says("Pretrigger at 0%") }} or {{ says("Pretrigger at 100%") }}.
+
+In Normal and Single you can do this before the first capture too. The grid then reads
+{{ says("NO DATA") }}, and the triangle is already there.
 
 You can also set it in the trigger panel. With the card lit, press {{ key("MENU") }} and go down to
 {{ says("Pretrigger") }}, right after {{ says(row_after("panel/scope/trigger/trigger-pretrigger")) }}. Choose {{ says("Center trigger") }} there to put the

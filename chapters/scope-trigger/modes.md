@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; docs/SCOPE_TRIGGERS.md; release:v0.23.5; src:src/ui/screens/scope_status.cpp; src:src/ui/screens/scope_screen.cpp; src:src/application/instruments/editor_keys.cpp; src:src/application/data_actions.cpp; src:src/instrument/scope_capture.cpp !#}
+{#! sources: wiki:Oscilloscope; docs/SCOPE_TRIGGERS.md; release:v0.23.5; src:src/ui/screens/scope_status.cpp; src:src/ui/screens/scope_screen.cpp; src:src/application/instruments/editor_keys.cpp; src:src/application/data_actions.cpp; src:src/instrument/scope_capture.cpp; src:src/application/instruments/scope_keys.cpp; src:src/ui/scope/model.cpp; src:src/ui/scope/painter.cpp !#}
 The mode decides what the oscilloscope does when the trigger does *not* happen.
 
 | Mode | If no trigger comes | Use it for |
@@ -19,6 +19,11 @@ caught. Which crossing the trigger takes is in {{ ref("scope-trigger/edge#crossi
 
 You can also set {{ says("Mode") }} in the trigger panel: with the card lit, press {{ key("MENU") }}.
 
+After a finished Single the two ways differ. {{ key("F3") }} only changes the mode: the captured picture
+stays, and the new mode starts when you press {{ key("HOLD") }}. Choosing {{ says("Auto") }} or
+{{ says("Normal") }} in the panel's {{ says("Mode") }} row starts capturing at once, even if the card
+already shows that mode.
+
 ### What the badge tells you
 
 The badge at the top left shows what is happening right now.
@@ -30,6 +35,11 @@ The badge at the top left shows what is happening right now.
 | {{ says("WAIT") }} | Normal mode, waiting for the trigger |
 | {{ says("SGL WAIT") }} | Single mode, waiting for its one trigger |
 | {{ says("SINGLE") }} | Single caught it and stopped |
+
+In Normal and Single there may be no picture yet: the grid reads {{ says("NO DATA") }} until the first
+trigger. The triangles for the level and the trigger point are already on the screen. On the lit
+{{ says("Trigger") }} card, {{ key("↑") }} and {{ key("↓") }} set the level, and {{ key("←") }} and
+{{ key("→") }} set the pretrigger, before anything is captured.
 
 At {{ constant("roll.from_ms_per_div") }} ms per division and slower, Auto mode normally switches to a scrolling display
 called Roll, which has no trigger. Roll needs the scope running (the top line not {{ says("STOP") }}), {{ says("Rolling") }} set to {{ says("Auto") }}, the edge
@@ -60,11 +70,12 @@ If it fires before you touch anything, your level is too close to the voltage th
 Move the level further into your signal and try again.
 
 ::: {.callout}
-After a finished Single, a change in the trigger panel, a move of the trigger level, or a change in the channel panel or
-the vertical position arms the oscilloscope again ({{ says("SGL WAIT") }}), and the picture you had is released at that moment. Look at
+After a finished Single, some changes arm the oscilloscope again ({{ says("SGL WAIT") }}): a change in the trigger panel, a
+move of the trigger level, a change in the Acquisition panel, or a change of the input in the channel panel, such as
+{{ says("Coupling") }}, {{ says("Probe") }} or {{ says("Analog zero") }}. The picture you had is released at that moment. Look at
 it, measure it or save it first.
 While the meter is on the screen the oscilloscope captures nothing, so an event made then is lost. {{ ref("computer/remote#parallel", "Parallel mode") }}, which only a program turns on, is the exception: both keep running, and the oscilloscope captures as its run and trigger state allow. The generator screen keeps the scope running
-behind it. Back on the scope, a Single is as you left it. The {{ key("F3") }} mode step, the volts-per-division and time-per-division keys, and {{ says("Center trigger") }} leave it stopped.
+behind it. Back on the scope, a Single is as you left it. The {{ key("F3") }} mode step, the volts-per-division and time-per-division keys, the arrow keys on the {{ says("Position") }} card, {{ key("←") }} and {{ key("→") }} on the {{ says("Trigger") }} card, and {{ says("Center trigger") }} leave it stopped. If you move the trace up or down, it moves on the screen at once, and the next capture keeps the new position.
 :::
 
 The {{ says("Trigger") }} panel and the {{ says("ANALYZE") }} panel ({{ key("F4") }}) both have {{ says("Rearm Single") }}, which waits for the next
@@ -81,8 +92,8 @@ back down and it carries on.
 - **The screen looks frozen.** Read the badge. {{ says("WAIT") }} means nothing has triggered since
   the picture you see. {{ says("STOP") }} means you pressed {{ key("HOLD") }}.
 - **The picture moves although the badge reads {{ says("WAIT") }}.** While the scope waits ({{ says("SGL WAIT") }} too), changing
-  the time per division or moving sideways stretches or moves the old capture and its trigger marker at once. It holds no
-  new detail until the next trigger. Roll is different: it has no trigger.
+  the volts or the time per division, or moving up, down or sideways, stretches or moves the old capture and its trigger
+  markers at once. It holds no new detail until the next trigger. Roll is different: it has no trigger.
 - **A slow signal in Normal mode** can show {{ says("WAIT") }} between triggers. That is correct: it
   is waiting.
 - **You changed the mode while stopped.** The new mode applies when you press {{ key("HOLD") }} to

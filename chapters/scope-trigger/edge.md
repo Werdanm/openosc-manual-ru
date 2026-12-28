@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_TRIGGERS.md; release:v0.23.5; src:src/acquisition/trigger_record.cpp; src:src/acquisition/trigger_search.cpp; src:src/ui/editors/trigger_editor.cpp; src:src/ui/screens/scope_status.cpp; src:src/ui/scope/markers.cpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; screenshots trig-edge-just-right, trig-panel !#}
+{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_TRIGGERS.md; release:v0.23.5; src:src/acquisition/trigger_record.cpp; src:src/acquisition/trigger_search.cpp; src:src/ui/editors/trigger_editor.cpp; src:src/ui/screens/scope_status.cpp; src:src/ui/scope/markers.cpp; src:src/application/instruments/scope_keys.cpp; src:src/ui/scope/model.cpp; src:src/ui/scope/painter.cpp; locales/en.json; screenshots trig-edge-just-right, trig-panel !#}
 The **edge trigger** is the one you will use nearly all the time. It lines the picture up where the
 signal passes one voltage going one way. Use it for any repeating signal: a test square wave, a
 sensor output, a clock line on a circuit board.
@@ -27,7 +27,7 @@ puts a 1 kHz square on the generator's signal terminal, unless {{ ref("settings/
 7. Press {{ key("↑") }} or {{ key("↓") }} to move the level. Watch the small triangle at the right
    edge move, and stop where it is about halfway up your wave. Holding the key moves it faster.
 
-{{ shot("trig-panel", "The trigger panel. More at the bottom means there is a second page.") }}
+{{ shot("trig-panel", "The trigger panel. More at the bottom means that another page follows.") }}
 
 The badge at the top left reads {{ says("TRIG'D") }} and the picture stands still.
 
@@ -55,7 +55,9 @@ The level has to be a voltage that your signal actually passes through.
 **Too high.** The triangle sits above the top of the wave. The signal never gets there, so there is
 no trigger. In Auto mode the oscilloscope draws anyway: the badge reads {{ says("AUTO") }} and the
 picture slides or flickers. In Normal mode the badge reads {{ says("WAIT") }} and the last picture
-stays on the screen. It still follows the time per division and sideways moves, without new detail.
+stays on the screen. It still follows the volts and the time per division, and moves up, down and
+sideways, without new detail. If there is no picture yet, the grid reads {{ says("NO DATA") }}. The
+level triangle is there all the same, so you can set the level before the first capture.
 
 **Too low.** The triangle sits below the bottom of the wave. The same thing happens, for the same
 reason.
@@ -74,6 +76,8 @@ stands still again.
 ### If the picture still moves
 
 - **The wrong source.** The source must be the channel that carries the signal.
+- **A signal in bursts.** Pulses come in a group, then a pause, and the trigger takes a different pulse
+  each time. Set a {{ ref("scope-trigger/holdoff", "Holdoff: one trigger for each burst") }}.
 - **A very small wave.** The oscilloscope has {{ says("Noise reject") }}, on by default, in the
   trigger panel. It ignores wiggles that only just cross the level, so a tiny wave may never count.
   Make the wave taller first with {{ ref("scope-controls/vertical", "Volts per division") }}.

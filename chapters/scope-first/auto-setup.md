@@ -46,7 +46,8 @@ It changes the settings the picture depends on, so you can see what it chose:
   where you placed it, and Auto Setup changes only the volts per division around that line.
 - **The trigger.** It sets an edge trigger on the channel it found the signal on, and the mode is Auto. The level sits
   in the middle of the signal. The slope is kept: an edge trigger on the falling slope stays falling. A trigger of another
-  kind, such as a pulse-width trigger, becomes an edge trigger with a rising slope.
+  kind, such as a pulse-width trigger, becomes an edge trigger with a rising slope. {{ says("Holdoff") }}
+  is switched off.
 - **The view.** A successful Auto Setup brings the view back to normal. The pan is reset, and the zoom is reset too,
   unless {{ ref("settings/keys-and-tips/scope-shortcuts/keep-scope-zoom", "Keep zoom") }} is on.
 

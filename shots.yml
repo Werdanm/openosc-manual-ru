@@ -36,7 +36,11 @@ shots:
   trig-panel:
     tool: screens
     screen: scope-trigger
-    alt: The TRIGGER panel, page 1 of 2, with the rows Source CH1, Type Edge, Edge Rising, Level 0V and Trigger 50%, and More at the bottom. Its soft keys read Measure, Level 50%, Settings and Back.
+    alt: The TRIGGER panel, page 1 of 3, with the rows Source CH1, Type Edge, Edge Rising, Level 0V and Trigger 50%, and More at the bottom. Its soft keys read Measure, Level 50%, Settings and Back.
+  trig-holdoff:
+    tool: screens
+    screen: scope-trigger-holdoff
+    alt: The TRIGGER panel, page 2 of 3, with the rows Mode Auto, Noise reject switched off, Holdoff 1.2ms (selected), Pretrigger 25.0% and Center trigger, and More at the bottom. The badge at the top left reads TRIG'D. The soft keys read Measure, Level 50%, Settings and Back.
   meas-fft:
     tool: screens
     screen: scope-fft-gen
