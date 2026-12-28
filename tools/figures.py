@@ -2218,7 +2218,7 @@ def rc_lowpass_xy(ex):
     v = _values("rc-lowpass")
     fc = 1 / (2 * math.pi * v["R1"] * v["C1"])
     w, h, r, cy = 600, 330, 96, 170
-    panels = ((fc / 10, "a tenth of the cutoff, " + eng(fc / 10, "Hz", 2)), (fc, "the cutoff, " + eng(fc, "Hz", 2)))
+    panels = ((fc / 10, "a tenth of the cutoff, " + eng(fc / 10, "Hz", 2)), (fc, "the cutoff, " + eng(fc, "Hz")))
     body = []
     for index, (f, title) in enumerate(panels):
         cx = 160 + index * 300
@@ -2259,22 +2259,25 @@ def rc_lowpass_square(ex):
 
 def rc_highpass_bode(ex):
     """practice/rc-highpass: the gain against frequency, a Bode plot of a capacitor into a resistor with the output across
-    the resistor: |H| = f / sqrt(f^2 + fc^2), with fc = 1 / (2 pi R C) from the parts, on a logarithmic frequency scale."""
+    the resistor: |H| = f / sqrt(f^2 + fc^2), with fc = 1 / (2 pi R C) from the parts, in dB as the analyzer draws it, on a
+    logarithmic frequency scale."""
     import circuits as cs
     v = _values("rc-highpass")
     fc = 1 / (2 * math.pi * v["R1"] * v["C1"])
     f0, f1 = fc / 100, fc * 100
     w, h, left, pt, pw, ph = 600, 320, 84, 28, 480, 220
+    floor, top = -45.0, 5.0  # dB, the ends of the scale: the curve starts at about -40 dB, a hundredth of the input
     X = lambda f: left + pw * (math.log10(f) - math.log10(f0)) / (math.log10(f1) - math.log10(f0))
-    Y = lambda share: pt + ph * (1 - share)
-    body = [line(left, pt + ph, left + pw, pt + ph), line(left, pt, left, pt + ph), vertical(30, pt + ph / 2, "channel 2 as a share of channel 1")]
-    for share in (0.0, 0.5, 1.0):
-        body += [line(left - 5, Y(share), left, Y(share)), text(left - 8, Y(share) + 4, _pct(share), size=PS, anchor="end")]
+    Y = lambda db: pt + ph * (top - db) / (top - floor)
+    gain = lambda f: 20 * math.log10(f / math.sqrt(f * f + fc * fc))
+    body = [line(left, pt + ph, left + pw, pt + ph), line(left, pt, left, pt + ph), vertical(24, pt + ph / 2, "gain, channel 2 against channel 1")]
+    for db in (-40, -20, 0):
+        body += [line(left - 5, Y(db), left, Y(db)), text(left - 8, Y(db) + 4, f"{db} dB".replace("-", "\u2212"), size=PS, anchor="end")]
     for f in (fc / 10, fc, fc * 10):
-        body += [line(X(f), pt + ph, X(f), pt + ph + 5), text(X(f), pt + ph + 19, eng(f, "Hz", 2), size=PS)]
-    body.append(path([(X(f), Y(f / math.sqrt(f * f + fc * fc))) for f in (f0 * (f1 / f0) ** (k / 400) for k in range(401))], BLUE, 2.2))
-    body += [line(X(fc), pt, X(fc), pt + ph, MUTED, 1, "4 3"),
-             text(X(fc) - 8, pt + 14, "the cutoff, " + eng(fc, "Hz", 2), size=PS, anchor="end", fill=MUTED),
+        body += [line(X(f), pt + ph, X(f), pt + ph + 5), text(X(f), pt + ph + 19, eng(f, "Hz", 3 if f == fc else 2), size=PS)]
+    body.append(path([(X(f), Y(gain(f))) for f in (f0 * (f1 / f0) ** (k / 400) for k in range(401))], BLUE, 2.2))
+    body += [line(X(fc), pt, X(fc), pt + ph, MUTED, 1, "4 3"), line(left, Y(gain(fc)), X(fc), Y(gain(fc)), MUTED, 1, "4 3"),
+             text(left + 8, Y(gain(fc)) + 16, f"{-gain(fc):.0f} dB down at the cutoff", size=PS, anchor="start", fill=MUTED),
              text(left + pw / 2, pt + ph + 44, "frequency, on a logarithmic scale", size=PS),
              text(w / 2, h - 10, "expected, from the circuit's numbers, not measured", size=PS, fill=MUTED)]
     return frame(w, h, body)
@@ -2314,7 +2317,7 @@ def rc_highpass_spike(ex):
 def rc_highpass_try(ex):
     """practice/rc-highpass: the try setting, a square at ten times the cutoff through the same filter: the edges sharp and
     the flat tops sloping toward zero, worked exactly from R1 and C1 (the frequency is highpass_facts' ten_times_hz). The
-    time ticks fall on whole cycles, three figures each; both panels share one scale per volt."""
+    time ticks fall on whole cycles, of the frequency the reader sets; both panels share one scale per volt."""
     import circuits as cs
     v = _values("rc-highpass")
     tau = v["R1"] * v["C1"]
@@ -2332,7 +2335,7 @@ def rc_highpass_try(ex):
     body.append(path([(left + pw * k / 600, top2 + ph2 * (1 - ((x - y) + 1.2) / 2.4)) for k, (x, y) in enumerate(samples)], RED, 2.2))
     body += [text(left + 6, top1 - 10, "channel 1: the square wave", size=PS, anchor="start", fill=BLUE),
              text(left + 6, top2 - 10, "channel 2: across the resistor", size=PS, anchor="start", fill=RED)]
-    body += _xaxis(left, top2 + ph2, pw, span, [(k * period, eng(k * period, "s", 3)) for k in range(4)])
+    body += _xaxis(left, top2 + ph2, pw, span, [(k * period, eng(k * period, "s", 4)) for k in range(4)])
     body += [text(left + pw / 2, top2 + ph2 + 44, "time", size=PS),
              text(w / 2, h - 8, "expected, from the circuit's numbers, not measured", size=PS, fill=MUTED)]
     return frame(w, h, body)
@@ -2585,17 +2588,18 @@ def _channel_name(left, top, name, colour):
 
 
 def pwm_climb(ex):
-    """practice/pwm: channel 2 climbing from the low level towards the steady level, through R1 and C1 from the parts.
-    Drawn between the levels, not in volts: the reader sets the levels, and the steady level is the low level plus the
-    duty times the gap. A duty of one half is the section's example (a shape), so the steady level is halfway."""
+    """practice/pwm: channel 2 climbing from 0 V, an empty capacitor, towards the steady level, through R1 and C1 from the
+    parts. Drawn between the levels, not in volts: the reader sets the levels, and the steady level is the low level plus the
+    duty times the gap. The low level is drawn at 0 V, as the caption says. The duty is the one the section sets first
+    (PWM_DUTY), so the steady level is halfway."""
+    c = _c()
     v = _circuit_values("pwm")
     tau = v["R1"] * v["C1"]
-    duty = 0.5  # the section's example duty, a shape: the reader's own duty sets the steady level
-    steady, trigger = duty, duty / 2  # shares of the gap: 0 is the low level, 1 the high level
+    steady, trigger = c.PWM_DUTY, c.PWM_DUTY * c.CLIMB_LEVEL  # shares of the gap: 0 is the low level, 1 the high level
     w, h, left, top, pw, ph = 600, 300, 100, 30, 460, 220
     f = lambda t: steady * (1 - math.exp(-t / tau))
     body = [_wave(f, 5 * tau, left, pw, top, ph, 0, 1, BLUE, 2.2)]
-    body += _axes(left, top, pw, ph, 5 * tau, tau, 0, 1, [(0, "the low level"), (1, "the high level")])
+    body += _axes(left, top, pw, ph, 5 * tau, tau, 0, 1, [(0, "0 V"), (1, "the high level")])
     y = top + ph * (1 - steady)
     body += [line(left, y, left + pw, y, MUTED, 1, "4 3"),
              text(left + 6, y - 6, "steady level: low plus duty times the gap", size=TEXT, anchor="start", fill=MUTED)]

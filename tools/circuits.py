@@ -174,6 +174,12 @@ def rc_facts(v):
             "tenth": eng(cutoff / 10, "Hz", 2), "ten_times": eng(cutoff * TEN_TIMES, "Hz", 2),
             "share_tenth": share(0.1), "share_cutoff": share(1), "share_ten_times": share(TEN_TIMES),
             "lag_cutoff": "45°", "bigger_r_cutoff": eng(cutoff / 10, "Hz"),
+            # The sweep's lowest frequency for the ten times larger resistor: the power of ten next below a tenth of its cutoff,
+            # so that the level part of the curve is in the picture. The instrument offers 1, 2 and 5 times a power of ten.
+            "bigger_r_start": eng(10.0 ** math.floor(math.log10(cutoff / 100)), "Hz", 2),
+            # Times per division that show three cycles of the slowest sine, and two of the square wave.
+            "tenth_division": eng(time_per_division(3 / (cutoff / 10) / SCREEN_DIVISIONS), "s", 2),
+            "square_division": eng(time_per_division(2 / square_hz / SCREEN_DIVISIONS), "s", 2), "square_duty": percent(0.5),
             # For the step: the fastest square wave whose half period still lasts five time constants,
             # the one the section uses, and how far the capacitor has got after one and after five.
             "square_max": eng(1 / (10 * tau), "Hz", 2), "square": eng(square_hz, "Hz", 2),
@@ -209,10 +215,11 @@ def highpass_facts(v):
     if not (min(apart, rest) > 5 * tau and apart + 5 * tau <= after * wide and 5 * tau <= after * close and close < wide):
         raise SystemExit("circuits: rc-highpass: the two views no longer show the spikes of these parts at this frequency")
 
-    ten = TEN_TIMES * cutoff  # the try setting's square wave: the try figure takes it, and the droop is worked at it
+    ten = float(f"{TEN_TIMES * cutoff:.2g}")  # the try setting's square wave, as the reader sets it: the try figure takes it, and the droop is worked at it
     return {"tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "cutoff": eng(cutoff, "Hz"), "cutoff_hz": cutoff, "square_hz": square, "ten_times_hz": ten,
             "droop": percent(math.tanh(math.pi * cutoff / (2 * ten))),  # a square at the try frequency, 50 % duty
             "tenth": eng(cutoff / 10, "Hz", 2), "ten_times": eng(ten, "Hz", 2),
+            "try_division": eng(time_per_division(3 / ten / SCREEN_DIVISIONS), "s", 2),  # three cycles of it, as in the figure
             "share_tenth": share(0.1), "share_cutoff": share(1), "share_ten_times": share(TEN_TIMES),
             "lead_cutoff": "45°", "bigger_r_cutoff": eng(cutoff / 10, "Hz"),
             "edges_duty": percent(EDGES_DUTY), "edges_apart": eng(apart, "s", 2), "edges_division": eng(wide, "s", 2),
@@ -222,11 +229,25 @@ def highpass_facts(v):
 PWM_HZ = 1000.0  # the square wave the pwm section sets; on the ZT-703S a square wave is made by PWM from 1 kHz up
 
 
+PWM_DUTY = 0.5  # the duty it is set to first: the ripple is worked at it, and it is largest there
+CLIMB_PRETRIGGER = 0.25  # the capture of the climb: this share of the picture lies before the trigger
+CLIMB_LEVEL = 0.5  # the trigger level of that capture, as a share of the steady level
+
+
 def pwm_facts(v):
-    """Pulses smoothed by a resistor and a capacitor: the average, and the ripple left on it at half on."""
+    """Pulses smoothed by a resistor and a capacitor: the average, and the ripple left on it at half on; the times per
+    division for the ripple (three periods, as the figure shows them) and for the climb from an empty capacitor."""
     tau = v["R1"] * v["C1"]
+    # The climb crosses the trigger level `crossing` after it starts; five time constants of it must fit, that much of them
+    # before the trigger point.
+    crossing = -tau * math.log(1 - CLIMB_LEVEL)
+    climb = time_per_division((5 * tau - crossing) / ((1 - CLIMB_PRETRIGGER) * SCREEN_DIVISIONS))
+    if crossing > CLIMB_PRETRIGGER * SCREEN_DIVISIONS * climb:
+        raise SystemExit("circuits: pwm: the start of the climb no longer lies in the part before the trigger")
     return {"tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "cutoff": eng(1 / (2 * math.pi * tau), "Hz"),
-            "pwm_hz": eng(PWM_HZ, "Hz", 2), "period_pwm": eng(1 / PWM_HZ, "s", 2),
+            "pwm_hz": eng(PWM_HZ, "Hz", 2), "period_pwm": eng(1 / PWM_HZ, "s", 2), "duty": percent(PWM_DUTY),
+            "wobble_division": eng(time_per_division(3 / PWM_HZ / SCREEN_DIVISIONS), "s", 2),
+            "climb_division": eng(climb, "s", 2), "climb_pretrigger": percent(CLIMB_PRETRIGGER),
             "ripple": percent(0.25 / (PWM_HZ * tau)), **drain(v["R1"], v["C1"])}
 
 
@@ -926,9 +947,13 @@ def draw_cr(d, elm, t):
     d += (out := elm.Dot())
     d += (resistor := elm.Resistor().down().label(label(t, "R1"), "bottom"))
     d += elm.Ground()
+    d += elm.Dot().at(resistor.end)
     clips(d, elm, resistor.end, where="left")
     d += elm.Line().at(out.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
+    row_name(d, elm, source.center, "input row", dx=0, dy=-0.45, halign="center")  # under the wire: C1 has the room above it
+    row_name(d, elm, out.center, "output row")
+    row_name(d, elm, resistor.end, "ground row", dy=0.0)
 
 
 def _shared_ground(d, elm, first, second):
