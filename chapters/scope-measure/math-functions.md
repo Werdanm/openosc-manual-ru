@@ -37,6 +37,9 @@ Measure only circuits you know are separated from the mains. See
 
 {{ shot("meas-math-panel", "The MATH page set to Average. The rows on it change with the operation. From the firmware's own screen test.") }}
 
+A channel also has a filter of its own, which changes the channel's trace and needs no MATH:
+{{ ref("scope-controls/filter", "Filter a channel") }}. MATH works on the input without that filter.
+
 ### What each operation gives
 
 | {{ says("MATH") }} | The trace shows | Unit |
@@ -46,9 +49,16 @@ Measure only circuits you know are separated from the mains. See
 | {{ says("Integral") }} | The area under the input, from the left edge of the screen | V·s |
 | {{ says("Derivative") }} | How fast the input rises or falls | V/s |
 | {{ says("Low-pass") }} | The slow part; fast noise is weakened | V |
-| {{ says("High-pass") }} | The fast part; the steady level and slow drift are weakened | V |
+| {{ says("High-pass") }} | The fast part; the steady level is taken out and slow drift is weakened | V |
 | {{ says("Notch 50 Hz") }}, {{ says("Notch 60 Hz") }} | The input with mains hum taken off | V |
 | {{ says("Average") }} | The mean of the {{ says("Points") }} samples around each point | V |
+
+On a channel set up for a current clamp
+({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}) the input is in amperes, and so are
+the results: A, A·s or A/s, and A² for two currents multiplied. With a voltage on one channel and a current on the other,
+{{ says("CH1×CH2") }} is power in watts, and {{ says("CH1÷CH2") }} is resistance in Ω (voltage divided by current) or
+conductance in S (current divided by voltage). {{ says("CH1+CH2") }} and {{ says("CH1-CH2") }} then show
+{{ says("MATH N/A") }}: they need the same {{ says("Type") }} on both channels.
 
 A channel without a calibration gives counts (cnt) in place of volts. On the left edge, the tag at the trace's zero shows
 M with a mark for the operation.

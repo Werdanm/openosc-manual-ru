@@ -51,10 +51,10 @@ Use the instrument's own test signal ({{ ref("scope-first/first-signal", "Put a 
 3. Check that {{ says("FFT source") }} names the channel with the signal. Press {{ key("F4") }} to close the settings,
    and again until you are back on the picture.
 
-{{ shot("meas-fft", "A spectrum from the simulator, on the readouts page. The tallest spike is near the left edge; the dashed lines a and b are level cursors.") }}
+{{ shot("meas-fft", "A spectrum from the simulator. The tallest spike is near the left edge, and the box above the grid gives its frequency and level. The dashed lines a and b are level cursors.") }}
 
 The top line names the channel, window and number of points. The first page of the boxes above shows {{ says("Pk") }}, the frequency of the tallest
-spike, on the dB scales with its level, and the frequency covered by one division. {{ key("REL") }} turns to the readouts page in the picture: frequency and peak to peak voltage. Count the spikes: on a good square wave they sit
+spike, on the dB scales with its level, and the frequency covered by one division. {{ key("REL") }} turns to the readouts page: frequency and peak to peak voltage. While cursors are on, a page with the value at each cursor comes first ({{ ref("scope-measure/cursors", "Cursors") }}), and {{ key("REL") }} turns from it to {{ says("Pk") }}. Count the spikes: on a good square wave they sit
 at odd multiples of the first one.
 
 The FFT settings are:

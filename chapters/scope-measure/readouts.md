@@ -8,7 +8,12 @@ you want the frequency or size of a signal without estimating.
 At first each channel shows its frequency ({{ says("f") }}) and its peak to peak voltage
 ({{ says("Vpp") }}). Press {{ key("REL") }} to turn the page: with both channels on, the next page
 shows two more per channel, {{ says("RMS") }} and {{ says("Duty") }}. With one channel on, all four
-fit on one page.
+fit on one page. While {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("REL") }} also passes one page with the
+value at each cursor.
+
+On a channel set up for a current clamp
+({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}), the voltage readouts are in amperes,
+and {{ says("Vpp") }} is named {{ says("Ipp") }}.
 
 ### Choose the readouts
 
@@ -46,12 +51,17 @@ A cramped box may use shorter names. {{ says("Amp") }} leaves out a stray spike 
 {{ says("Measure over") }} chooses what is measured: {{ says("Screen (visible window, fast)") }},
 the starting setting, or {{ says("Full record (every point)") }}, which takes longer.
 
+{{ says("Short window f/T") }}, in the same list, is for a picture with too few repeats to give {{ says("f") }} and
+{{ says("T") }}. On {{ says("From the counter") }}, with fewer than four repeats in what is measured, both come from the
+{{ ref("scope-measure/counter", "frequency counter") }} instead of reading {{ says("--") }}. It starts at {{ says("Off") }}.
+
 ### When a readout lies
 
 | You see | It means | Try |
 |---|---|---|
 | {{ says("--") }} | It cannot be measured | Show a few whole repeats |
-| {{ says("~") }} after the name | An estimate. With under eight points per repeat, frequency comes from the spectrum | Use a faster time per division |
+| {{ says("~") }} in front of the number | An estimate. With under eight points per repeat, frequency comes from the spectrum | Use a faster time per division |
+| {{ says("~") }}, with {{ says("Short window f/T") }} on {{ says("From the counter") }} | Less than one whole repeat is in view, or the count is old or not confirmed | Use a slower time per division |
 | {{ says(">") }} or {{ says("<") }} after the name | The signal goes off the instrument's range, so the true value is beyond this | Use more volts per division |
 | {{ says("?") }} after the name | As above, for average and RMS values | Use more volts per division |
 

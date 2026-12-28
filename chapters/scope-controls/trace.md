@@ -46,6 +46,9 @@ The phosphor modes work in the Y-T view and in Y-T plus FFT.
 follows {{ says("Persistence") }} ({{ ref("scope-measure/xy-reference", "Persistence") }}), or 1 s when Persistence is off; the other choices are fixed times. {{ says("Density color") }}
 appears for {{ says("Mono") }} and the three phosphor modes: it sets the colour of the shading.
 
+A channel with a filter ({{ ref("scope-controls/filter", "Filter a channel") }}) is drawn from its filtered values, and
+its ordinary trace takes the place of the phosphor modes.
+
 Averaging takes priority over the phosphor modes. With {{ says("HD mean") }} set on {{ says("Samples") }}, or frame averaging
 on {{ says("Average") }}, both on the same page, the trace keeps its normal drawing, and the phosphor modes do not change it.
 
