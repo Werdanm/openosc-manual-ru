@@ -32,6 +32,10 @@ characters, from 00 to FF; 41 in hex stands for the letter A in the common ASCII
 | A radio time receiver (DCF77) | {{ ref("scope-decode/dcf77", "The DCF77 time signal") }} | One |
 | Something else | {{ ref("scope-decode/others", "The other decoders") }} | |
 
+**kBd** is a thousand baud, the speed of the line ({{ ref("scope-decode/uart", "Serial (UART)") }}). **8E2** describes one
+character: 8 data bits, an even **parity** bit, by which the receiver can notice an error, and 2 **stop bits**, the pause
+that ends the character. **8N1** is 8 data bits, no parity bit and 1 stop bit.
+
 ### Open the decoder
 
 Before connecting anything to a computer-powered board, read
@@ -45,7 +49,8 @@ Before connecting anything to a computer-powered board, read
 3. Choose {{ says("Protocol") }} and pick yours. {{ says("Off") }} switches the decoder off.
 4. Set the other things if needed: {{ says("Protocol settings") }} holds the rows of your bus and {{ says("Thresholds") }} the
    levels, with {{ says("Hysteresis") }} and {{ says("Min pulse") }}, which you leave as they are unless noise gives false edges. {{ key("MENU") }} opens each; {{ key("F4") }} goes back one level. Press {{ key("F4") }} until the table shows, and no
-   further: on the table {{ key("F4") }} switches the decoder off.
+   further: on the table {{ key("F4") }} switches the decoder off. If you chose {{ says("Wave + annotations") }} in the
+   {{ says("View") }} row, there is no table: press {{ key("F4") }} until the waveform shows.
 
 {{ shot("decode-panel", "The decoder panel before a protocol is chosen: the protocol, the view, when it updates, and the page of thresholds.") }}
 
@@ -92,14 +97,15 @@ faster time per division.
 | {{ says("?") }} on serial characters | Also marks characters read before the line had been idle for a whole character. A faster time per division does not change that |
 | {{ says("CUT") }} | The item ran off the edge of the picture. Use a slower time per division or move the trigger |
 | {{ says("PE") }}, {{ says("FE") }} | Parity or framing error: check the settings and the wiring |
-| {{ says("No events in this record") }} | Nothing was decoded: check the protocol, line and threshold |
+| {{ says("No events in this record") }} | Nothing was decoded. Look at the waveform first: if it is flat, nothing was sent or the probe is not on the signal. If it moves, check the protocol, line and threshold |
 | {{ says("Source not calibrated: no threshold") }} | The channel has no calibration |
 | {{ says("A source channel is off or not recorded") }} | Switch that channel on |
 | {{ says("Cut record: AUTO or longer time/div") }} | A message ran off the picture: use a longer time per division |
 
 The {{ says("Save CSV") }} row is the last row of the decoder panel: press {{ key("↓") }} until it shows
 (More ↓ at the foot of a page means more rows below). It writes the decoded rows to the drive, in the folder
-`/openosc/DECODE`.
+`/openosc/DECODE`. Before you plug in the USB cable to copy the file, take every lead off the circuit:
+{{ ref("safety/usb-not-isolated#before-cable", "What to do") }}.
 
 ### A channel set to Current
 

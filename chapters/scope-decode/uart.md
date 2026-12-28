@@ -12,7 +12,7 @@ between bytes are counted.
 
 ### Wiring
 
-1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Unplugging the USB cable, running on battery or using a USB isolator only takes the computer out of that path: the ground clips of both probes and the generator's ground stay joined to each other. None of them shows that a circuit is separated from mains. If you do not know which point is the circuit's common, or do not know that it is separated from mains, do not connect.
+1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. If you do not know which point is the circuit's common, or do not know that it is separated from mains, do not connect. Unplugging the USB cable, running on battery or using a USB isolator does not tell you that.
 2. Clip the probe's ground clip to the board's ground.
 3. Touch the probe tip to the sending pin (TX) of the board.
 4. Switch on. Get a steady, readable picture, with a time per division that shows a few characters. See
@@ -20,7 +20,7 @@ between bytes are counted.
 
 ### Set up the decoder
 
-1. Press {{ key("F4") }}, choose {{ says("Protocol decoder") }}, then {{ says("Protocol") }} and pick
+1. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}), choose {{ says("Protocol") }} and pick
    {{ says("UART (TTL)") }}.
 2. Open {{ menu("Analyze", "Protocol decoder", "Protocol settings") }} and set {{ says("RX line") }} to the channel your probe is on.
 3. Set the speed, on the same page. The starting values are 115200 baud, 8 data bits, no parity, 1 stop bit, least
@@ -32,8 +32,8 @@ between bytes are counted.
    through the standard rates, {{ key("←") }} and {{ key("→") }} make fine changes.
    :::
 
-4. Press {{ key("F4") }} three times: back to the panel, to {{ says("ANALYZE") }}, then to the table. Do not press it
-   a fourth time, because on the table {{ key("F4") }} switches the decoder off.
+4. Press {{ key("F4") }} until the table shows. It goes back to the panel, to {{ says("ANALYZE") }}, then to the table. Go no
+   further, because on the table {{ key("F4") }} switches the decoder off.
 
 {{ shot("decode-uart-settings", "The first page of the UART settings. The other rows are below.") }}
 
@@ -48,7 +48,7 @@ between bytes are counted.
    {{ says("MENU") }}.
 4. Press {{ key("MENU") }} again to accept it. Nothing is changed until you do. If it cannot be sure,
    it says {{ says("no sure rate") }}.
-5. Press {{ key("F4") }} twice to return to the table: once to the panel, once more.
+5. Press {{ key("F4") }} until the table shows, and no further.
 
 If Detect baud cannot give a rate, or cannot start, the screen says why. The first line of the message names the problem:
 
@@ -59,9 +59,20 @@ If Detect baud cannot give a rate, or cannot start, the screen says why. The fir
 | {{ says("Detect baud cannot measure") }}, then one reason: {{ says("A source channel is off or not recorded") }}; {{ says("Source AC coupled: set DC on CH1 and CH2") }}; {{ says("Source not calibrated: no threshold") }}; {{ says("Lines in V and A: set one Type on CH1 and CH2") }} (RS-485 on two lines); or {{ says("Threshold outside the source's range") }} | Fix that reason, then try again. |
 | {{ says("Detect baud: check the source and scale") }} | Check the source channel and its scale, then try again. |
 | {{ says("No baud rate: too few clean edges") }} | Capture more characters, or check the threshold. |
-| {{ says("No baud rate: bits too short to sample") }} | Raise the sample rate, then press {{ key("HOLD") }} and {{ key("MENU") }}. |
+| {{ says("No baud rate: bits too short to sample") }} | The held record has too few samples for each bit. Capture again, as below the table. |
 | {{ says("No baud rate decodes cleanly") }} | Check the data bits, the parity and the stop bits, or capture more characters. |
 | {{ says("Two baud rates fit this record") }} | Capture other characters, or set Baud by hand. |
+
+To capture again with more samples for each bit:
+
+1. Press {{ key("F4") }} until the table or the waveform shows, and no further. The scale keys do not work on the table: if you
+   are there, press {{ key("F2") }}, set {{ says("View") }} to {{ says("Wave + annotations") }}, and press {{ key("F4") }}
+   until the waveform shows.
+2. Press {{ key("HOLD") }} so that the instrument runs again.
+3. Choose a faster time per division ({{ ref("scope-controls/horizontal", "Time per division") }}) that still shows a few
+   characters.
+4. When fresh characters are on the screen, press {{ key("HOLD") }}. Then open
+   {{ menu("Analyze", "Protocol decoder", "Protocol settings") }} and press {{ key("MENU") }} on {{ says("Detect baud") }}.
 
 ### Read what was sent
 
@@ -76,8 +87,9 @@ shows as \\n, \\r, \\t, \\0 or \\x and two hex digits. To see every byte with it
 you reach the bytes at the end, eight to a line with their characters beside them.
 
 The status column reads {{ says("ok") }} for a good byte. {{ says("PE") }} is a parity error,
-{{ says("FE") }} a framing error and {{ says("BRK") }} a break, a line held low for longer than a
-character.
+{{ says("FE") }} a framing error and {{ says("BRK") }} a break: the line was held at the level opposite to idle for longer than
+a character. With {{ says("Idle level") }} on {{ says("High") }} that is a long low; with {{ says("Low (inverted)") }} it is a
+long high.
 
 ### See each byte on the wave
 
@@ -87,9 +99,10 @@ stay visible. A 9-bit value shows three hex digits. A character too narrow for a
 
 ### When it reads rubbish
 
-- **Every byte is wrong.** The speed or the format does not match. Try {{ says("Detect baud") }}.
+- **Every byte is wrong.** That points to the speed or the format. Try {{ says("Detect baud") }}.
 - **Everything is inverted.** Set {{ says("Idle level") }}, on {{ says("Protocol settings") }}, to {{ says("Low (inverted)") }}.
-- **Nothing at all.** Check the line row. The threshold, the voltage that separates low from high, starts
+- **Nothing at all.** Look first whether the wave moves: the board may be sending nothing. If it moves, check
+  {{ says("RX line") }}. The threshold, the voltage that separates low from high, starts
   at 1.65 V. If your signal never crosses it, press {{ key("F1") }}, open {{ says("Thresholds") }} and change
   {{ says("RX thr CH1") }} (for channel 1).
 
