@@ -40,7 +40,8 @@ its battery, with its USB cable out, for every measurement here.
 
 ### Measure it
 
-Go through the list in {{ ref("practice/building", "Before each circuit") }} first.
+If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off. The scale and
+trigger keys do not work there, and this circuit needs no decoder. Then go through the list in {{ ref("practice/building", "Before each circuit") }}.
 
 1. Set the time per division so that a few pulses fit across the screen, as in
    {{ ref("scope-controls/horizontal", "Time per division") }}. Set the volts per division so that a full pulse

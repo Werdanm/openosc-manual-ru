@@ -1,6 +1,7 @@
-{#! sources: circuits/circuits.yml (onewire); web:Paul Stoffregen, OneWire library, https://github.com/PaulStoffregen/OneWire (the times of the conversion and the read are computed from its code, not measured); src:include/openosc/decode/protocols/onewire.hpp (its reset and presence limits); tools/circuits.py (onewire facts, read from circuits/sketches/onewire/onewire.ino); course/examples.yml and course/datasheets.yml (the pin labels of the Arduino Uno R3 sheet, page 10); book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; this manual: practice/building, practice/serial, bench/safe, scope-measure/cursors, scope-decode/what-decoding, scope-decode/others, scope-trigger/modes, scope-trigger/advanced, scope-trigger/pretrigger, scope-controls/horizontal, scope-controls/vertical, scope-controls/zoom-pan, files/captures, safety/usb-not-isolated !#}
+{#! sources: circuits/circuits.yml (onewire); web:Paul Stoffregen, OneWire library, https://github.com/PaulStoffregen/OneWire (the times of the conversion and the read are computed from its code, not measured); src:include/openosc/decode/protocols/onewire.hpp (its reset and presence limits); tools/circuits.py (onewire facts, read from circuits/sketches/onewire/onewire.ino); course/examples.yml and course/datasheets.yml (the pin labels of the Arduino Uno R3 sheet, page 10; ds-ds18b20: the sensor's leg order and the side it is counted from, from the front view and the bottom view on page 1 of the Maxim sheet and its pin table on page 2); book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; this manual: practice/building, practice/serial, bench/safe, scope-measure/cursors, scope-decode/what-decoding, scope-decode/others, scope-trigger/modes, scope-trigger/advanced, scope-trigger/pretrigger, scope-controls/horizontal, scope-controls/vertical, scope-controls/zoom-pan, files/captures, safety/usb-not-isolated !#}
 {% set c = circuits["onewire"].facts %}
 {% set b = ex("ds-uno-r3") %}
+{% set s = ex("ds-ds18b20") %}
 A DS18B20 is a temperature sensor that talks on one wire. As the OneWire library runs it, the board pulls that
 wire low to start each exchange, and the sensor answers on the same wire. The board sends commands and reads back
 the sensor's memory, which the library reads as the temperature. The decoder shows the traffic, as in
@@ -30,8 +31,8 @@ on its battery, with its USB cable out, for every measurement here.
    the computer.
 2. Before you push a part in, follow {{ ref("bench/safe", "Stay safe while you build") }}: the board unplugged from the
    computer and from the power bank.
-3. Hold the sensor with its flat face towards you and its legs down, and count the legs from the left: leg 1 is GND, leg 2 the data, leg 3 the
-   supply, as in the figure below. Push the sensor into the breadboard with each leg in a row of its own: leg 1 in the ground row, leg 2 in the data
+3. Hold the sensor with its flat face, the one with the print, towards you and its legs down, and count the legs from the left. The maker's order is
+   {{ s.pins }} ({{ s.document }}, page {{ s.pins_page }}): leg 1 is the ground, leg 2 the data, leg 3 the supply, as in the figure below. Push the sensor into the breadboard with each leg in a row of its own: leg 1 in the ground row, leg 2 in the data
    row, leg 3 in the supply row.
 4. Join the board's pins to these rows with jumper wires: the GND pin to the ground row, pin {{ b.pin_d2 }} to the data row, and the 5V pin to the
    supply row. On an Uno a wire starts in the pin's socket, on a Nano in the row the pin stands in.
@@ -50,7 +51,8 @@ on its battery, with its USB cable out, for every measurement here.
 
 ### Measure it
 
-Go through the list in {{ ref("practice/building", "Before each circuit") }} first, and leave the decoder off until step 4: the scale and trigger keys
+If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off.
+Then go through the list in {{ ref("practice/building", "Before each circuit") }}, and leave the decoder off until step 4: the scale and trigger keys
 do not work on its table.
 
 1. Set the volts per division so that the whole swing of the data wire, from its low level to its high one,
@@ -91,7 +93,8 @@ do not work on its table.
   after the sensor has answered give this message too. A data wire held low gives "No sensor found" instead. Disconnect the
   supplies as above, then check the legs and R1.
 - **No rows in the decoder.** The decoder reads another channel, the probe is on another row, or the reset is not on the screen. Check the
-  decoder's line and the pretrigger first. Disconnect the power bank before you move the probe.
+  decoder's line first. Then press {{ key("F4") }} on the table, which switches the decoder off, check the trigger and the pretrigger as in steps 2 and 3, and
+  go on from step 4. Disconnect the power bank before you move the probe.
 
 ::: {.callout .try}
 Disconnect the power bank, and take the probe and its clip off. Plug the board into the computer, and open the Serial Monitor. Hold the

@@ -37,8 +37,9 @@ with its USB cable out, for every measurement here. See {{ ref("safety/usb-not-i
 3. Put both ground clips on wires in the ground row.
 4. Check the rows and the probes against the drawing. Then connect the USB power bank to the board with its cable.
 
-**Measure it.** Go through the list in {{ ref("practice/building", "Before each circuit") }} first, and leave the decoder off until step 3:
-the scale and trigger keys do not work on its table.
+**Measure it.** If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off.
+Then go through the list in {{ ref("practice/building", "Before each circuit") }}, and leave the decoder off until step 3: the scale and trigger keys
+do not work on its table.
 
 1. Set the trigger to channel 2, the clock, the pulse-width type, as in {{ ref("scope-trigger/advanced#idle-high-bus", "Pulse width") }},
    but with polarity {{ says("Negative") }}, because this clock idles low. On the {{ says("Timing") }} page, set time {{ says("More than") }} with the lower limit at
@@ -63,6 +64,7 @@ the scale and trigger keys do not work on its table.
   {{ s.spi_pause }}. Set it back to its starting value, as in the worked example.
 - **Rows with no bytes in them, and the status {{ says("CUT") }}.** The decoder most likely has the data and the clock the wrong way round. Change the {{ says("SCLK / data") }} row, on the same page.
 - **The top line reads {{ says("WAIT") }} and nothing appears.** The board has no power (the power bank is not
-  connected, or has switched itself off), or the trigger is not set as in step 1.
+  connected, or has switched itself off), or the trigger is not set as in step 1. To set it, press {{ key("F4") }} on the decoder's table first, which switches the
+  decoder off, and afterwards go on from step 3.
 
 **Read more.** {{ book("serial-spi") }}.

@@ -66,8 +66,9 @@ the speed. The sketch sends the word {{ u.uart_text }}, and two line-ending char
 
 **Measure it.**
 
-1. If the meter is on the screen, press {{ key("MODE") }} for the scope. Go through the list in
-   {{ ref("practice/building", "Before each circuit") }}. Leave the decoder off for now: the scale and trigger keys do not work on its table.
+1. If the meter is on the screen, press {{ key("MODE") }} for the scope. If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off.
+   Then go through the list in {{ ref("practice/building", "Before each circuit") }}. Leave the decoder off until step 4, because the scale and trigger keys
+   do not work on its table.
 2. Set the trigger to channel 1, the pulse-width type, as in {{ ref("scope-trigger/advanced#idle-high-bus", "Pulse width") }}: polarity
    {{ says("Positive") }}, because the line idles high, and, on the {{ says("Timing") }} page, time {{ says("More than") }} with the lower limit at {{ u.uart_idle_limit }}. No high
    part inside a burst lasts that long (the longest is {{ u.uart_high }}), but the pause between bursts does, so the trigger fires on the first falling edge
@@ -79,14 +80,14 @@ the speed. The sketch sends the word {{ u.uart_text }}, and two line-ending char
    longer than the limit. The rest is {{ u.uart_after }}, and the bytes of the word and its line endings, {{ u.uart_burst }} in all, fit in it. Do not rely on {{ ref("scope-first/auto-setup", "Auto Setup") }} for a burst this rare.
 4. Set up the decoder as in {{ ref("scope-decode/uart", "Set up the decoder") }}: protocol
    {{ says("UART (TTL)") }}, line on channel 1, and baud {{ u.uart_baud }}, the speed the sketch sets. Read the table. The word {{ u.uart_text }} comes out as {{ u.uart_bytes }} in hex, and each line repeats
-   once every {{ u.uart_line }}. For the wave view, set {{ says("View") }} to
-   {{ says("Wave + annotations") }}: {{ ref("scope-decode/uart", "See each byte on the wave") }}. The wave of one burst is
-   in the figure below.
+   once every {{ u.uart_line }}.
    Check: the decoded word is the word printed in this step.
 5. {{ u.uart_baud }} is the rate the sketch asks for. Worked from the board's clock, which it divides by a whole number, the board sends at about
    {{ u.uart_real }} baud. We expect the word to read as in step 4 all the same: that is worked out, not seen, because nobody probed the pins when
    the sketch was tried ({{ ref("practice/sketches", "The sketches") }}). If the rows are nonsense, press {{ key("HOLD") }} on a picture with a burst in it, and choose
    {{ says("Detect baud") }} on the decoder's {{ says("Protocol settings") }} page, as in {{ ref("scope-decode/uart", "Let it find the speed") }}.
+6. For the wave view, set {{ says("View") }} to {{ says("Wave + annotations") }}: {{ ref("scope-decode/uart", "See each byte on the wave") }}. In this
+   view the scale and trigger keys work again. The wave of one burst is in the figure below.
 
 {{ figure("serial-uart-wave", "Expected: the TX line on channel 1 for one burst of the sketch's word, each byte labelled; below it the first byte zoomed, its start bit, eight data bits and stop bit marked. Drawn from the sketch's message and the baud rate, not measured.") }}
 
@@ -96,12 +97,13 @@ the speed. The sketch sends the word {{ u.uart_text }}, and two line-ending char
 - **Nothing on channel 1.** The board has no power (the power bank is not connected, or has switched itself off),
   the sketch is not loaded, or the probe is on another row. Unplug the power bank before you move a wire or the probe.
 - **The top line stays on {{ says("WAIT") }}.** If the board has power, the trigger is not set as in steps 2 and 3. A level above or below
-  the whole swing never fires.
+  the whole swing never fires. If the decoder's table is on the screen, press {{ key("F4") }} to switch the decoder off, set the trigger, and go on from step 4.
 
 ::: {.callout .try}
 Disconnect the power bank, and take the probe and its clip off. Change the word the sketch sends, load it
 again, and build as above, the power bank last: the new letters appear in the table. At the settings of step 3 a word of up to {{ u.uart_letters }}
-letters fits on the screen with its line endings. For a longer one, set a longer time per division.
+letters fits on the screen with its line endings. For a longer one, set a longer time per division, with {{ says("View") }} on
+{{ says("Wave + annotations") }} as in step 6.
 :::
 
 **Read more.** {{ book("serial-uart") }}.

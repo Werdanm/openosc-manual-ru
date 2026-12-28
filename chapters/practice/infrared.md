@@ -44,8 +44,8 @@ the computer and from the power bank.
 
 ### Measure it
 
-If the meter is still on the screen, lift its leads and press {{ key("MODE") }} to go back to the scope. Then go through the list in
-{{ ref("practice/building", "Before each circuit") }}, and leave the decoder off until step 4: the scale and trigger keys do not work on its table.
+If the meter is still on the screen, lift its leads and press {{ key("MODE") }} to go back to the scope. If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off.
+Then go through the list in {{ ref("practice/building", "Before each circuit") }}, and leave the decoder off until step 4: the scale and trigger keys do not work on its table.
 
 1. Set the channel 1 probe to X10, as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}. With no remote
    pointed at the receiver, the line is flat, and Auto Setup has nothing to fit. Set the volts per division by hand so
@@ -97,7 +97,8 @@ If the meter is still on the screen, lift its leads and press {{ key("MODE") }} 
   shows only fragment rows, with no address or command, and an RC-6 frame of another mode shows its data as bytes. This
   exercise and its timing are NEC's, so use an NEC remote for it. The decoder's own documentation gives 20 kS/s for RC-6.
 - **Only one frame shows, although the key is held.** The record is too short for the next frame, which starts {{ c.period_early }} to {{ c.period_late }}
-  after the first. Set the time per division to {{ c.division }}, as in step 2.
+  after the first. Press {{ key("F4") }} on the decoder's table, which switches the decoder off. Then set the time per division to {{ c.division }}, as in
+  step 2, and go on from step 3.
 - **The status reads {{ says("CHK") }}, or the frames do not line up.** With {{ says("CHK") }}, the command and its opposite do not match: a bit was read
   wrong, or the remote sends something else as its fourth byte. Bits are read wrong when the light is too strong or too weak, or the remote's
   batteries are low. Point the remote straight at the receiver, and move the receiver away from lamps and sunlight.

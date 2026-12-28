@@ -42,8 +42,9 @@ the computer and from the power bank.
 
 The devices on an I2C line can only pull it low. The two resistors raise it again, so both lines need one.
 
-**Measure it.** Go through the list in {{ ref("practice/building", "Before each circuit") }} first, and leave the decoder off until step 3:
-the scale and trigger keys do not work on its table.
+**Measure it.** If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off.
+Then go through the list in {{ ref("practice/building", "Before each circuit") }}, and leave the decoder off until step 3: the scale and trigger keys
+do not work on its table.
 
 1. Set the trigger to channel 2, the clock, the pulse-width type, as in {{ ref("scope-trigger/advanced#idle-high-bus", "Pulse width") }}:
    polarity {{ says("Positive") }}, because the clock idles high, and, on the {{ says("Timing") }} page, time {{ says("More than") }} with the lower limit at
@@ -54,7 +55,7 @@ the scale and trigger keys do not work on its table.
    of its swing. Set the time per division to {{ i.i2c_division }} and the pretrigger to {{ i.i2c_pretrigger }}, as in
    {{ ref("scope-trigger/pretrigger", "Move the trigger point") }}: {{ i.i2c_history }} of idle clock comes before the trigger,
    longer than the limit, and both calls follow it. Their clock pulses are too close to tell apart at this setting: to see
-   them, zoom in, as in {{ ref("scope-controls/zoom-pan", "Open Zoom & Pan") }}.
+   them, zoom in, as in {{ ref("scope-controls/zoom-pan", "Open Zoom & Pan") }}, and leave Zoom & Pan with {{ key("F4") }} before the next step.
 3. Set the decoder to I2C, with the data on channel 1 and the clock on channel 2, as in
    {{ ref("scope-decode/i2c-spi", "Worked example 1: an I2C sensor") }}.
 4. Read the table. Each row is one call: the address in hex, then W for a write. The first row reads
@@ -73,6 +74,7 @@ normal, and the decoder does not mark it.
 - **One of the two lines never moves.** Its probe is on another row, or its resistor sits in the wrong row. Unplug the power bank, then check the rows against
   the drawing.
 - **The top line reads {{ says("WAIT") }} and nothing appears.** The board has no power (the power bank is not
-  connected, or has switched itself off), or the trigger is not set as in step 1.
+  connected, or has switched itself off), or the trigger is not set as in step 1. To set it, press {{ key("F4") }} on the decoder's table first, which switches the
+  decoder off, and afterwards go on from step 3.
 
 **Read more.** {{ book("serial-i2c") }}.
