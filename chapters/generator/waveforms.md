@@ -87,7 +87,7 @@ The sine's figure holds only at a low amplitude: the highest sine depends on the
 | Positive sine | 294 kHz |
 | Sawtooth | 100 kHz |
 
-In the 200/100 profile, the sine and the positive sine go no higher than 223.2 kHz. The profiles are explained in
+In the 200/100 and 250/125 profiles, the sine and the positive sine go no higher than 223.2 kHz. The profiles are explained in
 {{ ref("scope-controls/performance", "Performance profiles") }}.
 {% endif %}
 

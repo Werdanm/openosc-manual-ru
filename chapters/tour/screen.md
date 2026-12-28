@@ -48,8 +48,8 @@ Their items differ, so each has its own part below.
   {{ says("<512K") }} means the record used fewer points than its budget.
 - **The counter** shows frames per second, or the sample rate, or nothing at all. Which one is set in
   {{ ref("settings/display/status-bar/top-bar-counter", "Top bar counter") }}.
-- **A letter**, {{ says("L") }}, {{ says("M") }} or {{ says("H") }}, shows the speed profile the
-  oscilloscope is using: 200, 280 or 360 MHz. It only appears when
+- **A letter**, {{ says("L") }}, {{ says("B") }}, {{ says("M") }} or {{ says("H") }}, shows the speed profile the
+  oscilloscope is using: 200, 250, 280 or 360 MHz. It only appears when
   {{ ref("settings/display/status-bar/clock-indicator", "Clock indicator") }} is On.
 - **Small icons** show the state of the rest of the instrument. A USB icon shows that a computer is
   connected. A generator icon shows that the signal generator's output is on. A wireless icon appears once a

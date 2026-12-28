@@ -42,9 +42,6 @@ your own instrument's.
 To stop a measurement early, press {{ key("MENU") }} on the row again. The screen says
 {{ says("Interleave offset cancelled") }}, and the previous value stays in force.
 
-Afterwards, set the run mode back to 200/100 if you use the instrument with a computer: USB data does not work
-at 280/140.
-
 **What can go wrong.** In each case the value from before stays in force.
 
 - {{ says("Turn Interleave CH1 on first (Performance)") }}: Interleave CH1 is Off.

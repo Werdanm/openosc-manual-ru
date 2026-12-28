@@ -109,7 +109,7 @@ The repetition frequency is the sample rate divided by the number of points.
 | --- | --- |
 | Points in one file | 2 to 1024 |
 | How the codes are sent | 12-bit DAC, one code for each output update |
-| Sample rate | 1 S/s to 6.25 MS/s at 200 MHz; 10 MS/s at 280 or 360 MHz |
+| Sample rate | 1 S/s to 6.25 MS/s at 200 or 250 MHz; 10 MS/s at 280 or 360 MHz |
 
 The rate that the instrument applies can be a little different from the one you set, because the DAC timer has steps.
 {% endif %}{% if board.id == "zt706s" %}

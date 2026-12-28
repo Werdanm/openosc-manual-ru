@@ -65,9 +65,9 @@ group is 3 ms of signal and 4 ms of pause, repeating every 7 ms.
 ### What the limits say
 
 - **The highest frequency.** A sweep or a burst runs on the DAC, and its limit depends on the processor's clock, which
-  {{ ref("settings/device/performance/run-mode", "Run mode") }} sets and shows. At the 200 MHz clock, sine and positive sine go no
+  {{ ref("settings/device/performance/run-mode", "Run mode") }} sets and shows. At the 200 or 250 MHz clock, sine and positive sine go no
   higher than 223.214 kHz. At 280 or 360 MHz, sine reaches 344 kHz and positive sine 294 kHz. Half sine reaches 129 kHz,
-  and the other shapes reach 100 kHz at all three clocks. The list stops at the highest frequency of the shape and clock.
+  and the other shapes reach 100 kHz at every clock. The list stops at the highest frequency of the shape and clock.
 - **A slower profile.** If you change Run mode to a clock that cannot play the saved sweep, the output stops. Reduce
   {{ says("Sweep stop") }}, or return to a profile that can play it, before you start again.
 - **Steps.** The sweep moves in steps. The timer advances about every 10 ms, and the frequency readout updates about every

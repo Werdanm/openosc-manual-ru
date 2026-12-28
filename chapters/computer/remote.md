@@ -63,7 +63,8 @@ being saved. In Remote:
 
 - the computer has control, and the local keys are locked;
 - the screen stays on and keeps showing live data;
-- with the USB controller on **Enabled**, entering Remote switches to the 200/100 profile if needed.
+- the performance profile that runs stays as it is, because USB data works at every profile. A program may change the
+  profile with `SYST:CLOC:MODE` ({{ ref("computer/remote-system", "Remote commands: system, status, files and menus") }}).
 
 To leave Remote, hold {{ key("MENU") }} until the notice reads {{ says("USB Remote off") }}, or send `SYST:REM OFF`. That
 hold only leaves Remote. It does not open Settings, as a held {{ key("MENU") }} does on a local screen: for Settings, let
