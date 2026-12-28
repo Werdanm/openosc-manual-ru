@@ -111,8 +111,9 @@ number,function,result,value,low,high,unit,method
   part.
 - {{ says("No QC log files") }}: no check that counted something has been ended yet.
 - {{ says("QC log files deleted") }}: {{ key("F2") }} has done its work.
-- {{ says("Cannot delete log") }}: a computer or the Wireless Module is reading a file, so let it finish and delete
-  again; or the drive is read-only
+- {{ says("A file is open over USB") }}: nothing was deleted, because a computer or the Wireless Module is reading a file.
+  Let it finish, then delete again.
+- {{ says("Cannot delete log") }}: the drive may be read-only
   ({{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}).
 - {{ says("Invalid DMM CSV") }} or {{ says("Cannot open session") }}: the file is not a readable QC log. Copy it to a
   computer and look.

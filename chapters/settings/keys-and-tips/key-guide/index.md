@@ -10,7 +10,7 @@ page to print, {{ ref("reference/key-sheet", "Key cheat sheet") }}.
 2. Choose {{ menu("Keys & tips", "Key guide") }} (Key guide is on the {{ row_page("settings/keys-and-tips/key-guide") }} page of Keys & tips) and press {{ key("MENU") }}.
 3. Press {{ key("↓") }} to move down the keys. The last row is {{ key("HOLD") }} and {{ key("MODE") }} together, which opens the Recorder.
 
-On the multimeter the guide says {{ says("None") }} for holding {{ key("F1") }} to {{ key("F4") }}, but holding the key of the
-function in use starts a {{ ref("dmm-tools/qc-check", "QC check") }}, in the functions that have one.
+On the multimeter the guide says {{ says("QC check") }} for holding {{ key("F1") }} to {{ key("F4") }}. Only the key of the
+function in use does it: it starts a {{ ref("dmm-tools/qc-check", "QC check") }}, in the functions that have one.
 
 Press {{ key("F4") }} to go back.

@@ -53,7 +53,8 @@ statistics are described in {{ ref("dmm-tools/statistics", "Statistics and the t
   changing. Clear the reference with {{ key("REL") }}, wait for the reading to settle, and set the reference again.
 - **The number is negative.** The new value is lower than the reference. That is the meaning of the minus sign, not a
   fault.
-- **The reference disappears.** Changing the function clears it. Set the reference again after you change the function.
+- **The reference disappears.** Changing the function clears it. On a temperature, so does a change of a setting it uses on
+  the Temperature page, such as the sensor, the junction, the unit or the {{ says("Temp offset") }}. Set the reference again afterwards.
 
 ::: {.callout .try}
 On resistance, as in {{ ref("dmm-functions/resistance", "How to measure") }}, touch the probe tips together and press {{ key("REL") }}. The screen should show zero. Then hold a

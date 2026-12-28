@@ -138,8 +138,7 @@ From the manufacturer's manual, page 32 (voltage) and page 33 (current).
 
 From the manufacturer's manual, page 33 (resistance) and page 34 (capacitance).
 
-OpenOSC's table of ranges is the same, except that it lists the 25 MΩ range with three decimals, as
-25.000 MΩ.
+OpenOSC's table of ranges is the same.
 {% endif %}
 
 Continuity and diode test are also listed. The manufacturer also lists a frequency function (9.999 Hz

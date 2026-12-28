@@ -66,15 +66,15 @@ around what the reference **reads**, not around what is printed on it: if it is 
 - **{{ says("Cpk on DMM") }}** adds a figure beside the counts:
   {{ ref("dmm-tools/qc-statistics", "The statistics of a check, and its files") }}, which also covers
   {{ says("Statistics") }} and {{ says("Log files") }}.
-- **{{ says("Reset settings") }}** puts this function's method, tolerance, limits, beep and display back as they
-  were at first.
+- **{{ says("Reset settings") }}** puts this function's method, tolerance, limits{% if board.id == "zt703s" %}, beep{% endif %} and display back as
+  they were at first.
 {% if board.id == "zt703s" %}
 - **{{ says("Beep") }}**, on at first, sounds when a part counts: one short high tone for a pass, two longer low tones
   for a fail. It needs the Wireless Module, on and wired to the instrument's own buzzer by a fifth wire, a further
-  change to the circuit: {{ ref("mods/wireless-wires", "The four connections, and what you need") }}. Without them you
-  hear nothing and get no message.
-{% else %}
-- **{{ says("Beep") }}** does nothing on the {{ board.label }}: the QC beep is made for the ZT-703S only.
+  change to the circuit: {{ ref("mods/wireless-wires", "The four connections, and what you need") }}. While
+  {{ says("Beep") }} is on and there is no buzzer of a module to use, for example with no module or with the module off,
+  the row reads {{ says("Beep: No module") }}. The switch still works and keeps your choice. The instrument cannot tell
+  whether the fifth wire is there: without it you hear nothing, and the row does not say so.
 {% endif %}
 
 The limits and settings are kept for each function, and saved about a second after a change. With the check off you can

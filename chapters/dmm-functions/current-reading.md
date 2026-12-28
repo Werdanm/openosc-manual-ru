@@ -17,7 +17,9 @@ function, and it keeps its total when you change the range.
 
 The total tells you how much charge has passed through the circuit. You can compare it with the capacity printed on a
 battery to estimate how much of that capacity the circuit has used. The counter pauses while the meter reads an
-overload, an invalid reading, or a gap of more than two seconds in the readings, and it keeps the total it had.
+overload, an invalid reading, or a gap of more than two seconds in the readings, and it keeps the total it had. It also leaves
+out the false readings that the meter can send while it changes range, as
+{{ ref("dmm-tools/statistics", "Statistics and the trend chart") }} explains.
 
 ### What can go wrong
 

@@ -1,4 +1,4 @@
-{#! sources: docs/RECORDER.md; src:src/application/instruments/recorder.cpp; release:v0.24.4; screenshot recorder-held !#}
+{#! sources: docs/RECORDER.md; src:src/application/instruments/recorder.cpp; release:v0.24.7; screenshot recorder-held !#}
 **What it is for.** Reading a finished recording: where a value was, when it happened, and what it looked like around that
 moment.
 
@@ -32,7 +32,7 @@ cursor. If several readings fall in the same column of the grid, the screen show
 - Use the cursor to read a value. To see how the value changes between two readings, zoom in. The zoom window does not go
   below five seconds, unless the whole file is shorter.
 - On a very stable signal, the Recorder can round both limits of the graph to the same label. The file keeps the extra
-  digits, so the file is the place to read them. This is a known issue of v0.24.4.
+  digits, so the file is the place to read them. This is a known issue of v0.24.7.
 - The labels inside the grid show the highest and lowest readings in the part of the recording on the screen. A steady
   signal has one label.
 
