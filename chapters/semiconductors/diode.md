@@ -6,7 +6,7 @@
 
 ### What it does
 
-A **diode** passes current in one direction. Current goes in at the **anode** and out at the **cathode**, and very little passes the other way. While a diode conducts, a voltage is across it: the **forward voltage**. It is larger for a larger current, so a figure for it always names the current it was taken at.
+A **diode** passes current in one direction. Current goes in at the **anode** and out at the **cathode**, and very little passes the other way. While a diode conducts, a voltage is across it: the **forward voltage**. It is larger for a larger current, so a figure for it says little without the current it was taken at.
 
 ### What it looks like
 
