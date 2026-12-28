@@ -229,7 +229,11 @@ parts:
           - {id: current-reading, title: "Reading the current, and what can go wrong", brief: "Split from Current (job 10, length): what the reading shows, its sign, DC and AC; the charge counter in mAh and Ah; what can go wrong and what to do.", sources: [wiki:Multimeter, zoyi:current], open: ["The charge counter: no picture. Described from the wiki and src/measurement/dmm/charge.hpp."]}
           - id: current-loop
             title: A 4-20 mA current loop
-            brief: "What a 4-20 mA loop is and where it is met; the meter in the loop; scaling to the sensor's unit, the presets, 0-20 mA, square root, NAMUR NE43 fault bands, the read-out, what a log holds."
+            brief: "What a 4-20 mA loop is and where it is met; the meter in the loop, and the loop closed again; the way round it where the supply cannot be switched off; the read-out and its tags."
+            sources: [docs/DMM_CURRENT_LOOP.md, src:src/measurement/dmm/current_loop.cpp, src:src/application/instruments/meter_keys.cpp]
+          - id: current-loop-settings
+            title: The settings of the 4-20 mA loop
+            brief: "Split from A 4-20 mA current loop (job 16, length): opening the page; the presets, the values at 4 mA and 20 mA, the unit, 0-20 mA, square root for a flow, NAMUR NE43, the large digits; the four loop columns of a log."
             sources: [docs/DMM_CURRENT_LOOP.md, src:src/ui/editors/meter_current_loop_properties.cpp, src:src/application/instruments/meter_current_loop.cpp]
           - id: clamp
             title: Current with a clamp
@@ -238,8 +242,12 @@ parts:
           - {id: temperature, title: Temperature, brief: "Thermocouple types and choosing the right one, the cold junction in one paragraph, what accuracy to expect.", sources: [wiki:Multimeter], open: ["Accuracy of the thermocouple readings: no source gives it.", "The temperature reading screen (the thermometer symbol and the °C value): no picture. The screen test draws the Measurement panel rows, not a temperature reading.", "How to identify a probe's type from its markings: not in the sources.", "Neither manufacturer's manual describes a thermocouple: the connection (COM and the V jack) and the junction setting come from the firmware only."]}
           - id: platinum
             title: Temperature with a platinum sensor
-            brief: "What Pt100 to Pt2000 are and when one beats a thermocouple; two wires, the jacks, choosing the Sensor; the lead resistance: why it matters, finding it, entering it; the temperature offset; what the reading then shows and what can go wrong. Not tried by us."
+            brief: "What Pt100 to Pt2000 are and when one beats a thermocouple; two wires, the jacks, choosing the Sensor; the lead resistance: why it matters, finding it, entering it; what the reading then shows and what can go wrong. Not tried by us."
             sources: [src:include/openosc/measurement/dmm/temperature.hpp, src:src/ui/editors/meter_properties.cpp, "issue:696", "issue:635"]
+          - id: temperature-offset
+            title: "The temperature offset, and how close a reading is"
+            brief: "Split from Temperature with a platinum sensor (job 16, length), for both kinds of sensor: ice water as a known temperature and which sensors it suits (not type B), setting Temp offset, where the offset holds, and how close a platinum reading can be. Not tried by us."
+            sources: [src:include/openosc/measurement/dmm/temperature.hpp, src:src/measurement/dmm/thermocouple.cpp, src:src/ui/editors/meter_properties.cpp, "issue:608"]
           - id: dbm
             title: dBm and its reference
             brief: "What a decibel and dBm are, from volts and ohms; what the reference resistance is; the presets and what each stands for; a custom value; one worked reading; when dBm is shown and when not."

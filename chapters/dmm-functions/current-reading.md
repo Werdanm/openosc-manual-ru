@@ -23,14 +23,22 @@ out the false readings that the meter can send while it changes range, as
 
 ### What can go wrong
 
-- **The loop does not light the LED.** The circuit is not closed. Disconnect the battery first. Then check each
-  connection, and reconnect the battery after the probes are in place. With the power off, also check the LED's orientation, the fuse and the contacts.
-- **{{ says("OL") }} on the screen.** The current is more than this meter can show in the jack and range it is on. Stop,
-  disconnect the battery, and check the jack in {{ ref("safety/current-jacks", "The current jacks") }}.
-- **The reading is zero while current flows.** The probes are not in series with the loop: both of them are on the same side of the
-  break, or they are across a part, or across the battery. Across the battery they make a short circuit through the meter.
-  Disconnect the battery at once, before you move either lead, and then check the fuse as in
-  {{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}. Otherwise put the meter in series, so that it is the only path across the
-  break.
+- **The LED stays dark.** The loop is open somewhere, the LED is the wrong way round, or the battery is flat. Disconnect the
+  battery first, then check each connection and the LED's direction, and connect it again. If it still stays dark, disconnect the battery again,
+  take the meter out, join its gap with a wire, and connect the battery. An LED that lights now points to the meter's part of
+  the loop: a lead, the jack, or a blown fuse behind it ({{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}).
+- **{{ says("OL") }} on the screen.** The current is more than the range can show. Disconnect the battery before you move any
+  lead. Then compare the largest current you expect, with the surge at switch-on, with the marking at the jack you use:
+  {{ board.markings.ma_jack }} at the **mA** jack, {{ board.markings.a_jack }} at the **10A** jack. If it could reach the
+  **mA** marking, use the **10A** jack; if it could reach that one too, do not measure it with this meter
+  ({{ ref("safety/current-jacks", "The current jacks") }}). Only when it stays well below, choose a higher range or
+  {{ says("AUTO") }}, before you connect the battery again
+  ({{ ref("dmm-tools/ranges", "When the range is overloaded") }}). A higher range never raises what the jack can take.
+- **The reading is zero while current flows, or far higher than you expect.** The probes are not in series with the loop. With
+  both on the same wire they read zero. Across a part, the current goes through the meter instead of the part: across the
+  1 kΩ resistor, nothing limits the LED's current any more. Across the battery, they make a short circuit through the meter,
+  and the reading is zero once the fuse has blown. In each case disconnect the battery at once, before you move either lead.
+  Then open the loop and put the meter in the gap, so that it is the only path across it. If the LED now stays dark, go
+  through the first point of this list.
 - **Overheating or a smell from the leads.** At once, switch off or disconnect the circuit's supply: disconnect the
   battery. Then, with the battery still disconnected, check the circuit and the jack.

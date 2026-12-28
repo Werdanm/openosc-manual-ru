@@ -29,7 +29,9 @@ writes both. After the figure, **@600Ω**
 means: worked out for 600 Ω.
 
 The reference is only a number in the sum. The meter connects no resistor to your circuit, and choosing a reference does
-not load it. The figure is the power the signal really gives only where a load of that resistance is there.
+not load it. The figure is the power the signal really gives only where the load is a resistor of that value and the
+signal has no steady DC part. Such a part heats the load too, and whether the meter's AC reading includes it is not
+established ({{ ref("dmm-functions/ac-voltage", "AC voltage") }}).
 
 ### Choose the reference
 
@@ -47,7 +49,7 @@ not load it. The figure is the power the signal really gives only where a load o
 The choices are {{ choices("panel/meter/measurement/meter-dbm-reference") }}. A new instrument starts at 50 Ω. Take the
 one that matches the load your signal is meant to drive:
 
-| Resistance | Where you meet it |
+| Nominal value | Where you meet it |
 |:--|:----------|
 | 4, 8, 16 Ω | loudspeakers |
 | 32 Ω | many headphones |
@@ -58,6 +60,11 @@ one that matches the load your signal is meant to drive:
 | 600 Ω | telephone lines and older studio audio lines |
 
 The list also has 150 Ω, for equipment whose data names that value.
+
+A **nominal** value is the one that equipment is named by. A loudspeaker marked 8 Ω has another resistance to AC at each
+frequency, and the 50 Ω or 75 Ω of a cable does not say what is connected at its end. So with a loudspeaker the figure compares
+levels; for the power itself, switch the amplifier off and put a resistor of the chosen value in the loudspeaker's place, one that is
+made for that power.
 
 The meter's AC reading is specified from 40 Hz to 1 kHz ({{ ref("reference/specifications", "Specifications") }}). A
 radio, video or digital audio signal is far above that, so the meter cannot give its level. With 50 Ω, 75 Ω, 110 Ω or
