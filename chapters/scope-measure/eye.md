@@ -1,4 +1,4 @@
-{#! sources: docs/EYE_DIAGRAM.md; src:include/openosc/ui/scope/eye.hpp (BandwidthHz); src:src/ui/scope/eye.cpp (at least eight edges in a record, the crossing within 3 % of a bit); src:src/application/instruments/analyze_keys.cpp (Analyze, Eye diagram: the view, the channel); src:src/application/instruments/scope_keys.cpp (REL, the next readings); locales/en.json; screenshots meas-eye, meas-eye-uart; the shape of an eye and what closes it, stated generally !#}
+{#! sources: docs/EYE_DIAGRAM.md; src:include/openosc/ui/scope/eye.hpp (BandwidthHz); src:src/ui/scope/eye.cpp (at least eight edges in a record, at most 1,024 bits drawn of each, a single trace kept, the crossing within 3 % of a bit); src:src/application/instruments/analyze_keys.cpp (Analyze, Eye diagram: the view, the channel); src:src/application/instruments/scope_keys.cpp (REL, the next readings; F4 and MENU while cursors are on); locales/en.json; screenshots meas-eye, meas-eye-uart; the shape of an eye and what closes it, stated generally !#}
 {#! open: The eye diagram: we have not used it on an instrument. What it shows is from the firmware's guide, its source and the pictures its own screen test draws. !#}
 A digital line carries bits: a high or a low level for a fixed time, then the next one. An **eye diagram** cuts the
 signal into pieces of that length and lays thousands of them on top of each other. Where every bit is clean, the
@@ -7,9 +7,10 @@ vary or edges come early and late, the lines spread, and the eye closes.
 
 {{ shot("meas-eye", "An open eye on a data line at 10 Mb/s. The firmware's own screen test drew it, from a signal it makes up: it is not the instrument's test signal, and not taken from an instrument. Red is where most traces run, blue where few do. The red outline in the middle is a mask, and PASS says that no trace crossed it.") }}
 
-**For:** finding out why a data line loses bits now and then. One bit on the ordinary screen looks right; the one bad
-bit in ten thousand is what makes the errors, and the eye keeps it on the screen. Use it on a long cable, on a line
-whose edges look slow, or on a serial line between two boards whose clocks may differ.
+**For:** finding out why a data line loses bits now and then. The bits on the ordinary screen look right, and the one edge
+in ten thousand that comes too late, or the one level that is too low, is gone before you see it. The eye keeps every bit
+that it has drawn, so a rare bad one stays on the screen. Use it on a long cable, on a line whose edges look slow, or on
+a serial line between two boards whose clocks may differ.
 
 ::: {.callout .jargon}
 The length of one bit is a **unit interval**, written **UI**. At 1 Mb/s one UI is 1 µs. The eye gives times as a part of
@@ -33,8 +34,9 @@ high, low.
 
 1. Put the test signal on channel 1, as in {{ ref("scope-first/first-signal", "Put a signal on the screen") }}.
 2. Press {{ key("F1") }} until the Scale card names channel 1.
-3. Press {{ key("F4") }}. {{ says("Analyze") }} opens.
-4. Go down to {{ says("Eye diagram") }} and press {{ key("MENU") }}. The view changes at once, and the settings of the eye
+3. Press {{ key("F4") }}. {{ says("Analyze") }} opens. If {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("F4") }} selects
+   the {{ says("Cursor") }} card instead; then press {{ key("MENU") }}.
+4. Choose {{ says("Eye diagram") }} and press {{ key("MENU") }}. The view changes at once, and the settings of the eye
    open in front of it.
 5. Press {{ key("F4") }} until the menus are closed.
 
@@ -76,11 +78,17 @@ Shorten the time per division, and the instrument samples faster.
 
 ### What the eye cannot tell you {.checks}
 
-- **Fast lines.** The inputs pass signals up to about 50 MHz. Up to 20 or 25 Mb/s the eye shows the line; above that it
-  shows mostly the instrument, and the text {{ says("Above the input bandwidth") }} appears.
+- **Wrong bits.** The eye does not know which bits were meant. A clean high sent in place of a low leaves it wide open. To
+  read the bits themselves, use a decoder ({{ ref("scope-decode/what-decoding", "What a decoder does") }}).
+- **Missed bits.** The eye draws about a thousand bits of each record at most, and none that pass between two records. For a
+  rare fault, let it run for a while.
+- **Fast lines.** The inputs pass signals up to about 50 MHz, so the quickest edge that they show takes about 7 ns. A bit at
+  25 Mb/s lasts 40 ns. Above that rate the text {{ says("Above the input bandwidth") }} appears: the instrument's own slow
+  edges fill more and more of each bit, and the eye can look worse than the line is.
 - **The probe counts.** Set it to X10. At X1 a probe passes only a few megahertz and rounds every edge.
 - **It proves no standard.** The makers of USB, Ethernet and other buses publish eye tests with their own masks and
-  equipment. This view holds none of them. It shows whether a line is good or poor, and whether a change made it better.
+  equipment. This view holds none of them. It shows how clean the levels and the edges are where the probe sits, and
+  whether a change made them better.
 - **Too few bits.** The record must hold at least eight edges. {{ says("Too few bits: lengthen the time/div") }} says so.
 
 {{ ref("scope-measure/eye-settings", "Eye diagram: the clock, the window and the masks") }} has every setting and every message.
