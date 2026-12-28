@@ -585,7 +585,7 @@ Hexadecimal
 :   A way of writing a byte with two characters, from 00 to FF. 41 in hex stands for the letter A in the common ASCII code. {{ ref("scope-decode/what-decoding", "What a decoder does") }}
 
 High-pass filter
-:   A filter that lets fast changes through and weakens the steady level and slow drift. {{ ref("scope-measure/math-functions", "MATH: multiply, integrate and filter") }}
+:   A filter that lets fast changes through, takes away the steady level and weakens slow drift. {{ ref("scope-controls/filter", "Filter a channel") }}
 
 Histogram
 :   A bar chart of how many values fall in each of a row of narrow intervals. {{ ref("dmm-tools/qc-statistics", "The statistics of a check, and its files") }}
@@ -716,7 +716,7 @@ Logarithmic sweep
 {% endif %}
 
 Low-pass filter
-:   A filter that lets slow changes through and weakens fast ones. {{ ref("scope-measure/math-functions", "MATH: multiply, integrate and filter") }}
+:   A filter that lets slow changes through and weakens fast ones. {{ ref("scope-controls/filter", "Filter a channel") }}
 
 LQFP100
 :   A flat square chip package with 100 leads, 25 on each side. {{ ref("mods/gd32", "Another processor: the GD32H737") }}
