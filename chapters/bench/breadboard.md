@@ -31,6 +31,9 @@ The steps of a build give each row a name that says what it is for: the plus row
 row its black wire, the middle row the joint between two parts. You choose which run of holes becomes which row, a
 different run for each name, and the drawing prints the same names in grey beside its joints.
 
+A row can fill up, the ground row most of all, because five holes take five legs and wires. Join a second free run to it with
+a jumper wire before the last hole is taken. The two are then one row with one name, and either will do wherever a step names it.
+
 {{ figure("breadboard-rows", "Two resistors on a breadboard, seen from above, one half of the board. Each shaded run of five holes is one row, and its name is the one that the steps and the drawings use. The letters and numbers at the edge are the board's own.") }}
 
 Many boards print letters along one edge and numbers along the other. They only help to find a hole again. On the usual
