@@ -5,9 +5,10 @@
 //
 // Board:      Arduino Uno R3 or Nano, or a compatible board (ATmega328P).
 // Libraries:  none.
-// Wiring:     the oscilloscope's probe on D7, its ground clip on GND; and the meter's red
-//             lead on D7 and its black lead on GND, on DC volts, read at the same time as the
-//             probe.
+// Wiring:     the oscilloscope's probe on D7, its ground clip on GND, put on while the board
+//             has no power. The meter's leads only touch: black on GND, red on the 5V pin and
+//             then on D7, on DC volts, before the oscilloscope is used. The instrument shows
+//             the meter or the oscilloscope, not both at once.
 // Upload from a computer, then unplug the board and power it from a USB power bank.
 //
 // The pin is an output, so the chip drives it: high for HOLD_MS, then low for HOLD_MS, and so on.

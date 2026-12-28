@@ -241,10 +241,25 @@ def superposition_node(v, entry):
 
 
 def sketch_time(v, entry):
-    """A time a sketch sets, read out of its file by name (circuits.constant), in milliseconds there."""
+    """A time a sketch sets, read out of its file by name (circuits.constant), in milliseconds there. With `shown`, also the
+    smallest time per division at which that many such times stand on the screen (numbers/levels)."""
     from circuits import constant
     ms = float(constant(entry["sketch"], entry["name"]))
-    return {"time": eng(ms / 1000, "s")}
+    out = {"time": eng(ms / 1000, "s")}
+    if "shown" in entry:
+        from circuits import _firmware_time_bases
+        out["division"] = eng(min(base for base in _firmware_time_bases()
+                                  if base * entry["columns"] >= entry["shown"] * ms / 1000 * (1 - 1e-9)), "s", 3)
+    return out
+
+
+def hand_turn(v, entry):
+    """numbers/logic: a knob turned by hand from end to end in `turn` seconds (an illustration), and the smallest time per
+    division at which the whole turn takes no more than half the screen, so that its start and its end are both on it."""
+    from circuits import _firmware_time_bases
+    return {"turn": eng(entry["turn"], "s"),
+            "division": eng(min(base for base in _firmware_time_bases()
+                                if base * entry["columns"] >= 2 * entry["turn"] * (1 - 1e-9)), "s", 3)}
 
 
 def datasheet(v, entry):
@@ -791,7 +806,10 @@ def sketch_byte(v, entry):
 def bit_time(v, entry):
     """numbers/buses and numbers/binary: the time of one bit at a rate, and of a ten-bit byte (a start bit, eight data bits
     and a stop bit). The rate is a sketch's constant (circuits.number), the board's real rate (`real`: the Uno's UART
-    divider as serial_uart_facts works it), or a firmware number ({fw: ...} arrives here as a number)."""
+    divider as serial_uart_facts works it), or a firmware number ({fw: ...} arrives here as a number). `fit` is the smallest
+    time per division at which the whole byte fits after the trigger point, with the pretrigger that practice/serial sets
+    (circuits.BURST_PRETRIGGER); `after` is the time on the screen after that point, `centre` the middle of the first data
+    bit, one and a half bits after the start edge."""
     import circuits
     if entry.get("real"):
         rate = float(circuits.serial_uart_facts(None)["uart_real"])
@@ -801,9 +819,10 @@ def bit_time(v, entry):
             rate = circuits.number(rate["sketch"], rate["name"])
     rate = float(rate)
     bit = 1.0 / rate
-    from circuits import _firmware_time_bases  # the scope's settings: the smallest that holds the frame in ten divisions
-    fit = min(base for base in _firmware_time_bases() if base >= bit * (1 - 1e-9))
-    out = {"rate": f"{rate:g}", "bit": eng(bit, "s", 3), "four": eng(4 * bit, "s", 3), "byte": eng(10 * bit, "s", 3),
+    from circuits import _firmware_time_bases  # the scope's settings
+    shown = entry["columns"] * (1 - circuits.BURST_PRETRIGGER)  # the divisions to the right of the trigger point
+    fit = min(base for base in _firmware_time_bases() if base * shown >= 10 * bit * (1 - 1e-9))
+    out = {"after": eng(fit * shown, "s", 3), "centre": eng(1.5 * bit, "s", 3), "rate": f"{rate:g}", "bit": eng(bit, "s", 3), "four": eng(4 * bit, "s", 3), "byte": eng(10 * bit, "s", 3),
            "fit": eng(fit, "s", 3), "pixel": eng(fit * entry["columns"] / entry["plot"], "s", 2)}  # one pixel: the plot over the divisions
     if entry.get("real"):  # how far the board's real rate is above the sketch's rate
         out["fast"] = percent(rate / circuits.number("serial_uart", "BAUD") - 1)
@@ -812,12 +831,15 @@ def bit_time(v, entry):
 
 def sketch_number(v, entry):
     """numbers/program: an integer constant a sketch sets (circuits.constant), in decimal, in hexadecimal bytes, and in
-    bits as the program holds it in `bits` places (a 16-bit number is written as two bytes, the high one first)."""
+    bits as the program holds it in `bits` places (a 16-bit number is written as two bytes, the high one first). `first` and
+    `last` are the bytes in the order the board's memory holds them, the low one at the lower address: avr-gcc's order, seen in
+    the data section of an int of ours, 1000, compiled with the avr-gcc 7.3.0 of Arduino AVR Boards 1.8.8."""
     from circuits import constant
     value = int(str(constant(entry["sketch"], entry["name"])).rstrip("UuLl"))
     width = int(entry.get("bits", 16))
     bits, hexes = format(value, f"0{width}b"), format(value, f"0{width // 4}X")
     return {"dec": f"{value}", "hex": " ".join(hexes[i:i + 2] for i in range(0, len(hexes), 2)),
+            "first": hexes[-2:], "last": hexes[:2],
             "bits": " ".join(bits[i:i + 8] for i in range(0, width, 8))}
 
 
@@ -828,12 +850,14 @@ def sketch_period(v, entry):
     from circuits import constant
     half = int(str(constant(entry["sketch"], entry["name"])).rstrip("UuLl"))
     period, after = 2 * half * 1e-6, 2 * int(entry["to"]) * 1e-6
-    from circuits import _firmware_time_bases  # the scope's own settings, as timebases.hpp gives them
+    from circuits import BURST_PRETRIGGER, _firmware_time_bases, percent  # the scope's own settings, as timebases.hpp gives them
     division = max(base for base in _firmware_time_bases() if base <= period / 4 * (1 + 1e-9))  # four divisions a period
+    if after > division * entry["columns"] * (1 - BURST_PRETRIGGER):  # a whole period of either must follow the trigger point
+        raise SystemExit("course: sketch_period: the longer period does not fit after the trigger point")
     return {"half": eng(half * 1e-6, "s", 3), "period": eng(period, "s", 3), "freq": eng(1 / period, "Hz", 3),
             "to": eng(int(entry["to"]) * 1e-6, "s", 3), "after": eng(after, "s", 3), "moved": eng(after - period, "s", 3),
             "division": eng(division, "s", 3), "pixel": eng(division * entry["columns"] / entry["plot"], "s", 2),
-            "to_us": f"{int(entry['to'])}"}  # one pixel: the plot over the divisions
+            "pretrigger": percent(BURST_PRETRIGGER), "to_us": f"{int(entry['to'])}"}  # one pixel: the plot over the divisions
 
 
 def module_steps(v, entry):
@@ -928,7 +952,7 @@ def loader_wait(v, entry):
     external one and the watchdog's, is followed by the start-up delay of the fuses (`delay`, Table 9-4): so the wait from
     the release is two delays, the flashes and the watchdog's time-out. Nothing here is typed: each figure is the sheet's."""
     import re
-    from circuits import _firmware_time_bases
+    from circuits import BURST_PRETRIGGER, _firmware_time_bases, percent
     sheets = yaml.safe_load((REPO / "course/datasheets.yml").read_text())["datasheets"]
     boot = sheets[entry["boot"]]["figures"]
     chip = sheets[entry["chip"]]["figures"]
@@ -949,15 +973,17 @@ def loader_wait(v, entry):
     delay = 14 / f_cpu + float(re.search(r"\+\s*([0-9.]+)\s*ms", delay_text).group(1)) / 1000
     total = delay + start + watchdog + delay
     span = min(base for base in _firmware_time_bases() if 10 * base >= 1.5 * total * (1 - 1e-9))
+    if 10 * span * (1 - BURST_PRETRIGGER) < 1.2 * total:  # the wait, and room for the sheet's typical figures, after the trigger
+        raise SystemExit("course: loader_wait: the wait does not fit after the trigger point")
     return {"ticks": f"{ticks}", "toggles": f"{toggles}", "flashes": f"{flashes}", "prescaler": prescaler_text,
             "flash": eng(flash, "s", 3), "start": eng(start, "s", 3), "delay": eng(delay, "s", 3),
-            "watchdog": eng(watchdog, "s", 2), "total": eng(total, "s", 4), "span": eng(span, "s", 3),
+            "watchdog": eng(watchdog, "s", 2), "total": eng(total, "s", 4), "span": eng(span, "s", 3), "pretrigger": percent(BURST_PRETRIGGER),
             "flashes_end": eng(delay + start, "s", 3), "reset_at": eng(delay + start + watchdog, "s", 4),
             "raw_delay": f"{delay:.6f}", "raw_flash": f"{flash:.6f}", "raw_start": f"{start:.6f}",
             "raw_watchdog": f"{watchdog:.6f}", "raw_total": f"{total:.6f}"}
 
 
-KINDS = {"loader_wait": loader_wait, "dma_plan": dma_plan, "module_steps": module_steps, "dac_points": dac_points, "sketch_byte": sketch_byte, "bit_time": bit_time, "sketch_number": sketch_number, "sketch_period": sketch_period,"firmware": firmware, "meter_step": meter_step, "duty": duty,"ohm": ohm, "ratio": ratio, "rc": rc, "tolerance": tolerance, "colour_code": colour_code, "code3": code3,
+KINDS = {"hand_turn": hand_turn, "loader_wait": loader_wait, "dma_plan": dma_plan, "module_steps": module_steps, "dac_points": dac_points, "sketch_byte": sketch_byte, "bit_time": bit_time, "sketch_number": sketch_number, "sketch_period": sketch_period,"firmware": firmware, "meter_step": meter_step, "duty": duty,"ohm": ohm, "ratio": ratio, "rc": rc, "tolerance": tolerance, "colour_code": colour_code, "code3": code3,
          "divider_pot": divider_pot, "resistor_power": resistor_power, "cells": cells, "ppm": ppm, "part": part, "code4": code4, "series2": series2,
          "parallel2": parallel2, "joint3": joint3, "loaded_divider": loaded_divider, "source_load": source_load, "wave": wave, "wave_seen": wave_seen,
          "ladder2": ladder2, "superposition_node": superposition_node,
