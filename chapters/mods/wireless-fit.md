@@ -1,37 +1,59 @@
-{#! sources: wiki:Mod-ESP32-C3-Wireless-Module (the rule to measure first; "Switch off the instrument before making the connections"; "Never plug a USB cable into the SuperMini while it is connected to the instrument"; "short insulated wires, clean solder joints and covered component leads"; the page's first block on running on battery with every USB cable unplugged); src:src/esp32/README.md (wiring); src:src/application/companion/link.cpp (the notices at start, read to the end of the function that sets each); src:src/application/companion/uart.cpp (Uart::open, the three ways it can refuse); src:src/application/companion/menu.cpp (the Power row and its states); locales/en.json; board:inside (case, cell, measured); board:observed.probe_reference; general: workshop practice for holding parts while soldering (a helping-hand clamp, or polyimide tape, which takes the iron's heat where ordinary tape melts) !#}
-{#! open: Solder the module in: not done on any instrument of ours. The order of the joints, the insulating tape under the module, the readings before and after, and the way to try the module in place are ours. The wiki gives the wiring, the measure-first rule, the USB rule and the advice on short insulated wires, and nothing on mounting, insulation or whether the back closes. We do not know whether the back closes over a module. The reason we give for the USB rule is ours: the wiki gives none. !#}
+{#! sources: wiki:Mod-ESP32-C3-Wireless-Module (the S3's table; its photograph of an ESP32-S3 on a ZT-706S, read again on 2026-12-28; the rule to measure first; "Switch off the instrument before making the connections"; "Never plug a USB cable into the SuperMini while it is connected to the instrument"; "Use B+ as the module's only power input"; "short insulated wires, clean solder joints and covered component leads"); src:src/esp32/README.md (wiring); issue:674 (3V3; the bridge from TMS to GND at two small pads; the poor ground joint; the author's check of each line against GND, 3.3 V and the other); issue:326 (the display's ribbon cable under the board of a ZT-706S); board:inside (case, cell, measured.ground_hole); board:observed.probe_reference; general: workshop practice for soldering a wire and holding parts !#}
+{#! open: Solder the module in: not done on any instrument of ours. The four wires, the tape, the order of the joints and the readings before and after are ours. The wiki gives the wiring, the measure-first rule, the USB rule, one photograph and the advice on short insulated wires, and nothing on mounting, insulation or whether the back closes. We do not know whether the back closes over a module. !#}
 This is work on the board: read {{ ref("opening/before#when", "When the board is worth opening") }} first.
 
-This is the work itself, and we have not done it. The wiring is the project's ({{ ref("mods/wireless-wires", "The four connections, and what you need") }}). The order and the checks are ours. First find and name the four holes ({{ ref("mods/wireless-holes", "The four holes for the module") }}) and decide the supply ({{ ref("mods/wireless-supply", "What the supply hole carries") }}).
+This is the soldering itself, and we have not done it. The connections are the project's. The order, the tape and the checks are ours. Before you start, the module has passed {{ ref("mods/wireless-first", "Test the module on its own") }}, you have named the four holes ({{ ref("mods/wireless-holes", "The four holes for the module") }}), and you have chosen the supply ({{ ref("mods/wireless-route", "Which way to wire the supply") }}).
 
-### Before the iron: a reading with the case closed
+### Before you open the case: one reading
 
-Take a reading and write it down. If the back is already off from the last two sections, put it back on ({{ ref("opening/back", "Open the back, and close it again") }}) for this one reading. With the instrument closed, its cell in and no module fitted, put a probe on the instrument's own test signal ({{ ref("scope-first/first-signal", "Put a signal on the screen") }}) and read its frequency and its peak-to-peak height. One ZT-706S's readouts gave {{ board.observed.probe_reference.readout_frequency }} and {{ board.observed.probe_reference.readout_peak_to_peak }}, with the probe switch at {{ board.observed.probe_reference.probe_switch }} and the channel set to match. Yours is the standard for the check at the end.
+Take a reading with the instrument closed and no module fitted, and write it down. Put a probe on the instrument's own test signal ({{ ref("scope-first/first-signal", "Put a signal on the screen") }}) and read its frequency and its peak-to-peak height. One ZT-706S gave {{ board.observed.probe_reference.readout_frequency }} and {{ board.observed.probe_reference.readout_peak_to_peak }}, with the probe switch at {{ board.observed.probe_reference.probe_switch }} and the channel set to match. Yours is the standard for the check at the end. If the back is off already, close it for this reading.
 
 ### Before the iron is hot
 
-Switch the instrument off ({{ ref("tour/power", "Switching on and off") }}), take out the USB cable, take off the leads and probes, open the back ({{ ref("opening/back", "Open the back, and close it again") }}) and take the cell out ({{ ref("opening/cell", "Take the cell out") }}). The holes lie beside the cell holder. A hot tip, a drop of solder or a slipped wire that touches the holder's contacts shorts a lithium cell, and a shorted cell heats up. With the cell out nothing here can. It goes in last.
+Switch the instrument off, take out the USB cable, take off the leads and probes, open the back ({{ ref("opening/back", "Open the back, and close it again") }}) and **take the cell out** ({{ ref("opening/cell", "Take the cell out") }}). The holes lie beside the cell holder. A hot tip, a drop of solder or a slipped wire on the holder's contacts shorts a lithium cell, and a shorted cell heats up. The cell goes in last, after the checks. No USB cable goes into the module from here on.
 
-Load the module first, by its own USB socket, and finish before any wire is soldered ({{ ref("mods/wireless-load", "Load the module before it is wired") }}). The wiki says never to plug a USB cable into the module while it is connected to the instrument, and gives no reason. A reason we can see, which is ours, is that the cable would join the instrument's ground to your computer's and feed the module a second supply.
+### Which way round the module lies
 
-### Try it in place first
+The wiki's photograph shows an ESP32-S3 SuperMini on a ZT-706S. This is how we read it. The side with the printed numbers and the pads B+ and B− faces you, and the side with the chip and the USB socket faces the board. The pads 12, 13, 3V3 and GND lie over the holes TMS, TCK, VIN and GND. The pads 12, 13 and GND are soldered, 3V3 has no solder, and a red wire runs from VIN to B+. Laid with its other side up, the same row of pads would run the other way, and the pads would meet the wrong holes.
 
-With nothing soldered, hold the module over the holes as you mean to fit it. The wiki gives no mounting and no insulation. Its photograph of an ESP32-S3 on a ZT-706S shows the module lying over the holes, with its pads for GPIO12, GPIO13, 3V3 and GND on the four holes in the order of the print. There the pads for GPIO12, GPIO13 and GND are soldered, the 3V3 pad over the VIN hole has no solder, and a red wire runs from the VIN hole to B+. That is our reading of the photograph. The wiki's rule is to connect only one power input: wire one supply pad of the module and no other. Now look at what is under the module: parts with bare metal, and the sixteen-lead parts beside the upper box. A strip of insulating tape that withstands soldering heat, laid on the board under the module, keeps its underside off them. That is our suggestion. Then lay the back half over the module, without its screws. We do not know whether the back closes over a fitted module, and no source says. With the cell out, nothing on the board is powered while you find out.
+So on this board **the 3V3 pad lies right over the hole that carries the cell's voltage**. A blob of solder there, or a pin through both, puts that voltage on the module's 3.3 V supply. For that reason we would not solder the module straight onto the holes. Take four short insulated wires, with tape between the module and the holes: each joint can then be seen and measured.
+
+Lay the module in its place with nothing soldered, on a strip of polyimide tape, and lay the back half over it without its screws. We do not know whether the back closes over a module. If it does not, look for another place on the board, away from the cell holder, before you solder.
 
 ### Take the first readings
 
-With the cell out, measure four pairs of holes: VIN to GND, TMS to GND, TCK to GND and TMS to TCK. Read each in ohms and with the continuity beep, and write them down. You will take them again after the joints.
+Read each pair in ohms and with the continuity beep, the red tip on the first name, and wait until the figure settles. Write them down: you compare with them afterwards.
+
+- On the board, with the cell out, six pairs: VIN to GND, TMS to GND, TCK to GND, TMS to TCK, TCK to VIN, TMS to VIN. We expect no lasting beep from any of them.
+- On the bare module: B+ to GND, 3V3 to GND, B+ to 3V3, 12 to GND, 13 to GND, 12 to 13, 13 to 3V3.
 
 ### Make the joints
 
 ::: {.callout .jargon}
-A **joint** is a soldered connection. A **bridge** is a blob of solder that joins two neighbours that should not touch.
+A **joint** is a soldered connection. A **bridge** is a blob of solder that joins two neighbours that should not touch. To **tin** a wire is to melt a little solder into its bare end first.
 :::
 
-Join in this order: ground, the two signal wires, and the supply last, from one supply pad of the module only. The order is ours: the module is then never powered through a signal wire. Use short wires with insulation, as the wiki advises for its wiring of the ZT-703S's buzzer. Fix the module and the wire so that neither moves: a helping-hand clamp, or a strip of heat-resistant polyimide tape (ordinary tape melts near the iron). The iron and the solder are then the only things in your hands. For each joint, touch the iron's tip to the hole and the wire together, feed solder to the joint and not to the tip, take the solder away and then the iron, and hold still until it sets shiny. A dull, grainy joint is poor: heat it again. Which module pad goes to which hole is the table in {{ ref("mods/wireless-wires", "The four connections, and what you need") }}, with the holes as you named them. The holes are only a few millimetres apart, and by the print's order VIN lies beside GND. A bridge between them is a short across the supply.
+For every joint, touch the tip of the iron to both parts together, feed the solder to the joint and not to the tip, take the solder away, then the iron, and hold still until it sets. A dull, grainy or ball-shaped joint is poor: heat it again. Hold the parts with tape or a clamp, so that your hands have only the iron and the solder.
 
-### Check before the cell goes in
+1. Cover the module's pads **3V3** and **5V** with polyimide tape, on both sides, and leave the pad GND between them bare. **Nothing is soldered to them**, and nothing to B−.
+2. Cut four wires, each just long enough to go from its hole round the edge of the module to its pad. Bare about 2 mm at each end, no more, and tin it. A longer end would come out of the hole on the display side, where a ribbon cable runs (a ZT-706S owner's warning, issue 326).
+3. Solder a wire into the hole GND, then TMS, then TCK, then VIN. Use little solder. GND may take longer to heat, because wide copper draws the heat away. The holes are only a few millimetres apart, VIN lies between TCK and GND, and small parts with bare pads stand close by.
+4. Look at the holes **and at the small pads beside them** with the magnifying glass. On one ZT-706S a bridge across two of those pads joined TMS to GND, and the module never answered (issue 674).
+5. Read the six pairs on the board again. They must be as before. Clear a bridge now, with braid or a pump, while the module is not in the way.
+6. Cover the four joints with polyimide tape, and all of the board that the module will lie on.
+7. Lay the module on the tape, numbers up, and fix it with a strip of tape.
+8. Solder the wire from GND to the pad **GND**, from TMS to **12**, from TCK to **13**, and last the wire from VIN to **B+**.
+9. Cover the joint at B+ with tape once the checks below are done.
 
-Take the same four readings again, the same way. A pair that has fallen to nearly zero ohms, or beeps where it did not, has a bridge or a wire in the wrong hole: find it and heat it again. A small change is expected, because the module has parts of its own across its supply. A fall to nothing is not.
+### Check before the cell goes in {.checks}
 
-The first switch-on and the check that the instrument still measures as before are in {{ ref("mods/wireless-switch-on", "Switch on with the module fitted") }}.
+Do all of these with the cell out. One that fails must be cured before the cell goes in.
+
+1. **Each wire arrives.** With the continuity beep: pad GND to the spring of the cell holder, 12 to TMS, 13 to TCK, B+ to VIN. Each beeps. Pull gently at each wire: a loose ground wire was the fault on a second ZT-706S (issue 674).
+2. **Nothing is bridged on the board.** Read the six pairs again. A figure that is somewhat lower is expected, because the module's parts now lie across the same points. One that has fallen to nearly zero ohms, or a new beep, is a bridge. TCK and VIN are neighbours: a bridge there puts the cell's voltage on a lead of the instrument's processor.
+3. **3V3 is clear.** Lift the tape on top of the pad 3V3 and read B+ to 3V3, 3V3 to GND and 13 to 3V3 in ohms. Compare with the bare module. If B+ to 3V3 has fallen to nearly zero, or beeps where it did not, the cell's voltage would go straight to the chip: **do not put the cell in.** Find the solder or the bare wire that joins them. Then put the tape back.
+4. **Nothing is loose.** Turn the board to the light: no solder balls, no cut wire ends, no bare wire over a part, and nothing on the contacts of the cell holder.
+
+Then go on with {{ ref("mods/wireless-switch-on", "Switch on with the module fitted") }}.
+
+**With an ESP32-C3** the steps above do not fit as they stand: they are for the ESP32-S3. The C3's pads are GPIO3 for TMS and GPIO4 for TCK, the project's table has no B+ for it, and the supply goes to the one pad you chose.

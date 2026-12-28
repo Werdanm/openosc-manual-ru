@@ -1,4 +1,4 @@
-{#! sources: board:inside (board.revision; measured.ground_hole, holes_v_on, holes_v_off, spring_to_usb_shell, spring_to_shield, spring_to_com_tab; cell.negative_end; pads); our photograph 4167 (the manual prints the two cuts wireless-holes-place and wireless-holes); wiki:Mod-ESP32-C3-Wireless-Module (the names of the four connections); src:src/esp32/README.md (the wiring table); src:src/application/companion/uart.cpp (the state the two leads are left in when the link closes, lines 175 to 178) !#}
+{#! sources: board:inside (board.revision; measured.ground_hole, holes_v_on, holes_v_off, spring_to_usb_shell, spring_to_shield, spring_to_com_tab; cell.negative_end; pads); our photograph 4167 (the manual prints the two cuts wireless-holes-place and wireless-holes); board:inside.pins (PA13 lead 72, PA14 lead 76); issue:674 (the author's check from the module to the processor's leads; two modules that work); wiki:Mod-ESP32-C3-Wireless-Module (the names of the four connections; the photograph); src:src/esp32/README.md (the wiring table); src:src/application/companion/uart.cpp (the state the two leads are left in when the link closes, lines 175 to 178) !#}
 {#! open: The four holes: the ground hole and the continuity readings from the cell holder's spring are in the board file and print from it. The voltages on the holes with the instrument on and off (holes_v_on, holes_v_off) are not measured and print "not measured" until they are. Which hole is TMS, TCK and VIN is still the print's order: no hole was traced to the processor on any photograph. !#}
 {% set m = board.inside.measured %}
 The module's four wires go to four holes on the board. This section finds them on yours and says what we know of each. What we say rests on {{ board.inside.seen }}, board marked {{ board.inside.board.revision }}. Another unit or revision may print or place them otherwise.
@@ -15,7 +15,7 @@ Turn the board so that you look at the battery side, with the cell holder in vie
 A **plated hole** is a hole through the board with a thin metal lining, joined to a **track**: a strip of copper on the board that works as a wire. A wire put through the hole and soldered is joined to the track.
 :::
 
-The names and the holes are in two boxes, and nothing on the board pairs them. By the order of the print, from the top, the holes would be TMS, TCK, VIN and GND. That is a presumption from the print. The wiki uses the same four names for the four connections. We traced none of the holes to the processor.
+The names and the holes are in two boxes, and nothing on the board pairs them. By the order of the print, from the top, the holes would be TMS, TCK, VIN and GND. That is a presumption from the print, and the wiki's photograph of an ESP32-S3 on a ZT-706S agrees with it: the module's pads 12, 13 and GND are soldered over the first, second and fourth place. We traced none of the holes to the processor. {{ ref("mods/wireless-holes", "The check to the processor") }} is the way to settle it.
 
 ### Which hole is ground
 
@@ -27,7 +27,7 @@ On ours, hole {{ m.ground_hole }} from the top is joined to it{% if m.ground_hol
 We have no reading of which of ours is ground, so the names above stand as print and not as checked.
 {% endif +%}
 
-To find it on yours, switch the instrument off, take the cell out ({{ ref("opening/cell", "Take the cell out") }}) and leave the back off. Set the second meter to continuity ({{ ref("dmm-first/continuity", "Find a broken wire") }}). First touch the two tips together: the meter must beep. Then put one tip on the cell holder's spring, which touches the cell's minus end, and the other on each hole in turn. A beep means a path of low resistance to the cell's minus. The voltage reading in {{ ref("mods/wireless-supply", "What the supply hole carries") }} is the second check: with the instrument on, the hole you took for VIN reads a supply voltage against ground. Whether it is the cell's voltage we have not measured.
+To find it on yours, switch the instrument off, take the cell out ({{ ref("opening/cell", "Take the cell out") }}) and leave the back off. Set the second meter to continuity ({{ ref("dmm-first/continuity", "Find a broken wire") }}). First touch the two tips together: the meter must beep. Then put one tip on the cell holder's spring, which touches the cell's minus end, and the other on each hole in turn. A beep means a path of low resistance to the cell's minus. The voltage reading in {{ ref("mods/wireless-supply", "What the supply hole carries") }} is the second check: with the instrument on, the hole you took for VIN reads a supply voltage against ground. Two owners of a ZT-706S read about 3.8 V and 4.1 V there, a cell's voltage; we have not measured ours.
 
 {% if m.spring_to_usb_shell is none and m.spring_to_shield is none and m.spring_to_com_tab is none %}
 We have no reading on ours of whether the spring is joined to the soldered shield, to the metal shell of the USB socket or to the tab of the COM jack. Take the spring as the cell's minus and no more.
@@ -63,5 +63,20 @@ On ours, with the instrument on and {{ says("No reply") }} shown, the three hole
 With it off and the cell in, they read {% if m.holes_v_off is string %}{{ m.holes_v_off }}{% elif m.holes_v_off is mapping %}{% for k, x in m.holes_v_off.items() %}hole {{ k }}: {{ x }}{{ "; " if not loop.last }}{% endfor %}{% else %}{{ m.holes_v_off | join("; ") }}{% endif %}.
 {% endif %}
 {% endif +%}
+
+### The check to the processor {.checks}
+
+OpenOSC's author gave this check to a ZT-706S owner whose module did not answer (issue 674). It ties each signal to the lead of the processor that it must reach, with a second meter on continuity and the cell out:
+
+| Hole, by the print | Pad of an ESP32-S3 | Lead of the processor |
+|:-----------|:-----------|:-----------|
+| TMS | GPIO12 | PA13, lead 72 |
+| TCK | GPIO13 | PA14, lead 76 |
+
+The two lead numbers agree with our own table of the leads, which has them from ST's data sheet ({{ ref("inside/leads", "The processor's leads") }}).
+
+The processor sits on the display side, so this check needs the board out of the case ({{ ref("opening/board", "Take the board out") }}). That is a bigger job than the rest of this chapter. Do it when your readings above do not fit the print, or when a fitted module does not answer and its joints are good. Otherwise leave the board in.
+
+Find lead 1 and the direction of the count first ({{ ref("inside/lead1", "Find lead 1 of the processor") }}). Lead 76 is the first lead of the fourth row. Lead 72 is the fourth from the end of the third row, which ends with lead 75. Put one tip in the hole and rest the other, a fine one, on the lead, without pressing the lead sideways. TMS beeps to 72 and TCK to 76. If a neighbour beeps as well, the tip touches two leads: try again. Neither hole may beep to GND, to VIN or to the other.
 
 The display side of the board prints a second set of four pads, **TCK**, **TMS**, **GND** and **3V**. We have not found out whether they join the four holes. If they do, they are the same wires, and a programmer on them would meet the module's wires all the same.

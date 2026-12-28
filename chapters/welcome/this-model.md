@@ -1,4 +1,4 @@
-{#! sources: wiki:Supported-Devices; zoyi:Overview (ZT-703S manual, PDF p. 5); boards/zt703s.yml; boards/zt706s.yml; src:include/openosc/board/capabilities.hpp; src:src/ui/settings/properties.cpp; wiki:Mod-ESP32-C3-Wireless-Module; release:v0.23.19; release:v0.23.20; release:v0.24.3 !#}
+{#! sources: wiki:Supported-Devices; zoyi:Overview (ZT-703S manual, PDF p. 5); boards/zt703s.yml; boards/zt706s.yml; src:include/openosc/board/capabilities.hpp; src:src/ui/settings/properties.cpp; wiki:Mod-ESP32-C3-Wireless-Module; release:v0.24.7 !#}
 OpenOSC runs on two instruments, the ZT-703S and the ZT-706S. They share the screen, the keys, the
 storage and most of the hardware. They differ in the details in the table below. If you have a manual
 or a video about the other model, the table tells you which parts of it apply to yours.
@@ -20,21 +20,16 @@ only says which model it is.
 
 **What the project reports for the Wireless Module**, model by model and chip by chip:
 
-- **ZT-706S with ESP32-C3:** the project's list of supported devices says build checked, not hardware tested. The
-  module's wiki page says that it works.
-- **ZT-706S with ESP32-S3:** the release note for v0.23.19 and the wiki page say that it works. Neither names a hardware
-  test.
-- **ZT-703S with ESP32-C3:** the project's list of supported devices says hardware tested, and the release note for
-  v{{ version }} reports a test.
-- **ZT-703S with ESP32-S3:** the release note for v0.23.19 and the wiki page say that it works. Neither names a hardware
-  test.
+- **ZT-703S with ESP32-C3:** the release note for v{{ version }} reports a test.
+- **ZT-703S with ESP32-S3, and ZT-706S with either chip:** the project's list of supported devices names them, and the module's wiki
+  page says that they work. The release note says that these files were checked without hardware.
 
 The module itself is described in {{ ref("settings/wireless-module", "Wireless Module") }}.
 
 ### What the OpenOSC maintainer tested
 
-The maintainer's release note for v{{ version }} says: "I tested the application on a ZT703S and ran offline checks for both
-models and both Wireless Module packages." That is the project's own check of the release. It is separate from anything we did.
+The maintainer's release note for v{{ version }} says: "I tested v{{ version }} on a ZT703S with ESP32-C3 and ran
+offline checks for both models and both Wireless Module packages." That is the project's own check of the release. It is separate from anything we did.
 
 {% if board.observed is defined %}
 ### What we saw on one ZT-706S
