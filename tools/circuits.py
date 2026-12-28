@@ -792,7 +792,8 @@ def _elements():
 def tap(d, elm, name, where="right", colour=None, at=None):
     """A place to connect a probe, the generator or a meter lead."""
     colour = colour or {"CH1": CH1, "CH2": CH2, "GEN": GEN}.get(name, INK)
-    dot = elm.Dot(open=True).color(colour).label(name, where, color=LETTERING.get(name, colour))
+    gap = 0.22 if where in ("top", "bottom") else None      # the words stand clear of the open circle
+    dot = elm.Dot(open=True).color(colour).label(name, where, ofst=gap, color=LETTERING.get(name, colour))
     if at is not None:
         dot = dot.at(at)
     d += dot
