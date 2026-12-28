@@ -234,7 +234,8 @@ def superposition_node(v, entry):
     or more, at its output's tolerance `module_tolerance` below the setting. What is printed is the limit with R1 and R3
     at the ends of their `tolerance` that lower it most, cut down to whole volts: `battery_limit` for the pin,
     `module_limit` for the module. `pin_turns` is the same bound the other way round: the pin's voltage at which the
-    kit's battery would make the current turn, rounded up to a tenth of a volt."""
+    kit's battery would make the current turn, rounded up to a tenth of a volt. `pin_dead` is what the battery pushes
+    into the pin of a board without power, taken at 0 V: N is then where the battery alone puts it."""
     r1, r2, r3, vb, vp = v["R1"], v["R2"], v["R3"], v["V"], entry["pin"]
     par = lambda a, b: a * b / (a + b)
     battery = vb * par(r2, r3) / (r1 + par(r2, r3))
@@ -257,7 +258,8 @@ def superposition_node(v, entry):
             "pin_out_alone": eng((vp - pin) / r2, "A"), "pin_out_both": eng((vp - both) / r2, "A"),
             "highest": eng(max(battery, pin, both), "V"), "pin_low": eng(entry["pin_low"], "V"),
             "battery_limit": eng(math.floor(entry["pin_low"] * worst), "V"),
-            "pin_turns": eng(math.ceil(10 * vb / worst) / 10, "V"), "module_least": eng(entry["module_least"], "V", 2),
+            "pin_turns": eng(math.ceil(10 * vb / worst) / 10, "V"), "pin_dead": eng(battery / r2, "A"),
+            "module_least": eng(entry["module_least"], "V", 2),
             "module_limit": eng(math.floor(module_low * worst), "V"), "module_alone": eng(module_alone, "V"),
             "module_both": eng(module_both, "V")}
 

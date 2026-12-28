@@ -10,7 +10,7 @@ Noise comes from three places. The first is the circuit's own parts: the electro
 
 On the screen, noise shows as a ragged band that jitters from one picture to the next. Hum shows as a regular ripple, one wave for each cycle of the mains, but only when the picture is long enough to hold a few cycles. One cycle lasts {{ h.period_50 }} where the mains is {{ h.mains_50 }}, and {{ h.period_60 }} where it is {{ h.mains_60 }}. The picture above covers {{ h.fast_span }} from edge to edge, {{ h.fast }} for each division: far less than one cycle. At {{ h.slow }} per division the grid covers {{ h.slow_span }}, which is {{ h.cycles_50 }} cycles of {{ h.mains_50 }} or {{ h.cycles_60 }} of {{ h.mains_60 }} ({{ ref("scope-controls/horizontal", "Time per division") }}).
 
-{{ figure("noise-hum", "Hum with noise on it, the same voltage at two times per division. The left picture is too short to show the ripple; in the right one it stands clear. Worked from a formula, not measured.") }}
+{{ figure("noise-hum", "Hum with noise on it, the same voltage at two times per division. The left picture is too short to show the ripple: the band only leans a little. In the right one the ripple stands clear. Worked from a formula, not measured.") }}
 
 Volts per division sets how big the noise looks: a smaller division makes the same noise look larger ({{ ref("scope-controls/vertical", "Change the volts per division") }}).
 
