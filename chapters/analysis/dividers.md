@@ -7,7 +7,7 @@ A voltage divider shares the voltage of a source between two resistors in series
 
 In series, the same current passes through both resistors, so each has a voltage across it that is set by its own resistance. The voltage across one resistor is the source's voltage times its resistance, divided by the sum of the two. The larger resistor takes the larger share. {{ ref("practice/divider", "A voltage divider") }} builds this pair and measures the middle point; the rule is the part it does not state.
 
-{{ figure("series-pair", "A battery and two resistors in one loop, the same current through each. Drawn, not measured.") }}
+{{ figure("series-pair", "A battery and two resistors in one loop, the same current through each. Worked out, not measured.") }}
 
 With the battery of the example, a {{ s.r1 }} and a {{ s.r2 }} in series take {{ s.v1 }} and {{ s.v2 }}. The first takes {{ s.share1 }} of the voltage and the second {{ s.share2 }}. These are worked out from the parts, not measured.
 
@@ -21,7 +21,7 @@ and the current through R2 is:
 
 $$I_2 = I \cdot \frac{R_1}{R_1 + R_2}$$
 
-{{ figure("parallel-pair", "A battery across two resistors side by side, each with its own current. Drawn, not measured.") }}
+{{ figure("parallel-pair", "A battery across two resistors side by side, each with its own current. Worked out, not measured.") }}
 
 With the same battery across the {{ p.r1 }} and the {{ p.r2 }}, the {{ p.r1 }} takes {{ p.i1 }} and the {{ p.r2 }} takes {{ p.i2 }}, which together make {{ p.current }}. The ratio of the currents is the inverse of the ratio of the resistances.
 
@@ -34,7 +34,8 @@ You need the {{ s.r1 }} and the {{ s.r2 }} resistors of the kit, the battery and
 3. Touch the black lead to the end of the {{ s.r1 }} nearer the battery's minus, and the red lead to its other end. This is the voltage across one part, as {{ ref("electricity/resistance", "The voltage across one part") }} explains. Read it. Lift both leads.
 4. Repeat step 3 across the {{ s.r2 }}. Read it. Lift both leads.
 5. Check: the two voltages of steps 3 and 4 add up to the battery's voltage from step 2, within the meter's accuracy. The smaller voltage must belong to the smaller resistor.
-6. Parallel. Connect the {{ p.r1 }} and the {{ p.r2 }} side by side across the same battery. Read the voltage across each, as in steps 3 and 4. Both must read the battery's voltage. The current through each is that voltage divided by its resistance, with no wire opened.
-7. Check: the current through the {{ p.r2 }} is about one tenth of the current through the {{ p.r1 }}, which is the inverse ratio of the resistances.
+6. Parallel. Disconnect the battery, and check for 0 V as in {{ ref("bench/safe", "Stay safe while you build") }}. Move the two resistors so that they stand side by side: one leg of each in the row of the battery's red wire, the other leg of each in the row of its black wire. Connect the battery last.
+7. Read the voltage across each resistor, with the leads on its own two legs, as in steps 3 and 4. Both must read the battery's voltage. A resistor with a leg that makes no contact in its row reads close to 0 V. The current through each is the voltage divided by the resistance, with no wire opened.
+8. Check: worked out that way, the current through the {{ p.r2 }} is about one tenth of the current through the {{ p.r1 }}, which is the inverse ratio of the resistances.
 
 **Read more.** {{ book() }}.
