@@ -1057,7 +1057,7 @@ Quick acting
 {% endif %}
 
 Rail
-:   A point held at one voltage, with every part that needs that voltage joined to it; on a breadboard, one of the long rows along the edge. {{ ref("power/rails", "A supply rail") }}
+:   A point held at one voltage, with every part that needs that voltage joined to it; on a breadboard, one of the long lines of joined holes along the edge. {{ ref("power/rails", "A supply rail") }}
 
 Read-only drive
 :   A drive that can still be read but takes no new writing. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
