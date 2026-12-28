@@ -29,8 +29,10 @@ cursor. If several readings fall in the same column of the grid, the screen show
 
 ### Things to know
 
-- Use the cursor to read a value. To see how the value changes between two readings, zoom in. The zoom window does not go
-  below five seconds, unless the whole file is shorter.
+- Use the cursor to read a value. Where several readings share one column, zoom in to see them apart. The zoom window does
+  not go below five seconds, unless the whole file is shorter.
+- The file holds the readings and nothing between them. An event that is over before the next reading can be missing, however
+  far you zoom in. How often a reading is taken is in {{ ref("recorder/record", "How often the graph updates") }}.
 - On a very stable signal, the Recorder can round both limits of the graph to the same label. The file keeps the extra
   digits, so the file is the place to read them. This is a known issue of v0.24.7.
 - The labels inside the grid show the highest and lowest readings in the part of the recording on the screen. A steady

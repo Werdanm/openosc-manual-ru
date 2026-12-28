@@ -13,9 +13,10 @@ signal.
 {{ shot("generator-params-706", "The PARAMETERS panel of the generator on the ZT-706S. Amplitude reads 3.0 V (max 5.0) nominal.") }}
 
 ::: {.callout .jargon}
-{{ says("Amplitude") }} is the height of the wave, from its lowest point to its highest, set in volts. The amplitude on the screen
-is the nominal figure for the module.{% if board.observed is defined and board.observed.generator_sine is defined %} One
-measurement: one ZT-706S was set to a 1 kHz sine of {{ board.observed.generator_sine.setting }}, and a second ZT-706S read
+On this generator, {{ says("Amplitude") }} is the whole height of the wave, from its lowest point to its highest, set in
+volts: its **peak-to-peak** height. Elsewhere, the amplitude of a sine often means the height from its middle to its
+peak, half as much: 2 V for a sine set to 4 V here. The amplitude on the screen is the nominal figure for the module.{% if board.observed is defined and board.observed.generator_sine is defined +%}
+One measurement: one ZT-706S was set to a 1 kHz sine of {{ board.observed.generator_sine.setting }}, and a second ZT-706S read
 it as {{ board.observed.generator_sine.peak_to_peak }} peak to peak, from {{ board.observed.generator_sine.lowest }} up,
 with only its X10 probe as the load. That is what one instrument did, not a specification.{% endif %} Read the true size
 from the oscilloscope.
@@ -81,8 +82,10 @@ The Duty row is on the Params panel, for a square wave. The steps are in
 
 - **The amplitude is smaller than you set.** The note {{ says("Amplitude clamped to shape limit") }} may be on the
   screen. The frequency you chose is too high for that amplitude. Lower the frequency or the amplitude.
-- **The wave on the oscilloscope is not the size the screen says.** The screen figure is nominal. Measure the wave
-  on the oscilloscope, as in {{ ref("scope-first/what-it-shows", "What the grid means") }}.
+- **The wave on the oscilloscope is not the size the screen says.** The screen figure is nominal, and a circuit that is
+  connected can pull the level down. Measure the wave on the oscilloscope with the circuit connected, as in
+  {{ ref("scope-first/what-it-shows", "What the grid means") }}. A size that is ten times off points to the probe's switch
+  and the channel's ratio, which must match: {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
 
 ::: {.callout .try}
 Set a sine at 1 kHz and an amplitude of 1.0 V. Look at its height on the oscilloscope, then set 2.0 V and look again.

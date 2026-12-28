@@ -1,6 +1,7 @@
 {#! sources: docs/RECORDER.md; docs/DMM_SESSION_LOGGING.md; src:src/application/instruments/recorder.cpp !#}
 **What it is for.** Following one measurement over a long time: a battery voltage that falls over an hour, a temperature
-that drifts, a signal that comes and goes. The Recorder draws the whole recording on the screen, and keeps it in a file.
+that drifts, a signal that comes and goes. The Recorder keeps the readings in a file and draws them on
+the screen: up to the most recent minute while it runs, and the whole recording once you stop it.
 
 **When would I use it?** You want to know what a value did while you were doing something else, and you want a picture of
 it, not only a number. The instrument has other ways to keep an eye on a value, and they answer different questions:

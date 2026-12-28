@@ -44,7 +44,8 @@ below. We have not measured the output of any profile, and the manufacturer's ma
 
 ### Amplitude and Offset
 
-On the Params panel, {{ says("Amplitude") }} is the height of the wave, from its lowest point to its highest, in volts.
+On the Params panel, {{ says("Amplitude") }} is the whole height of the wave, from its lowest point to its highest, in volts:
+its peak-to-peak height, twice the height from the middle of a sine to its peak.
 {{ says("Offset") }} is the middle of the range. Changing either one by a step (about 50 mV) selects {{ says("Custom") }},
 and then the two rows {{ says("DAC min") }} and {{ says("DAC max") }} appear below Offset. Each step of Offset moves the whole
 range. Each step of Amplitude widens or narrows it around its middle, until one end reaches a limit.
@@ -98,10 +99,12 @@ caption, which is not a measured voltage.
 The preset {{ says("Reference 1kHz") }}, also on the Params panel, sets a Dedicated square wave at 1 kHz with 50 % duty,
 made with PWM.
 
-### When it goes wrong
+### When it goes wrong {.checks}
 
 - **The output is not the voltage the screen says.** The volts are estimates from the Full scale setting. Measure the wave on
-  the oscilloscope to know its size, as in {{ ref("scope-first/what-it-shows", "What the grid means") }}.
+  the oscilloscope to know its size, as in {{ ref("scope-first/what-it-shows", "What the grid means") }}. A size that is ten
+  times off points to the probe's switch and the channel's ratio, which must match:
+  {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
 - **A Custom level is not what you expected.** Check the two codes, DAC min and DAC max. The preview line shows the volts of
   the codes in use.
 - **Every volt changed after you edited Full scale.** That is what the setting does. Set it again from a measurement, or

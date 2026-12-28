@@ -1,4 +1,4 @@
-{#! sources: wiki:Signal-Generator; wiki:Controls; wiki:Bode-Analyzer; zoyi:generator (ZT-706S manual, PDF p25); zoyi:generator (ZT-703S manual, PDF p7, PDF p24); zoyi:serial-output (ZT-703S manual, PDF p32); locales/en.json; src:include/openosc/generator/capabilities.hpp; src:src/ui/screens/generator_screen.cpp; release:v0.24.3; screenshot generator-screen-706; screenshot generator-screen-703 !#}
+{#! sources: wiki:Signal-Generator; wiki:Controls; wiki:Bode-Analyzer; zoyi:generator (ZT-706S manual, PDF p25); zoyi:generator (ZT-703S manual, PDF p7, PDF p24); zoyi:serial-output (ZT-703S manual, PDF p32); locales/en.json; src:include/openosc/generator/capabilities.hpp; src:include/openosc/generator/module_output.hpp; board:inside; src:src/ui/screens/generator_screen.cpp; release:v0.24.3; screenshot generator-screen-706; screenshot generator-screen-703 !#}
 A signal generator makes a signal you choose: a sine, a square wave or another shape, at a frequency you set.
 You feed that signal into something and look at what comes out. Because you know what went in, a difference
 tells you something about the thing in between, or about your oscilloscope and probe.
@@ -12,8 +12,9 @@ trust it on an unknown circuit. Or you want to see what a circuit does with a kn
 {% if board.id == "zt703s" %}
 The generator on the ZT-703S is built into the instrument. It is a DAC output, and square waves are also made by PWM. Its output is the signal generator output port, on the right-hand side of the instrument below the USB interface.
 {% endif %}{% if board.id == "zt706s" %}
-The generator on the ZT-706S is an external generator module. Its sine goes up to 10 MHz when the amplitude is low. The
-highest sine frequency falls as the amplitude rises, as {{ ref("generator/level-module", "Output level") }} explains.
+The generator on the ZT-706S is a circuit of its own inside the case. The firmware calls it an external module: external to
+the processor, not to the instrument. There is nothing to buy or to plug in. Its sine goes up to 10 MHz when the
+amplitude is low. The highest sine frequency falls as the amplitude rises, as {{ ref("generator/level-module", "Output level") }} explains.
 {% if board.generator_terminals is defined %}
 Its output is two bare terminals under the rubber cover. The signal is on {{ board.generator_terminals.signal }}.
 Ground is on {{ board.generator_terminals.ground }}.
@@ -70,22 +71,28 @@ oscilloscope. You will know exactly what the wave should look like, so you can s
 1. Hold {{ key("MODE") }} to open the generator screen.
 2. Set a sine wave at 1 kHz. The waveform and frequency steps are in
    {{ ref("generator/waveforms", "Waveform and frequency") }}.
-3. Connect the generator output to CH1 with the probe. Unclip this lead again before you change the wiring.
-{% if board.id == "zt706s" %}
-   On the ZT-706S, hook the probe's tip onto the signal terminal, {{ board.generator_terminals.signal }}.
-{% endif %}
+3. Connect the probe to CH1, and its tip to the generator's signal terminal{% if board.id == "zt706s" %}, {{ board.generator_terminals.signal }}{% else %}: {{ ref("tour/jacks", "The signal generator output") }} shows which of the two it is{% endif %}.
+   Lay its ground clip where it touches nothing metal: inside the instrument it is already joined to the generator's
+   ground, and on the signal terminal it would short the output.
 4. Press {{ key("F4") }} to turn the output on. The word at the top left changes from {{ says("Off") }} to
    {{ says("On") }}.
 5. Tap {{ key("MODE") }} to go to the oscilloscope. The generator keeps running.
 6. Read the wave as you learned in {{ ref("scope-first/what-it-shows", "What the grid means") }}.
 
 ::: {.callout .safety}
-Do not apply any external voltage to the signal generator output port. Before you change the wiring, unclip the
-generator's signal lead: switching the output off does not remove the 1 kHz reference from the terminal, unless the 1 kHz
-reference setting is off.
-If you clip the generator or a probe to a circuit that is not one of ours, put all the clips on one identified common
-point. If you do not know which point that is, or that the circuit is separated from mains, stop. See
+Do not apply any external voltage to the signal generator output port. The generator's signal lead goes on a circuit last
+and comes off first. Take it off
+
+- before you change the wiring: switching the output off does not remove the 1 kHz reference from the terminal, unless the
+  1 kHz reference setting is off;
+- before the instrument is switched on or restarted{% if board.id == "zt706s" %}: for a moment the terminal can then carry a square of about 5 V, whatever the settings say{% endif +%}
+  ({{ ref("generator/background", "What happens when you switch the instrument on") }}).
+
+On a circuit that is not one of ours, first find its one common point. The probes' ground clips and the generator's
+ground lead go there. The signal lead goes on its own point, an input that nothing else drives. If you do not know which
+point is the common, or do not know that the circuit is separated from mains, stop. See
 {{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}.
+
 {% if board.manual.generator_caution %}
 The manufacturer's manual says that the oscilloscope input and the generator output share a common ground, so pay attention
 to polarity when using them.
@@ -96,10 +103,10 @@ oscilloscope probe (page 28): mind which wire is which.
 {% endif %}
 :::
 
-### When it goes wrong
+### When it goes wrong {.checks}
 
-- **The wave does not appear.** The output may still be off. Check the output word on the generator screen, which
-  reads {{ says("Off") }} when it is off. Press {{ key("F4") }} to turn it on. With the output off, a 1 kHz square on
+- **The wave does not appear.** Look at the word at the top left of the generator screen. If it reads {{ says("Off") }},
+  press {{ key("F4") }} to turn the output on. With the output off, a 1 kHz square on
   the oscilloscope is the reference, not your wave. No square at all with the output off is normal when the 1 kHz
   reference setting is off, the oscilloscope is not in use, a zero calibration runs, or the multimeter's serial output
   is on.
