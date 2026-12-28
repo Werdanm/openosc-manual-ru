@@ -302,9 +302,10 @@ def wires():
     c.card(left, top, w, bounds[-1] - top, "The instrument", "the pads, as the wiki names them")
     c.card(right, top, w, bounds[-1] - top, "The module", "ESP32-S3 or ESP32-C3")
     rows = [  # what the instrument's side says, what the module's side says, what the wire carries, which way
-        (["TCK (SWCLK)", "lead PA14"], ["S3: GPIO13", "C3: GPIO4"], ["the instrument sends,", "and wakes the module"], 1),
+        # in the order of the print on the ZT-706S, from the top: a reader solders by this drawing
         (["TMS (SWDIO)", "lead PA13"], ["S3: GPIO12", "C3: GPIO3"], ["the module sends"], -1),
-        (["VIN (S3 table)", "VDD (C3 table)"], ["S3: B+ in the wiki,", "3V3 in the README", "C3: 3V3 or 5V"], ["power for the module"], 1),
+        (["TCK (SWCLK)", "lead PA14"], ["S3: GPIO13", "C3: GPIO4"], ["the instrument sends,", "and wakes the module"], 1),
+        (["VIN (S3 table)", "VDD (C3 table)"], ["S3: B+, never 3V3", "C3: 3V3 or 5V"], ["power for the module"], 1),
         (["GND"], ["S3 and C3: GND"], ["ground"], 0),
     ]
     mid = (left + w + right) / 2
@@ -337,11 +338,11 @@ def wires():
 
 def wires_alt():
     return ("A drawing of the four wires between the instrument's pads, on the left, and the Wireless Module, on the right. "
-            "First, from the instrument to the module: the instrument sends and wakes the module, on the pad TCK, also called SWCLK, "
-            "the processor's lead PA14, to GPIO13 of an ESP32-S3 or GPIO4 of an ESP32-C3. Second, from the module to the instrument: "
-            "the module sends, from GPIO12 of an S3 or GPIO3 of a C3, to the pad TMS, also called SWDIO, the lead PA13. Third, "
-            "power for the module, from the pad the wiki's S3 table calls VIN and its C3 table calls VDD, to B+ on the S3 in the wiki's "
-            "table (the README says 3V3), or to 3V3 or 5V on the C3. Fourth, ground to ground. No second supply pin of the module is wired.")
+            "First, from the module to the instrument: the module sends, from GPIO12 of an ESP32-S3 or GPIO3 of an ESP32-C3, to the pad "
+            "TMS, also called SWDIO, the processor's lead PA13. Second, from the instrument to the module: the instrument sends and wakes "
+            "the module, on the pad TCK, also called SWCLK, the lead PA14, to GPIO13 of an S3 or GPIO4 of a C3. Third, "
+            "power for the module, from the pad the wiki's S3 table calls VIN and its C3 table calls VDD, to B+ on the S3, "
+            "never to its 3V3, or to 3V3 or 5V on the C3. Fourth, ground to ground. No second supply pin of the module is wired.")
 
 
 FIGURES = {"link": (link, link_alt, LINK_CITES), "tips": (tips, tips_alt, []), "wires": (wires, wires_alt, WIRES_CITES)}

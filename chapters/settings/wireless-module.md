@@ -2,8 +2,7 @@
 {#! open: Wireless Module: no picture of its panel or of the status-bar icon (they need a module). Described from src/application/companion/menu.cpp, wireless_glyph.hpp and src/esp32/README.md. !#}
 {#! open: Wireless Module keyboard, Time zone, Local time and the status icon after a power toggle: no picture, and none was tried with a module. Described from src/ui/editors/text_keyboard.cpp, src/ui/property_panel.cpp, src/application/companion/menu.cpp, time_zone.hpp and wireless_glyph.hpp. !#}
 {#! open: Wireless Module Bluetooth pairing and the steadier BLE signal figure: from src/esp32/main/bluetooth.cpp and src/esp32/README.md; not tried with a module. !#}
-{#! open: Wireless Module on the ZT-706S: the module's wiki page says it works; wiki:Supported-Devices still says build checked. Which is current is not stated. !#}
-{#! sources: wiki:Settings-Menu; wiki:Mod-ESP32-C3-Wireless-Module; wiki:Hardware-Mods; wiki:Supported-Devices; src:src/ui/settings/catalog.cpp; src:src/application/companion/menu.cpp; src:include/openosc/companion/wireless_glyph.hpp; src:include/openosc/companion/signal_levels.hpp; src:include/openosc/settings/preferences.hpp; src:src/application/controller.cpp; src:src/esp32/README.md; src:include/openosc/companion/time_zone.hpp; src:src/ui/editors/text_keyboard.cpp; src:src/ui/property_panel.cpp; src:src/storage/fat_time.cpp; src:src/esp32/main/bluetooth.cpp; src:src/esp32/main/portal_page.hpp (Hostname, Wi-Fi roaming); src:src/esp32/main/hostname.hpp; src:src/esp32/main/network.cpp (the network is joined again after a new name); release:v0.24.4; locales/en.json; release:v0.23.19; release:v0.23.20; zoyi:Safety Instructions (both manuals, "front or rear cover open") !#}
+{#! sources: wiki:Settings-Menu; wiki:Mod-ESP32-C3-Wireless-Module; wiki:Hardware-Mods; wiki:Supported-Devices; src:src/ui/settings/catalog.cpp; src:src/application/companion/menu.cpp; src:include/openosc/companion/wireless_glyph.hpp; src:include/openosc/companion/signal_levels.hpp; src:include/openosc/settings/preferences.hpp; src:src/application/controller.cpp; src:src/esp32/README.md; src:include/openosc/companion/time_zone.hpp; src:src/ui/editors/text_keyboard.cpp; src:src/ui/property_panel.cpp; src:src/storage/fat_time.cpp; src:src/esp32/main/bluetooth.cpp; src:src/esp32/main/portal_page.hpp (Hostname, Wi-Fi roaming); src:src/esp32/main/hostname.hpp; src:src/esp32/main/network.cpp (the network is joined again after a new name); src:src/esp32/main/sleep_timer.hpp; src:src/application/companion/link.cpp (powerOff); release:v0.24.4; release:v0.24.7; locales/en.json; zoyi:Safety Instructions (both manuals, "front or rear cover open") !#}
 Opens the panel for the optional Wireless Module. The module is a small add-on board, an ESP32-C3 or ESP32-S3
 SuperMini, and is not part of the instrument. Fitted to the instrument, it adds Wi-Fi and Bluetooth LE remote
 control, and a file manager for the drive that you use in a web browser.
@@ -31,7 +30,8 @@ The panel's rows are not pictured in this manual. The main page has the power, W
 - After a first installation the module's own network has the password `12345678`. Change it in the module's web
   page with **Save password**: 8 to 63 characters.
 - The web page opens without a login. Whoever is on the same network can use it, including its file manager.
-- To switch both radios off, choose {{ says("Power") }} again. This does not work while the module's Development Mode is on: {{ ref("mods/wireless-pins", "Development Mode") }} says what that mode is for.
+- To switch both radios off, choose {{ says("Power") }} again. Switching the instrument off sends the module to sleep as well, and a module
+  that hears nothing from the instrument for two minutes sleeps by itself. None of this works while the module's Development Mode is on: {{ ref("mods/wireless-pins", "Development Mode") }} says what that mode is for.
 
 **Joining your own network.**
 
@@ -82,8 +82,8 @@ module from that device's list, the module still keeps its copy of the pairing. 
 {{ says("Bluetooth LE") }} off and on again in the Bluetooth group, then pair within one minute with the {{ says("BLE PIN") }}, which is in that group too.
 Each off and on allows one attempt.
 
-**The module has its own program.** The hostname, the roaming, the steadier Bluetooth figure and the pairing behaviour
-above are in it, and updating the instrument does not change it. The release has files for the module, with `ESP32` in
+**The module has its own program.** The hostname, the roaming, the steadier Bluetooth figure, the pairing behaviour
+and the sleep after two minutes are in it, and updating the instrument does not change it. Keep both at the same version. The release has files for the module, with `ESP32` in
 their names. {{ ref("mods/wireless-load", "Load the module before it is wired") }} says how to load a new
 module and how to update a fitted one.
 
@@ -103,13 +103,13 @@ no date set.
 Chip by chip:
 
 {% if board.id == "zt706s" %}
-- **ESP32-C3:** its list of supported devices says build checked, not hardware tested. The module's wiki page says
-  that it works.
-- **ESP32-S3:** the release note for v0.23.19 and the wiki page say that it works. Neither names a hardware test.
+- **ESP32-C3** and **ESP32-S3:** its list of supported devices names both, and the module's wiki page says that both work.
+  Neither names a hardware test on this model.
 
-The release note for v{{ version }} reports a test on a ZT-703S with an ESP32-C3, and offline checks for both models.
+The release note for v{{ version }} reports a test on a ZT-703S with an ESP32-C3. The files for the {{ board.label }} and for the
+ESP32-S3 were checked without hardware.
 {% else %}
-- **ESP32-C3:** its list of supported devices says hardware tested, and the release note for v{{ version }} reports a
-  test.
-- **ESP32-S3:** the release note for v0.23.19 and the wiki page say that it works. Neither names a hardware test.
+- **ESP32-C3:** the release note for v{{ version }} reports a test on this model.
+- **ESP32-S3:** the list of supported devices names it, and the module's wiki page says that it works. The release note says that its
+  files were checked without hardware.
 {% endif %}
