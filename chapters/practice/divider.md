@@ -37,7 +37,7 @@ with the power off: the battery must not be connected, and no current may flow t
 
 ### Build it
 
-How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/breadboard", "The breadboard") }}.
+How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/breadboard#rows", "Rows have names here") }}.
 
 1. Push **R1** into the breadboard, with one leg in one row, the plus row, and the other leg in a second row, the middle
    row.

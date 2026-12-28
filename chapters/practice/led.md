@@ -20,7 +20,7 @@ cathode, which goes toward the battery's negative side. A shorter leg on that si
 
 ### Build it
 
-How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/breadboard", "The breadboard") }}.
+How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/breadboard#rows", "Rows have names here") }}.
 
 1. Push **R1** into the breadboard, with one leg in one row, the plus row, and the other in a second row, the resistor row.
 2. Push the LED in with its anode, the leg away from the flat side, in a third row, the anode row. Its cathode, on the flat side, goes into

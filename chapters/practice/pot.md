@@ -16,7 +16,7 @@ You also need the multimeter and its two test leads, and two clip leads from {{ 
 
 ### Build it
 
-How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/breadboard", "The breadboard") }}.
+How a breadboard joins its holes, and what we call a row, is in {{ ref("bench/breadboard#rows", "Rows have names here") }}.
 
 1. Push **RV1** into the breadboard, with each of its three legs in a row of its own. The middle leg is the wiper: the
    arrow in the drawing points to it, and its row is the wiper's row. Either outer leg can be the top, the one that **R1** joins. The other outer leg
