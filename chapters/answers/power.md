@@ -8,11 +8,11 @@ The questions are in {{ ref("power/try", "Things to try and to work out") }}.
 1. **The battery's own resistance.** The drop is that resistance times the current, so the drop over the current is the
    resistance.
 2. **About {{ y.current }}:** the pin's {{ y.volts }} less the LED's typical drop, over {{ y.ohms }}.
-3. **{{ g.reg_heat }}:** {{ g.drop_heat }} from the drop across it times the load's current, and {{ g.bias_heat }} from the
-   input times its own current. All the energy that does not reach the load is heat.
+3. **{{ g.reg_heat }} with the typical own current, {{ g.reg_heat_max }} with the most:** {{ g.drop_heat }} from the drop across it
+   times the load's current, and from the input times its own current {{ g.bias_heat }} at {{ g.iq }}, or
+   {{ g.bias_heat_max }} at {{ g.iq_max }}. All the energy that does not reach the load is heat.
 4. **About {{ k.tau }},** the coil's inductance over the resistance in its path, the resistor and the coil's own wire.
-5. **At most {{ q.volts }}:** {{ q.current }} through {{ q.ohms }}. The battery's voltage is then almost all across the
-   diode.
+5. **At most {{ q.volts }}:** {{ q.current }} through {{ q.ohms }}. The rest of the battery's voltage is across the diode.
 
 ### Try it
 

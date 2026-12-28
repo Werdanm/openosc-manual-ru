@@ -1196,7 +1196,7 @@ def bjt_switch(ex):
 def regulator_pair(ex):
     """The 78L05 in its TO-92, flat face towards the reader, legs named from the sheet's order, beside its symbol."""
     return _pair([(lambda x, y: _to92(x + 30, y, ["OUT", "GND", "IN"], stagger=True), 140, "78L05, flat face to you")],
-                 [(lambda d, elm, c: d.add(elm.VoltageRegulator().label("78L05", "top")), "voltage regulator")])
+                 [(lambda d, elm, c: d.add(elm.VoltageRegulator().label("78L05", "top", ofst=0.2)), "voltage regulator")])
 
 
 def regulator_loop(ex):
@@ -1208,15 +1208,15 @@ def regulator_loop(ex):
         t = {"BT1": parts["bt-9v"]["text"], "C1": parts["c-330n"]["text"], "C2": parts["c-100n"]["text"],
              "R1": parts["r-4k7"]["text"] + " or " + parts["r-220"]["text"]}
         source = c.cell(d, elm, t, "up", 5, plus="end")
-        d += elm.Line().right().length(2)
-        d += (a := elm.Dot(open=True).label("red lead: in", "top"))
+        d += elm.Line().right().length(2.4)
+        d += (a := elm.Dot(open=True).label("red lead: input row", "top", ofst=0.25))
         d += elm.Capacitor().at(a.center).down().toy(source.start).label(c.label(t, "C1"), "left")
-        d += elm.Line().at(a.center).right().length(1.5)
-        d += (u := elm.VoltageRegulator().anchor("in").label("U1  78L05", "top"))
+        d += elm.Line().at(a.center).right().length(2.2)
+        d += (u := elm.VoltageRegulator().anchor("in").label("U1  78L05", "top", ofst=0.2))
         d += elm.Line().at(u.gnd).toy(source.start)
-        d += (g := elm.Dot(open=True).label("black lead: ground", "bottom"))
-        d += elm.Line().at(u.out).right().length(1.5)
-        d += (b := elm.Dot(open=True).label("red lead: out", "top"))
+        d += (g := elm.Dot(open=True).label("black lead: ground row", "bottom", ofst=0.2))
+        d += elm.Line().at(u.out).right().length(2.2)
+        d += (b := elm.Dot(open=True).label("red lead: output row", "top", ofst=0.25))
         d += elm.Capacitor().at(b.center).down().toy(source.start).label(c.label(t, "C2"), "left")
         d += elm.Line().at(b.center).right().length(2.5)
         d += (r := elm.Resistor().down().toy(source.start).label(c.label(t, "R1"), "bottom"))
@@ -1391,8 +1391,8 @@ def gain_waves(ex):
 
 def coil_step(ex):
     """power/switching: the 555's output switching the coil and R1 in series to the common, the 1N5817 a catch diode
-    from the common to the output, its band at the output; channel 1 on the output, channel 2 on the row between the
-    coil and the resistor; both ground clips on the common."""
+    from the common to the output, its band at the output; channel 1 on the output, channel 2 on the middle row, between
+    the coil and the resistor; both ground clips on the common. The rows have the names the section's steps give them."""
     parts = _parts_values()
 
     def build(d, elm, c):
@@ -1400,48 +1400,49 @@ def coil_step(ex):
         d += elm.Dot(open=True).label("555 output\n(pin 3)", "left")
         d += elm.Line().right().length(1.5)
         d += (a := elm.Dot())
-        d += elm.Line().at(a.center).up().length(1)
+        c.row_name(d, elm, a.center, "pin 3's row", dx=0.2, dy=-0.45)
+        d += elm.Line().at(a.center).up().length(1.2)
         c.tap(d, elm, "CH1", "top")
-        d += elm.Inductor2().at(a.center).right().length(3).label(c.label(t, "L1"))
+        d += elm.Inductor2().at(a.center).right().length(3.6).label(c.label(t, "L1"))
         d += (b := elm.Dot())
-        d += elm.Line().at(b.center).up().length(1)
+        c.row_name(d, elm, b.center, "middle row", dx=0.25, dy=0.0)
+        d += elm.Line().at(b.center).up().length(1.2)
         c.tap(d, elm, "CH2", "top")
         d += (r := elm.Resistor().at(b.center).down().length(3).label(c.label(t, "R1"), "bottom"))
         d += elm.Line().at(r.end).tox(a.center)
         d += (g := elm.Dot())
+        c.row_name(d, elm, g.center, "ground row", dx=0.25, dy=0.45)
         d += elm.Diode().at(g.center).up().toy(a.center).label(c.label(t, "D1"), "top")
         c.clips(d, elm, g.center, generator=False, where="left")
     return _schematic(build)[0]
 
 
 def coil_step_trace(ex):
-    """The two channels of coil-step at the switching edges, expected, drawn from its numbers: channel 2 (the
-    resistor's voltage, the coil's current times R1) rising with the time constant after the output goes high, and
-    falling through the diode after it goes low. The end level is drawn at the upper end of the range coil-step gives;
-    the dashed line is the lower end."""
+    """Channel 2 of coil-step at the output's two edges, expected, drawn from its numbers: two pictures, because the
+    edges lie hundreds of time constants apart. Left, from the rising edge: the resistor's voltage (the coil's current
+    times R1) rising with the time constant to its level. Right, from the falling edge: the current falling through the
+    diode, which holds the coil's far end a little below the common, so that the current reaches zero and stays there."""
     parts = _parts_values()
-    vs, l, rc, r = parts["bt-9v"]["value"], parts["l-1m"]["value"], parts["l-1m"]["resistance"], parts["r-1k"]["value"]
-    tau = l / (r + rc)
-    hi, lo = vs * r / (r + rc), (vs - 1.7) * r / (r + rc)
-    w, h, left, top, pw, ph = 620, 290, 70, 34, 520, 200
-    span = 12 * tau
-    body = _plot_axes(left, top, pw, ph, span, 0, 10, 2e-6, 2, "s", "V")
-    pts = []
-    for i in range(0, 601):
-        tt = span * i / 600
-        v = hi * (1 - math.exp(-tt / tau)) if tt < 6 * tau else hi * (1 - math.exp(-6)) * math.exp(-(tt - 6 * tau) / tau)
-        pts.append((left + pw * tt / span, top + ph * (1 - v / 10)))
-    body.append(path(pts, RED, 2.2))
-    yl = top + ph * (1 - lo / 10)
-    body.append(line(left, yl, left + pw * 0.5, yl, RED, 1, "5 4"))
-    x6 = left + pw * 0.5
-    body += [line(x6, top, x6, top + ph, RULE, 1, "4 3"), text(left + pw * 0.25, top - 8, "output high: the current rises", size=10),
-             text(left + pw * 0.75, top - 8, "output low: it falls through the diode", size=10)]
-    xt = left + pw * tau / span
-    body += [line(xt, top + ph * (1 - 0.632 * hi / 10), xt, top + ph, MUTED, 1, "2 3"), text(xt + 4, top + ph - 6, "one time constant", size=9, anchor="start", fill=MUTED)]
-    body.append(text(left + pw / 2, h - 6, "time", size=10.5))
-    body.append(vertical(18, top + ph / 2, "channel 2: across R1"))
-    body.append(text(w / 2, h - 22 - 0, "", size=1))
+    drop = float(ex["coil-step"]["drop"].replace("\u00a0", " ").split()[0])
+    vf = 0.3  # the diode's drop, a little below the most the sheet gives at 0.1 A (ds-1n5817 vf_01)
+    vs, l, rc, r = parts["bt-9v"]["value"] - drop, parts["l-1m"]["value"], parts["l-1m"]["resistance"], parts["r-1k"]["value"]
+    tau, top_v, below = l / (r + rc), vs * r / (r + rc), vf * r / (r + rc)
+    w, h, top, pw, ph, span, full = 640, 290, 52, 240, 180, 6e-6, 10
+    body = []
+    for left, rising in ((62, True), (378, False)):
+        body += _plot_axes(left, top, pw, ph, span, 0, full, 1e-6, 2, "s", "V")
+        curve = (lambda x: top_v * (1 - math.exp(-x / tau))) if rising else (lambda x: max(0.0, (top_v + below) * math.exp(-x / tau) - below))
+        X, Y = (lambda x, left=left: left + pw * x / span), (lambda v: top + ph * (1 - v / full))
+        body.append(path([(X(span * i / 300), Y(curve(span * i / 300))) for i in range(301)], RED, 2.2))
+        level = 0.632 * top_v if rising else curve(tau)
+        body += [line(X(tau), Y(level), X(tau), top + ph, MUTED, 1, "2 3"),
+                 text(X(tau) + 5, top + ph - 8, "one time constant", size=9.5, anchor="start", fill=MUTED) if rising else
+                 text(X(tau) + 5, Y(level) - 6, "one time constant", size=9.5, anchor="start", fill=MUTED)]
+        body += [text(left + pw / 2, 20, "trigger: CH1, rising edge" if rising else "trigger: CH1, falling edge", size=11),
+                 text(left + pw / 2, 36, "the output goes high: the current rises" if rising else "the output goes low: the current falls", size=10, fill=MUTED),
+                 text(left + pw / 2, top + ph + 38, "time from the edge", size=10.5)]
+    body.append(line(62, top + ph * (1 - top_v / full), 62 + pw, top + ph * (1 - top_v / full), RED, 1, "5 4"))
+    body.append(vertical(16, top + ph / 2, "channel 2: across R1"))
     return frame(w, h, body)
 
 
@@ -1450,7 +1451,7 @@ def converter_buck(ex):
     common to that node, the coil to the output, the capacitor and the load on the output."""
     def build(d, elm, c):
         d += elm.Dot(open=True).label("in", "left")
-        d += elm.Switch().right().label("switch")
+        d += elm.Switch().right().label("switch", ofst=0.45)
         d += (n := elm.Dot())
         d += elm.Inductor2().right().label("coil", ofst=0.35)
         d += (o := elm.Dot())
@@ -1488,32 +1489,51 @@ def converter_boost(ex):
 
 
 def rail_load(ex):
-    """power/rails: a source with its own resistance, the rail it feeds, and a load on the rail; the rail's voltage
-    is the source's less the drop across its own resistance."""
+    """power/rails: a source with its own resistance, the rail it feeds, and a load from the rail to the source's other
+    end; the rail's voltage is read between the two rows, and is the source's less the drop across its own resistance."""
     def build(d, elm, c):
-        d += (b := elm.Battery().up().length(3).label("source", "left"))
-        d += elm.Resistor().right().length(2.5).label("its own\nresistance")
-        d += (n := elm.Dot(open=True).label("the rail", "top"))
-        d += elm.Line().right().length(2)
-        d += (r := elm.Resistor().down().toy(b.start).label("load", "right"))
-        d += elm.Line().tox(b.start)
+        b = c.cell(d, elm, {}, "up", 4, plus="end", text="the source")
+        d += elm.Resistor().at(b.end).right().length(3.4).label("the source's\nown resistance")
+        d += elm.Line().right().length(0.8)
+        d += (n := elm.Dot())
+        c.row_name(d, elm, n.center, "plus row: the rail", dy=0.42)
+        d += (r := elm.Resistor().at(n.center).down().toy(b.start).label("load", "bottom"))
+        d += (g := elm.Dot())
+        c.row_name(d, elm, g.center, "ground row", dy=0.42)
+        d += elm.Line().at(g.center).tox(b.start)
+        d += elm.Line().at(n.center).right().length(3.4)
+        c.tap(d, elm, "red lead", "right", c.RED)
+        d += elm.Line().at(g.center).right().length(3.4)
+        c.tap(d, elm, "black lead", "right")
     return _schematic(build)[0]
 
 
 def reverse_diode(ex):
-    """power/protection: the 9 V battery, the 1N5817 in series and a kit resistor as the load; the meter's points on
-    the diode and on the resistor. Reversing the battery's connection on the breadboard is the second half."""
+    """power/protection: the 9 V battery, the 1N5817 in series and a kit resistor as the load, twice: the battery the
+    right way round, and turned round with the parts left where they are. The rows have the names the steps give them."""
     parts = _parts_values()
+    t = {"BT1": parts["bt-9v"]["text"], "D1": parts["d-schottky"]["text"], "R1": parts["r-1k"]["text"]}
 
-    def build(d, elm, c):
-        t = {"BT1": parts["bt-9v"]["text"], "D1": parts["d-schottky"]["text"], "R1": parts["r-1k"]["text"]}
-        source = c.cell(d, elm, t, "up", 5, plus="end")
-        d += elm.Line().right().length(1)
-        d += elm.Diode().right().length(2.5).label(c.label(t, "D1"))
-        d += elm.Line().right().length(1)
-        d += (r := elm.Resistor().down().toy(source.start).label(c.label(t, "R1"), "right"))
-        d += elm.Line().tox(source.start)
-    return _schematic(build)[0]
+    def way(plus):
+        def build(d, elm, c):
+            source = c.cell(d, elm, t, "up", 5, plus=plus)
+            d += elm.Line().at(source.end).right().length(1.8)
+            d += (a := elm.Dot())
+            c.row_name(d, elm, a.center, "anode row", dx=0.1, dy=0.42, halign="right")
+            d += elm.Diode().at(a.center).right().length(3).label(c.label(t, "D1"))
+            d += (k := elm.Dot())
+            c.row_name(d, elm, k.center, "cathode row", dx=0.25, dy=0.0)
+            d += elm.Resistor().at(k.center).down().toy(source.start).label(c.label(t, "R1"), "bottom")
+            d += (g := elm.Dot())
+            c.row_name(d, elm, g.center, "resistor row", dx=0.25, dy=0.0)
+            d += elm.Line().at(g.center).tox(source.start)
+        return _schematic(build)
+    (left, lw, lh), (right, rw, rh) = way("end"), way("start")
+    gap, head = 34, 26
+    w, h = lw + gap + rw, head + max(lh, rh)
+    body = [_place(left, 0, head), _place(right, lw + gap, head), text(lw / 2, 16, "the diode conducts", size=13),
+            text(lw + gap + rw / 2, 16, "the battery turned round: the diode blocks", size=13)]
+    return frame(w, h, body)
 
 
 def comparator_levels(ex):
