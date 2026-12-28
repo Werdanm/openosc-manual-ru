@@ -159,5 +159,6 @@ current, or "stopped". Choose {{ says("Bidirectional") }} only for a controller 
 
 Check which channel each line is on, that the channels are on and DC coupled where needed, and that the
 threshold lies between the low and high levels of your signal. For RS-485, DMX512 and Modbus, an AC
-coupled channel gives {{ says("Source AC coupled: set DC on CH1 and CH2") }}. Check the sample rate: fast buses need a
+coupled channel gives {{ says("Source AC coupled: set DC on CH1 and CH2") }}. Where two lines are read together, both
+channels need the same {{ says("Type") }}: see {{ ref("scope-decode/what-decoding", "A channel set to Current") }}. Check the sample rate: fast buses need a
 fast time per division.

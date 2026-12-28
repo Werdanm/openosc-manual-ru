@@ -56,7 +56,7 @@ If Detect baud cannot give a rate, or cannot start, the screen says why. The fir
 |---|---|
 | {{ says("Detect baud: decoder busy") }} | Wait until the decoder finishes, then press {{ key("MENU") }} again. |
 | {{ says("Detect baud needs a held record") }} | Capture a few characters, press {{ key("HOLD") }}, then {{ key("MENU") }}. |
-| {{ says("Detect baud cannot measure") }}, then one reason: {{ says("A source channel is off or not recorded") }}; {{ says("Source AC coupled: set DC on CH1 and CH2") }}; {{ says("Source not calibrated: no threshold") }}; or {{ says("Threshold outside the source's range") }} | Fix that reason, then try again. |
+| {{ says("Detect baud cannot measure") }}, then one reason: {{ says("A source channel is off or not recorded") }}; {{ says("Source AC coupled: set DC on CH1 and CH2") }}; {{ says("Source not calibrated: no threshold") }}; {{ says("Lines in V and A: set one Type on CH1 and CH2") }} (RS-485 on two lines); or {{ says("Threshold outside the source's range") }} | Fix that reason, then try again. |
 | {{ says("Detect baud: check the source and scale") }} | Check the source channel and its scale, then try again. |
 | {{ says("No baud rate: too few clean edges") }} | Capture more characters, or check the threshold. |
 | {{ says("No baud rate: bits too short to sample") }} | Raise the sample rate, then press {{ key("HOLD") }} and {{ key("MENU") }}. |

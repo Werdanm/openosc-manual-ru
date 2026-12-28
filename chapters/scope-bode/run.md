@@ -18,6 +18,7 @@ The analyzer refuses to start, and says why, if the record on the screen does no
 
 - The oscilloscope is running. If the top line says {{ says("STOP") }}, the analyzer says {{ says("Press RUN first: Bode needs a running capture") }}. Press {{ key("HOLD") }} to run it.
 - Both CH1 and CH2 are on. Otherwise it says {{ says("Enable CH1 and CH2 for Bode") }}.
+- Neither channel is set up for a current clamp. Otherwise {{ says("Run sweep") }} answers {{ says("Not for a current probe: set Type to Voltage") }}: see {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}.
 - The record is not interleaved. Otherwise it says {{ says("Turn Interleave CH1 off for Bode") }}. Press {{ key("HOLD") }} to stop, then press it again to run, so that a new record is taken. If the {{ ref("settings/device/performance/interleave-ch1", "Interleave CH1 row") }} still reads {{ says("Auto, active") }}, set it to {{ says("Off") }} and take the record again. With {{ says("Off") }} the row can no longer interleave. The analyzer checks the record, not the setting.
 
 ### Wiring

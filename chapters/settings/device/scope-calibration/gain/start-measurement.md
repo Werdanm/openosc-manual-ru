@@ -9,7 +9,8 @@ step while you edit the reference; the measurement does not use it.
 and stored in `scope_gain.json`. Running it again replaces the value; it does not add to it.
 
 **Before you start.** Select the oscilloscope as the instrument, set the probe ratio and the reference, and check
-that Expected span reads 40 to 110 codes, with or without a minus sign. Have the reference voltage ready, from a
+that Expected span reads 40 to 110 codes, with or without a minus sign. A channel whose Type is Current is refused:
+{{ says("Not for a current probe: set Type to Voltage") }}. Have the reference voltage ready, from a
 source whose return you know and that you know is separated from mains. If you do not know both, do not start. Clip
 the probe's ground clip to that return and leave it there; only the tip moves. The steps with a positive and a
 negative voltage are in {{ ref("calibration/how#gain", "Running the calibrations") }}.

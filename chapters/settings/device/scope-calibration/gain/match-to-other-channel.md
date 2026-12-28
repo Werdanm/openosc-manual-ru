@@ -23,6 +23,8 @@ saved in `scope_gain.json` when you save the match. The V/div row of this page i
   generator's signal terminal, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is
   switched off.
 - Set the same probe ratio on both channels.
+- Set Type to Voltage on both, in each channel's panel. With a current probe on either one, the screen says
+  {{ says("Not for a current probe: set Type to Voltage") }}.
 - Turn both channels on, set DC coupling and the same V/div on both. The match is refused in Roll, and when
   the channels use different ranges or AC coupling. There is no Roll at a time per division faster than
   {{ constant("roll.from_ms_per_div") }} ms.

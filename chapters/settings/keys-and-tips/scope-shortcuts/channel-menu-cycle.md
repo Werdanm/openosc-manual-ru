@@ -1,8 +1,8 @@
 {#! fingerprint: 30287082b0bbe707 !#}
 {#! sources: src:src/application/instruments/scope_editor_keys.cpp; src:include/openosc/settings/scope_keys.hpp; src:src/ui/settings/properties.cpp; wiki:Settings-Menu; wiki:Controls !#}
 MENU cycles channel settings lets a short press of {{ key("MENU") }} change a channel setting without opening its list. With it
-On, a short press of {{ key("MENU") }} in the channel menu, on the Channel, Coupling or Probe row, moves that row to its next
-choice. The most common probe ratios are the ones it cycles through.
+On, a short press of {{ key("MENU") }} in the channel menu, on the Channel, Coupling, Type or Probe row, moves that row to its next
+choice. For a voltage probe it cycles through the most common ratios, 1:1, 10:1 and 100:1, and for a current clamp through its three scales.
 
 **When to change it.** Turn it on when you change channels, coupling or the probe ratio often and want to do it with one
 key.

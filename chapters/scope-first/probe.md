@@ -22,6 +22,10 @@ The instrument starts each channel at {{ says("1:1") }}, which is the same as X1
 100:1, 200:1, 500:1, 1000:1 and 10000:1. The Position card on the screen shows the current ratio with a lower
 case x: {{ says("x1") }} for 1:1, and {{ says("x10") }} for 10:1.
 
+These are the choices for a voltage probe. In the channel panel, the row {{ says("Type") }} above {{ says("Probe") }}
+reads {{ says("Voltage") }} then. {{ says("Current") }} is for a current clamp: the list then holds the clamp's scales
+and the channel reads amperes, as in {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}.
+
 1. Look at the switch on the probe. Note whether it is at **X1** or **X10**.
 2. Hold {{ key("F1") }} for a moment. By default this opens the probe list for the selected channel directly. The
    same list opens from {{ key("MENU") }} on the scale, then the channel panel, then the {{ says("Probe") }} row, or from
@@ -100,6 +104,8 @@ as described in {{ ref("scope-first/first-signal", "Put a signal on the screen")
 - **The voltage reading is ten times too big or too small.** Check the probe switch first. Then check the Position
   card. The two must match.
 - **The corners of the square wave are not flat.** The probe needs compensating, as above.
+- **The channel reads in amperes.** {{ says("Type") }} is {{ says("Current") }}. Set it to {{ says("Voltage") }}, then check
+  {{ says("Probe") }}: it can be left at 10:1, 100:1 or 1000:1.
 
 ::: {.callout .try}
 Set the instrument to 10:1 with the probe switch at X10. Look at the Position card and the picture. Then

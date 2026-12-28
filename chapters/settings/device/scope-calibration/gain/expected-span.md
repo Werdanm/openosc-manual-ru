@@ -13,6 +13,8 @@ and the number is counted in codes. More codes means a larger voltage on the scr
 
 - A number from 40 to 110, with or without a minus sign: the reference is usable.
 - {{ says("No factory scale") }}: the instrument has no built-in scale to compare with.
+- {{ says("--") }}: the chosen channel's Type is Current, for a current clamp. A gain needs a voltage probe: set Type to
+  Voltage in the channel's panel on the oscilloscope.
 - A number whose size is under 40 or over 110: the reference is too small or too large for this range. The row
   says which, for example `N codes (under 40)`.
 
