@@ -1,4 +1,4 @@
-{#! sources: wiki:Screenshots-and-Captures; wiki:Files-on-the-Device; wiki:Controls; src:src/application/screenshot.cpp; src:src/screenshot/writer.cpp; src:src/application/images.cpp; src:src/application/controller.cpp; src:src/storage/fat_time.cpp; src:include/openosc/companion/time_zone.hpp; screenshots dmm-vdc !#}
+{#! sources: wiki:Screenshots-and-Captures; wiki:Files-on-the-Device; wiki:Controls; src:src/application/screenshot.cpp; src:src/screenshot/writer.cpp; src:src/application/images.cpp; src:src/application/controller.cpp; src:src/storage/fat_time.cpp; src:include/openosc/companion/time_zone.hpp; src:src/application/instruments/meter_hold.cpp; src:include/openosc/storage/layout.hpp; screenshots dmm-vdc !#}
 A **screenshot** is a picture of the screen, saved as a file. Use one to keep a reading, a trace or a panel that you want
 to show someone, or to remember a setting you will need again. The instrument saves the picture in its own storage, and
 you copy it to a computer when you want to share it.
@@ -9,10 +9,12 @@ do nothing while the computer has control of the instrument (USB Remote, see {{ 
 ### Taking one
 
 1. Set up the screen you want to keep. To keep a moving trace or reading, press {{ key("HOLD") }} once first: it stops
-   the oscilloscope's picture, or holds the multimeter's reading.
+   the oscilloscope's picture, or holds the multimeter's reading. On the multimeter, wait until the badge at the top left
+   reads {{ says("HOLD") }} or {{ says("A-HOLD") }}: some of the {{ ref("dmm-tools/hold", "hold modes") }} count down or wait
+   for a steady reading first.
 2. Hold {{ key("HOLD") }} for one second. The instrument then takes a copy of the screen and writes it to a file. A notice
    shows a percentage that counts up.
-3. When the file is saved, the screen shows a notice: {{ says("Image saved as") }} and the file's name.
+3. When the file is saved, the screen shows a notice: {{ says("Image saved as {file}") }}, with the file's name in place of `{file}`.
 
 {{ shot("dmm-vdc", "An example of what a screenshot keeps: the multimeter on DC volts. The instrument copies the screen when the one-second hold is complete.") }}
 
@@ -21,7 +23,7 @@ high, which is the size of the instrument's own screen. Menus and the Bode plot 
 and a question waiting for your answer, cannot.
 
 A screenshot keeps the picture, not the numbers behind it. For the samples of a trace, save a waveform instead: see
-{{ ref("files/captures#manage", "Saved waveforms") }}.
+{{ ref("files/captures", "Saving a waveform") }}.
 
 ::: {.callout .tip}
 Take the picture before you change the screen. A screenshot shows the instant you take it, not the screen you saw a
@@ -34,6 +36,9 @@ Screenshots are kept in the **SCREENSHOTS** folder of the storage, `/openosc/SCR
 checksum of its picture in its name, for example `SCR00001-644DF03C.PNG`. The number moves on with each screenshot, and
 the checksum tells two screenshots apart even when a number is used again after the folder has been cleared. An existing
 file is never overwritten.
+
+Other data lies in folders beside it, inside `/openosc`: saved waveforms in `CAPTURES`, the multimeter's logs in `LOGS`,
+decoded messages in `DECODE`, Bode plots in `FRA`, tables for the generator in `AWG` and plugins in `PLUGINS`.
 
 A new file carries a date and time only after the instrument has had them from a
 {{ ref("settings/wireless-module", "Wireless Module") }} since it was switched on. They are then local time, by the
@@ -57,8 +62,7 @@ the files; the keys then work like this:
 
 The instrument can open the older BMP pictures as well as the PNG files.
 
-{{ ref("files", "Screenshots and saved data") }} lists the other folders where the instrument keeps data. To remove every
-screenshot at once, use {{ menu("Settings", "Files & USB", "Clear files", "Clear screenshots") }}. It asks first, and the message reads
+To remove every screenshot at once, use {{ menu("Settings", "Files & USB", "Clear files", "Clear screenshots") }}. It asks first, and the message reads
 {{ says("CLEAR SCREENSHOTS?") }}.
 
 A question about deleting opens on **Cancel**, so press {{ key("↓") }} to choose the delete answer, then press
@@ -68,12 +72,13 @@ A question about deleting opens on **Cancel**, so press {{ key("↓") }} to choo
 
 The files can be copied to a computer in two ways:
 
-- **As a drive.** Open {{ menu("Settings", "Files & USB", "Recovery / USB files") }}. In that mode the instrument's
+- **As a drive.** Before the cable goes in, take every lead off the circuit;
+  {{ ref("safety/usb-not-isolated#before-cable", "What to do") }} gives the order. Open {{ menu("Settings", "Files & USB", "Recovery / USB files") }}. In that mode the instrument's
   storage appears as a USB drive on the computer. Copy the `SCREENSHOTS` folder, then remove the drive safely before you
   turn the instrument off. {{ ref("install/updating", "Updating later") }} and
   {{ ref("troubleshooting/recovery-screens", "Recovery") }} describe the Recovery screens.
 - **Over the command link.** A computer program can ask the instrument for a saved file with the SCPI `MMEM` commands.
-  {{ ref("computer/remote", "Remote control") }} explains the link.
+  {{ ref("computer/remote", "Remote control") }} explains the link. Over a USB cable the leads come off first here too.
 
 ::: {.callout .jargon}
 **PNG** is a picture format that keeps every pixel exactly, so a screenshot is never blurred by saving. **BMP** is an older
