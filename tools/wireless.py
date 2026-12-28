@@ -251,8 +251,8 @@ def tips(board):
     c.text(cx, cy + 4, "button", size=SMALL, anchor="middle", room=56)
     c.text(cx + 65, cy + 4, "rim", size=SMALL, anchor="start", room=36)
     c.cross(cx + 37, cy - 37, size=5)                                                 # a tip on the rim
-    c.path(f"M{cx - 25:.1f} {cy + 15:.1f} L{cx - 47:.1f} {cy + 35:.1f}", stroke=RED, width=5)  # a tip across both
-    c.cross(cx - 36, cy + 25, colour="#ffffff", size=3.2)
+    c.path(f"M{cx - 25:.1f} {cy + 15:.1f} L{cx - 47:.1f} {cy + 35:.1f}", stroke=INK, width=5)  # a tip across both
+    c.cross(cx - 61, cy + 48, size=6)                                                 # its cross, clear of the tip
     # what each tip may touch
     y = 224
     c.tick(22, y - 4)
@@ -272,7 +272,7 @@ def tips_alt():
             "a dry surface that is not metal, with its flat bare minus end on the left and its raised plus button on the right. "
             "The black tip, marked 1, touches the flat minus end first; the red tip, marked 2, touches the flat top of the button. "
             "The rim around the button is marked. On the right, the plus end from the front: the button in the middle, the rim as a ring "
-            "around it, with a cross on the rim. Below: neither tip goes on the rim, because the rim is the minus side, and one tip "
+            "around it, with a cross on the rim, and a dark tip that lies across the button and the rim, with a cross beside it. Below: neither tip goes on the rim, because the rim is the minus side, and one tip "
             "touching the button and the rim together shorts the cell.")
 
 
