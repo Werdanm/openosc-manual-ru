@@ -12,9 +12,8 @@ own signal generator and its two oscilloscope inputs.
 
 ::: {.callout .jargon}
 **Phase** is how far the output is shifted from the input in time, measured in degrees of one cycle. The output
-can lag, coming later, or lead, coming earlier. A
-phase of 0° means the output follows the input exactly. A phase of −90° means it lags by a quarter of a
-cycle.
+can lag, coming later, or lead, coming earlier. At 0° the two waves reach their tops at the same moment, however much
+smaller one of them is. At −90° the output reaches its top a quarter of a cycle after the input.
 :::
 
 The simplest filter is a **low-pass filter** made of two parts: a resistor and a capacitor. Put the
@@ -27,8 +26,8 @@ $$f_c = \frac{1}{2\pi RC}$$
 That is {{ c.cutoff }} for these parts. The default sweep runs from 100 Hz to 100 kHz, so this cutoff falls inside it.
 
 ::: {.callout .jargon}
-On a low-pass filter, the point where the gain has fallen by 3 dB is called the **cutoff**, or the −3 dB
-point. Below it the filter passes most of the signal. Above it the filter weakens the signal more and more.
+On a low-pass filter, the point where the gain has fallen 3 dB below its level at low frequencies is called the
+**cutoff**, or the −3 dB point. Below it the filter passes most of the signal. Above it the filter weakens the signal more and more.
 The Bode plot finds that point for you.
 :::
 
@@ -47,13 +46,15 @@ The {{ board.label }} makes the plot by playing a sine wave into the circuit at 
 It compares the signal going into the circuit with the signal coming out. The circuit's input is read on
 CH1 and its output on CH2. The result is one point on the plot for each frequency.
 
-{{ ref("scope-bode/run", "Running a sweep") }} shows how to wire the circuit and run a sweep.
+Next: {{ ref("scope-bode/wire", "Wire the circuit and check the level") }}, then {{ ref("scope-bode/run", "Running a sweep") }}.
 
 ::: {.callout .safety}
 The USB port is not isolated from the measurement inputs. While the instrument is connected to a computer,
-the ground clips of both probes are joined to the computer's USB ground. For a circuit that is not floating,
-Unplugging the USB cable, running on battery or using a USB isolator only takes the computer out of that path: the ground clips of both probes and the generator's ground stay joined to each other. None of them shows that a circuit is separated from mains. If you do not know which point is the circuit's common, or do not know that it is separated from mains, do not connect. Read {{ ref("safety/usb-not-isolated", "the USB isolation section") }}
-before you connect a circuit.
+the ground clips of both probes are joined to the computer's USB ground. Unplugging the USB cable, running on battery or
+using a USB isolator only takes the computer out of that path: the ground clips of both probes and the generator's ground
+stay joined to each other. None of them shows that a circuit is separated from mains. If you do not know which point is
+the circuit's common, or do not know that it is separated from mains, do not connect. Read
+{{ ref("safety/usb-not-isolated", "the USB isolation section") }} before you connect a circuit.
 :::
 
 The Bode analyzer works on both models. On the ZT-706S it has not been tested on hardware yet.

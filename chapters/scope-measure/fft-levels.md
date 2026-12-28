@@ -3,7 +3,7 @@
 A spectrum ({{ ref("scope-measure/math-fft", "MATH and FFT") }}) shows which frequencies a signal holds. It can also say how
 strong a tone is, in volts, and how clean it is.
 
-**What it is for.** Reading the size of one tone the way audio and radio data sheets give it, and putting a number on the
+**What it is for.** Reading the size of one tone the way audio and radio data sheets give it, and measuring the
 distortion and noise around it.
 
 **When would I use it?** You feed a sine wave into an amplifier and want to know its output level and how much the
@@ -11,11 +11,12 @@ amplifier has bent it.
 
 We have not checked these readings against a calibrated instrument. You can check the levels yourself with a square wave of
 50 % duty from the generator ({{ ref("generator/what-for", "What a signal generator is for") }}): its strongest tone has an
-RMS of about 0.45 times its peak-to-peak voltage, so 3 V peak to peak should read near +2.6 dBV.
+RMS of about 0.45 times the voltage between its two flat levels. With these 3 V apart on the screen, it should read near
++2.6 dBV. ({{ says("Vpp") }} will not do: it includes the spikes on the edges.)
 
 ::: {.callout .jargon}
 **RMS** is the size of an alternating voltage as the steady voltage that would heat a resistor as much. For a sine it is
-the peak divided by $\sqrt{2}$. **dB** (decibel) writes a ratio: 20 dB is ten times the voltage. A **harmonic** is a tone at two,
+the peak, counted from the middle of the wave, divided by $\sqrt{2}$. **dB** (decibel) writes a ratio: 20 dB is ten times the voltage. A **harmonic** is a tone at two,
 three, four times the frequency of the first one, the **fundamental**.
 :::
 
@@ -24,7 +25,9 @@ three, four times the frequency of the first one, the **fundamental**.
 1. Connect the probe and get the signal on screen. Set the channel's probe row to match the switch on the probe
    ({{ ref("scope-first/probe", "The probe") }}).
 2. Press {{ key("F4") }}, choose {{ says("FFT spectrum") }} and press {{ key("MENU") }}. The FFT settings open. On a view that
-   already shows the spectrum, that row reads {{ says("FFT settings") }}.
+   already shows the spectrum, that row reads {{ says("FFT settings") }}. With
+   {{ ref("scope-measure/cursors", "cursors") }} on, {{ key("F4") }} selects the {{ says("Cursor") }} card first; then press
+   {{ key("MENU") }}.
 3. Set {{ says("FFT scale") }} to {{ says("dBV") }} or {{ says("dBu") }}, and press {{ key("F4") }} until the picture is back.
 
 | {{ says("FFT scale") }} | What 0 on it means |
@@ -39,24 +42,27 @@ For dBu, put 0.775 V in place of 1 V: the same tone then reads 2.2 dB higher. Fo
 +1 V has an RMS of 0.707 V, which is −3.0 dBV, or −0.8 dBu.
 
 The levels are of a **tone's RMS**, not its peak. The box above the plot shows {{ says("Pk") }}, the frequency of the
-strongest tone and its level, and the top and bottom lines of the plot carry their levels. A level cursor that you move
-shows its level in the same unit, and the boxes above the plot give the level at both cursors, {{ says("a") }} and {{ says("b") }}; the difference {{ says("dL") }} is in dB. Noise is spread over many frequencies, so each point of it reads lower than the noise as a whole.
+strongest tone and its level, and the top and bottom lines of the plot carry their levels. The boxes
+above the plot give the level at two level cursors, {{ says("a") }} and {{ says("b") }}, in the same unit; the difference
+{{ says("dL") }} is in dB. Noise is spread over many frequencies, so each point of it reads lower than the noise as a whole.
 
 {{ shot("meas-fft-dbv", "The spectrum on the dBV scale: the box above the plot gives the strongest tone's frequency and level. A made-up signal from the firmware's screen test.") }}
 
-Set the probe row wrong, ×1 for ×10, and every level is 20 dB out. A channel without a calibration has no volts to go
-on: the plot then stays in dBFS. So does a channel set up for a current clamp
-({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}), because dBV and dBu are units of
-volts. On {{ says("Linear") }} its levels read in {{ says("Apk") }}, amperes at the peak.
+Set the probe row wrong, ×1 for ×10, and every level is 20 dB out. dBV and dBu are units of volts, so a channel set up for
+a current clamp ({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}) stays in dBFS. On
+{{ says("Linear") }} its levels read in {{ says("Apk") }}, amperes at the peak.
 
 ### Measure the distortion
 
-1. Feed the circuit one clean sine wave and get its output on screen.
+1. {{ ref("scope-bode/wire", "Check the level before you wire") }}. Put the generator's ground lead and the probe's ground clip
+   on the circuit's one common, the probe's tip on its output, and the generator's signal lead on its input last. Feed it one
+   clean sine and get its output on screen.
 2. Open the FFT settings as above, and set the {{ says("THD") }} row to {{ says("THD") }}, {{ says("THD+N") }} or
    {{ says("SINAD") }}. It starts at {{ says("Off") }}.
 3. Press {{ key("F4") }} until the picture is back, and read the line at the foot of the spectrum. In the
    {{ says("Y-T+FFT") }} view it can stand at the top left instead; the {{ says("Waterfall") }} view does not show it.
-4. Measure the source alone the same way. Its own distortion, and the oscilloscope's, are part of every reading.
+4. Measure the source alone the same way: take the generator's signal lead off the circuit first, then put the probe on the
+   generator alone. Its own distortion, and the oscilloscope's, are part of every reading.
 
 **{{ says("THD") }}**, total harmonic distortion, compares the harmonics with the fundamental:
 
@@ -76,21 +82,20 @@ $$\mathrm{SINAD} = -20 \log_{10} \frac{\mathrm{THD{+}N}}{100\,\%}\ \mathrm{dB}$$
 
 {{ shot("meas-fft-thdn", "THD+N at the foot of the spectrum, with the band it covered. The small triangles mark the harmonics. A made-up signal from the firmware's screen test.") }}
 
-**The small triangles.** While one of the three readouts is shown, small triangles point down at the harmonics it
-measured, from the second to the fifth (H2 to H5), where there is room on the plot. {{ says("THD") }} marks up to the last
-harmonic it used; {{ says("THD+N") }} and {{ says("SINAD") }} mark those inside the band they counted. If the harmonics
-stand so close that the triangles would run together, none is drawn. To separate them, lengthen the time per
-division. Or stop the picture with {{ key("HOLD") }}, press {{ key("F1") }}, then {{ key("→") }}: in the {{ says("FFT") }}
-view each press zooms in two times.
+**The small triangles** point down at the harmonics that the readout measured, from the second to the fifth (H2 to
+H5). {{ says("THD") }} marks up to the last
+harmonic it used; {{ says("THD+N") }} and {{ says("SINAD") }} mark those inside the band they counted. None is
+drawn where they would run together. To separate them, lengthen the time per division, or stop the picture with
+{{ key("HOLD") }}, press {{ key("F1") }}, then {{ key("→") }}: in the {{ says("FFT") }} view each press zooms in two times.
 
 This picture reads `THD+N 2.41% 25Hz-19.2kHz`. The two frequencies are the band that was really counted: it is narrower
-than 20 Hz to 20 kHz when the spectrum ends below 20 kHz or its first point lies above 20 Hz. The same signal in SINAD:
+than 20 Hz to 20 kHz when the spectrum does not reach that far. The same signal in SINAD:
 
 $$-20 \log_{10} 0.0241 \approx 32.4\ \mathrm{dB}$$
 
-In the two last choices, with no tone at all to be found, the line starts with `N` and gives the level of the noise in the
-band, in the unit of the scale (dBFS on {{ says("Linear") }}). Use it to see how noisy an amplifier is with its input
-joined to its own ground.
+In the two last choices, with no tone to be found, the line starts with `N` and gives the level of the noise in the
+band, in the unit of the scale (dBFS on {{ says("Linear") }}). It shows how noisy an amplifier is: take the generator's signal
+lead off, then join the amplifier's input to its own ground.
 
 ### What can go wrong {.checks}
 
@@ -108,9 +113,10 @@ Dashes (`THD --`, `THD+N --`, `SINAD --`) mean that the instrument will not gues
 
 With a number on the screen:
 
-- **The plot reads dBFS although you chose dBV.** Check the {{ says("Type") }} row of the channel first: it must be
-  {{ says("Voltage") }}. Otherwise the channel has no calibration, and the badge at the top left then reads
-  {{ says("AUTO RAW") }} or {{ says("TRIG'D RAW") }} while it runs. That is a fault to report:
+- **The plot reads dBFS although you chose dBV.** Look at the {{ says("Type") }} row of the channel. If it reads
+  {{ says("Current") }}, this is no fault: amperes have no dBV. For a voltage, set it to {{ says("Voltage") }}. If it reads
+  {{ says("Voltage") }} already, look at the badge at the top left while the oscilloscope runs. {{ says("AUTO RAW") }} or
+  {{ says("TRIG'D RAW") }} means that the channel has no calibration. That is a fault to report:
   {{ ref("troubleshooting/symptoms#report", "Reporting a problem") }}.
 - **A square wave shows a large THD.** That is correct: a square wave is made of harmonics. THD describes distortion only
   when you feed in a sine.

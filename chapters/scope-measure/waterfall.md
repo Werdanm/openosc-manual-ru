@@ -1,4 +1,4 @@
-{#! sources: docs/SCOPE_WATERFALL.md; release:v0.23.24; release:v0.24.3; src:src/ui/components/scope_footer.cpp !#}
+{#! sources: docs/SCOPE_WATERFALL.md; release:v0.23.24; release:v0.24.3; src:src/ui/components/scope_footer.cpp; src:src/application/instruments/scope_keys.cpp (F4 and MENU while cursors are on) !#}
 The waterfall shows how the frequencies in a signal change over time. Each new record adds one row, so a change shows as a
 change from one row to the next.
 
@@ -10,7 +10,9 @@ record to the next.
 
 ### Open the waterfall
 
-1. Press {{ key("F4") }} to open {{ says("ANALYZE") }}. Choose {{ says("Display") }}, then {{ says("View") }}.
+1. Press {{ key("F4") }} to open {{ says("ANALYZE") }}. If {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("F4") }} selects
+   the {{ says("Cursor") }} card instead; then press {{ key("MENU") }}.
+   Choose {{ says("Display") }}, then {{ says("View") }}.
 2. Set {{ says("View") }} to {{ says("Waterfall") }}, and press {{ key("F4") }} until you are back on the waveform.
 
 The source, window and scale of the spectrum are set at {{ menu("Analyze", "Display", "FFT settings") }}. The part of the
@@ -37,7 +39,8 @@ their colours. With the linear scale, they run from zero to the full-scale ampli
 means the same amplitude in every row.
 
 The time between rows follows the acquisition. It depends on the time per division, the record length, the trigger and the
-other work the instrument is doing. Triggered records can have gaps between them, so the vertical axis has no time labels.
+other work the instrument is doing. Triggered records can have gaps between them, so the vertical axis has no time labels, and a
+glitch that falls into a gap leaves no mark.
 
 ### What clears the rows
 
