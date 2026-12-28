@@ -93,6 +93,8 @@ words. A narrow plot uses the short mark by itself.
 What this means for you:
 
 - The trigger still sees the noise that you took out of the picture.
+- A notch cannot tell hum from a signal of your own at the same frequencies. On 50 Hz mains it also takes out the
+  100 Hz ripple of a power supply. Look at the trace without the filter before you conclude anything.
 - Low-pass and high-pass shift a wave in time, so a filtered edge can sit beside the trigger marker.
 - A filtered channel draws its ordinary trace in place of the Phosphor modes.
 - The {{ says("CLIP") }} mark still follows the input: a filter does not hide a signal that is too large for the range.

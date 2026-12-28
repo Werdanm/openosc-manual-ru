@@ -24,7 +24,8 @@ $\log_{10} 100 = 2$.
 - 0.2236 V across 50 Ω: $\frac{0.2236^2}{50} = 0.001$ W. Also **0 dBm**.
 - The first voltage, 0.7746 V, referred to 50 Ω: $\frac{0.7746^2}{50} = 0.012$ W, that is 12 mW, so **10.79 dBm**.
 
-So a dBm figure means nothing without its reference, and the screen writes both. After the figure, **@600Ω**
+So a dBm figure worked out from a voltage means nothing without the resistance it was worked out for, and the screen
+writes both. After the figure, **@600Ω**
 means: worked out for 600 Ω.
 
 The reference is only a number in the sum. The meter connects no resistor to your circuit, and choosing a reference does

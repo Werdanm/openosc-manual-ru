@@ -22,7 +22,7 @@ low-voltage circuit with one wire you can get the jaws around.
 
 ### The plug
 
-CH1 and CH2 take a **BNC** plug, the round twist-lock plug that a probe ends in. A clamp with a BNC lead goes straight
+CH1 and CH2 take a **BNC** plug, the round twist-lock plug that a probe ends in. A voltage-output clamp with a BNC lead goes straight
 in. One that ends in two 4 mm plugs is made for a multimeter: use it there, as in
 {{ ref("dmm-functions/clamp", "Current with a clamp") }}. We have tried no adapter between the two. Any lead or adapter has
 limits of its own, and the lowest rating in the chain applies: see {{ ref("safety/limits", "What the inputs can take") }}.
@@ -42,9 +42,9 @@ limits of its own, and the lowest rating in the chain applies: see {{ ref("safet
    {{ key("↓") }} and press {{ key("MENU") }}.
 7. Move down to {{ says("Probe") }} and press {{ key("MENU") }}. Choose the scale printed on your clamp:
    {{ says("100mV/A") }}, {{ says("10mV/A") }} or {{ says("1mV/A") }}. Press {{ key("MENU") }}. Always check this row:
-   the instrument does not know your clamp. A clamp marked 1 mV/10 mA is a 100 mV/A clamp. With any other scale, leave
-   {{ says("Type") }} on {{ says("Voltage") }} and {{ says("Probe") }} on {{ says("1:1") }}, and divide the volts you read
-   by the clamp's volts per ampere.
+   the instrument does not know your clamp. A clamp marked 1 mV/10 mA is a 100 mV/A clamp. With any other scale, set
+   {{ says("Type") }} back to {{ says("Voltage") }} and {{ says("Probe") }} on {{ says("1:1") }}, and divide the volts you read
+   by the clamp's volts per ampere: the cards then stay in V.
 
 {{ shot("meas-current-channel", "The Channel panel of CH1 with Type on Current and Probe on 100mV/A, as the firmware's screen test draws it. It counts two pages; on the instrument there are three.") }}
 
@@ -52,10 +52,16 @@ limits of its own, and the lowest rating in the chain applies: see {{ ref("safet
    {{ says("CH1 DC A") }}, and the Scale card shows amperes per division.
 9. For a DC current, zero the clamp with the jaws still empty, using its own zero control. If it has none, note where
    the trace rests and take that away from later readings.
-10. Switch the circuit off. Close the jaws fully around **one** insulated wire. Then switch the circuit on.
+10. Switch the circuit off. Close the jaws fully around **one** insulated wire. If the clamp has an arrow, point it the
+    way the current flows, from the supply's plus to the load: the other way round, the trace goes down where the
+    current rises. Then switch the circuit on.
 11. Press {{ key("F1") }} if its card is not lit, then {{ key("↑") }} or {{ key("↓") }} until the wave fits the grid.
-    Read its height: the number of divisions times the amperes per division. Three divisions at 5 A are 15 A.
+    Read how far the trace stands from where it rested with the jaws empty: the number of divisions times the amperes
+    per division. Three divisions at 5 A are 15 A.
 12. Switch the circuit off and take the clamp off the wire.
+
+To catch the surge as something starts, set the scale for the largest current you expect and arm a single capture
+before you switch the circuit on: {{ ref("scope-trigger/modes", "Auto, Normal and Single") }}.
 
 {{ shot("meas-current", "CH1 as a current: its Scale card reads 5A per division. The signals are the screen test's own, no clamp was connected, and the empty readouts above the grid still say Vpp.") }}
 
@@ -94,7 +100,7 @@ The Type and Probe of a channel **stay after you switch off**. Undo them when yo
 
 1. Open the panel as in step 4 and set {{ says("Type") }} back to {{ says("Voltage") }}.
 2. Check {{ says("Probe") }}. It does not return to what it was. After 100mV/A it reads {{ says("10:1") }}, after 10mV/A
-   {{ says("100:1") }}, and after 1mV/A {{ says("1000:1") }}. Set the position of your probe's switch:
+   {{ says("100:1") }}, and after 1mV/A {{ says("1000:1") }}. Set the row to the position of your probe's switch:
    {{ says("1:1") }} for X1, {{ says("10:1") }} for X10.
 3. Press {{ key("F4") }} to close the panel. The Position card ends in x and a number again. Unplug the clamp.
 
@@ -104,7 +110,7 @@ The Type and Probe of a channel **stay after you switch off**. Undo them when yo
   come since: press {{ key("HOLD") }} if the top line reads {{ says("STOP") }}, and choose the trigger mode
   {{ says("Auto") }} if it reads {{ says("WAIT") }}.
 - **A flat line with current flowing.** Both wires are in the jaws, the jaws are not closed, the clamp is off or its
-  battery flat, or the coupling is AC and the current is steady. Or the current is too small: the finest scale is
+  battery flat, or the current is steady and either the coupling is AC or the clamp is a kind for alternating current only. Or the current is too small: the finest scale is
   20 mV from the clamp per division, which is 200 mA at 100 mV/A, 2 A at 10 mV/A and 20 A at 1 mV/A.
 - **Every number is ten times too big or too small.** The scale chosen is not the clamp's, or the clamp has a range
   switch of its own.

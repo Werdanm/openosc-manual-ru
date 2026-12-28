@@ -71,7 +71,8 @@ division.
 - **Too long.** The screen is renewed at most once per holdoff. A holdoff longer than the time between
   bursts skips bursts. It can also end inside a later burst, and the picture jumps again.
 - **The bursts vary.** Choose a time longer than the longest burst and shorter than the shortest
-  spacing from start to start.
+  spacing from start to start. Where the pauses are longer than the bursts, keep it shorter than the shortest
+  pause as well.
 - **{{ says("Single") }}.** A new start takes its first trigger at once. That is so after
   {{ key("HOLD") }}, for a Single shot and after a changed setting. Holdoff does not make a Single
   begin at the first pulse.

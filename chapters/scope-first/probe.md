@@ -73,7 +73,8 @@ X10 position. {% else %}Before you adjust, set the probe switch and the channel'
 3. Look at the top corners of the square wave. The manufacturer's manual names three results: **Compensation Normal**,
    **Overcompensation** and **Undercompensation**. An overcompensated probe overshoots at the corners. An
    undercompensated probe has rounded corners. When the probe is compensated, the corners are flat.
-4. If the corners are not flat, adjust the capacitance on the probe with the adjustment rod that comes with
+4. If the corners are not flat, first check that the channel's {{ says("Filter") }} is {{ says("Off") }}: a low-pass filter
+   rounds the corners too, and it stays set after a restart ({{ ref("scope-controls/filter", "Filter a channel") }}). Then adjust the capacitance on the probe with the adjustment rod that comes with
    it, or with a non-metal rod of the same kind. Change it a little, and check the picture again.
 
 {% if board.probe is defined %}

@@ -63,7 +63,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m esptool --chip esp32s3 --port COM3 --before no-reset write-flash 0x0 "esp32s3-addon-v{{ version }}.bin"
 ```
 
-For an ESP32-C3, write `esp32c3` in both places of the last line. The wiki prints these blocks for the C3, and for the S3
+For an ESP32-C3, write `esp32c3` in both places of the last command: after `--chip` and in the file's name. Each command is typed as one line, also where this page breaks it. The wiki prints these blocks for the C3, and for the S3
 it says to use `--chip esp32s3` and the S3's file at `0x0`: we put the two together.
 
 **Form 2, the README's**, if you have esptool 4.x already. We put the release file's name in it:

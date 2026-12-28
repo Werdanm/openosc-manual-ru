@@ -6,7 +6,8 @@ the choice applies at once.
 
 **What it is for.** Choosing how fast the oscilloscope samples and how fast the processor runs.
 
-**When would I use it?** A fast edge looks rounded or has too few points on it: a faster profile helps.
+**When would I use it?** A fast edge looks rounded or has too few points on it: a profile with a higher sample rate
+helps. The highest is in 280/140, not in the profile with the fastest processor.
 
 ::: {.callout .jargon}
 **MS/s** means millions of samples per second.

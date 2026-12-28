@@ -103,9 +103,9 @@ Do not go on until you know which drive is the instrument's.
 
 **Allow it, and find the drive.**
 
-1. Unplug other USB sticks. Eject the instrument's drive if the computer shows it, and leave the cable in. In Recovery
+1. Eject and unplug other USB sticks. Eject the instrument's drive if the computer shows it, and leave the cable in. In Recovery
    choose {{ says("CHECK / REPAIR FAT") }} and press {{ key("MENU") }}. If it asks {{ says("DISCONNECT USB DISK?") }},
-   press {{ key("F3") }}.
+   press {{ key("F3") }}: the computer cannot write to the drive at this point, so nothing is lost.
 2. Under {{ says("REPAIR ON PC REQUIRED") }}, press {{ key("MENU") }} again. The question is
    {{ says("ALLOW REPAIR ON PC?") }}. **PC** means your computer. The screen says
    {{ says("THE PC CAN WRITE TO THE DAMAGED USB DISK.") }}, {{ says("COPY YOUR FILES TO THE PC FIRST.") }},
@@ -155,6 +155,9 @@ drive, and choose nothing on the instrument.
    written again. Go on with step 7 under *What to do*.
 3. {{ says("REPAIR AVAILABLE") }}: go on with step 4 under *What to do*.
 4. {{ says("REPAIR ON PC REQUIRED") }} still: if the computer's program stopped early or wrote nothing, allow it and run it
-   once more. If it had finished, go to the format, step 6 under *What to do*.
+   once more. If it had finished, first copy to your computer anything that its program brought back, such as files
+   whose names end in `.chk`: they are not in the copy you made at the start. Then go to the format, step 6 under
+   *What to do*.
+5. {{ says("FAT COPY RESTORE AVAILABLE") }}: no computer is needed any more. Go on with step 5 under *What to do*.
 
 We have not tried these steps on a read-only instrument.

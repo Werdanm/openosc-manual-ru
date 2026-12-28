@@ -43,7 +43,7 @@ and where the trigger was. Then comes a line of column names:
 
 `index,time_seconds,ch1_code,ch2_code,ch1_volts,ch2_volts`
 
-For a channel set to a {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}, its column is named `ch1_amperes` or `ch2_amperes`
+For a channel set to Current ({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}), its column is named `ch1_amperes` or `ch2_amperes`
 and holds current. The `#` line of each channel ends with `unit=V` or `unit=A`. If you change that channel's **Probe**
 ratio while the trace is held, a file saved afterwards uses the new ratio.
 

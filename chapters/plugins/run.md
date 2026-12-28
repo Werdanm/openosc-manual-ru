@@ -56,7 +56,7 @@ person who is at the instrument.
 
 Only ever join this to a low-voltage sensor circuit, never to anything on the mains.
 
-1. Switch the sensor's circuit **off**.
+1. Unplug the USB cable from the instrument, and switch the sensor's circuit **off**.
 2. Put the black lead in the COM jack and the red lead in the V jack.
 3. In the plugin panel, highlight {{ says("View") }} and press {{ key("MENU") }}. The panel closes on the multimeter.
 4. Choose {{ ref("dmm-functions/dc-voltage", "DC voltage") }} with {{ key("F1") }}.
@@ -83,7 +83,7 @@ Leaving the panel does not stop it: a multimeter plugin goes on working on the m
 only while its panel or picture is open. Choosing another file while one runs asks
 {{ says("Stop the running plugin?") }}; {{ says("Load") }} stops it and reads the new file.
 
-After a restart nothing runs. Choose the file and enable it again.
+After a restart no plugin runs. Choose the file and enable it again.
 
 ### Save and Allow actions
 

@@ -7,7 +7,8 @@ not tried this on an instrument.
 The name says what the sensor reads at 0 °C: a **Pt100** has 100 Ω there, a **Pt1000** has 1000 Ω. The meter also
 knows Pt200, Pt500 and Pt2000. Take the name from the sensor or its data sheet. The meter follows the standard curve
 for platinum sensors (IEC 60751) from −200 °C to 850 °C. Your sensor and its cable may be made for far less: follow its
-data sheet.
+data sheet. Check there too that the sensor is made to IEC 60751: a platinum sensor made to another curve agrees with the
+meter at 0 °C, and less and less as it warms.
 
 ### When you would use it
 
@@ -40,10 +41,12 @@ Find the resistance of your leads first:
 2. Press {{ key("F2") }} until the top left shows the zigzag of a resistor. With the leads apart, the screen shows
    {{ says("OL") }}.
 3. Hold the two ends of the leads firmly together, with the clips you will use. Wait until the number settles, and write
-   it down. Do not press {{ key("REL") }}.
+   it down. Do not press {{ key("REL") }}. If the status word at the top ends with {{ says("REL") }}, a
+   reference is set and the leads would read zero: give {{ key("REL") }} a short press first to clear it.
 
 This does not include the sensor's own cable, which you cannot reach at its far end. Its data sheet may give the
-resistance for each metre; add the two wires together. What is left over you can correct with the offset below.
+resistance for each metre; add the two wires together. What is left over you can correct with the offset below. An offset is
+right near the temperature at which you set it, and less so far from it.
 
 ### Choose the sensor and enter the number
 
@@ -101,7 +104,8 @@ We computed these figures from the maker's accuracy for resistance
 - Pt100, 100.00 Ω: ±(0.5 % + 3 steps of 0.01 Ω) is ±0.53 Ω, about **±1.4 °C**.
 - Pt1000, 1.0000 kΩ: ±(0.2 % + 3 steps of 0.1 Ω) is ±2.3 Ω, about **±0.6 °C**.
 
-At 100 °C it is about ±1.9 °C and ±0.8 °C. The sensor's own error comes on top. Where you can choose, take a Pt1000: the
+At 100 °C it is about ±1.9 °C and ±0.8 °C. The sensor's own error comes on top, and so does the warming
+of the sensor by the meter's own test current, which we have not measured. Where you can choose, take a Pt1000: the
 leads and the meter's error both count for less.
 
 ### What can go wrong {.checks}

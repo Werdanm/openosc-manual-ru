@@ -35,7 +35,7 @@ with an ESP32-C3 (issue 674). We found no report with an ESP32-S3.
 5. On a phone or a computer, look for a Wi-Fi network named `OpenOSC-` and six characters. Join it with the password
    **12345678**. The phone may say that the network has no internet: stay on it.
 6. Open `http://192.168.4.1/` in a browser. The page of the module's Recovery opens, in English.
-7. Lift the wire off pad 7, and leave its other end where it is.
+7. Lift the wire off pad 7 and tape its loose end down, clear of the module. Leave its other end where it is.
 8. Press **Start module application** on the page. Do not leave this step out. A start with 7 at ground makes the module forget which
    program to run, and it starts in Recovery every time until this button is pressed. A module soldered in that state does not
    answer the instrument.

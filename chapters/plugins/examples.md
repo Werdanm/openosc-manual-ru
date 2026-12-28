@@ -9,7 +9,7 @@ panel shows them. **We have not tried any of them on an instrument.**
 **PRESSURE.OPL**, for a pressure sensor that gives a voltage. Needs DC volts. Shows bar. Its four settings are the
 sensor's lowest and highest voltage and the pressure at each.
 
-**NTC.OPL**, for a **thermistor**: a part whose resistance falls as it warms. Needs the resistance function, with the
+**NTC.OPL**, for an NTC **thermistor**: the kind whose resistance falls as it warms. Needs the resistance function, with the
 part out of its circuit. Shows the temperature in °C. `R at 25C kohm` is the part's resistance at 25 °C, in thousands of
 ohms; `Beta K` is the figure from its data sheet that says how steeply it changes; `Offset C` is added to the result.
 With 10 and 3950, a reading of 10 kΩ gives 25.0 °C.
