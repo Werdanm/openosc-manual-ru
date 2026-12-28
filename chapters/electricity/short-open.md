@@ -1,4 +1,4 @@
-{#! sources: physics: the current in a loop is the voltage of its source divided by the resistance of the whole loop (Ohm's law), and the heat in a path is the voltage across it times the current through it; this manual: dmm-first/continuity, dmm-first/battery, bench/breadboard (the clip leads), parts/switch (which pins of the button are joined inside), reference/specifications, safety/usb-not-isolated, safety/current-jacks, safety/battery, opening/before, opening/cell; board:inside.fuses.a_jack.resistance_seen (once, with a second meter), board:inside.cell; course/examples.yml (ohm-loop, short-1ohm); figure short-open !#}
+{#! sources: physics: the current in a loop is the voltage of its source divided by the resistance of the whole loop (Ohm's law), and the heat in a path is the voltage across it times the current through it; this manual: dmm-first/continuity, dmm-first/battery, bench/breadboard (the clip leads), parts/switch (which pins of the button are joined inside, and its test; Omron's sheet is cited there), reference/specifications, safety/usb-not-isolated, safety/current-jacks, safety/battery, opening/before, opening/cell; board:inside.fuses.a_jack.resistance_seen (once, with a second meter), board:inside.cell; course/examples.yml (ohm-loop, short-1ohm); figure short-open !#}
 {% set ohm = ex("ohm-loop") %}
 {% set sh = ex("short-1ohm") %}
 A **short circuit** is a path with almost no resistance, where current flows that should not, most often from one end
@@ -58,11 +58,14 @@ You need the test leads, a 9 V battery, a resistor of {{ ohm.ohms }}, a push but
 ({{ ref("bench/kit", "What to buy") }}), and two clip leads with two jumper wires, which hold the meter's tips while you
 press the button ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }}).
 
-1. Push the button into the breadboard across the centre gap, so that each of its four pins has a row of its own. Use two
-   diagonally opposite pins ({{ ref("parts/switch", "Switches and push buttons") }}): the row of the one is the button
-   row, the row of the other is the ground row. Push the resistor in with one leg in the button row and the other in a row
-   that nothing else uses, the plus row. Connect the battery last: its red wire to the plus row and its black wire to the
-   ground row. The figure shows the loop and the names of the rows.
+1. Push the button into the breadboard across the centre gap, two pins on each side of it, so that each of its four pins
+   has a row of its own. Use two pins at opposite corners: the row of the one is the button row, the row of the other is
+   the ground row. In Omron's own buttons of this size the two pins that face each other across its body are joined inside,
+   and two at opposite corners never are, whichever way round the button stands
+   ({{ ref("parts/switch", "Switches and push buttons") }}, where "Measure it" finds the joined pins of yours). Push the
+   resistor in with one leg in the button row and the other in a row that nothing else uses, the plus row. Connect the
+   battery last: its red wire to the plus row and its black wire to the ground row. The figure shows the loop and the names
+   of the rows.
 2. Read the battery first. With both leads lifted, select DC volts, plug the black lead into COM and the red lead into
    VΩHz, and check three things as in {{ ref("dmm-first/battery#check", "Measure a battery") }}: the top left reads
    {{ says("DC") }}, the unit is {{ says("V") }}, the hint reads {{ says("COM+V") }}. Touch the black lead to the
@@ -84,10 +87,13 @@ press the button ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips w
 the battery then gives a current, and its own inner resistance takes a little of its voltage.
 
 If the button reads close to 0 V when it is released, look at the resistor's reading. If the resistor has the battery's
-voltage all the time, your two rows are on two pins that are joined inside the button. With the battery off, move the
-battery's black wire to the row of the pin that lies diagonally opposite the pin in the button row: that is the ground row
-now. If the resistor reads close to 0 V all the time too, no current comes round the loop at all: with the battery off, look
-for a leg or a wire that is not in its row, then check the battery as in step 2.
+voltage all the time, the button row and the ground row are joined. They may be on two pins that are joined inside the
+button. The cure is to move a wire, not to turn the button: with the battery off, move the battery's black wire to the row of
+the pin at the opposite corner from the pin in the button row. That is the ground row now. If it is there already, look
+whether the button stands across the gap: with all four pins on one side of it, the breadboard's own rows can join them. If
+that is right too, the button's contacts may be stuck, and you take another button. If the resistor reads close to 0 V all
+the time as well, no current comes round the loop at all: with the battery off, look for a leg or a wire that is not in its
+row, then check the battery as in step 2.
 
 ::: {.callout .try}
 Leave the battery off and check that the loop reads close to 0 V, as in
