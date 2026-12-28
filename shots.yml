@@ -69,6 +69,14 @@ shots:
     tool: screens
     screen: scope-fft-dbv-cursors
     alt: "A stopped spectrum on the dBV scale with two level cursors, a and b. The right box above the grid reads a -20.9dBV and b -60.9dBV, and the foot of the plot reads dL -40dB."
+  meas-current-channel:
+    tool: screens
+    screen: scope-channel-current
+    alt: The CHANNEL panel, page 1 of 2, with the rows Channel CH1, Enabled on, Coupling DC, Type Current and Probe 100mV/A, the last one framed, and More at the foot. Its soft keys read Measure, Probe, Settings and Back.
+  meas-current:
+    tool: screens
+    screen: scope-current
+    alt: A triggered Y-T view with a yellow sine on CH1 and a blue square wave on CH2 below it. The card under F1 reads Scale CH1, 5A and 200us, and the card under F2 reads Position CH1 DC A. The readout boxes above the grid show dashes.
   meas-fft-dbv:
     tool: screens
     screen: scope-fft-dbv

@@ -1,5 +1,6 @@
 {#! sources: wiki:Oscilloscope; wiki:Controls; zoyi:vertical (ZT-706S manual, PDF p16); zoyi:vertical (ZT-703S manual, PDF p16); zoyi:probe (ZT-703S manual, PDF p14); zoyi:specifications (ZT-703S manual, PDF p39); src:include/openosc/acquisition/ranges.hpp; src:include/openosc/ui/scope/display_scale.hpp; src:src/ui/editors/channel_editor.cpp; locales/en.json; src:include/openosc/input/scope_scale_repeat.hpp; release:v0.23.9 !#}
-Each channel has its own vertical settings. They decide how many volts one division of the grid stands for,
+Each channel has its own vertical settings. They decide how many volts one division of the grid stands for (amperes,
+on a channel set up for a current clamp),
 where the channel's zero sits on the screen, and how the input is connected. You change them with the
 same keys you used in {{ ref("scope-first/what-it-shows", "What the grid means") }}.
 
@@ -25,7 +26,9 @@ Holding an arrow on the Scale card repeats the step about twice a second. Each t
 
 The range runs from 20 mV to 10 V per division on the usual 1-2-5 steps. Under {{ menu("Settings", "Keys & tips", "Scope shortcuts", "V/div steps") }}, set to {{ says("All") }}, the keys also stop at 40 mV and 2.5 V. The probe ratio multiplies the number: with a 10:1 probe
 set on the instrument, the scale shows ten times as many volts. See
-{{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
+{{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}. With the channel's {{ says("Type") }} on
+{{ says("Current") }}, the card shows amperes per division: see
+{{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}.
 
 ### Move the wave up or down
 
@@ -47,8 +50,9 @@ The other settings for a channel are in its panel. Select the scale or the posit
 3. On {{ says("Channel") }}, press {{ key("MENU") }} to choose which channel the panel edits, channel 1 or channel 2.
 4. On {{ says("Enabled") }}, press {{ key("MENU") }} to switch the channel on or off.
 5. On {{ says("Coupling") }}, press {{ key("MENU") }} to switch between DC and AC.
-6. On {{ says("Invert") }}, press {{ key("MENU") }} to turn the trace upside down, and again to turn it back.
-7. Press {{ key("F4") }} until you are back on the picture.
+6. On {{ says("Type") }}, leave {{ says("Voltage") }} for a probe. {{ says("Current") }} is for a clamp.
+7. On {{ says("Invert") }}, press {{ key("MENU") }} to turn the trace upside down, and again to turn it back.
+8. Press {{ key("F4") }} until you are back on the picture.
 
 Turning a channel off with {{ says("Enabled") }} makes its wave disappear from the screen. Turning it back on brings it back.
 

@@ -49,7 +49,9 @@ Use one zero at a time. While Hardware zero is in force, Software zero is refuse
 ### Gain
 
 {{ place("gain") }}Gain corrects the scale of one range of one channel. You need a steady DC voltage that you know, such as a
-regulated 3.3 V or 5 V supply, and a multimeter to measure it.
+regulated 3.3 V or 5 V supply, and a multimeter to measure it. The channel's {{ says("Type") }} must be
+{{ says("Voltage") }}: on a channel set to {{ says("Current") }} the measurement answers
+{{ says("Not for a current probe: set Type to Voltage") }}.
 
 **The source.** Use one whose **return** you can identify, the side its voltage is counted from, and that you
 know is separated from mains. A label or battery operation does not show that. If you do not know both, do not
@@ -111,7 +113,8 @@ the voltage on the tip do not agree.
    ground, one and the same point, and then fix both probe tips to its signal with clip leads, so that no hand is needed on them while the keys are pressed. With a source of your own, you must know which point that is and that the source
    is separated from mains, or leave it unconnected: see
    {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
-2. Turn both channels on, set DC coupling and RUN, and set the same probe ratio on both channels.
+2. Turn both channels on, set DC coupling and RUN, and set the same probe ratio on both channels. Both channels'
+   {{ says("Type") }} must be {{ says("Voltage") }}, or the match answers {{ says("Not for a current probe: set Type to Voltage") }}.
 3. Set the same V/div on both channels, so the square wave is large but stays on the screen. The match page says
    {{ says("Under 60 codes: lower V/div") }} or {{ says("Input at the ADC limit: raise V/div") }} if it is not.
 4. Open the Gain page, and set Channel to the channel to correct.

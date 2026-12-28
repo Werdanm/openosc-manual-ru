@@ -98,3 +98,16 @@ faster time per division.
 The {{ says("Save CSV") }} row is the last row of the decoder panel: press {{ key("↓") }} until it shows
 (More ↓ at the foot of a page means more rows below). It writes the decoded rows to the drive, in the folder
 `/openosc/DECODE`.
+
+### A channel set to Current
+
+A channel whose {{ says("Type") }} is {{ says("Current") }}, as for
+{{ ref("scope-measure/current-probe", "a current clamp") }}, is decoded in amperes. Its thresholds read in A.
+The numbers stay when you change {{ says("Type") }}: 1.65 V becomes 1.65 A, so set each threshold again. In the row
+{{ says("Hysteresis") }}, the fixed choice is {{ says("Manual (mA)") }}; with it chosen, the row {{ says("Hysteresis mA") }} below sets the
+width. For RS-232 with the threshold at 0 A, the
+automatic choice reads {{ says("Auto (10 %, min 3.0 A)") }}.
+
+A protocol that reads two lines needs the same {{ says("Type") }} on both channels. Otherwise the status reads
+{{ says("V/A MIXED") }} and the screen says {{ says("Lines in V and A: set one Type on CH1 and CH2") }}. Set both to
+{{ says("Voltage") }} for ordinary probes. We have not decoded from a clamp.
