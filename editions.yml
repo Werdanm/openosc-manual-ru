@@ -9,6 +9,10 @@
 # `date` is empty until the edition is published: the tag v<version> publishes it (DESIGN.md, "Publishing an
 # edition"), and the entry is then never changed again. `changes` is written for a reader: what is new or
 # corrected since the edition before, most important first. It becomes the text of the release on GitHub.
+- version: 0.24.7-1
+  date:
+  changes:
+    - "This edition describes OpenOSC v0.24.7, which its author published on 28 December 2026. Three releases of the firmware lie between it and the edition before: v0.24.5, v0.24.6 and v0.24.7."
 - version: 0.24.4-1
   date: 2026-12-25
   changes:
