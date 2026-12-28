@@ -1,4 +1,4 @@
-{#! sources: docs/SCOPE_MATH.md; src:include/openosc/ui/scope/channel_filter.hpp; src:src/ui/scope/source.cpp; src:src/ui/scope/traces.cpp; src:src/ui/scope/projection.cpp; src:src/ui/scope/phosphor.cpp; src:src/ui/editors/cutoff_keypad.cpp; src:src/application/instruments/scope_editor_keys.cpp; release:v0.24.5; locales/en.json; screenshots scope-channel-filter, channel-filter-2, channel-filter-keypad, scope-channel-filter-cutoff !#}
+{#! sources: docs/SCOPE_MATH.md; src:include/openosc/ui/scope/channel_filter.hpp; src:src/ui/scope/source.cpp; src:include/openosc/acquisition/sample_plan.hpp; src:src/ui/scope/traces.cpp; src:src/ui/scope/projection.cpp; src:src/ui/scope/phosphor.cpp; src:src/ui/editors/cutoff_keypad.cpp; src:src/application/instruments/scope_editor_keys.cpp; release:v0.24.5; locales/en.json; screenshots scope-channel-filter, channel-filter-2, channel-filter-keypad, scope-channel-filter-cutoff !#}
 {#! open: We have not tried the channel filters or the cutoff keypad on an instrument. !#}
 A **filter** takes one part of a signal out of the picture: the fast part, the slow part, or the hum of the mains. CH1 and
 CH2 each have their own. A filter changes what is drawn, not what reaches the input. We have not tried the filters on an
@@ -24,7 +24,7 @@ The same filters can also draw a third trace and leave the channel as it is:
 
 ### A worked case
 
-**When would I use it?** A sensor gives a 1 kHz sine, and fuzz at about 50 kHz covers it. You want to see the sine. You
+**When would I use it?** A sensor gives a 1 kHz sine, and fuzz at about 50 kHz covers it. To see the sine, you
 choose {{ says("Low-pass") }} with a cutoff of 5 kHz. For a sine of frequency $f$ and a cutoff $f_c$, this filter keeps
 the following fraction of the height:
 
@@ -33,6 +33,12 @@ $$\frac{1}{\sqrt{1 + (f / f_c)^4}}$$
 At 1 kHz that is 0.999: the sine is all there. At 50 kHz it is 0.010: the fuzz shrinks to a hundredth. The filtered sine
 also runs a little late, about 46 µs here. A cutoff several times the signal's frequency is a sensible first try. A lower
 one removes more noise, and also begins to shrink and delay the signal.
+
+This holds only while the instrument takes more than two samples in each wave of the fuzz: here above 100 kS/s
+(thousand samples per second). At a lower rate a fast wave looks like a slow one: this is **aliasing**.
+Sampled at 51 kS/s, 50 kHz looks like 1 kHz, the filter cannot tell it from your sine, and no tag warns you. With a few
+waves of the sine on screen the rate is far higher; a long time per division brings it down. Read it at
+{{ row_path("panel/scope/acquisition/counter-sample-rate") }}.
 
 ### Set a filter
 
@@ -49,14 +55,14 @@ one removes more noise, and also begins to shrink and delay the signal.
    It shows the cutoff in force, which is 1 kHz until you change it.
 6. Type the number. The arrows move the frame, and {{ key("MENU") }} presses the framed key. Your first digit replaces
    what is shown. The keypad's `<-` key, or {{ key("F2") }}, deletes the last character.
-7. Choose the unit: the {{ says("Hz") }}, {{ says("kHz") }} or {{ says("MHz") }} key on the keypad, or {{ key("F1") }},
-   which steps through the three.
+7. Choose the unit: the {{ says("Hz") }}, {{ says("kHz") }} or {{ says("MHz") }} key on the keypad, or {{ key("F1") }} until
+   it shows.
 8. Press {{ says("Enter") }} on the keypad, or {{ key("F3") }}. The keypad closes. {{ key("F4") }} instead goes back
    without changing the cutoff.
 9. Press {{ key("F4") }} until you are back on the picture, and look for the tag at the bottom left.
 
-The cutoff can be from 10 Hz to 50 MHz, kept to four significant digits. Outside that range the keypad stays open and a
-message says {{ says("Cutoff: 10 Hz to 50 MHz") }}.
+The cutoff is kept to four significant digits. Outside its range the keypad stays open and says
+{{ says("Cutoff: 10 Hz to 50 MHz") }}.
 
 ::: {.shots}
 {{ shot("filter-menu", "The Channel panel with a low-pass on CH1: the Cutoff row stands under Filter. From the firmware's own screen test.") }}
@@ -71,9 +77,9 @@ in the {{ says("Y-T") }} and {{ says("Y-T+FFT") }} views. A tag such as `CH1 Low
 applied.
 
 For a less busy plot, switch off {{ says("Show filter details") }} at
-{{ row_path("panel/scope/display/controls-filter-details") }}. The tag then shrinks to a mark: `LPF`, `HPF`, `N50` or
-`N60`, the last two for the notches. The filter keeps working, and a reason why a trace is unfiltered is still shown in
-words. A narrow plot uses the short mark by itself.
+{{ row_path("panel/scope/display/controls-filter-details") }}. The tag then shrinks to a mark, as on a narrow plot: `LPF`, `HPF`, `N50` or
+`N60`, the last two for the notches. The filter keeps working, and the reason for an unfiltered trace still
+shows in words.
 
 ::: {.shots}
 {{ shot("filter-lowpass", "A filter applied: the CH1 sine is smooth, and the tag names the filter and its cutoff. A made-up signal from the firmware's screen test.") }}
@@ -85,8 +91,8 @@ words. A narrow plot uses the short mark by itself.
 
 | Uses the filtered trace | Uses the input as it arrives |
 |---|---|
-| The drawn trace, averaging, persistence and peak hold | The trigger and the frequency counter |
-| Readouts with {{ says("Measure over") }} set to {{ says("Screen (visible window, fast)") }} | Readouts set to {{ says("Full record (every point)") }} |
+| The drawn trace, averaging, persistence and peak hold | The trigger and the frequency counter, with every readout that comes from it: `FC`, and `f` and `T` when {{ says("Short window f/T") }} takes them {{ says("From the counter") }} |
+| Other readouts with {{ says("Measure over") }} set to {{ says("Screen (visible window, fast)") }} | Readouts set to {{ says("Full record (every point)") }} |
 | A reference captured from the trace | MATH, FFT, waterfall, X-Y and the eye diagram |
 | | Protocol decoders, remote measurements, saved records and the waveform clone |
 

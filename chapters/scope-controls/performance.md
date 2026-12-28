@@ -6,8 +6,9 @@ the choice applies at once.
 
 **What it is for.** Choosing how fast the oscilloscope samples and how fast the processor runs.
 
-**When would I use it?** A fast edge looks rounded or has too few points on it: a profile with a higher sample rate
-helps. The highest is in 280/140, not in the profile with the fastest processor.
+**When would I use it?** A fast edge has too few points on it: a profile with a higher sample rate helps. The highest is
+in 280/140, not in the profile with the fastest processor. An edge that looks rounded although it has many points is
+rounded by the signal, the probe, the input or a filter, and no profile changes that.
 
 ::: {.callout .jargon}
 **MS/s** means millions of samples per second.
@@ -27,6 +28,11 @@ sample rate puts more points on each fast edge.
 | **360/90** | 360 MHz | 90 MS/s |
 
 The sample rate shown is the highest one. A slower time per division uses a slower sample rate, as usual.
+
+::: {.callout .safety}
+The 360/90 profile runs the processor beyond its rated clock, and it samples slowest of the four. It is offered for
+experiments. Use it at your own risk.
+:::
 
 This manual calls each profile by its two numbers. Its entry in the list reads as the processor clock, then the capture
 rate: the 280/140 profile is {{ says("CPU 280 MHz  ADC 140") }}, and the 200/100 profile is {{ says("CPU 200 MHz  ADC 100") }}. The Run mode row shows
@@ -50,11 +56,6 @@ keeps the profile that runs. A program on the computer can change the profile wi
 and the clock in MHz, for example `SYST:CLOC:MODE 250`. The instrument keeps that profile as your setting, like one
 you chose in the menu. The project says it tested this on a ZT703S; we have not tried it on an instrument. How to
 connect is in {{ ref("computer/usb-modes", "USB modes") }}.
-:::
-
-::: {.callout .safety}
-The 360/90 profile runs the processor beyond its rated clock. It is offered for experiments. Use it at your own
-risk.
 :::
 
 If the instrument cannot confirm a start at 360/90, the next start uses 200/100 by itself and shows a message.

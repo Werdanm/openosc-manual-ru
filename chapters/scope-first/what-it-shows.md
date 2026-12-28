@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/plot_frame.hpp; src:include/openosc/acquisition/measurements.hpp; locales/en.json; screenshot scope-first-look !#}
+{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/plot_frame.hpp; src:src/ui/scope/markers.cpp; src:include/openosc/acquisition/measurements.hpp; locales/en.json; screenshot scope-first-look !#}
 A wave on the screen is a picture of a voltage changing over time. Two numbers turn the picture into
 measurements: how many volts one division of the grid stands for, and how much time one division stands
 for. Count the divisions, then multiply. You can do this before you use any automatic measurement, and
@@ -51,9 +51,9 @@ A single wave is often a small part of a division, so count several waves at onc
 
 ### What else is on the grid
 
-The small yellow triangle at the top of the grid marks the trigger point in time. The yellow arrow at
-the right edge marks the trigger level. The trigger is what tells the instrument where to start each
-picture. It is explained in {{ ref("scope-trigger", "Trigger") }}.
+The small triangle at the top of the grid, white in the picture, marks the trigger point in time. The triangle
+at the right edge marks the trigger level. It has the colour of the channel that the trigger watches: yellow here, for
+channel 1. The trigger is what tells the instrument where to line up each picture. It is explained in {{ ref("scope-trigger", "Trigger") }}.
 
 The numbers **1** and **2** at the left edge mark where each channel's zero level sits. Moving that
 zero is covered in {{ ref("scope-controls/vertical", "Volts per division") }}.

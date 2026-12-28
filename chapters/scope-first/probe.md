@@ -1,9 +1,8 @@
 {#! sources: wiki:Oscilloscope; wiki:Signal-Generator; zoyi:probe (ZT-706S manual, PDF p13-14); zoyi:probe (ZT-703S manual, PDF p13-14); src:include/openosc/settings/instrument_preferences.hpp; src:src/ui/editors/channel_editor.cpp; src:include/openosc/generator/module_output.hpp; locales/en.json; board:probe (the leaflet of the P2060 probe) !#}
 A probe is the cable with a tip that carries the signal from your circuit to the instrument. The probe
-has a small switch on its body with two positions, **X1** and **X10**. The switch tells the probe how much
-to shrink the signal before it reaches the instrument. The instrument must be told the same number, so
-that its volts per division are right. This section explains how to set that number, and how to check the
-probe.
+has a small switch on its body with two positions, **X1** and **X10**. The switch sets how much
+the probe shrinks the signal before it reaches the instrument. The instrument must be told the same number, so
+that its volts per division are right.
 
 **What it is for.** Making the volts on the screen match the volts at the probe tip.
 
@@ -49,62 +48,40 @@ switch to 10, or use a probe with a higher specification. The X10 range also tak
 If the probe switch is at X10 and the instrument is at 1:1, every voltage reading is ten times too small. The
 instrument reads one tenth of the voltage at the tip and does not know it. Time and frequency readings do not change.
 {% if board.observed is defined and board.observed.probe_reference is defined %}
-On one ZT-706S, with the instrument at 1:1, the {{ board.observed.probe_reference.peak_to_peak }} test signal at the signal
-terminal read as {{ board.observed.probe_reference.screen_read }}, a tenth of it: the probe's switch was at {{ board.observed.probe_reference.probe_switch }}.
+On one ZT-706S the instrument's test signal, nominally 3.0 V high, read as {{ board.observed.probe_reference.screen_read }}: the probe's
+switch was at {{ board.observed.probe_reference.probe_switch }} and the channel at {{ board.observed.probe_reference.channel_setting }}.
 {% endif %}
-Always set the instrument to match the switch.
 :::
 
 ### Compensate the probe
 
-The manufacturer's manual recommends a compensation check when you first connect a probe to the
-oscilloscope. Probes that have not been compensated, or that have compensation deviations, may give
-measurement errors. The check uses a 1 kHz square wave. If {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off, set your generator to a 1 kHz square wave, as in {{ ref("generator/what-for", "What a signal generator is for") }}.
+The manufacturer's manual recommends this check when you first connect a probe to the oscilloscope. A probe that is
+not adjusted to the channel distorts fast edges and may give measurement errors. The check uses the instrument's own
+1 kHz square wave. If {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off, set your
+generator to a 1 kHz square wave, as in {{ ref("generator/what-for", "What a signal generator is for") }}.
 
-{% if board.probe is defined %}Before you adjust, set the probe switch to X10 and the channel to 10:1, as the leaflet asks for the
-X10 position. {% else %}Before you adjust, set the probe switch and the channel's ratio to the same value, as described above. {% endif +%}
-
-1. Connect the probe to channel 1 and to a 1 kHz square wave, as described in
-   {{ ref("scope-first/first-signal", "Put a signal on the screen") }}. The ground clip needs no connection for this
-   check: inside the instrument, the probe's ground is already joined to the ground of the generator output, as
-   {{ ref("tour/jacks", "Jacks and connectors") }} explains. Leave the clip free, away from anything metal.
-2. Press {{ key("AUTO") }} and look at the square wave on the screen. On the Quick setting, the default, a tap starts Auto
-   Setup; on the Classic setting, hold the key for two seconds. See {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
-3. Look at the top corners of the square wave. The manufacturer's manual names three results: **Compensation Normal**,
-   **Overcompensation** and **Undercompensation**. An overcompensated probe overshoots at the corners. An
-   undercompensated probe has rounded corners. When the probe is compensated, the corners are flat.
-4. If the corners are not flat, first check that the channel's {{ says("Filter") }} is {{ says("Off") }}: a low-pass filter
-   rounds the corners too, and it stays set after a restart ({{ ref("scope-controls/filter", "Filter a channel") }}). Then adjust the capacitance on the probe with the adjustment rod that comes with
-   it, or with a non-metal rod of the same kind. Change it a little, and check the picture again.
-
-{% if board.probe is defined %}
-The leaflet of the {{ board.probe.model }} probe, the one in the box of the {{ board.label }} we photographed for
-this manual, adds two things. The leaflet says the trimmer is for the X10 position. The trimmer is the small screw in the body of the plug that goes
-into the instrument, and the rod is what the leaflet calls the adjustment tool. Turn the trimmer until
-the top of the square wave is flat.
-{% endif %}
-
-{% if board.id == "zt706s" %}
-{% if board.generator_terminals is defined %}
-On this model the 1 kHz square wave comes from the signal terminal, {{ board.generator_terminals.signal }}, one of two
-bare terminals under the rubber cover marked **{{ board.markings.generator }}** and USB, while the generator output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off,
-as described in {{ ref("scope-first/first-signal", "Put a signal on the screen") }}. The OpenOSC maintainer tested this on a ZT-703S. We have seen it on one ZT-706S: about {{ board.observed.probe_reference.peak_to_peak }} peak to peak at {{ board.observed.probe_reference.frequency }}, with the generator output off, read through a probe at {{ board.observed.probe_reference.probe_switch }}.
-{% else %}
-On this model the 1 kHz square wave comes from the signal generator output port (marked **{{ board.markings.generator }}**, under the rubber cover on the right side) while the generator output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off,
-as described in {{ ref("scope-first/first-signal", "Put a signal on the screen") }}. The OpenOSC maintainer tested this on a ZT-703S. We have seen it on one ZT-706S: about {{ board.observed.probe_reference.peak_to_peak }} peak to peak at {{ board.observed.probe_reference.frequency }}, with the generator output off, read through a probe at {{ board.observed.probe_reference.probe_switch }}.
-{% endif %}
-{% endif %}
-
-{% if board.id == "zt703s" %}
-On this model the 1 kHz square wave comes from the signal generator output port while the generator output is off, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off,
-as described in {{ ref("scope-first/first-signal", "Put a signal on the screen") }}.
-{% endif %}
+1. Set the probe's switch to X10 and the channel to 10:1. {% if board.probe is defined %}The adjustment is for the X10 position, says the leaflet of
+   the {{ board.probe.model }} probe, the one in the box of the {{ board.label }} we photographed.{% else %}OpenOSC's documentation gives this square
+   wave for adjusting a probe at X10.{% endif +%}
+2. Check in the channel panel that {{ says("Filter") }} is {{ says("Off") }}. A low-pass filter rounds the corners too, and it
+   stays set after a restart and after Auto Setup ({{ ref("scope-controls/filter", "Filter a channel") }}).
+3. Connect the probe to channel 1 and to the square wave, as in
+   {{ ref("scope-first/first-signal", "Put a signal on the screen") }}. The ground clip stays free, away from anything metal.
+4. Press {{ key("AUTO") }}: a tap on the Quick setting, the default, or a hold of two seconds on Classic. See
+   {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
+5. Look at the top corners of the square wave. The manufacturer's manual names three results. With **Compensation
+   Normal** the top is flat up to the corners. With **Overcompensation** it overshoots at the corners. With
+   **Undercompensation** the corners are rounded.
+6. If the top is not flat, turn the trimmer, the probe's small adjusting screw, a little. Use the adjustment rod that comes
+   with the probe, or a non-metal rod of the same kind. Look at the picture again, and go on until the top is flat. The
+   trimmer is in the body of the plug that goes into the instrument{% if board.probe is not defined %}, as the manufacturer's manual draws it{% endif %}.
 
 ### When it goes wrong
 
 - **The voltage reading is ten times too big or too small.** Check the probe switch first. Then check the Position
   card. The two must match.
-- **The corners of the square wave are not flat.** The probe needs compensating, as above.
+- **The corners of the square wave are not flat.** Switch the channel's {{ says("Filter") }} off. If they stay that way,
+  compensate the probe, as above.
 - **The channel reads in amperes.** {{ says("Type") }} is {{ says("Current") }}. Set it to {{ says("Voltage") }}, then check
   {{ says("Probe") }}: it can be left at 10:1, 100:1 or 1000:1.
 
