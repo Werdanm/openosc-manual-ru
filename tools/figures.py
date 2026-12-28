@@ -2751,9 +2751,9 @@ def i2c_calls(ex):
     body += [_channel_name(left, top2, "channel 2: the clock line", RED),
              _wave(_pieces(scl, top_v), span, left, pw, top2, ph2, 0, top_v, RED, 2.0, n=2400)]
     body += _axes(left, top2, pw, ph2, span, 20e-6, 0, top_v, [(0, "0 V"), (top_v, eng(top_v, "V"))])
-    for k, value in enumerate(bits):  # each bit marked in its window: the address bits, then the answer (a NAK)
+    for k, value in enumerate(bits):  # each bit marked in its window: seven address bits, the write bit, the answer (a NAK)
         centre = t0 + period / 2 + k * period + period / 2
-        body.append(text(left + pw * centre / span, top1 + ph1 - 8, "NAK" if k == 8 else str(value), size=TEXT))
+        body.append(text(left + pw * centre / span, top1 + ph1 - 8, "NAK" if k == 8 else "W" if k == 7 else str(value), size=TEXT))
     body.append(text(w / 2, 16, "expected, drawn from the sketch's calls, not measured", size=TEXT, fill=MUTED))
     body.append(text(left + pw / 2, h - 4, "time", size=TEXT))
     return frame(w, h, body)
@@ -2856,7 +2856,7 @@ def ir_leader(ex):
     frame's own timing in tools/circuits.py). The example bits are a drawing's, not the reader's remote's. The lower
     picture is the first bit, zoomed, with its burst and its space marked."""
     c = _c()
-    example = [1, 0, 1, 1, 0, 0, 0, 0]  # example bits (a drawing's choice); the reader's own key differs
+    example = [(c.IR_ADDRESS >> k) & 1 for k in range(8)]  # our example's address, low bit first; the reader's own remote differs
     pieces, t = [(0.0, c.LEADER_LOW, 0.0), (c.LEADER_LOW, c.LEADER_LOW + c.LEADER_HIGH, c.BOARD_VOLTS)], c.LEADER_LOW + c.LEADER_HIGH
     first = t
     for value in example:
@@ -2866,14 +2866,14 @@ def ir_leader(ex):
         t += c.BIT_BURST + space
     level = _pieces(pieces, c.BOARD_VOLTS)
     span = t + 1e-3
-    w, h, left, pw = 600, 450, 70, 490
-    top, ph = 36, 130
+    w, h, left, pw = 600, 474, 70, 490
+    top, ph = 60, 130
     body = [_wave(level, span, left, pw, top, ph, 0, c.BOARD_VOLTS, BLUE, 2.0, n=3000)]
     body += _axes(left, top, pw, ph, span, 5e-3, 0, c.BOARD_VOLTS, [(0, "0 V"), (c.BOARD_VOLTS, eng(c.BOARD_VOLTS, "V"))])
     body.append(text(left + pw * c.LEADER_LOW / 2 / span, top - 10, f"leader low, {eng(c.LEADER_LOW, 's', 2)}", size=TEXT))
     body.append(text(left + pw * (c.LEADER_LOW + c.LEADER_HIGH / 2) / span, top - 10, f"leader high, {eng(c.LEADER_HIGH, 's', 2)}", size=TEXT))
     zoom = 5 * c.BIT_BURST  # the first bit, and the start of the next
-    top2, ph2 = 250, 110
+    top2, ph2 = 274, 110
     body.append(_channel_name(left, top2, "the first bit, zoomed", BLUE))
     body.append(_wave(lambda tt: level(first + tt), zoom, left, pw, top2, ph2, 0, c.BOARD_VOLTS, BLUE, 2.0, n=1200))
     body += _axes(left, top2, pw, ph2, zoom, c.BIT_BURST, 0, c.BOARD_VOLTS, [(0, "0 V"), (c.BOARD_VOLTS, eng(c.BOARD_VOLTS, "V"))], digits=3)
@@ -2890,51 +2890,91 @@ def ir_leader(ex):
     return frame(w, h, body)
 
 def ir_rows(ex):
-    """practice/infrared: the decoder's rows for one key held, on a time line: a whole frame, then repeat rows with no
-    bytes, one each about every 108 to 110 ms (the two data sheets' times, circuits' REPEAT_EARLY and REPEAT_LATE). Each
-    repeat box is labelled repeat, and no bytes sits under it."""
+    """practice/infrared: one key held. Above, the frames on a time line: a whole frame, then a short repeat about every
+    108 to 110 ms (the two data sheets' times, circuits' REPEAT_EARLY and REPEAT_LATE). Below, the decoder's rows for
+    them, as src/decode/table_text.cpp writes ID, DATA and ST: the address, then the frame's four bytes as sent; a
+    repeat has no bytes. The address and the command are our example's (circuits.ir_example)."""
     c = _c()
     frame_s = c.LEADER_LOW + c.LEADER_HIGH + 16 * 2 * c.BIT_BURST + 16 * 4 * c.BIT_BURST + c.BIT_BURST  # as infrared_facts
     repeat_s = c.LEADER_LOW + c.REPEAT_HIGH + c.BIT_BURST
     span = 250e-3
-    w, h, left, pw = 600, 280, 60, 500
-    y_bar = 100
-    body = [line(left, y_bar + 40, left + pw, y_bar + 40, INK, 1.2)]
+    w, h, left, pw = 600, 330, 60, 480
+    y_bar = 58
+    axis = y_bar + 28
+    body = [text(w / 2, 16, "expected, drawn from the NEC format, not measured", size=TEXT, fill=MUTED),
+            line(left, axis, left + pw, axis, INK, 1.2)]
     k = 0
     while k * 50e-3 <= span + 1e-9:
         x = left + pw * k * 50e-3 / span
-        body += [line(x, y_bar + 40, x, y_bar + 45), text(x, y_bar + 61, eng(k * 50e-3, "s", 2), size=TEXT)]
+        body += [line(x, axis, x, axis + 5), text(x, axis + 20, eng(k * 50e-3, "s", 2), size=TEXT)]
         k += 1
-    w_frame = pw * frame_s / span
-    body.append(f'<rect x="{left:.1f}" y="{y_bar - 18:.1f}" width="{w_frame:.1f}" height="36" fill="{WASH}" stroke="{BLUE}" stroke-width="1.5"/>')
-    body.append(text(left + w_frame / 2, y_bar + 4, "address, command", size=TEXT, fill=BLUE))
-    body.append(text(left, y_bar - 30, "a whole frame, in hex", size=TEXT, anchor="start", fill=BLUE))
-    for start in (c.REPEAT_EARLY, 2 * c.REPEAT_EARLY):
-        x = left + pw * start / span
-        w_rep = pw * repeat_s / span
-        body.append(f'<rect x="{x:.1f}" y="{y_bar - 18:.1f}" width="{w_rep:.1f}" height="36" fill="none" stroke="{INK}" stroke-width="1.5"/>')
-        body.append(text(x + w_rep / 2, y_bar - 26, "repeat", size=TEXT))
-        body.append(text(x + w_rep / 2, y_bar + 34, "no bytes", size=TEXT))
+    for start, length, name, colour, fill in ((0.0, frame_s, "whole frame", BLUE, WASH), (c.REPEAT_EARLY, repeat_s, "repeat", INK, "none"),
+                                              (2 * c.REPEAT_EARLY, repeat_s, "repeat", INK, "none")):
+        x, wide = left + pw * start / span, pw * length / span
+        body += [f'<rect x="{x:.1f}" y="{y_bar - 10:.1f}" width="{wide:.1f}" height="30" fill="{fill}" stroke="{colour}" stroke-width="1.5"/>',
+                 text(x + wide / 2, y_bar - 18, name, size=TEXT, fill=colour)]
     x_end = left + pw * c.REPEAT_LATE / span
-    yb = y_bar + 80
+    yb = axis + 38
     body += [line(left, yb, x_end, yb, INK, 1.2), line(left, yb - 5, left, yb + 5), line(x_end, yb - 5, x_end, yb + 5),
              text((left + x_end) / 2, yb + 17, f"one period, {eng(c.REPEAT_EARLY, 's')} to {eng(c.REPEAT_LATE, 's')}", size=TEXT)]
-    body.append(text(w / 2, 16, "expected, drawn from the NEC format, not measured", size=TEXT, fill=MUTED))
-    body.append(text(left + pw / 2, h - 4, "time", size=TEXT))
+    top, row, columns = 200, 26, (left + 90, left + 150, left + 330)
+    body += [text(left, top - 14, "the decoder's rows", size=TEXT, anchor="start"), line(left, top + row, left + pw, top + row, INK, 1.2)]
+    table = [("ID", "DATA", "ST"), (f"{c.IR_ADDRESS:02X}", " ".join(f"{byte:02X}" for byte in c.ir_example()), "ok"),
+             ("--", "repeat", "ok"), ("--", "repeat", "ok")]
+    for index, cells in enumerate(table):
+        colour = MUTED if index == 0 else BLUE if index == 1 else INK
+        body += [text(x, top + index * row + 17, cell, size=TEXT + 1.5, anchor="start", fill=colour) for x, cell in zip(columns, cells)]
     return frame(w, h, body)
 
-def onewire_sensor(ex):
-    """practice/onewire: the sensor from the front, its flat face towards the reader, its three legs named left to
-    right: GND, data and supply. A drawing, not to scale."""
-    w, h = 600, 250
-    cx, top, bw, bh = 300, 30, 130, 120
-    r = bw / 2
-    body = [f'<path d="M {cx - r:.1f},{top + bh:.1f} L {cx - r:.1f},{top + r:.1f} A {r:.1f},{r:.1f} 0 0 1 {cx + r:.1f},{top + r:.1f} '
-            f'L {cx + r:.1f},{top + bh:.1f} Z" fill="{WASH}" stroke="{INK}" stroke-width="1.6"/>']
-    for x, name in ((cx - 40, "GND"), (cx, "data"), (cx + 40, "supply")):
-        body += [line(x, top + bh, x, top + bh + 50, INK, 3.0), text(x, top + bh + 72, name, size=TEXT)]
-    body.append(text(w / 2, 16, "the front, flat face towards the reader: not to scale", size=TEXT, fill=MUTED))
+
+def _three_legs(front, above, names, face, head):
+    """A part with three legs in a row, twice: from the front with its legs down, and from above with the same face
+    towards the reader, so that leg 1 is on the left in both. `front(cx, top)` and `above(cx, top)` give the two
+    pictures of the case, whose undersides are at top + 120 and whose legs are 44 apart; `names`: what each leg is."""
+    w, h, top = 600, 270, 36
+    body = [text(w / 2, 16, head, size=TEXT, fill=MUTED)]
+    cx = 165
+    for k, name in enumerate(names):
+        x = cx + (k - 1) * 44
+        body += [line(x, top + 118, x, top + 168, INK, 3.0), text(x, top + 184, str(k + 1), size=TEXT), text(x, top + 199, name, size=TEXT)]
+    body += front(cx, top)
+    body.append(text(cx, h - 8, f"from the front, {face}", size=TEXT))
+    cx = 435
+    body += above(cx, top)
+    for k in range(3):
+        x = cx + (k - 1) * 44
+        body += [f'<rect x="{x - 4:.1f}" y="{top + 62:.1f}" width="8" height="8" fill="{INK}"/>', text(x, top + 56, str(k + 1), size=TEXT)]
+    body.append(text(cx, h - 8, "from above, the same face towards you", size=TEXT))
     return frame(w, h, body)
+
+
+def onewire_sensor(ex):
+    """practice/onewire: the sensor in its TO-92 case, from the front with the flat face towards the reader and from above;
+    leg 1 GND, 2 data, 3 supply. A drawing, not to scale."""
+    def front(cx, top):
+        return [f'<rect x="{cx - 66}" y="{top}" width="132" height="120" rx="3" fill="{WASH}" stroke="{INK}" stroke-width="1.6"/>',
+                text(cx, top + 64, "flat face", size=TEXT)]
+
+    def above(cx, top):
+        return [f'<path d="M {cx - 66},{top + 92} L {cx + 66},{top + 92} L {cx + 66},{top + 70} A 66,66 0 0 0 {cx - 66},{top + 70} Z" '
+                f'fill="{WASH}" stroke="{INK}" stroke-width="1.6"/>', text(cx, top + 110, "flat face", size=TEXT)]
+    return _three_legs(front, above, ("GND", "data", "supply"), "flat face towards you, legs down", "a DS18B20, not to scale")
+
+
+def ir_receiver(ex):
+    """practice/infrared: the receiver from the front with its round lens towards the reader and from above; leg 1 output,
+    2 ground, 3 supply, as the TSOP382's sheet numbers them (its page 2 draws the numbers at the legs with the lens
+    up; its page 7 draws the case from the lens side). A drawing, not to scale."""
+    def front(cx, top):
+        return [f'<rect x="{cx - 66}" y="{top}" width="132" height="120" rx="3" fill="{WASH}" stroke="{INK}" stroke-width="1.6"/>',
+                f'<path d="M {cx - 52},{top + 120} L {cx - 52},{top + 62} A 52,52 0 0 1 {cx + 52},{top + 62} L {cx + 52},{top + 120} Z" '
+                f'fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>', text(cx, top + 76, "round lens", size=TEXT)]
+
+    def above(cx, top):
+        return [f'<path d="M {cx - 52},{top + 84} A 52,44 0 0 0 {cx + 52},{top + 84} Z" fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>',
+                f'<rect x="{cx - 66}" y="{top + 34}" width="132" height="50" rx="3" fill="{WASH}" stroke="{INK}" stroke-width="1.6"/>',
+                text(cx, top + 108, "round lens", size=TEXT)]
+    return _three_legs(front, above, ("output", "ground", "supply"), "round lens towards you, legs down", "a TSOP38238, not to scale")
 
 def onewire_reset(ex):
     """practice/onewire: one exchange on the data line: the reset (the library holds the line low for the decoder's
@@ -2984,7 +3024,7 @@ def onewire_reset(ex):
 DRAWINGS.update({
     "pwm-climb": pwm_climb, "pwm-wobble": pwm_wobble, "bounce-press": bounce_press, "bounce-smooth": bounce_smooth,
     "serial-uart-wave": serial_uart_wave, "i2c-calls": i2c_calls, "spi-bytes": spi_bytes, "glitch-runt": glitch_runt,
-    "glitch-short": glitch_short, "ir-leader": ir_leader, "ir-rows": ir_rows, "onewire-sensor": onewire_sensor,
+    "glitch-short": glitch_short, "ir-leader": ir_leader, "ir-rows": ir_rows, "ir-receiver": ir_receiver, "onewire-sensor": onewire_sensor,
     "onewire-reset": onewire_reset,
 })
 

@@ -602,6 +602,13 @@ REPEAT_EARLY, REPEAT_LATE = 108e-3, 110e-3  # from one frame's start to the next
 
 
 IR_DIVISION, IR_PRETRIGGER = 50e-3, 0.25  # the practice section's time per division and pretrigger
+IR_ADDRESS, IR_COMMAND = 0x0D, 0x18  # an example key of ours, for the figures and the example row: no remote's numbers
+
+
+def ir_example():
+    """The example key's four bytes as a standard frame sends them, and as the decoder's row prints them (table_text.cpp,
+    the elements of an NEC frame): the address, its opposite, the command, its opposite."""
+    return [IR_ADDRESS, IR_ADDRESS ^ 0xFF, IR_COMMAND, IR_COMMAND ^ 0xFF]
 
 
 def infrared_facts(v):
@@ -623,7 +630,10 @@ def infrared_facts(v):
             "division": eng(IR_DIVISION, "s", 2), "pretrigger": percent(IR_PRETRIGGER), "after_trigger": eng(after, "s", 3),
             "supply": volts(BOARD_VOLTS, 0), "carrier": eng(v["U1_carrier"], "Hz", 2),
             "leader_low": eng(LEADER_LOW, "s", 2), "leader_high": eng(LEADER_HIGH, "s", 2),
-            "bit_low": eng(BIT_BURST, "s", 2), "leader_limit": eng(LEADER_LOW - 1e-3, "s", 2)}
+            "bit_low": eng(BIT_BURST, "s", 2), "leader_limit": eng(LEADER_LOW - 1e-3, "s", 2),
+            "example_address": f"{IR_ADDRESS:02X}", "example_command": f"{IR_COMMAND:02X}",
+            "example_opposite": f"{IR_COMMAND ^ 0xFF:02X}", "example_sum": f"{IR_COMMAND + (IR_COMMAND ^ 0xFF):02X}",
+            "example_bytes": " ".join(f"{byte:02X}" for byte in ir_example())}
 
 
 BOARD_CLOCK = 16_000_000  # the ATmega328P board's crystal
@@ -657,7 +667,9 @@ def serial_uart_facts(v):
                          "UART_DIVISION is too short")
     if not any(abs(base - UART_DIVISION) < 1e-12 for base in _firmware_time_bases()):
         raise SystemExit("circuits: serial_uart: UART_DIVISION is not one of the firmware's time bases (timebases.hpp)")
-    return {"uart_burst": f"{burst * 1000:.1f} ms",
+    after = (1 - BURST_PRETRIGGER) * SCREEN_DIVISIONS * UART_DIVISION  # of the record, from the first start bit on
+    letters = int(after * real / 10) - 2  # whole characters that fit there, less the two line-ending bytes
+    return {"uart_burst": f"{burst * 1000:.1f} ms", "uart_after": eng(after, "s", 3), "uart_letters": f"{letters}",
             "uart_high": eng(longest_high, "s", 2), "uart_idle_limit": eng(UART_IDLE_LIMIT, "s", 2),
             "uart_baud": f"{baud}", "uart_real": f"{round(real, -2):.0f}",
             "uart_line": eng(number("serial_uart", "LINE_MS") / 1000, "s", 2),
@@ -1188,8 +1200,9 @@ def draw_relaxation(d, elm, t):
     battery_below(d, elm, t, decoupling="C2")
 
 
-def _board(d, elm, t, pins, grounds=True, spacing=1.3):
-    """The small computer board with only the pins one drawing needs, powered through its USB socket."""
+def _board(d, elm, t, pins, grounds=2, spacing=1.3):
+    """The small computer board with only the pins one drawing needs, powered through its USB socket. `grounds`: the
+    number of ground clips on the ground row, 0 for a drawing that places its own."""
     made = [elm.IcPin(name=name, side="right", anchorname=anchor) for anchor, name in pins]
     made.append(elm.IcPin(name="USB", side="left", anchorname="usb"))
     d += (board := elm.Ic(pins=made, pinspacing=spacing, edgepadH=0.7, edgepadW=1.7, leadlen=0.8).label(t["A1"], "top", ofst=0.15))
@@ -1198,37 +1211,50 @@ def _board(d, elm, t, pins, grounds=True, spacing=1.3):
     d += elm.Line().down().length(2.6)
     d += elm.Dot(open=True).label("USB power bank", "bottom")
     if grounds:
-        d += elm.Line().at(board.gnd).right().length(2.2)
-        d += elm.Dot(open=True).label("ground clips", "right")
+        ground = pin_row(d, elm, board.gnd, "ground row")
+        d += elm.Line().at(ground).right().length(1.4)
+        d += elm.Dot(open=True).label("ground clip" if grounds == 1 else "ground clips", "right")
     return board
 
 
+def pin_row(d, elm, pin, name, reach=1.5):
+    """The breadboard row that a pin of the board gets, as a joint on the wire from the pin, with the row's name above
+    the wire. Returns the joint's place."""
+    d += elm.Line().at(pin).right().length(reach)
+    d += (joint := elm.Dot())
+    row_name(d, elm, joint.center, name, dx=0.0, dy=0.32, halign="center")
+    return joint.center
+
+
 def draw_serial_uart(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("tx", "TX (D1)")])
-    d += elm.Line().at(board.tx).right().length(2.2)
+    board = _board(d, elm, t, [("gnd", "GND"), ("tx", "TX (D1)")], grounds=1)
+    d += elm.Line().at(pin_row(d, elm, board.tx, "TX row")).right().length(1.4)
     tap(d, elm, "CH1", "right")
 
 
 def draw_serial_spi(d, elm, t):
     board = _board(d, elm, t, [("gnd", "GND"), ("sck", "SCK (D13)"), ("mosi", "MOSI (D11)")])
-    d += elm.Line().at(board.mosi).right().length(2.2)
+    d += elm.Line().at(pin_row(d, elm, board.mosi, "data row")).right().length(1.4)
     tap(d, elm, "CH1", "right")
-    d += elm.Line().at(board.sck).right().length(2.2)
+    d += elm.Line().at(pin_row(d, elm, board.sck, "clock row")).right().length(1.4)
     tap(d, elm, "CH2", "right")
 
 
 def draw_serial_i2c(d, elm, t):
     board = _board(d, elm, t, [("gnd", "GND"), ("scl", "SCL (A5)"), ("sda", "SDA (A4)"), ("five", "5V")])
     # Two resistors hold both lines at 5 V; the board only ever pulls them low.
-    d += elm.Line().at(board.five).right().length(6.0)
+    d += elm.Line().at(board.five).right().length(6.7)
     d += (rail := elm.Dot())
-    d += elm.Line().at(board.sda).right().length(3.4)
+    row_name(d, elm, (board.five[0] + 1.5, rail.center[1]), "supply row", dx=0.0, dy=0.32, halign="center")
+    row_name(d, elm, (board.sda[0] + 1.5, board.sda[1]), "data row", dx=0.0, dy=0.32, halign="center")
+    row_name(d, elm, (board.scl[0] + 1.5, board.scl[1]), "clock row", dx=0.0, dy=0.32, halign="center")
+    d += elm.Line().at(board.sda).right().length(4.0)
     d += (data := elm.Dot())
     d += elm.Resistor().at((data.center[0], rail.center[1])).down().toy(data.center).label(label(t, "R1"))
     d += elm.Dot().at((data.center[0], rail.center[1]))
     d += elm.Line().at(data.center).right().length(1.0)  # ends before R2, so that no wires cross
     tap(d, elm, "CH1", "right")
-    d += elm.Line().at(board.scl).right().length(6.0)
+    d += elm.Line().at(board.scl).right().length(6.7)
     d += (clock := elm.Dot())
     d += elm.Resistor().at(rail.center).down().toy(clock.center).label(label(t, "R2"), "bottom")
     d += elm.Line().at(clock.center).right().length(1.4)
@@ -1261,15 +1287,17 @@ def draw_bounce(d, elm, t):
 
 
 def draw_glitch(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("d3", "D3"), ("d2", "D2")], grounds=False)
-    _clip(d, elm, board.gnd)
-    d += elm.Line().at(board.d2).right().length(1.2)
+    board = _board(d, elm, t, [("gnd", "GND"), ("d3", "D3"), ("d2", "D2")], grounds=1, spacing=1.7)
+    # Each pin has a row of its own: both are outputs, and only the resistors may join them.
+    first, second = pin_row(d, elm, board.d2, "row of pin D2"), pin_row(d, elm, board.d3, "row of pin D3")
+    d += elm.Line().at(first).right().length(0.6)
     d += (upper := elm.Resistor().right().label(label(t, "R1")))
-    d += elm.Line().at(board.d3).right().length(1.2)
+    d += elm.Line().at(second).right().length(0.6)
     d += (lower := elm.Resistor().right().label(label(t, "R2"), "bottom"))
     d += elm.Line().at(upper.end).toy(lower.end)
     d += (joint := elm.Dot().at(((upper.end[0]), (upper.end[1] + lower.end[1]) / 2)))
-    d += elm.Line().at(joint.center).right().length(1.8)
+    row_name(d, elm, joint.center, "joining row", dx=0.2, dy=0.55)
+    d += elm.Line().at(joint.center).right().length(2.6)
     tap(d, elm, "CH1", "right")
 
 
@@ -1308,18 +1336,20 @@ def draw_pot(d, elm, t):
 
 
 def draw_onewire(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("d2", "D2"), ("five", "5V")], grounds=False)
+    board = _board(d, elm, t, [("gnd", "GND"), ("d2", "D2"), ("five", "5V")], grounds=0)
     pins = [elm.IcPin(name="GND", side="left", anchorname="gnd", pin="1"), elm.IcPin(name="DQ", side="left", anchorname="dq", pin="2"),
             elm.IcPin(name="VDD", side="left", anchorname="vdd", pin="3")]
     d += (sensor := elm.Ic(pins=pins, pinspacing=1.3, edgepadH=0.7, edgepadW=0.9, leadlen=0.8).right()
-          .at((board.d2[0] + 6.4, board.d2[1])).anchor("dq").label(t["U1"], "top", ofst=0.15))
+          .at((board.d2[0] + 7.0, board.d2[1])).anchor("dq").label(t["U1"], "top", ofst=0.15))
     for from_pin, to_pin in (("five", "vdd"), ("d2", "dq"), ("gnd", "gnd")):
         d += elm.Line().at(getattr(board, from_pin)).to(getattr(sensor, to_pin))
+    for pin, name in ((board.five, "supply row"), (board.d2, "data row"), (board.gnd, "ground row")):
+        row_name(d, elm, (pin[0] + 1.1, pin[1]), name, dx=0.0, dy=0.32, halign="center")
     # R1 holds the data wire at 5 V; the board and the sensor only ever pull it low.
-    d += (top := elm.Dot().at((board.five[0] + 2.2, board.five[1])))
+    d += (top := elm.Dot().at((board.five[0] + 3.8, board.five[1])))
     d += elm.Resistor().at(top.center).down().toy(board.d2).label(label(t, "R1"))
     d += elm.Dot()
-    d += (data := elm.Dot().at((board.d2[0] + 4.8, board.d2[1])))
+    d += (data := elm.Dot().at((board.d2[0] + 5.2, board.d2[1])))
     d += elm.Line().at(data.center).up().length(0.55)
     tap(d, elm, "CH1", "right")
     d += (ground := elm.Dot().at((board.gnd[0] + 3.4, board.gnd[1])))
@@ -1328,19 +1358,22 @@ def draw_onewire(d, elm, t):
 
 
 def draw_infrared(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("five", "5V")], grounds=False, spacing=2.6)
+    board = _board(d, elm, t, [("gnd", "GND"), ("five", "5V")], grounds=0, spacing=2.6)
     pins = [elm.IcPin(name="GND", side="left", anchorname="gnd", pin="2"), elm.IcPin(name="OUT", side="left", anchorname="out", pin="1"),
             elm.IcPin(name="VS", side="left", anchorname="vs", pin="3")]
     d += (sensor := elm.Ic(pins=pins, pinspacing=1.3, edgepadH=0.7, edgepadW=0.9, leadlen=0.8).right()
           .at((board.five[0] + 7.0, (board.five[1] + board.gnd[1]) / 2)).anchor("out").label(t["U1"], "top", ofst=0.15))
     d += elm.Line().at(board.five).to(sensor.vs)
     d += elm.Line().at(board.gnd).to(sensor.gnd)
+    row_name(d, elm, (board.five[0] + 4.0, board.five[1]), "supply row", dx=0.0, dy=0.32, halign="center")
+    row_name(d, elm, (board.gnd[0] + 4.0, board.gnd[1]), "ground row", dx=0.0, dy=0.32, halign="center")
     d += (top := elm.Dot().at((board.five[0] + 2.2, board.five[1])))
     d += elm.Capacitor().at(top.center).down().toy(board.gnd).label(label(t, "C1"), "bottom")
     d += elm.Dot()
-    d += elm.Line().at(sensor.out).left().length(2.2)
+    d += elm.Line().at(sensor.out).left().length(1.6)
+    row_name(d, elm, (sensor.out[0] - 0.7, sensor.out[1]), "output row", dx=0.0, dy=0.55, halign="center")
     tap(d, elm, "CH1", "left")
-    d += (ground := elm.Dot().at((board.gnd[0] + 4.6, board.gnd[1])))
+    d += (ground := elm.Dot().at((board.gnd[0] + 5.4, board.gnd[1])))
     d += elm.Line().at(ground.center).down().length(0.9)
     d += elm.Dot(open=True).label("ground clip", "bottom")
 
