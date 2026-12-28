@@ -7,7 +7,8 @@ to: v0.24.7
 releases:
   v0.24.5: USB data at every performance profile and the fourth profile are in scope-controls/performance, computer/usb-modes
     and computer/remote; the channel filters are scope-controls/filter; the meter's statistics after a change of function
-    or range are in dmm-tools/statistics, the key for the pass/fail check in dmm-tools/key-guide
+    or range are in dmm-tools/statistics, the key for the pass/fail check in dmm-tools/key-guide; the repair on a computer
+    is in troubleshooting/read-only
   v0.24.6: Holdoff is scope-trigger/holdoff, current probes are scope-measure/current-probe, platinum sensors dmm-functions/platinum,
     the dBm reference dmm-functions/dbm; the decoder on a held F key is in the settings of f1-hold to f4-hold, the value
     at each cursor in scope-measure/cursors, the harmonic marks in scope-measure/fft-levels; plugins are a chapter of their
@@ -15,7 +16,7 @@ releases:
   v0.24.7: the ten example plugins are plugins/examples, Save and Allow actions are in plugins/run, the PLUG commands in
     computer/remote-system and plugins/messages, the GD32H737 in mods/gd32; the module's sleep at power-off is in mods/wireless-load,
     wireless-first and wireless-switch-on; the ZT-703S's 25 MOhm range is in reference/specifications; the maintainer's
-    test statement is in welcome/this-model and mods/wireless; the repair on a computer is in troubleshooting/read-only
+    test statement is in welcome/this-model and mods/wireless
 rows:
   settings/files-and-usb/usb/usb-controller: Choices printed with says(), no '200 MHz only', row text on HSI; fingerprint
     unchanged.
