@@ -1,7 +1,15 @@
-{#! sources: wiki:Signal-Generator; wiki:Controls; docs/AWG.md; src:include/openosc/generator/waveform.hpp (referenceSettings); src:src/ui/application_view.cpp; src:include/openosc/generator/module_output.hpp; src:src/ui/screens/generator_screen.cpp; locales/en.json; release:v0.23.12; screenshot generator-on-scope !#}
+{#! sources: wiki:Signal-Generator; wiki:Controls; docs/AWG.md; src:include/openosc/generator/waveform.hpp (referenceSettings); src:src/ui/application_view.cpp; src:include/openosc/generator/module_output.hpp; src:src/ui/screens/generator_screen.cpp; locales/en.json; release:v0.23.12; src:include/openosc/board/zt706s.hpp; src:src/acquisition/frontend.cpp; screenshot generator-on-scope !#}
+{#! open: ZT-706S: the module's own square as its supply comes on at start-up is from a comment in the source; it was not looked for on an instrument. !#}
 The generator does not stop when you leave its screen. Its output keeps running while you use the oscilloscope or
 the multimeter, so a signal can be going out while you look at something else. This section explains how to tell
 whether it is running, and what the instrument does when it starts.
+
+{% if board.id == "zt706s" %}
+On a ZT-706S the signals come from a generator module, a small board of its own inside the case. The firmware keeps
+the module's supply on while you use the multimeter as well as the oscilloscope. {{ says("Off") }} means that your
+signal is not sent. It does not mean that the module is without power.
+
+{% endif %}
 
 **What it is for.** Keeping a test signal going while you measure with the other screens, and knowing when it is on.
 
@@ -45,6 +53,17 @@ The output is off after you switch the instrument on, unless you change
   instrument off. An Arbitrary waveform loaded from a file comes back only when the file passes its check: see
   {{ ref("generator/awg", "Your own waveforms") }}. A wave cloned from the oscilloscope comes back only if you saved it as
   a file straight after sending it, or loaded that file later: see {{ ref("scope-measure/waveform-clone", "Waveform clone") }}.
+
+{% if board.id == "zt706s" %}
+The module also has a square wave of its own. The firmware's source says that each time the module's supply comes
+on, the module plays 1 kHz at about 5 V until it takes a message from the processor. By our reading of the source, the
+supply comes on each time the instrument starts, a restart included. So for a moment this square can be on the terminal,
+whatever the setting above says. Clip the generator to a circuit only after the instrument has started. With
+{{ says("Restore last") }}, leave it clipped on only when the circuit can take 5 V there. Going from the oscilloscope to
+the multimeter or back does not cut the supply, and neither does switching the output off or on, so they do not bring
+this square. We have not looked for it on an instrument.
+
+{% endif %}
 
 ### The probe reference square wave
 

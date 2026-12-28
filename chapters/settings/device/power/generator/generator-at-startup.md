@@ -1,5 +1,5 @@
 {#! fingerprint: 80e580d8cd5c70b8 !#}
-{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/application/generator_startup.hpp; src:src/application/data_actions.cpp; locales/en.json; wiki:Settings-Menu !#}
+{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/properties.cpp; src:include/openosc/application/generator_startup.hpp; src:src/application/data_actions.cpp; src:include/openosc/board/zt706s.hpp; locales/en.json; wiki:Settings-Menu !#}
 Generator at startup decides whether the signal generator's output comes back on when the instrument
 is switched on.
 
@@ -24,6 +24,12 @@ output comes back on at the next start only when the remembered state is ON.
 See {{ ref("generator/background", "Keeping the output on") }} for what the generator does while you
 use the other instruments.
 
+{% if board.id == "zt706s" %}
+**While the instrument starts.** Whatever this row says, the generator module can put a 1 kHz square of its own, about
+5 V, on the signal terminal for a moment. Leave a circuit clipped to the generator only when it can take 5 V there. See
+{{ ref("generator/background", "What happens when you switch the instrument on") }}.
+
+{% endif %}
 **The probe check square.** Off does not stop the 1 kHz reference. While the oscilloscope is in use and the output is
 off, the square can still be on the generator output. Disconnect any lead from the output before you change the wiring or
 connect another circuit. Switching the output off is not enough. See {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}.

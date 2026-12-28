@@ -1,4 +1,4 @@
-{#! sources: docs/AWG.md; docs/GENERATOR_SWEEP_BURST.md; wiki:Signal-Generator; wiki:Recovery; locales/en.json; src:include/openosc/generator/waveform.hpp; src:include/openosc/generator/module_wave.hpp; src:src/ui/editors/generator_editor.cpp; release:v0.24.3; docs/WAVEFORM_CLONE.md; src:src/application/data_actions.cpp; screenshot generator-wave-arbitrary-706; screenshot generator-wave-arbitrary-703; screenshot generator-browser-703 !#}
+{#! sources: docs/AWG.md; docs/PLUGINS.md; docs/GENERATOR_SWEEP_BURST.md; wiki:Signal-Generator; wiki:Recovery; locales/en.json; src:include/openosc/generator/waveform.hpp; src:include/openosc/generator/module_wave.hpp; src:src/ui/editors/generator_editor.cpp; release:v0.24.3; docs/WAVEFORM_CLONE.md; src:src/application/data_actions.cpp; screenshot generator-wave-arbitrary-706; screenshot generator-wave-arbitrary-703; screenshot generator-browser-703 !#}
 An arbitrary waveform is a shape you draw yourself. You write down one number for each point of the shape, put the
 numbers in a text file, and the generator plays the shape over and over. Each number is a code from 0 to 4095, and
 the codes set the height of the wave at each point, from the lowest to the highest.
@@ -102,6 +102,14 @@ loaded. Press {{ key("MENU") }} to use it, or {{ key("F4") }} to keep the curren
 
 The repetition frequency is the sample rate divided by the number of points.
 
+### A waveform that a plugin calculates
+
+A plugin is a small program that you copy to the instrument. It can calculate a waveform table for you: two of the
+project's examples do ({{ ref("plugins/examples", "The ten example plugins") }}). With the plugin enabled and the
+generator output off, choose {{ says("Send to generator") }} in the plugin's rows. The table becomes the
+{{ says("Arbitrary") }} waveform, and the output stays off. Check the level and the sample rate before you switch the
+output on. We have not tried this on an instrument.
+
 ### The limits for each model
 
 {% if board.id == "zt703s" %}
@@ -109,7 +117,7 @@ The repetition frequency is the sample rate divided by the number of points.
 | --- | --- |
 | Points in one file | 2 to 1024 |
 | How the codes are sent | 12-bit DAC, one code for each output update |
-| Sample rate | 1 S/s to 6.25 MS/s at 200 MHz; 10 MS/s at 280 or 360 MHz |
+| Sample rate | 1 S/s to 6.25 MS/s at 200 or 250 MHz; 10 MS/s at 280 or 360 MHz |
 
 The rate that the instrument applies can be a little different from the one you set, because the DAC timer has steps.
 {% endif %}{% if board.id == "zt706s" %}
