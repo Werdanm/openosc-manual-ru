@@ -1,4 +1,4 @@
-{#! sources: wiki:Multimeter; src:src/measurement/dmm/ranges.cpp; src:include/openosc/measurement/dmm/terminals.hpp; zoyi:specifications (ZT-706S manual, PDF p36; ZT-703S manual, PDF p36); zoyi:voltage; screenshots dmm-vdc, dmm-statistics, dmm-negative !#}
+{#! sources: wiki:Multimeter; src:src/measurement/dmm/ranges.cpp; src:include/openosc/measurement/dmm/terminals.hpp; zoyi:specifications (ZT-706S manual, PDF p36; ZT-703S manual, PDF p36); zoyi:voltage; docs/DMM_CURRENT_CLAMP.md; wiki:USB-and-Remote-Mode; screenshots dmm-vdc, dmm-statistics, dmm-negative !#}
 **DC voltage** measures a steady voltage that keeps one direction, like the voltage of a battery, a power
 adapter or the supply rail of a small board. "DC" is short for direct current, and "V" is the unit: volts.
 Most of the voltages you will ever read on a small electronic project are DC.
@@ -41,10 +41,14 @@ show which wire is which, do not connect.
 3. Press {{ key("F1") }} until the top left of the screen shows {{ says("DC") }}, the unit beside the number is V, and the hint at the top
    reads {{ says("COM+V") }}. DC alone is not enough: the current functions show it too. If any of the three differs, check that
    the red lead is in the V jack, then press {{ key("F1") }} until all three are right. Each press moves to the next voltage
-   function, so if the screen shows AC, press {{ key("F1") }} again.
-4. Connect the black probe to the negative or ground point first, then touch the red probe to the positive point. On a small
+   function, so if the screen shows AC, press {{ key("F1") }} again. If the unit is A, mA or kA although the red lead is in the V jack, a current clamp
+   scale is set, and no press of a key brings back the volts: set {{ row_path("panel/meter/measurement/meter-current-clamp") }} to {{ says("Off") }}
+   ({{ ref("dmm-functions/clamp", "Current with a clamp") }}).
+4. Is a USB cable plugged into the instrument? Unplug it now, while the leads touch nothing: the USB port is not isolated from the
+   inputs ({{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}).
+5. Connect the black probe to the negative or ground point first, then touch the red probe to the positive point. On a small
    board, ground is the metal rail or pin the manufacturer labels GND, or the negative end of the battery.
-5. Read the large number. Its unit is at the top right. Then lift both probes off the circuit.
+6. Read the large number. Its unit is at the top right. Then take the red probe off the circuit first, and the black one after it.
 
 {{ shot("dmm-vdc", "DC volts: the top left reads DC, the jack hint reads COM+V, and the reading is in volts. Your reading is your supply's voltage.") }}
 
@@ -77,21 +81,23 @@ voltage. The sign tells you which end of a supply is which, so you can use it on
 
 ::: {.callout .try}
 With DC volts selected, as in step 3 above, measure two DC supplies that you know are different: two batteries, such as a new one and an old one from a drawer, or a
-battery and a DC adapter whose output is labelled. Unplug the instrument's USB cable before a probe touches the adapter. Check that its case and cable are
+battery and a DC adapter whose output is labelled. Unplug the instrument's USB cable first, as in step 4. Check that the adapter's case and cable are
 undamaged and that you know it is separated from mains; if you do not know that, use a second battery instead. The black lead
 goes on the output's negative wire, as the drawing on the label shows; if the label does not show which wire is which, do not
 connect. Write down both readings. Then lift both probes, swap their connections on one of them, connect the black probe first, and check that only the minus sign changes.
 :::
 
-### What can go wrong
+### What can go wrong {.checks}
 
 - **A minus sign you did not expect.** The probes are the wrong way round. Swap them.
 - **The number jumps about.** The supply is noisy, or the probe is not touching a clean point. Hold the probe
   firmly on the metal, or measure at a different point.
 - **{{ says("OL") }} on the screen.** The voltage is more than the range you are on can show. On a range you chose by hand, the
-  meter may measure it on a higher range: lift the probes off the circuit, and see
+  meter may measure it on a higher range: take the red probe off the circuit first, then the black one, and see
   {{ ref("dmm-tools/ranges", "When the range is overloaded") }} before you change range. Check the limits in
   {{ ref("safety/limits", "What the inputs can take") }} before you measure again.
+- **0 V where you expected a voltage.** That alone does not prove that there is none: a held reading, a broken lead or an AC voltage
+  can show it too. Go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}.
 - **The reading is low even though the battery is new.** A battery that is partly used, or one that is
   connected through a load, reads lower. Compare it with a second battery, and see
   {{ ref("dmm-first/battery#check", "Measure a battery") }}.
