@@ -117,6 +117,7 @@ examples:
   # The kit's parts by their makers' data sheets (course/datasheets.yml).
   ds-2n7000:       {kind: datasheet, datasheet: 2n7000}
   ds-2n3904:       {kind: datasheet, datasheet: 2n3904}
+  ds-omron-b3f:    {kind: datasheet, datasheet: omron_b3f}
   ds-atmega328p:   {kind: datasheet, datasheet: atmega328p}
   ds-lm358:        {kind: datasheet, datasheet: lm358}
   ds-zoyi-zt706s: {kind: datasheet, datasheet: zoyi_zt706s}

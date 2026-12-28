@@ -26,6 +26,7 @@ datasheets:
       ic_max:    {text: "200 mA", page: 1, condition: "absolute maximum"}
       pd_max:    {text: "625 mW", page: 1, condition: "absolute maximum"}
       hfe:       {text: "100 to 300", page: 2, condition: "10 mA, 1 V from collector to emitter"}
+      hfe_1ma:   {text: "70 at least", page: 2, condition: "1 mA, 1 V from collector to emitter"}
       vce_sat:   {text: "0.2 V at most", page: 2, condition: "10 mA into the collector, 1 mA into the base"}
       vbe_sat:   {text: "0.65 V to 0.85 V", page: 2, condition: "10 mA into the collector, 1 mA into the base"}
       icex:      {text: "50 nA at most", page: 2, condition: "30 V from collector to emitter, the base held 3 V below the emitter"}
@@ -33,6 +34,12 @@ datasheets:
       tr:        {text: "35 ns at most", page: 2, condition: "the sheet's own test circuit: 3 V supply, 10 mA into the collector, 1 mA into the base"}
       ts:        {text: "200 ns at most", page: 2, condition: "the sheet's own test circuit: 3 V supply, 10 mA into the collector, 1 mA into the base"}
       tf:        {text: "50 ns at most", page: 2, condition: "the sheet's own test circuit: 3 V supply, 10 mA into the collector, 1 mA into the base"}
+  omron_b3f:
+    document: "Omron, Tactile Switch B3F, Cat. No. A070-E1-08"
+    url: https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf
+    figures:
+      bounce:    {text: "5 ms at most", page: 3, condition: "the ratings table, bounce time"}
+      pairs:     {text: "the two pins that face each other across the body", page: 4, condition: "the 6 mm models, terminal arrangement seen from above: these are joined inside, and the switch is between the two pairs"}
   atmega328p:
     document: "Microchip, ATmega48A/PA/88A/PA/168A/PA/328/328P Data Sheet Complete, DS40002061A, 2018"
     url: https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf

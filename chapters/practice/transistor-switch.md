@@ -1,7 +1,9 @@
-{#! sources: circuits/circuits.yml (transistor-switch, led); circuits/parts.yml (q-npn, led-red, r-10k, r-1k); tools/circuits.py (switch facts, draw_switch); course/examples.yml (ohm-loop-10k: the battery over R1); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: practice/building, generator/waveforms, generator/level-dac, generator/level-module, scope-first/auto-setup, scope-first/probe, scope-trigger/edge, scope-controls/vertical, scope-controls/horizontal, scope-measure/readouts, scope-measure/cursors, dmm-functions/continuity-diode !#}
+{#! sources: circuits/circuits.yml (transistor-switch, led); circuits/parts.yml (q-npn, led-red, r-10k, r-1k); tools/circuits.py (switch facts, draw_switch); course/examples.yml (ohm-loop-10k: the battery over R1); datasheet:onsemi, 2N3904, 2N3904/D, Rev. 3, October 2024, p1 (the legs) and p2 (gain, saturation, switching times and their test conditions), printed through ex("ds-2n3904"); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: practice/building, generator/waveforms, generator/level-dac, generator/level-module, scope-first/auto-setup, scope-first/probe, scope-trigger/edge, scope-controls/vertical, scope-controls/horizontal, scope-measure/readouts, scope-measure/cursors, dmm-functions/continuity-diode !#}
 {% set c = circuits["transistor-switch"].facts %}
 {% set drive = c.drive_dac if board.id == "zt703s" else c.drive %}
 {% set base_current = c.base_current_dac if board.id == "zt703s" else c.base_current %}
+{% set swap_base_current = c.swap_base_current_dac if board.id == "zt703s" else c.swap_base_current %}
+{% set swap_gain = c.swap_gain_dac if board.id == "zt703s" else c.swap_gain %}
 {% set led = circuits["led"].facts %}
 {% set x = ex("ohm-loop-10k") %}
 {% set q = ex("ds-2n3904") %}
@@ -19,7 +21,7 @@ state, and why the LED lights only while the transistor conducts.
 
 {{ bom("transistor-switch") }}
 
-You also need both probes.
+You also need both probes. The two resistors for the variations are for the try at the end.
 
 ### Test the LED first
 
@@ -42,22 +44,23 @@ the LED's forward voltage when current can pass, and {{ says("OL") }} when it ca
 
 Check the transistor's pins before anything is connected to the generator. The 2N3904's sheet numbers its legs {{ q.pins }}
 ({{ q.pins_condition }}, page {{ q.pins_page }}): with the flat face towards you and its legs pointing down, they run in that order from
-the left. Other transistors have a different order, so read the marking on yours before you use this order.
+the left. The same numbers stand beside the transistor in the drawing. Other transistors have a different order, so read
+the marking on yours before you use this order.
 
-1. Push **Q1** into the breadboard with its three legs in three different rows. Join the emitter's row to the ground
-   row with a wire.
-2. Put **R1** with one leg in the row of the base leg of Q1 and its other leg in a free row. The generator's signal
-   will join that free row.
-3. Put **D1** from the collector row, with its longer leg towards **R2** and its shorter leg in the collector row.
-4. Put **R2** between the +9 V rail and the longer leg of D1.
-5. Clip the channel 2 probe to the collector row. Clip the channel 1 probe to the free row where the signal enters R1.
+1. Push **Q1** into the breadboard with its three legs in three different rows: the emitter's row, the base row and the
+   collector row. Join the emitter's row to the ground row with a wire.
+2. Put **R1** with one leg in the base row and its other leg in a free row, the input row. The generator's signal
+   will join the input row.
+3. Put **D1** with its shorter leg in the collector row and its longer leg in another free row, the anode row.
+4. Put **R2** between the +9 V rail and the anode row.
+5. Clip the channel 2 probe to the collector row, and the channel 1 probe to the input row.
    Clip both ground clips to the ground row, and connect the generator's ground there too.
 6. Check every wire against the drawing, and check Q1's legs once more: the emitter, the base and the collector, from
    left to right with the flat face towards you. If the base and the collector are swapped, the supply reaches the
    generator's output through the LED, R2 and R1. R1 alone bounds that current: at most {{ x.current }}, the battery's
    {{ x.volts }} over R1's {{ x.ohms }}. That is why the check comes before the battery.
 7. Connect the battery: its red wire to the +9 V rail and its black wire to the ground row.
-8. Last of all, connect the generator's signal lead to the point marked GEN, as in
+8. Last of all, connect the generator's signal lead to the point marked GEN, the input row, as in
    {{ ref("practice/building#generator", "How to build a circuit") }}.
 
 ### Measure it
@@ -115,14 +118,29 @@ Then use two cursors to measure the delay from the edge on channel 1 to the edge
 {{ ref("scope-measure/cursors", "Cursors") }}. Take each edge halfway up. Make the time per division faster until the
 two edges are well apart: see {{ ref("scope-controls/horizontal", "Time per division") }}.
 The sheet gives the transistor's own times: delay {{ q.td }}, rise {{ q.tr }}, storage {{ q.ts }} and fall {{ q.tf }} ({{ q.td_condition }}, page {{ q.td_page }}).
-That is the sheet's circuit, not ours: our delay adds R1 charging the base, so expect a longer one.
+These are the longest times the maker allows, in a test circuit that is not ours. Our base current is smaller, and our delay
+runs from the middle of one edge to the middle of another. So the sheet does not say what your delay will be. Write down
+what you read, for the edge that switches the transistor on and for the edge that switches it off. For the first,
+trigger on the rising edge of channel 1; for the second, set the trigger's {{ says("Edge") }} row to {{ says("Falling") }}.
 
 Channel 1 is on the generator's side of R1, so this is the delay from the drive to the collector. To time from the
-base itself, first unclip the generator's signal lead, then take the battery off and check for 0 V, as in
-{{ ref("bench/safe", "Stay safe while you build") }}: press {{ key("MODE") }} for the multimeter if the
-oscilloscope is showing. Lift the meter leads, move the channel 1 tip to the base row, check it against
-the drawing, connect the battery and, last, the generator's lead, and press {{ key("MODE") }} to go back to the scope.
-The wave at the base is much smaller.
+base itself, channel 1 moves to the other end of R1:
+
+1. Unclip the generator's signal lead, take the battery off and check for 0 V, as in
+   {{ ref("bench/safe", "Stay safe while you build") }}: press {{ key("MODE") }} for the multimeter if the
+   oscilloscope is showing. Lift the meter leads.
+2. Set the switch on the channel 1 probe to X10, and move its hook from the input row to the base row. The drawing shows
+   channel 1 at its usual place, so for this measurement one thing differs from it: channel 1 is at the end of R1 that
+   meets leg 2 of Q1. Everything else is as drawn.
+3. Connect the battery and, last, the generator's lead to the input row. Press {{ key("MODE") }} to go back to the scope.
+4. Set channel 1 to 10:1, to match the probe, and turn its volts per division down: the wave at the base is much smaller
+   than the drive. While the transistor is on, its base stands only about {{ c.base_emitter }} above the emitter, and R1
+   takes the rest.
+5. Move the trigger level down to about {{ c.base_level }}, halfway up this smaller wave. A level left halfway up the drive
+   is above it, and the picture then does not stand still. Now measure the delay again.
+6. Put channel 1 back on the input row, with the supplies off as in step 1. Connect the battery and, last, the generator's
+   lead, and press {{ key("MODE") }} to go back to the scope. Set the volts per division and the trigger level for the drive
+   again. The rest of this section reads the drive on channel 1.
 
 {{ figure("switch-trace", "Expected, over two periods of the generator's square: channel 1 above, the square; channel 2 below, the collector, low while the square is high and high while it is low. Drawn from the circuit's numbers, not measured.") }}
 
@@ -139,8 +157,9 @@ signal lead. Each time you have used the meter, lift its leads and press {{ key(
 - **Channel 1 is flat.** The output is off with 1 kHz reference switched off, or the signal lead is not on the
   terminal or not on R1.
 - **The LED stays dark, and channel 1 shows your square.** The high level is too low for the base to turn the
-  transistor on. Check the high level on channel 1 again: it should be about {{ drive }}. Check that R1 is in the
-  base row and that the LED's longer leg is towards R2.
+  transistor on. Check the high level again, with channel 1 on the input row as the drawing shows it: it should be about
+  {{ drive }}. On the base row it reads far less, and that is no reason to turn the generator up. Check that R1 is in the
+  base row and that the LED's longer leg is in the anode row.
 - **The transistor is warm, or at the slow rate the LED never goes out.** A transistor taking far more current than it should can get hot enough to burn. Unclip
   the generator's signal lead and take the battery off at once, and touch the transistor only after it has cooled. Then
   check its pins against its marking: with the base and the collector swapped, the supply reaches the generator's output
@@ -152,8 +171,13 @@ signal lead. Each time you have used the meter, lift its leads and press {{ key(
 - **The collector stays high when it should be low.** The transistor is not on. Look at the base leg and R1 first.
 
 ::: {.callout .try}
-Measure the delay with the cursors at {{ c.scope_rate }}, then at a faster rate, and say what changes. Work out the LED current or the
-base current before you change R2 or R1. To change one, unclip the generator's
+Measure the delay with the cursors at {{ c.scope_rate }}, then at a faster rate, and say what changes. Then change one
+resistor for a larger one. A smaller one is not for this try: a smaller R2 lets more current through the LED, and a
+smaller R1 takes more from the generator's output, whose limit no source gives us. With {{ c.swap_r2 }} for R2, the LED
+carries about {{ c.swap_led_current }}, and is dimmer. With R2 as it was and {{ c.swap_r1 }} for R1, the base gets only
+about {{ swap_base_current }}. To stay fully on, the transistor then needs a gain of about {{ swap_gain }}, and the sheet
+promises {{ q.hfe }} ({{ q.hfe_condition }}, page {{ q.hfe_page }}). So look at the collector's low level: if it is now far
+above {{ c.collector_on }}, your transistor is no longer fully on. To change a resistor, unclip the generator's
 signal lead, take the battery off and check for 0 V on DC volts, as in {{ ref("bench/safe", "Stay safe while you build") }}:
 press {{ key("MODE") }} for the multimeter if the oscilloscope is showing. Lift the meter leads, change the part, check the circuit, connect the battery and, last, the generator's lead, and press
 {{ key("MODE") }} to go back to the scope. Do the same to put the old one back.

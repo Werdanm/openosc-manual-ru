@@ -2931,24 +2931,54 @@ def bounce_press(ex):
 
 
 def bounce_smooth(ex):
-    """practice/bounce: the node after the button is let go: one slow rise from the low level to the high one, with
-    the capacitor's time constant from the parts; the rise from a tenth to nine tenths of the way is marked."""
+    """practice/bounce: the node after the button is let go, with the capacitor in: while the contacts still touch now and
+    then, each time apart gives a short climb and each touch empties the capacitor; after the last touch one slow rise from
+    the low level to the high one. Every climb has the time constant of the parts. The rise from a tenth to nine tenths of
+    the way is marked. The times of the touches are the drawing's illustration, not data."""
     v = _circuit_values("bounce")
     tau, high = v["R1"] * v["C1"], v["BT1"]
     rise = tau * math.log(9)  # from a tenth to nine tenths of the way: the section's "in about" time
-    span = 4.5 * tau
-    f = lambda t: high * (1 - math.exp(-t / tau))
+    # Illustration: the contacts part, touch, part, touch, and part for good (no bounce time is in the data).
+    apart = [(0.5e-3, 0.8e-3), (1.0e-3, 1.2e-3), (1.5e-3, math.inf)]
+    last, span = apart[-1][0], 6e-3
+    f = lambda t: next((high * (1 - math.exp(-(t - a) / tau)) for a, b in apart if a <= t < b), 0.0)
     w, h, left, top, pw, ph = 600, 350, 70, 30, 490, 220
-    body = [_wave(f, span, left, pw, top, ph, 0, high, BLUE, 2.2)]
+    body = [_wave(f, span, left, pw, top, ph, 0, high, BLUE, 2.2, n=2400)]
     body += _axes(left, top, pw, ph, span, tau, 0, high, [(0, "0 V"), (high, eng(high, "V"))])
     for value, label in ((0.1 * high, "a tenth"), (0.9 * high, "nine tenths")):
         body += _dashed(left, pw, top, ph, 0, high, value, label)
-    x0, x1 = left + pw * (tau * math.log(10 / 9)) / span, left + pw * (tau * math.log(10)) / span
+    x0, x1 = (left + pw * (last + tau * math.log(k)) / span for k in (10 / 9, 10))
     y = top + ph + 58
     body += [line(x0, y, x1, y, INK, 1.2), line(x0, y - 5, x0, y + 5), line(x1, y - 5, x1, y + 5),
              text((x0 + x1) / 2, y + 17, f"the rise, {eng(rise, 's', 2)}", size=TEXT)]
-    body.append(text(w / 2, 16, "expected, drawn from the circuit's numbers, not measured", size=TEXT, fill=MUTED))
+    body.append(text(w / 2, 16, "the node, expected: the climbs from the circuit's numbers, the times of the touches a drawing's, not measured",
+                     size=TEXT, fill=MUTED))
     body.append(text(left + pw / 2, h - 4, "time", size=TEXT))
+    return frame(w, h, body)
+
+
+def amplifier_screen(ex):
+    """practice/amplifier: channel 1 and channel 2 on the instrument's grid of 10 by 8 divisions, each at the volts per
+    division its section sets, so that both are drawn as tall as they stand on the screen. The heights, the settings and
+    the gain are the circuit's facts."""
+    c = _c()
+    facts = c.amplifier_facts(_circuit_values("amplifier"))
+    ch1, gain = c.AMPLIFIER_CH1, float(facts["gain"])
+    tall1, tall2 = (volts / c.volts_per_division(volts / c.SINE_DIVISIONS) for volts in (ch1, ch1 * gain))  # in divisions
+    across, down, pitch, left, top = c.SCREEN_DIVISIONS, 8, 44, 80, 62
+    pw, ph = across * pitch, down * pitch
+    w, h = 600, top + ph + 34
+    body = [line(left + k * pitch, top, left + k * pitch, top + ph, RULE, 1) for k in range(across + 1)]
+    body += [line(left, top + k * pitch, left + pw, top + k * pitch, RULE, 1) for k in range(down + 1)]
+    body.append(line(left, top + ph / 2, left + pw, top + ph / 2, MUTED, 1.2))
+    for tall, sign, colour in ((tall1, 1, BLUE), (tall2, -1, RED)):
+        body.append(_wave(lambda t: sign * tall / 2 * math.sin(4 * math.pi * t), 1, left, pw, top, ph, -down / 2, down / 2, colour, 2.2))
+    body += [text(left, top - 26, f"channel 1, the input: {facts['ch1_target']} peak to peak at {facts['ch1_division']} per division",
+                  size=TEXT, anchor="start", fill=BLUE),
+             text(left, top - 9, f"channel 2, the output: {facts['out_expected']} peak to peak at {facts['out_division']} per division",
+                  size=TEXT, anchor="start", fill=RED),
+             text(w / 2, 16, "expected, drawn from the circuit's numbers, not measured", size=TEXT, fill=MUTED),
+             text(left + pw / 2, h - 10, "time", size=TEXT)]
     return frame(w, h, body)
 
 
@@ -3253,7 +3283,7 @@ def onewire_reset(ex):
 
 # practice second pass, writer 2: the thirteen drawings of the practice sections (one block, so that writer 1's does not collide)
 DRAWINGS.update({
-    "pwm-climb": pwm_climb, "pwm-wobble": pwm_wobble, "bounce-press": bounce_press, "bounce-smooth": bounce_smooth,
+    "pwm-climb": pwm_climb, "pwm-wobble": pwm_wobble, "bounce-press": bounce_press, "bounce-smooth": bounce_smooth, "amplifier-screen": amplifier_screen,
     "serial-uart-wave": serial_uart_wave, "i2c-calls": i2c_calls, "spi-bytes": spi_bytes, "glitch-runt": glitch_runt,
     "glitch-short": glitch_short, "ir-leader": ir_leader, "ir-rows": ir_rows, "onewire-sensor": onewire_sensor,
     "onewire-reset": onewire_reset,

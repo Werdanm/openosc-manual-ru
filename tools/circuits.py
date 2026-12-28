@@ -354,11 +354,20 @@ BLINK_HZ, SWITCH_SCOPE_HZ = 2.0, 1000.0  # its square wave: slow enough to see t
 
 
 def switch_facts(v):
+    led = (v["BT1"] - v["D1_forward"] - v["Q1_saturation"]) / v["R2"]  # through R2, the LED and the collector
     return {"drive": volts(DRIVE), "base_current": eng((DRIVE - BASE_EMITTER) / v["R1"], "A", 2),
             "drive_dac": volts(DRIVE_DAC), "base_current_dac": eng((DRIVE_DAC - BASE_EMITTER) / v["R1"], "A", 2),
             "base_emitter": volts(BASE_EMITTER, 2),
+            "base_level": volts(BASE_EMITTER / 2, 2),  # the trigger level with channel 1 on the base: halfway up its wave
+            # The try's two swaps, each a larger resistor: R1, with the gain the transistor then needs to stay fully on, and R2.
+            "swap_r1": eng(v["r-100k_value"], "Ω"), "swap_r2": eng(v["r-4k7_value"], "Ω"),
+            "swap_base_current": eng((DRIVE - BASE_EMITTER) / v["r-100k_value"], "A", 2),
+            "swap_base_current_dac": eng((DRIVE_DAC - BASE_EMITTER) / v["r-100k_value"], "A", 2),
+            "swap_gain": f"{round(led * v['r-100k_value'] / (DRIVE - BASE_EMITTER), -1):.0f}",
+            "swap_gain_dac": f"{round(led * v['r-100k_value'] / (DRIVE_DAC - BASE_EMITTER), -1):.0f}",
+            "swap_led_current": eng(led * v["R2"] / v["r-4k7_value"], "A", 2),
             "blink": eng(BLINK_HZ, "Hz", 2), "scope_rate": eng(SWITCH_SCOPE_HZ, "Hz", 2),
-            "led_current": eng((v["BT1"] - v["D1_forward"] - v["Q1_saturation"]) / v["R2"], "A", 2),
+            "led_current": eng(led, "A", 2),
             "collector_on": volts(v["Q1_saturation"]),
             # Off, only the probe draws current, a few microamperes, and the LED still drops some voltage.
             "collector_off": volts(v["BT1"] - v["D1_forward_low"])}
@@ -392,6 +401,9 @@ def sine_test(ch1_target, gain, out_limit, reduction):
             "reduction": f"{reduction:.0f}", "gen_start": volts(ch1_target * reduction)}
 
 
+SETTLED = 1e-3  # volts: what C1's charging may still leave on the point GEN before the signal lead goes on
+
+
 def generator_output(held, charge_r, empty_r, r5, r6, c, emitter=None, reference=None):
     """What C1's charge asks of the generator's output in the two coupled circuits (R5 to the generator, R6 to ground,
     C1 into a bias node held at `held` volts), with the output at rest and its own resistance left out (not
@@ -411,7 +423,14 @@ def generator_output(held, charge_r, empty_r, r5, r6, c, emitter=None, reference
     290 µA here."""
     par = r5 * r6 / (r5 + r6)
     share = r6 / (r5 + r6)
-    out = {"charge_peak": eng(held / (charge_r + par) * share, "A", 2), "charge_five": eng(5 * (charge_r + par) * c, "s", 2),
+    # In the right order C1 charges with the signal lead still off, through `charge_r` and R6 alone. R6's voltage is then on
+    # the point GEN too, since nothing flows in R5: `settle_peak` as the battery goes on, and under SETTLED after `settle_time`,
+    # worked with C1 as far above its mark as an electrolytic can be. `settle_wait` is that time in whole seconds, one at least.
+    first = held * r6 / (charge_r + r6)
+    settle = (charge_r + r6) * c * (1 + CAPACITOR_ABOVE) * math.log(first / SETTLED)
+    out = {"settle_peak": eng(first, "V", 2), "settled": eng(SETTLED, "V"), "settle_time": eng(settle, "s", 2),
+           "settle_wait": eng(max(1, math.ceil(settle)), "s"),
+           "charge_peak": eng(held / (charge_r + par) * share, "A", 2), "charge_five": eng(5 * (charge_r + par) * c, "s", 2),
            "empty_peak": eng(held / (empty_r + par) * share, "A", 2), "empty_tau": eng((empty_r + par) * c, "s", 2),
            "empty_five": eng(5 * (empty_r + par) * c, "s", 2)}
     if emitter is not None:
@@ -431,15 +450,20 @@ def generator_output(held, charge_r, empty_r, r5, r6, c, emitter=None, reference
     return out
 
 
+PROBE_X1 = 1.0e6  # ohms: a probe at X1 with the instrument's input behind it (boards/zt706s.yml, probe: input_resistance)
+
+
 def amplifier_facts(v):
     base = v["BT1"] * v["R2"] / (v["R1"] + v["R2"])
     emitter = base - BASE_EMITTER
     current = emitter / v["R4"]
     collector = v["BT1"] - current * v["R3"]
-    gain = v["R3"] / v["R4"]
+    # The gain: the collector's resistor over all that stands in the emitter's lead, R4 and the emitter's own small resistance.
+    ratio, own = v["R3"] / v["R4"], THERMAL_VOLTAGE / current
+    gain = v["R3"] / (v["R4"] + own)
     # Clipping starts where the collector meets the rising emitter (the transistor fully on) or the supply
     # (the transistor off), whichever comes first; the swing is symmetric until then.
-    fully_on = (collector - emitter - v["Q1_saturation"]) / (1 + 1 / gain)
+    fully_on = (collector - emitter - v["Q1_saturation"]) / (1 + 1 / ratio)
     off = v["BT1"] - collector
     # The band the resistors' 1 % alone gives: each level at its least and its most over all sixteen corners of the four resistors
     # (each at its low or its high end). The collector's two ends are not the two corners that give the base's: the collector
@@ -455,9 +479,20 @@ def amplifier_facts(v):
     for k, name in enumerate(("base", "emitter", "collector")):
         band[f"{name}_low"] = volts(min(c[k] for c in corners), 2)
         band[f"{name}_high"] = volts(max(c[k] for c in corners), 2)
+
+    def gain_at(r1, r2, r3, r4, beta, load):
+        """The gain with a transistor of current gain `beta`, whose base current loads the divider and is missing from the
+        collector's current, and with the channel 2 probe's resistance `load` beside R3."""
+        i_e = (v["BT1"] * r2 / (r1 + r2) - BASE_EMITTER) / (r4 + r1 * r2 / (r1 + r2) / (beta + 1))
+        return beta / (beta + 1) * (r3 * load / (r3 + load)) / (r4 + THERMAL_VOLTAGE / i_e)
+    ends = [tuple(v[k] * (1 + t * s) for k, s in zip(("R1", "R2", "R3", "R4"), signs))
+            for signs in itertools.product((-1, 1), repeat=4)]
+    band["gain_low"] = f"{min(gain_at(*r, v['Q1_gain_1ma'], PROBE_X1) for r in ends):.2f}"
+    band["gain_high"] = f"{max(gain_at(*r, 1e9, 1e12) for r in ends):.2f}"
     return {**sine_test(AMPLIFIER_CH1, gain, 2 * min(fully_on, off), (v["R5"] + v["R6"]) / v["R6"]), **band,
             "base": volts(base), "emitter": volts(emitter), "collector": volts(collector),
-            "current": eng(current, "A", 2), "gain": f"{v['R3'] / v['R4']:.1f}",
+            "current": eng(current, "A", 2), "gain": f"{gain:.1f}", "gain_db": f"{20 * math.log10(gain):.1f} dB",
+            "gain_ratio": f"{ratio:.1f}", "emitter_own": eng(own, "Ω", 2), "probe_x1": eng(PROBE_X1, "Ω"),
             **generator_output(base, v["R1"] * v["R2"] / (v["R1"] + v["R2"]), v["R2"], v["R5"], v["R6"], v["C1"], v["R4"],
                                observed("zt706s", "probe_reference", "peak_to_peak"))}
 
@@ -554,12 +589,23 @@ def tank_facts(v):
             "sweep_wide": eng(step125(3 * resonance, True), "Hz")}
 
 
+PRESS_PRETRIGGER, SMOOTH_PRETRIGGER = 0.25, 0.5  # of the record: for the capture of a press, and of the slow rise
+
+
 def bounce_facts(v):
     """A button and its resistor, and the capacitor added to tame the bounces."""
     tau = v["R1"] * v["C1"]
     return {"pressed_current": eng(v["BT1"] / v["R1"], "A", 2), "half": volts(v["BT1"] / 2), "tau": eng(tau, "s", 2),
             "rise": eng(2.2 * tau, "s", 2),  # from a tenth to nine tenths of the way, with the capacitor
             "low_level": volts(0.1 * v["BT1"]), "high_level": volts(0.9 * v["BT1"]), "rise_limit": eng(tau, "s", 2),
+            # A press triggers on its first touch: the longest bounce of a maker's button of this kind fits after that point.
+            "press_division": eng(time_per_division(v["SW1_bounce"] / ((1 - PRESS_PRETRIGGER) * SCREEN_DIVISIONS)), "s", 2),
+            "press_pretrigger": percent(PRESS_PRETRIGGER),
+            # How long the contacts must stay apart before the node, climbing from 0 V, is halfway up again.
+            "half_gap": eng(math.log(2) * tau, "s", 2),
+            # The rise trigger's point is the rise's end, so the whole rise, of a C1 a fifth above its mark, fits before it.
+            "smooth_division": eng(time_per_division(2.2 * tau * (1 + CAPACITOR_ABOVE) / (SMOOTH_PRETRIGGER * SCREEN_DIVISIONS)), "s", 2),
+            "smooth_pretrigger": percent(SMOOTH_PRETRIGGER),
             **drain(v["R1"], v["C1"])}
 
 
@@ -1175,17 +1221,30 @@ def draw_oneshot(d, elm, t):
     battery_and_chip(d, elm, t, "ne555", decoupling="C2")
 
 
+def _legs(d, elm, q):
+    """The numbers of a 2N3904's legs beside its symbol, as its sheet counts them (ds-2n3904, pins)."""
+    for anchor, leg, offset in (("emitter", "1", (-0.28, -0.12)), ("base", "2", (-0.3, 0.28)), ("collector", "3", (-0.28, 0.12))):
+        at = getattr(q, anchor)
+        d += elm.Label().at((at[0] + offset[0], at[1] + offset[1])).label(leg, fontsize=12.5, color=MUTED, valign="center")
+
+
 def draw_switch(d, elm, t):
     source = _source(d, elm)
     d += elm.Resistor().at(source.center).right().label(label(t, "R1"))
     d += (q := elm.BjtNpn(circle=True).right().label(label(t, "Q1"), "right", ofst=(0.3, -0.6)))
     d += (leg := elm.Line().at(q.emitter).down().length(1.2))
     d += elm.Ground()
+    row_name(d, elm, leg.end, "ground row", dx=-0.55, dy=0.0, halign="right")
     clips(d, elm, leg.end)
     d += elm.Line().at(q.collector).up().length(0.6)
     d += (collector := elm.Dot())
-    d += (light := elm.LED().up().length(2.4).reverse().label(label(t, "D1")))
+    row_name(d, elm, source.center, "input row", dx=-0.95, dy=-0.58)
+    row_name(d, elm, q.base, "base row", dx=-0.1, dy=-0.58, halign="right")
+    row_name(d, elm, collector.center, "collector row")
+    _legs(d, elm, q)
+    d += (light := elm.LED().at(collector.center).up().length(2.4).reverse().label(label(t, "D1")))
     _long_leg(d, elm, light.end, -0.9, -0.75)
+    row_name(d, elm, light.end, "anode row", dy=0.0)
     d += elm.Resistor().up().length(2.4).label(label(t, "R2"))
     supply(d, elm, d.here)
     d += elm.Line().at(collector.center).right().length(2.6)
@@ -1210,12 +1269,18 @@ def draw_amplifier(d, elm, t):
     d += (base := elm.Dot())
     d += elm.Line().right().length(2.2)
     d += (q := elm.BjtNpn(circle=True).right().label(label(t, "Q1"), "right", ofst=(0.3, -0.6)))
-    d += elm.Resistor().at(q.emitter).down().label(label(t, "R4"), "bottom")
+    _legs(d, elm, q)
+    d += (lower := elm.Resistor().at(q.emitter).down().label(label(t, "R4"), "bottom"))
     d += elm.Ground()
+    row_name(d, elm, q.emitter, "emitter row", dx=-0.2, dy=-0.55, halign="right")
+    row_name(d, elm, lower.end, "ground row", dy=0.0)
     d += elm.Line().at(q.collector).up().length(0.5)
     d += (collector := elm.Dot())
-    d += elm.Resistor().up().label(label(t, "R3"), "bottom")
+    row_name(d, elm, collector.center, "collector row")
+    d += elm.Resistor().at(collector.center).up().label(label(t, "R3"), "bottom")
     d += (rail := elm.Dot())
+    row_name(d, elm, rail.center, "supply row", dx=0.3, dy=0.0)
+    row_name(d, elm, base.center, "base row", dy=-0.5)
     supply(d, elm, rail.center)
     d += elm.Resistor().at(base.center).up().toy(rail.center).label(label(t, "R1"))
     d += elm.Line().to(rail.center)
@@ -1223,8 +1288,9 @@ def draw_amplifier(d, elm, t):
     d += elm.Ground()
     d += elm.Line().at(collector.center).right().length(2.6)
     tap(d, elm, "CH2", "right")
-    d += (coupling := elm.Capacitor(polar=True).at(base.center).left().label(label(t, "C1")))
+    d += (coupling := elm.Capacitor(polar=True).at(base.center).left().label(label(t, "C1"), ofst=0.2))
     _reduced(d, elm, t, coupling.end, "R5", "R6")
+    row_name(d, elm, coupling.end, "input row", dx=-0.15, dy=-0.75, halign="right")
     battery(d, elm, t, (coupling.end[0] - 6.6, rail.center[1]))
 
 
@@ -1368,8 +1434,10 @@ def draw_bounce(d, elm, t):
     supply(d, elm, rail.center)
     d += (resistor := elm.Resistor().at(rail.center).down().label(label(t, "R1")))
     d += (node := elm.Dot())
+    row_name(d, elm, node.center, "node row")
     d += (button := elm.Button().down().length(3).label("SW1"))
     d += elm.Ground()
+    row_name(d, elm, button.end, "ground row", dy=0.0)
     _clip(d, elm, button.end, "left")
     d += elm.Line().at(node.center).right().length(2.6)
     d += (second := elm.Dot())
