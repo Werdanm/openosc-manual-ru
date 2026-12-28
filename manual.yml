@@ -921,12 +921,20 @@ parts:
             sources: [board:inside, board:observed, wiki:Mod-Larger-NOR-Flash, wiki:Hardware-Mods, wiki:Recovery, wiki:Files-on-the-Device]
           - id: flash-change
             title: Change the storage chip
-            brief: "The work itself, for both boards from the project's page and for the ZT-706S on our board: finding the chip (on the ZT-706S, by continuity from the processor's four storage-bus leads, which we have not done), what to copy off first, the change, Recovery's FORMAT EXTERNAL DISK afterwards and the check that the new size shows, and where the old chip goes."
+            brief: "The work itself, for both boards from the project's page and for the ZT-706S on our board: finding the chip (on the ZT-706S, by readings in ohms from the processor's four storage-bus leads, which we have not done), what to copy off first, the change, Recovery's FORMAT EXTERNAL DISK afterwards and the check that the new size shows, and where the old chip goes."
             sources: [board:inside, board:observed, wiki:Mod-Larger-NOR-Flash, wiki:Recovery, src:src/storage/spi_bus.cpp]
           - id: gd32
             title: "Another processor: the GD32H737"
-            brief: "What the project documents about replacing the processor by a GD32H737VMT6, what it takes, what changes for the reader; we have not done it."
+            brief: "The first of three: what the project documents about replacing the processor by a GD32H737VMT6, what the reader gives up, what it takes, and the two programs to build beforehand; we have not done it."
             sources: [wiki:Mod-GD32H737-MCU-Replacement, src:platformio.ini]
+          - id: gd32-change
+            title: "Exchange the processor"
+            brief: "The second of three: what can be done only while the old chip still runs (the backup, the programmer made ready for each starting state, the rehearsal in Development Mode), then the old chip off, the new one on, and the readings before and after."
+            sources: [wiki:Mod-GD32H737-MCU-Replacement, src:src/esp32/README.md, src:src/esp32/main/main.cpp, board:inside]
+          - id: gd32-program
+            title: "Program the new processor"
+            brief: "The third of three: how a blank chip is kept powered, programming it by wire (the point for the voltage-sense wire and its two tests) or by a fitted Wireless Module (each starting state), the first start and later updates. The 3.6 V limit is from the two makers' data sheets."
+            sources: [wiki:Mod-GD32H737-MCU-Replacement, src:scripts/gd32_swd.py, src:src/esp32/README.md, src:src/esp32/main/main.cpp, board:inside]
 
   - title: When something goes wrong
     chapters:

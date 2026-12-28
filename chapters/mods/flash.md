@@ -32,7 +32,8 @@ that table (`src/storage/nor_probe.cpp`, lines 21 to 55 and 57 to 74).
 
 The firmware accepts a chip in these cases:
 
-- **With an SFDP table:** its size is from 4 MiB to 256 MiB, and it has the 4 KiB sector erase, command `0x20`.
+- **With an SFDP table:** its size is from 4 MiB to 256 MiB, it has the 4 KiB sector erase, command `0x20`, and, where
+  the table names a page size, that is 256 bytes.
 - **Without one:** its maker's code is one of `EF`, `C8`, `C2`, `20`, `1C` or `85`, its memory type is `20`, `40` or
   `60`, and its size code is from `16` to `1C` in hexadecimal. That is 4 MiB to 256 MiB.
 - **Above 16 MiB, in either case:** the firmware switches the chip to four-byte addresses, because three bytes cannot
