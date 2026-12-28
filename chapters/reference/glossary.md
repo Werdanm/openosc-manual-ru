@@ -43,6 +43,9 @@ ADC
 ADC code
 :   One step of the converter's number scale. The converter turns the voltage into a number, and the number is counted in codes. {{ ref("settings/device/scope-calibration/gain/expected-span", "Expected span") }}
 
+Aliasing
+:   What happens when a wave is faster than half the sample rate: the samples are too few to follow it, and they draw a slower wave that is not there. {{ ref("scope-controls/filter", "A worked case") }}
+
 {% if board.inside is defined %}
 alternate function
 :   A second use of a processor pin, chosen by a setting. The same pin can carry a serial link, a timer or a converter's signal, instead of plain input or output. {{ ref("inside/leads", "The processor's leads") }}
@@ -56,7 +59,7 @@ Amplifier
 
 {% if board.id == "zt706s" %}
 Amplitude
-:   The height of the wave, from its lowest point to its highest, set in volts. The amplitude on the screen is the module's nominal figure.{% if board.observed is defined and board.observed.generator_sine is defined %} A 1 kHz sine from one ZT-706S, set to {{ board.observed.generator_sine.setting }}, read {{ board.observed.generator_sine.peak_to_peak }} peak to peak on a second ZT-706S, with only that instrument's probe as the load: what one instrument showed, not a specification.{% endif %} {{ ref("generator/level-module", "Output level") }}
+:   On this instrument's generator, the height of the wave from its lowest point to its highest, set in volts; elsewhere, for a sine, the word often means half of that, from the middle to the peak. The figure on the screen is the module's nominal one.{% if board.observed is defined and board.observed.generator_sine is defined %} A 1 kHz sine from one ZT-706S, set to {{ board.observed.generator_sine.setting }}, read {{ board.observed.generator_sine.peak_to_peak }} peak to peak on a second ZT-706S, with only that instrument's probe as the load: what one instrument showed, not a specification.{% endif %} {{ ref("generator/level-module", "Output level") }}
 {% endif %}
 
 {% if board.inside is defined %}
@@ -85,7 +88,7 @@ Base
 :   The leg of a bipolar transistor that a small current goes into to control a larger one between the collector and the emitter. {{ ref("semiconductors/bipolar", "The bipolar transistor") }}
 
 Baseband
-:   The pulses alone, as a receiver module gives them. {{ ref("scope-decode/dcf77", "The DCF77 time signal") }}
+:   A signal without its carrier: here the pulses alone, as a receiver module gives them. {{ ref("scope-decode/dcf77", "The DCF77 time signal") }}
 
 Battery
 :   Several cells joined to give more voltage or more current; a 9 V block is a battery. In everyday speech, a single cell too. {{ ref("parts/cell", "Cells and batteries") }}. Six AA or AAA cells in series are a battery in the same sense, and this manual's 9 V battery is either six such cells or a 9 V block: {{ ref("bench/supply", "Power for a circuit") }}.
@@ -165,13 +168,13 @@ Carrier (infrared)
 :   The frequency at which a remote control switches its infrared light on and off. A receiver listens for one carrier and ignores the rest. {{ ref("semiconductors/light-sensing", "Diodes that answer to light") }}
 
 Carrier (radio)
-:   A steady high-frequency wave that a transmitter switches or weakens to send data. {{ ref("scope-decode/dcf77", "The DCF77 time signal") }}
+:   A steady high-frequency wave that a transmitter changes to send data. DCF77 weakens it for each pulse. {{ ref("scope-decode/dcf77", "The DCF77 time signal") }}
 
 Cathode
 :   The lead of a diode at the end with the stripe. The name stays with the lead whichever way the diode is connected. {{ ref("dmm-functions/continuity-diode", "Continuity and diode test") }}
 
 CCC (common command code)
-:   Common command code, a command every I3C device understands. {{ ref("scope-decode/i3c", "I3C") }}
+:   A command that the I3C standard itself defines, the same for every maker's devices. The controller sends it to all of them or to one. {{ ref("scope-decode/i3c", "I3C") }}
 
 {% if board.inside is defined %}
 Cell
@@ -204,7 +207,7 @@ Chip
 
 {% if board.inside is defined %}
 chip select
-:   A lead that selects one chip on a shared bus. Each chip has its own: a chip listens while its chip select is held low, and ignores the bus while it is high. {{ ref("inside/blocks-leads", "The leads of each block") }}
+:   A lead that selects one chip on a shared bus. Each chip has its own: most chips listen while their chip select is held low, and ignore the bus while it is high. {{ ref("inside/blocks-leads", "The leads of each block") }}
 {% endif %}
 
 Circuit drawing
@@ -232,7 +235,7 @@ Colour code
 :   The bands on a leaded resistor, each colour a digit, a multiplier or a tolerance. {{ ref("parts/resistor-codes", "Reading a resistor's value") }}
 
 Command Prompt
-:   The window of Windows in which you type commands. *Run as administrator* gives it the right to repair a drive. {{ ref("troubleshooting/read-only", "Repair on a computer") }}
+:   The window of Windows in which you type commands. *Run as administrator* gives it the right to repair a drive. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
 
 Common point
 :   The point in a circuit that voltages are counted from, and the one the black lead stays on. It is also called ground or 0 V. {{ ref("electricity/voltage", "Voltage: a difference between two points") }}
@@ -262,7 +265,7 @@ control word
 
 {% if board.inside is defined %}
 core clock
-:   The clock of the processor's main core. The other clocks are divided from it. {{ ref("inside/blocks-leads", "The leads of each block") }}
+:   The clock of the processor's main core. The sample clock of the ADC is divided from it; USB and the screen have a clock of their own. {{ ref("inside/blocks-leads", "The leads of each block") }}
 {% endif %}
 
 Coulomb
@@ -300,7 +303,7 @@ Current divider
 :   Two resistors in parallel share a current in inverse proportion to their resistances: the smaller resistor takes the larger share. {{ ref("analysis/dividers", "The divider for voltage and for current") }}
 
 Cutoff
-:   On a low-pass filter, the point where the gain has fallen by 3 dB, also called the −3 dB point. Below it the filter passes most of the signal. {{ ref("scope-bode/what-for", "What a Bode plot tells you") }}
+:   The frequency at which a filter's gain has fallen by 3 dB, also called the −3 dB point. A low-pass filter passes most of the signal below it, a high-pass filter most of the signal above it. {{ ref("scope-bode/what-for", "What a Bode plot tells you") }}
 
 {% if board.inside is defined %}
 DAC
@@ -442,7 +445,7 @@ Envelope (trace style)
 
 {% if board.inside is defined %}
 ESP32
-:   A family of processors with Wi-Fi and Bluetooth built in. The Wireless Module carries one of two of them. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
+:   A family of processors, most of them with Wi-Fi and Bluetooth built in. The Wireless Module carries one of two of them. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
 {% endif %}
 
 {% if board.inside is defined %}
@@ -457,7 +460,7 @@ Event mode (session log)
 :   A session mode in which a row is written only when the reading moves beyond the event band, and nothing while it stays inside. {{ ref("dmm-tools/logging", "Logging to a file") }}
 
 exposed-pad package
-:   A chip package with a flat metal pad under its body. The pad is soldered to the board to carry heat and to connect to ground. {{ ref("mods/charger", "A charger that stops at 4.2 V") }}
+:   A chip package with a flat metal pad under its body, soldered to the board to carry heat away. What the pad is connected to inside, ground or something else, differs from part to part: the part's data sheet says. {{ ref("mods/charger", "A charger that stops at 4.2 V") }}
 
 {% if board.inside is defined %}
 EXTI
@@ -545,7 +548,7 @@ Fundamental
 :   The lowest frequency of a repeating signal; its harmonics are two, three and more times that frequency. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
 
 Fuse
-:   A part that melts and opens the path when too much current flows. {{ ref("safety/current-jacks", "The current jacks") }}
+:   A part that melts and opens the path when too much current flows through it for long enough. {{ ref("safety/current-jacks", "The current jacks") }}
 
 Gain
 :   How much bigger or smaller the output is than the input. The plot measures it in decibels (dB), and 0 dB means the output is the same size as the input. {{ ref("scope-bode/what-for", "What a Bode plot tells you") }}
@@ -570,7 +573,7 @@ GPIO
 {% endif %}
 
 Ground
-:   The point that voltages in a circuit are measured from. On this instrument it is the ground clip of each probe and the generator's ground terminal, all joined inside. It is not the same as earth, the protective wire of a building's mains wiring. {{ ref("safety/mains", "Mains electricity") }}
+:   The point that voltages in a circuit are measured from. On this instrument it is the ground clip of each probe and the generator's ground terminal, all joined inside. It is not the same as earth, the protective wire of a building's mains wiring, but the two can be joined, for example by a USB cable to a computer that is earthed. {{ ref("safety/mains", "Mains electricity") }}
 
 Gzip
 :   The compression used for .GZ files. Most computers can unpack one with a standard tool. {{ ref("files/captures", "Saving waveforms") }}
@@ -708,7 +711,7 @@ Lithium-ion
 :   The chemistry of the rechargeable cell in the instrument and of most rechargeable cells in portable equipment, with a nominal voltage of 3.6 V or 3.7 V. It must be charged to the voltage its maker states. {{ ref("parts/cell", "Cells and batteries") }}
 
 Live
-:   A point that has a voltage on it, measured from ground. {{ ref("safety/mains", "Mains electricity") }}
+:   A point that has a voltage on it, measured from earth, which is what you stand on. In equipment that is not separated from the mains, a circuit's own ground can be live too. {{ ref("safety/mains", "Mains electricity") }}
 
 Load
 :   Anything connected to two points that takes current from them: a resistor, a circuit, a meter. {{ ref("analysis/thevenin", "One source and one resistance in place of a network") }}
@@ -1053,7 +1056,7 @@ Quartz
 
 {% if board.inside is defined %}
 Quick acting
-:   A fuse that opens soon after its rated current is passed. The speed is part of a fuse's rating: catalogues mark a quick-acting fuse F and a slow one T. {{ ref("opening/fuse-choice", "Choose a fuse") }}
+:   A fuse that opens fast at several times its rated current, marked F in catalogues; a slow one, marked T, lets a short surge pass. A little above its rating either can hold for a long time: the time-current curve in the maker's data sheet says how long. {{ ref("opening/fuse-choice", "Choose a fuse") }}
 {% endif %}
 
 Rail
@@ -1132,7 +1135,7 @@ Root directory
 :   The list at the top of the drive, from which every folder is found. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
 
 Sample
-:   One point of the shape. {{ ref("generator/awg", "Your own waveforms") }}
+:   One point of a wave: a reading that the oscilloscope takes, or a point of the shape that the generator plays. {{ ref("generator/awg", "Your own waveforms") }}
 
 {% if board.inside is defined %}
 sample clock
@@ -1152,7 +1155,7 @@ Schottky diode
 :   A diode with a low forward voltage at a given current, such as the kit's 1N5817. {{ ref("semiconductors/diode-kinds", "Kinds of diode") }}
 
 SCPI
-:   The command language that a computer uses to send commands to the instrument over USB. {{ ref("computer/remote", "Remote control") }}
+:   Standard Commands for Programmable Instruments: the plain-text language in which a computer sends commands to an instrument, here over USB. {{ ref("computer/remote", "Remote control") }}
 
 SDI-12
 :   A slow one-wire bus for field sensors, 1200 baud, idling low. {{ ref("scope-decode/sdi-12", "SDI-12") }}
@@ -1170,7 +1173,7 @@ Semiconductor
 
 {% if board.inside is defined %}
 serial link
-:   A connection that carries data one bit after another, over one or two wires. {{ ref("inside/blocks", "How the parts work together") }}
+:   A connection that sends the bits of its data one after another. How many leads it takes depends on its kind: a UART has two, SPI has more, one of them for a clock. {{ ref("inside/blocks", "How the parts work together") }}
 {% endif %}
 
 {% if board.inside is defined %}
@@ -1212,7 +1215,7 @@ Short
 :   A path with almost no resistance, often one that should not be there. The continuity beep does not prove one: it means only that the resistance between the tips is below the meter's threshold. {{ ref("dmm-first/continuity", "Find a broken wire") }} {{ ref("electricity/short-open", "A short circuit and an open circuit") }}
 
 SINAD
-:   THD+N written in decibels; a larger number is a cleaner signal. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
+:   How far a tone stands above its distortion and noise together, in decibels; a larger number is a cleaner signal. The instrument works it out from THD+N: 1 % is 40 dB. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
 
 {% if board.inside is defined %}
 sleeved tip
@@ -1252,7 +1255,7 @@ Speaker
 
 {% if board.inside is defined %}
 SPI
-:   Serial Peripheral Interface: a bus that connects a processor to a memory chip over a few wires, one bit at a time. {{ ref("inside/leads", "The processor's leads") }}
+:   Serial Peripheral Interface: a bus that connects a processor to other chips, such as a memory, over a few wires, one bit at a time. {{ ref("inside/leads", "The processor's leads") }}
 {% endif %}
 
 {% if board.inside is defined %}
@@ -1317,7 +1320,7 @@ Tearing
 :   For a moment the screen shows part of the old picture and part of the new one together. {{ ref("mods/gd32", "Another processor: the GD32H737") }}
 
 THD (total harmonic distortion)
-:   The size of a tone's harmonics, taken together, as a percentage of the tone. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
+:   The size of a tone's harmonics, taken together, as a percentage of the tone. The instrument counts them up to the fifth. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
 
 THD+N
 :   Total harmonic distortion plus noise: everything in the band except the tone, as a percentage of the tone. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
@@ -1439,7 +1442,7 @@ USART3
 
 {% if board.inside is defined %}
 USB OTG HS
-:   The processor's USB block, with On-The-Go and High Speed: it can work as a device or as a host, at high speed. {{ ref("inside/blocks-leads", "The leads of each block") }}
+:   The processor's USB block, named for On-The-Go (it can work as a device or as a host) and High Speed. The firmware runs it as a device, and not at high speed but at the slower speed that USB calls full speed, 12 Mb/s. {{ ref("inside/blocks-leads", "The leads of each block") }}
 {% endif %}
 
 Value code

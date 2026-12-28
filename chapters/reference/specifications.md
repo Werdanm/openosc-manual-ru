@@ -177,11 +177,15 @@ The largest voltage the inputs may take is in
 | Channels | 2 |
 | Vertical | 20 mV/div to 10 V/div |
 | Time per division | 10 ns/div to 20 s/div |
-| Sample rate, per channel | 100 MS/s (200/100 profile), 125 MS/s (250/125), 140 MS/s (280/140), 90 MS/s (360/90) |
+| Highest sample rate, per channel | 100 MS/s (200/100 profile), 125 MS/s (250/125), 140 MS/s (280/140), 90 MS/s (360/90) |
 | CH1 interleave, CH1 alone | {{ board.scope.interleave }}; up to 200, 250, 280 or 180 MS/s |
 | Record | Up to 512K points, shared by the channels that are on |
 
-As OpenOSC sets it. An instrument whose processor has been replaced by a GD32H737 ({{ ref("mods/gd32", "Another processor: the GD32H737") }}) holds up to 256K points, says the firmware's source.
+As OpenOSC sets it. These rates are the highest, not the rate of every record. At 100 MS/s, 512K points of one channel
+last about 5 ms, so with more time per division the instrument takes fewer samples each second: see
+{{ ref("scope-controls/horizontal", "Time per division") }}.
+
+An instrument whose processor has been replaced by a GD32H737 ({{ ref("mods/gd32", "Another processor: the GD32H737") }}) holds up to 256K points, says the firmware's source.
 
 The profiles are explained in {{ ref("scope-controls/performance", "Performance profiles") }}. The
 360/90 profile runs the processor beyond its rated clock: use it at your own risk.
@@ -204,8 +208,8 @@ the output. OpenOSC's limits are:
 | Positive sine | 2 MHz |
 | Sawtooth | 200 kHz |
 
-An external generator module makes the signal. The amplitude is set in volts in steps of 0.1 V, and
-the duty cycle of the square wave from 1 % to 100 %. The amplitude is nominal, not calibrated. The highest frequency of
+A generator module inside the case, a circuit apart from the processor, makes the signal. The amplitude, from the lowest
+point of the wave to its highest, is set in volts in steps of 0.1 V, and the duty cycle of the square wave from 1 % to 100 %. The amplitude is nominal, not calibrated. The highest frequency of
 each shape is in {{ ref("generator/waveforms#highest", "How high the frequency can go") }}, and the sine's highest frequency
 falls as the amplitude rises, as {{ ref("generator/level-module", "Output level") }} explains.
 

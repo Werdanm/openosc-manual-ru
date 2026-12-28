@@ -1,4 +1,4 @@
-{#! sources: tools/inventory.py (every tree on this page is printed from the firmware's own menus and panels, as built for the model; nothing is typed); src:include/openosc/ui/editors/property_list.hpp; src:src/ui/settings/catalog.cpp; wiki:Menu-Map !#}
+{#! sources: tools/inventory.py (every tree on this page is printed from the firmware's own menus and panels, as built for the model; nothing is typed); src:include/openosc/ui/editors/property_list.hpp; src:src/ui/settings/catalog.cpp; src:src/application/instruments/scope_keys.cpp; wiki:Menu-Map !#}
 The menus and panels of the {{ board.label }}, as trees. The build of this manual reads them out of the
 firmware, so they show OpenOSC {{ version }} exactly: each row by the name on the screen, and what the row offers.
 
@@ -17,8 +17,9 @@ read their rows. A row that opens one of them is in its tree, and the panel behi
 | `→ (the X tree)` | The row opens a page that is a tree of its own, named X |
 | `→ (in the X tree)` | The row opens a page that is one of the pages of the tree X |
 | shown, not set | The row only shows a value |
-| with ...: | Rows the panel has only with that choice made in its first row |
-| (not with ...) | The row is not on the panel when the first row has one of the choices named |
+| with Filter: Low-pass: | The rows below it are on the page only while the row Filter is set to Low-pass |
+| with Edge: | The same, with only the choice named. You make that choice in the row {{ says("Type") }} for the Trigger panel, {{ says("Protocol") }} for the Decoder panel, and {{ says("Wave") }} for the generator |
+| (not with Time: Less than) | The row is not there while the row Time is set to Less than; "not with every Sensor" means that some choices of Sensor take it away |
 
 ### Settings
 
@@ -33,8 +34,9 @@ For what each row does, see its own section in the {{ ref("settings", "Settings"
 
 ### Oscilloscope
 
-{{ key("F4") }} opens the {{ says("ANALYZE") }} list. Its first rows open the other panels, and the rest are
-actions. {{ ref("tour/panels", "How every menu works") }} shows how to move in a panel.
+{{ key("F4") }} opens the {{ says("ANALYZE") }} list. With cursors on, {{ key("F4") }} lights the {{ says("Cursor") }} card
+instead: press {{ key("MENU") }} there, and the list opens. Some of its rows open panels that have a tree of their own below,
+and the others are choices, pages and actions. {{ ref("tour/panels", "How every menu works") }} shows how to move in a panel.
 
 {{ panel("scope/analyze") }}
 
@@ -43,7 +45,7 @@ The Channel panel, for the channel whose card is selected. See
 
 {{ panel("scope/channel") }}
 
-The Trigger panel. What it offers depends on the trigger type in its first row. See
+The Trigger panel. What it offers depends on the trigger type, chosen in its row {{ says("Type") }}. See
 {{ ref("scope-trigger/edge", "The edge trigger") }} and {{ ref("scope-trigger/advanced", "Pulse width, runt, rise time and video") }}.
 
 {{ panel("scope/trigger") }}
@@ -69,7 +71,7 @@ was made, or why none was. The build reads the panel without a signal, so the tr
 
 {{ panel("scope/colors") }}
 
-The Decoder panel. Its first rows choose the protocol. The rows of each protocol are on its Protocol settings page, and its thresholds are on Thresholds. See
+The Decoder panel. Its first row, {{ says("Protocol") }}, chooses the protocol. The rows of each protocol are on its Protocol settings page, and its thresholds are on Thresholds. See
 {{ ref("scope-decode/what-decoding", "What a decoder does") }}.
 
 {{ panel("scope/decoder") }}
@@ -94,7 +96,7 @@ Several of its rows open pages of their own: Logging, Statistics, Alerts, Temper
 
 {{ panel("meter/session-log") }}
 
-{{ says("Appearance") }} opens this panel:
+{{ says("Customize") }}, a row of {{ says("Appearance") }}, opens this panel:
 
 {{ panel("meter/appearance") }}
 
@@ -102,13 +104,13 @@ Several of its rows open pages of their own: Logging, Statistics, Alerts, Temper
 
 {{ panel("meter/qc") }}
 
-The 4-20 mA loop is a row of the root. It is not shown when its F4 switch is off:
+{{ says("4-20 mA loop") }} is a row of {{ says("MEASUREMENT") }}. It is not shown while {{ says("F4 4-20 mA") }}, on the page Function keys, is off. Its panel:
 
 {{ panel("meter/current-loop") }}
 
 ### Signal generator
 
-The generator has a Wave panel and a Params panel. What each offers depends on the wave shape. See
+The generator has a Wave panel and a Params panel. What each offers depends on the wave shape, chosen in the row {{ says("Wave") }} of the first. See
 {{ ref("generator/waveforms", "Waveform and frequency") }}.
 
 {{ panel("generator/wave") }}
