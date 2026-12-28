@@ -47,7 +47,8 @@ before you rely on it.
 
 Use the two hook-clip leads: one from the signal terminal to the circuit, and one from the ground terminal to the ground
 row. Only the hook is known to fit a terminal, so hook each lead on its terminal. Once a lead is on the signal terminal,
-put channel 1's hook on the circuit's input instead: the point marked GEN, not the terminal.
+put channel 1's hook on the breadboard, on the point the drawing marks CH1, not on the terminal. In most circuits CH1 is the
+point GEN itself. In the two amplifier circuits it is behind the resistors that make the signal smaller.
 
 The ground lead goes on with the rest of the wiring. The signal lead goes on the point marked GEN last of all: after
 every part, wire, probe and clip, after the check against the drawing, and after the battery or the power bank. That
