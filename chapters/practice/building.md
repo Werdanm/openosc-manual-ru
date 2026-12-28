@@ -89,6 +89,8 @@ steps say otherwise:
 - Both channels on DC coupling, as in {{ ref("scope-controls/vertical", "Volts per division") }}.
 - The probe ratio of each channel matching the switch on its probe, as in
   {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
+- The decoder off. If its table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches
+  the decoder off, and the keys for the scale and the trigger work again.
 - The edge trigger in Auto mode, and the oscilloscope running, not stopped, as in
   {{ ref("scope-trigger/modes", "Auto, Normal and Single") }}.
 
