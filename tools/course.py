@@ -175,6 +175,22 @@ def wave(v, entry):
     return out
 
 
+def hum_view(v, entry):
+    """signals/noise: how much of a mains cycle a grid shows at two times per division (`fast`, `slow`, both steps of
+    timebases.hpp), for each mains frequency: the grid's whole time is the time per division times its columns."""
+    times = [n * 1e-9 for n in _firmware_table("include/openosc/acquisition/timebases.hpp", "Values")]
+    out = {}
+    for key in ("fast", "slow"):
+        _in_table(entry[key], times, f"hum_view: the time per division {key}")
+        out[key] = eng(entry[key], "s")
+        out[f"{key}_span"] = eng(entry[key] * entry["columns"], "s")
+    for mains in entry["mains"]:
+        out[f"mains_{mains}"] = eng(mains, "Hz")
+        out[f"period_{mains}"] = eng(1 / mains, "s")
+        out[f"cycles_{mains}"] = f"{entry['slow'] * entry['columns'] * mains:g}"
+    return out
+
+
 def wave_seen(v, entry):
     """A sine as one instrument gave it, from boards/<board>.yml (observed: <name>): its peak to peak and its lowest
     point, both read as volts from the figure's first number. A sine's middle is its lowest point plus its peak; the
@@ -213,9 +229,12 @@ def superposition_node(v, entry):
     that source's own resistance, which is small beside the resistors and not established); both together are the
     sum. `pin` is the pin's nominal voltage and `pin_low` the lowest it may be (both given); the pin's currents
     are the most this circuit asks of it: the pin's own resistance and rating are not established, so none is
-    counted. N stays below the pin while the battery is under pin * (1 + R1 / R3): `battery_limit` is that, at the
-    pin's lowest, and the kind refuses a design whose limit is under twice the battery's nominal voltage; the same for a module
-    set to `module_least` or more, at its output's tolerance `module_tolerance` below the setting."""
+    counted. N stays below the pin while the battery is under pin * (1 + R1 / R3), and the kind refuses a design whose
+    limit, at the pin's lowest, is under twice the battery's nominal voltage; the same for a module set to `module_least`
+    or more, at its output's tolerance `module_tolerance` below the setting. What is printed is the limit with R1 and R3
+    at the ends of their `tolerance` that lower it most, cut down to whole volts: `battery_limit` for the pin,
+    `module_limit` for the module. `pin_turns` is the same bound the other way round: the pin's voltage at which the
+    kit's battery would make the current turn, rounded up to a tenth of a volt."""
     r1, r2, r3, vb, vp = v["R1"], v["R2"], v["R3"], v["V"], entry["pin"]
     par = lambda a, b: a * b / (a + b)
     battery = vb * par(r2, r3) / (r1 + par(r2, r3))
@@ -229,14 +248,17 @@ def superposition_node(v, entry):
     module = entry["module_least"] * (1 - entry["module_tolerance"]) * (1 + r1 / r3)
     assert module >= 2 * vb, "a fresh battery could lift N above the module's output: current would run into it"
     vm = entry["module_least"]
+    worst = 1 + r1 * (1 - entry["tolerance"]) / (r3 * (1 + entry["tolerance"]))
+    module_low = entry["module_least"] * (1 - entry["module_tolerance"])
     module_alone = vm * par(r1, r3) / (r2 + par(r1, r3))
     module_both = (vb / r1 + vm / r2) / (1 / r1 + 1 / r2 + 1 / r3)
     return {"volts": eng(vb, "V"), "pin_volts": eng(vp, "V"), "r1": eng(r1, "Ω"), "ohms": eng(r2, "Ω"),
             "battery_alone": eng(battery, "V"), "pin_alone": eng(pin, "V"), "both": eng(both, "V"),
             "pin_out_alone": eng((vp - pin) / r2, "A"), "pin_out_both": eng((vp - both) / r2, "A"),
             "highest": eng(max(battery, pin, both), "V"), "pin_low": eng(entry["pin_low"], "V"),
-            "battery_limit": eng(limit, "V", 2), "module_least": eng(entry["module_least"], "V", 2),
-            "module_limit": eng(module, "V", 2), "module_alone": eng(module_alone, "V"),
+            "battery_limit": eng(math.floor(entry["pin_low"] * worst), "V"),
+            "pin_turns": eng(math.ceil(10 * vb / worst) / 10, "V"), "module_least": eng(entry["module_least"], "V", 2),
+            "module_limit": eng(math.floor(module_low * worst), "V"), "module_alone": eng(module_alone, "V"),
             "module_both": eng(module_both, "V")}
 
 
@@ -959,7 +981,7 @@ def loader_wait(v, entry):
 
 KINDS = {"loader_wait": loader_wait, "dma_plan": dma_plan, "module_steps": module_steps, "dac_points": dac_points, "sketch_byte": sketch_byte, "bit_time": bit_time, "sketch_number": sketch_number, "sketch_period": sketch_period,"firmware": firmware, "meter_step": meter_step, "duty": duty,"ohm": ohm, "ratio": ratio, "rc": rc, "tolerance": tolerance, "colour_code": colour_code, "code3": code3,
          "divider_pot": divider_pot, "resistor_power": resistor_power, "cells": cells, "ppm": ppm, "part": part, "code4": code4, "series2": series2,
-         "parallel2": parallel2, "joint3": joint3, "loaded_divider": loaded_divider, "source_load": source_load, "wave": wave, "wave_seen": wave_seen,
+         "parallel2": parallel2, "joint3": joint3, "loaded_divider": loaded_divider, "source_load": source_load, "wave": wave, "wave_seen": wave_seen, "hum_view": hum_view,
          "ladder2": ladder2, "superposition_node": superposition_node,
          "sketch_time": sketch_time, "datasheet": datasheet,
          "base_current": base_current, "logic_level": logic_level, "pullup_current": pullup_current, "bjt_switch": bjt_switch, "fet_switch": fet_switch, "regulator_loop": regulator_loop, "led_loop": led_loop, "coil_switch": coil_switch, "comparator_levels": comparator_levels, "gain_ratio": gain_ratio, "coil_step": coil_step, "feedback": feedback, "divider_out": divider_out, "probe_split": probe_split, "astable_spread": astable_spread, "rc_clock": rc_clock, "gate_count": gate_count, "reciprocal": reciprocal, "ppm_scale": ppm_scale, "ir_drop": ir_drop, "sample_plan": sample_plan, "converter_codes": converter_codes, "alias": alias}

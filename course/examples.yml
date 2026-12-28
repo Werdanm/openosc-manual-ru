@@ -80,6 +80,8 @@ examples:
   # the sine one ZT-706S gave at a 5.0 V setting: boards/zt706s.yml observed.generator_sine (peak to peak, lowest point)
   wave-seen:       {kind: wave_seen, board: zt706s, observed: generator_sine}
   wave-square:     {kind: wave, peak: 1.0, duty: 0.25, frequency: 1.0e+3}
+  # signals/noise: `fast` is the time per division of the picture scope-noise (shots.yml), `slow` the one the steps set.
+  hum-view:        {kind: hum_view, mains: [50, 60], columns: {fw: scope_columns}, fast: 2.0e-4, slow: 1.0e-2}
   ladder-two-node: {kind: ladder2, parts: {V: bt-9v, R1: r-1k, R2: r-10k, R3: r-10k, R4: r-10k}}
   # The senior's circuit for analysis/superposition (job 11, the owner's ruling): two steady sources, no generator. The
   # board's 5 V pin is the USB's nominal 5 V; the reader reads their own, as in numbers/levels step 2.
@@ -87,7 +89,7 @@ examples:
   # lowest VBUS the USB 2.0 specification allows at a port (ds-usb20 vbus_low_power_port, 4.40 V, page 178). The module's
   # output is within 4 % of its setting at most (ds-lm2596 output_range, page 1); 3.3 V is the least setting advised.
   superposition-node: {kind: superposition_node, parts: {V: bt-9v, R1: r-47k, R2: r-10k, R3: r-10k}, pin: 5.0, pin_low: 4.4,
-                        module_least: 3.3, module_tolerance: 0.04}
+                        module_least: 3.3, module_tolerance: 0.04, tolerance: 0.01}  # tolerance: the kit's 1 % resistors
   # The questions of electricity/try, analysis/try and signals/try; answers/* print the same entries.
   q-current-4k7:   {kind: ohm, parts: {V: bt-9v, R: r-4k7}}
   q-power-4k7:     {kind: resistor_power, parts: {V: bt-9v, R: r-4k7}, rating: 0.25}
