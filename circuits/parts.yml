@@ -26,7 +26,7 @@ parts:
   d-signal: {kind: diode, forward: 0.5, forward_current: 1.0e-4, text: "1N4148", name: "Small signal diode 1N4148", buy: diodes}
   d-schottky: {kind: diode, forward: 0.2, forward_current: 1.0e-4, text: "1N5817", name: "Schottky diode 1N5817 (1N5818 or 1N5819 will do)", buy: diodes}
   led-red: {kind: led, forward: 1.9, forward_low: 1.5, text: "red", name: "LED, red, 5 mm", buy: leds}
-  q-npn:   {kind: transistor, saturation: 0.1, text: "2N3904", name: "NPN transistor 2N3904", buy: transistors}
+  q-npn:   {kind: transistor, saturation: 0.1, gain_1ma: 70, text: "2N3904", name: "NPN transistor 2N3904", buy: transistors}  # gain_1ma: the least current gain at 1 mA (course/datasheets.yml, 2n3904 hfe_1ma)
   q-nfet:  {kind: transistor, text: "2N7000", name: "N-channel MOSFET 2N7000, TO-92", buy: mosfets}
   u-reg:   {kind: ic, text: "78L05", name: "Voltage regulator 78L05, 5 V, TO-92", buy: regulators}
   u-nand:  {kind: ic, text: "74HC00", name: "Quad two-input NAND gate 74HC00, 14-pin DIP", buy: nands}
@@ -37,7 +37,7 @@ parts:
   rv-10k:  {kind: potentiometer, value: 1.0e+4, text: "10 kΩ", name: "Potentiometer 10 kΩ, linear (marked B103), with pins that fit a breadboard", buy: pots}
   u-ds18b20: {kind: ic, text: "DS18B20", name: "Temperature sensor DS18B20, three legs (TO-92 package)", buy: sensors}
   u-irrx:  {kind: ic, carrier: 3.8e+4, text: "38 kHz receiver", name: "Infrared receiver for remote controls, 38 kHz, three legs in the order out, ground, supply (TSOP38238, VS1838B or the like)", buy: irreceivers}
-  sw-push: {kind: switch, text: "push button", name: "Push button (tactile switch), 6 mm, with pins", buy: buttons}
+  sw-push: {kind: switch, bounce: 5.0e-3, text: "push button", name: "Push button (tactile switch), 6 mm, with pins", buy: buttons}  # bounce: the most, in seconds, of one maker's button of this kind (course/datasheets.yml, omron_b3f)
   bt-9v:   {kind: battery, value: 9.0, text: "9 V", name: "9 V battery: six AA or AAA cells in holders with wire leads, or a 9 V block in a snap-on clip", buy: cellholders}
   a-nano:  {kind: board, text: "Arduino Uno or Nano", name: "Arduino Uno R3 or Nano, or a compatible board with the same processor (ATmega328P), with its USB cable", buy: board}
   clip-leads: {kind: lead, text: "clip leads", name: "Two short leads with a crocodile clip at each end", buy: clipleads}
