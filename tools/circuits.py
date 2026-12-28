@@ -169,7 +169,12 @@ def rc_facts(v):
         return percent(1 / math.sqrt(1 + ratio ** 2))
 
     square_hz = 1 / (20 * tau)  # the rc-lowpass square wave, a twentieth of a period per time constant
-    return {"tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "rise": eng(2.2 * tau, "s", 2),
+    # rc-step's exercise: a larger R1 (`also` in circuits.yml), and the square wave whose half period lasts ten of the
+    # new time constants, as the section's own does with the first R1. rc-lowpass names no such part.
+    larger = v.get("r-10k_value")
+    swap = {} if larger is None else {"try_r": eng(larger, "Ω"), "try_tau": eng(larger * v["C1"], "s"),
+                                      "try_square": eng(1 / (20 * larger * v["C1"]), "Hz", 2)}
+    return {**swap, "tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "rise": eng(2.2 * tau, "s", 2),
             "cutoff": eng(cutoff, "Hz"), "cutoff_hz": cutoff, "square_hz": square_hz,
             "tenth": eng(cutoff / 10, "Hz", 2), "ten_times": eng(cutoff * TEN_TIMES, "Hz", 2),
             "share_tenth": share(0.1), "share_cutoff": share(1), "share_ten_times": share(TEN_TIMES),
@@ -543,13 +548,26 @@ def glitch_facts(v):
 def slow_rc_facts(v):
     """The same charging as rc-step, slow enough for the multimeter. The meter's own draw is not counted: no
     source gives its input resistance, so the real voltage ends a little lower and gets there a little sooner.
-    R2 keeps the button from shorting a charged C1 directly; while it is held, R1 and R2 divide the battery."""
+    R2 keeps the button from shorting a charged C1 directly; while it is held, R1 and R2 divide the battery.
+    The exercise puts a smaller R1 in (`also` in circuits.yml): the division then leaves more on C1 (try_pressed), and with
+    an R1 no larger than R2 it would leave half the battery's voltage or more, the very level the exercise times."""
     tau = v["R1"] * v["C1"]
+    smaller = v["r-47k_value"]
+
+    def pressed(r1):  # across C1 once the button has been held long enough
+        return v["BT1"] * v["R2"] / (r1 + v["R2"])
+
+    if pressed(smaller) > v["BT1"] / 10:
+        raise SystemExit("circuits: slow-rc: with the exercise's R1 the button no longer empties C1 to a tenth of the battery's voltage")
     return {"tau": eng(tau, "s", 2), "five_tau": eng(5 * tau, "s", 2), "half": volts(v["BT1"] / 2),
             "half_time": eng(math.log(2) * tau, "s", 2), "one_tau_voltage": volts(v["BT1"] * (1 - math.exp(-1))),
             "start_current": eng(v["BT1"] / v["R1"], "A", 2),
             "discharge_current": eng(v["BT1"] / v["R2"], "A", 2), "discharge_tau": eng(v["R2"] * v["C1"], "s", 2),
-            "pressed_voltage": volts(v["BT1"] * v["R2"] / (v["R1"] + v["R2"]), 2),
+            "pressed_voltage": volts(pressed(v["R1"]), 2),
+            "try_r": eng(smaller, "Ω"), "try_tau": eng(smaller * v["C1"], "s", 2),
+            "try_half_time": eng(math.log(2) * smaller * v["C1"], "s", 2), "try_pressed": volts(pressed(smaller), 2),
+            "r2": eng(v["R2"], "Ω"), "equal_pressed": volts(pressed(v["R2"])),  # an R1 as small as R2
+            "roll_division": eng(time_per_division(5 * tau / SCREEN_DIVISIONS), "s", 2),  # five time constants across the grid
             **drain(v["R2"], v["C1"])}  # with SW1 held, once the battery is off
 
 
@@ -919,10 +937,15 @@ def _source(d, elm):
 
 def draw_rc(d, elm, t):
     source = _source(d, elm)
+    row_name(d, elm, source.center, "input row", dy=-0.55)
     d += elm.Resistor().at(source.center).right().label(label(t, "R1"))
     d += (out := elm.Dot())
-    d += (capacitor := elm.Capacitor(polar="C1" in t.polar).down().label(label(t, "C1"), "bottom"))
-    d += elm.Ground()
+    row_name(d, elm, out.center, "output row")
+    polar = "C1" in t.polar  # the plus sign of a polarised one needs room beside its name
+    d += (capacitor := elm.Capacitor(polar=polar).at(out.center).down().label(label(t, "C1"), "bottom", **({"ofst": 0.35} if polar else {})))
+    d += elm.Dot()
+    row_name(d, elm, capacitor.end, "ground row", dy=0.15)
+    d += elm.Ground().at(capacitor.end)
     clips(d, elm, capacitor.end, where="left")
     d += elm.Line().at(out.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
@@ -1283,17 +1306,23 @@ def draw_glitch(d, elm, t):
 
 def draw_slow_rc(d, elm, t):
     source = cell(d, elm, t, "up", 4, plus="end")
-    d += elm.Line().right().length(1)
-    d += elm.Resistor().right().label(label(t, "R1"))
+    d += (plus := elm.Line().right().length(1))
+    d += elm.Dot()
+    row_name(d, elm, plus.end, "plus row", dx=0.3, halign="right")
+    d += elm.Resistor().at(plus.end).right().label(label(t, "R1"))
     d += (node := elm.Dot())
-    d += elm.Capacitor(polar=True).down().length(4).label(label(t, "C1"), "bottom", ofst=0.35)
+    row_name(d, elm, node.center, "capacitor row")
+    d += elm.Capacitor(polar=True).at(node.center).down().length(4).label(label(t, "C1"), "bottom", ofst=0.35)
     d += (foot := elm.Dot())
-    d += elm.Line().left().tox(source.start)
+    row_name(d, elm, foot.center, "ground row", dy=-0.42)
+    d += elm.Line().at(foot.center).left().tox(source.start)
     # The button across the capacitor empties it, through R2.
     d += elm.Line().at(node.center).right().length(3.2)
     d += (second := elm.Dot())
     d += elm.Resistor().down().length(2).label(label(t, "R2"), "bottom")
-    d += elm.Button().down().toy(foot.center).label("SW1")
+    d += (switched := elm.Dot())
+    row_name(d, elm, switched.center, "button row", dy=0.15)
+    d += elm.Button().at(switched.center).down().toy(foot.center).label("SW1")
     d += elm.Line().left().tox(foot.center)
     d += elm.Line().at(second.center).right().length(2.0)
     tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
