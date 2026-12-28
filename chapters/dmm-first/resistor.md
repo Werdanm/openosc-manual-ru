@@ -8,9 +8,9 @@ a drawer. A length of pencil lead also works: graphite conducts a little, so it 
 read.
 
 ::: {.callout .safety}
-{{ place("supply") }}Before you select resistance, disconnect the supply first: every source the circuit uses, the battery, the USB cable of a
-computer board, and the generator's signal lead, unclipped (switching the output off is not enough). Then select DC volts
-and check that the points you will touch read close to 0 V, and only then select resistance. See
+{{ place("supply") }}Before you select resistance, disconnect every source the circuit uses: the battery, the USB cable of a
+computer board, and the generator's signal lead, unclipped (switching the output off is not enough). Then go through
+{{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}, and only then select resistance. See
 {{ ref("bench/safe", "Stay safe while you build") }}. It is strictly prohibited to apply voltage in this range.
 :::
 
@@ -49,8 +49,29 @@ put in front of a unit to multiply it: k for a thousand, M for a million.
 The meter reads everything that is connected between its two probes at the same time. A resistor that is
 still soldered or wired into a board shares the path with the rest of that circuit, so the number you see
 is not the resistor's own value. Lift one end of the part out of the circuit, or take it out completely,
-before you measure. Before you lift it, disconnect the supply and check with DC volts that its points read close to 0 V, as in
-the safety note of {{ ref("dmm-first/resistor#supply", "Measure a resistor") }}.
+before you measure. Before you lift it, disconnect the supply and check its points as below.
+
+### Check that no voltage is left
+
+{{ place("no-voltage") }}Disconnecting the supply is not proof. Another source may still be connected, and a capacitor, a part that stores
+charge, can hold its voltage long after the supply is gone. A meter can also show 0 V where there is a voltage: a held
+reading, a relative reading, a lead in the wrong jack or a broken lead all do it. So the check begins and ends on a
+battery. It belongs to low-voltage circuits whose sources you know; it does not make mains wiring fit to touch
+({{ ref("safety/mains", "Mains electricity") }}).
+
+1. Look at the plugs: the black lead in **COM**, the red lead in the jack marked **VΩHz**. The screen can say
+   {{ says("DC") }} while the red lead sits in a current jack, and there it shorts the two points that you touch.
+2. Press {{ key("F1") }} until the three things of {{ ref("dmm-first/battery#check", "Measure a battery") }} are right. The badge
+   above them must read {{ says("LIVE") }} and nothing more: {{ key("HOLD") }} ends {{ says("HOLD") }}, and a short press of
+   {{ key("REL") }} ends {{ says("REL") }}.
+3. Touch the probes to a battery you know, an AA for example. The meter must show its voltage.
+4. Put the probes on the two points you are going to measure between, and wait until the number has settled. A number that
+   falls slowly is a capacitor emptying itself: wait until it is close to 0 V. One that stays is a source you have not
+   disconnected: find it.
+5. Does the circuit have an AC source, or the generator? Press {{ key("F1") }} once more, until the top left reads
+   {{ says("AC") }}, and read the same two points again: DC volts shows an alternating voltage as nearly nothing.
+6. Touch the battery once more, on DC volts. The same figure as in step 3 says that the meter and its leads still work, and that the
+   0 V was real.
 
 ### Keep your fingers off the tips
 

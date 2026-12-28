@@ -24,9 +24,11 @@ Battery color
 
 ### Charge it
 
-1. Plug the USB-C cable into the instrument.
-2. Plug the other end into a 5 V USB adapter, or into a USB port of a computer.
-3. Watch the indicator: it shows charging.
+1. Take every lead off the circuit you were measuring: probes, test leads and generator leads
+   ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}).
+2. Plug the USB-C cable into the instrument.
+3. Plug the other end into a 5 V USB adapter, or into a USB port of a computer.
+4. Watch the indicator: it shows charging.
 
 The manufacturer also says that the red light in the power key is on while charging, and flashes or
 goes out when the battery is full (page 29).

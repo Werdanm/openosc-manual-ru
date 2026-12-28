@@ -62,7 +62,13 @@ different potentials.
 
 ### What to do
 
-1. {{ place("what-to-do") }}Before you connect a probe or a test lead, look whether the USB cable is plugged in.
+{{ place("before-cable") }}**Before a cable goes into the USB socket**, from a computer or from a charger, take every lead off the circuit:
+the generator's signal lead first, then the test leads and the probe tips, and the ground clips last. A cable that is plugged in while a
+clip still sits on the circuit joins the two at that moment.
+
+Before you connect a probe or a test lead:
+
+1. {{ place("what-to-do") }}Look whether the USB cable is plugged in.
 2. Find the point that is the circuit's common, its ground. Check that you know the circuit is separated from mains,
    as a circuit that runs only from a battery is. If you do not know which point is the common, or do
    not know that the circuit is separated from mains, stop here: do not connect. A label, running on battery or a USB
