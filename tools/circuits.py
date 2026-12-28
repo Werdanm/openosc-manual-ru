@@ -888,14 +888,22 @@ def _long_leg(d, elm, plus_end, dx, dy):
 def draw_led(d, elm, t):
     source = cell(d, elm, t, "up", 4, plus="end")
     d += elm.Line().right().length(1)
+    d += (plus := elm.Dot())
+    row_name(d, elm, plus.center, "plus row", dx=-1.2)  # above the wire, clear of the zigzag
     d += elm.Resistor().right().label(label(t, "R1"))
-    d += elm.Line().right().length(1.2)
+    d += (joint := elm.Dot())
+    row_name(d, elm, joint.center, "resistor row", dx=-0.1, dy=-0.42)
+    d += elm.Line().right().length(1.9)
     tap(d, elm, "red lead\n(mA jack)", "top", RED)
     d += elm.Gap().right().length(3.4)
     tap(d, elm, "black lead\n(COM jack)", "top")
     d += elm.Line().right().length(1.2)
-    d += (light := elm.LED().down().length(4).label(label(t, "D1"), "bottom"))
+    d += (anode := elm.Dot())
+    row_name(d, elm, anode.center, "anode row", dy=0.0)
+    row_name(d, elm, (anode.center[0], anode.center[1] - 4), "cathode row", dy=0.0)  # the LED below is 4 long
+    d += (light := elm.LED().at(anode.center).down().length(4).label(label(t, "D1"), "bottom"))
     _long_leg(d, elm, light.start, -1.2, -1.3)
+    d += elm.Dot()
     d += elm.Line().left().tox(source.start)
 
 
@@ -1296,15 +1304,21 @@ def draw_slow_rc(d, elm, t):
 
 def draw_pot(d, elm, t):
     source = cell(d, elm, t, "up", 5, plus="end")
-    d += elm.Line().right().length(0.6)
+    d += elm.Line().right().length(1)
+    d += (plus := elm.Dot())
+    row_name(d, elm, plus.center, "plus row", dx=-1.2)  # above the wire, clear of the zigzag
     d += elm.Resistor().right().label(label(t, "R1"))
+    d += (top := elm.Dot())
+    row_name(d, elm, top.center, "row of the top leg", dy=0.0)
     d += (pot := elm.Potentiometer().down().length(5).label(label(t, "RV1"), "top"))
     d += (foot := elm.Dot())
     d += elm.Line().left().tox(source.start)
-    d += elm.Line().at(pot.tap).right().length(1.6)
-    tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
-    d += elm.Line().at(foot.center).right().length(2.6)
+    d += elm.Line().at(pot.tap).right().length(2.6)
+    red = tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
+    d += elm.Line().at(foot.center).right().tox(red.center)
     tap(d, elm, "black lead\n(COM jack)", "right")
+    row_name(d, elm, pot.tap, "wiper's row", dx=0.35)
+    row_name(d, elm, foot.center, "ground row")
 
 
 def draw_onewire(d, elm, t):

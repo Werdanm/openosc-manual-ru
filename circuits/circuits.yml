@@ -34,15 +34,15 @@ circuits:
   divider:
     title: A voltage divider
     drawing: divider
-    alt: A {BT1} battery with two resistors, {R1} and {R2}, in a chain across it. The multimeter's red lead, from the VΩHz jack, goes to the point between the resistors. The black lead, from the COM jack, goes to the battery's minus side.
+    alt: A {BT1} battery with two resistors, {R1} and {R2}, in a chain across it. The multimeter's red lead, from the VΩHz jack, goes to the point between the resistors. The black lead, from the COM jack, goes to the battery's minus side. The three joints are named plus row, middle row and ground row.
     parts: {BT1: bt-9v, R1: r-10k, R2: r-10k}
-    also: {r-1m: 2}
+    also: {r-1m: 1}
     book: [{section: "1.2.3", title: "Voltage dividers", page: "7"}, {section: "1.2.5", title: "Thévenin equivalent circuit", page: "9"}]
     exercises: [dmm-first/battery, dmm-first/which-jack, dmm-first/resistor, dmm-functions/dc-voltage, dmm-functions/millivolts, dmm-functions/resistance, dmm-tools/ranges, dmm-tools/relative]
   led:
     title: An LED and its resistor
     drawing: led
-    alt: A {BT1} battery, a {R1} resistor and a red LED in one loop. The loop is opened between the resistor and the LED. The multimeter's red lead, from the mA jack, and its black lead, from the COM jack, close it, so the current flows through the meter.
+    alt: A {BT1} battery, a {R1} resistor and a red LED in one loop. The loop is opened between the resistor and the LED. The multimeter's red lead, from the mA jack, and its black lead, from the COM jack, close it, so the current flows through the meter. The joints are named plus row and resistor row, on the two sides of {R1}, and anode row and cathode row, on the two sides of the LED.
     parts: {BT1: bt-9v, R1: r-1k, D1: led-red}
     book: [{section: "12.5.1", title: "Indicators and LEDs", page: "829-830"}]
     exercises: [safety/current-jacks, dmm-first/which-jack, dmm-functions/current, dmm-functions/continuity-diode, dmm-tools/hold]
@@ -192,7 +192,7 @@ circuits:
   pot:
     title: A knob that sets a voltage
     drawing: pot
-    alt: A {BT1} battery, a {R1} resistor and a {RV1} potentiometer in series. The multimeter's red lead, from the VΩHz jack, goes to the potentiometer's middle leg. The black lead, from the COM jack, goes to the battery's minus side.
+    alt: A {BT1} battery, a {R1} resistor and a {RV1} potentiometer in series. The multimeter's red lead, from the VΩHz jack, goes to the potentiometer's middle leg. The black lead, from the COM jack, goes to the battery's minus side. The joints are named plus row, between the battery and {R1}; row of the top leg, between {R1} and the potentiometer; wiper's row, at the middle leg; and ground row, at the battery's minus side.
     parts: {BT1: bt-9v, R1: r-1k, RV1: rv-10k}
     book: [{section: "1.2.3", title: "Voltage dividers", page: "7-8"}]
     exercises: [dmm-functions/dc-voltage, dmm-tools/ranges, dmm-tools/hold, dmm-tools/relative, dmm-tools/statistics, dmm-tools/analog, scope-controls/roll]
