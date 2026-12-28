@@ -109,6 +109,11 @@ COLUMN = "How it is used"
 # the reader what the command accepts or what it returns. Every other comment of the source is left out (--findings lists them).
 # The key is the command and the line of the comment as the source has it: a comment that moves, or goes, stops the build.
 SOURCE_COMMENTS = {
+    ("PLUGin:PARameter", "plugin.cpp:4"): "what it accepts: a parameter's number, counted from one, and a value",
+    ("TRIGger:HOLDoff", "scope.cpp:189"): "what it accepts: a time in seconds, and 0 for off",
+    ("SYSTem:DMM:TEMPerature:SENSor", "meter.cpp:148"): "what it accepts: a thermocouple or a platinum RTD",
+    ("SYSTem:DMM:TEMPerature:LEAD", "meter.cpp:165"): "what it accepts and returns: the lead resistance in ohms, its limits and step",
+    ("SYSTem:DMM:TEMPerature:OFFSet", "meter.cpp:182"): "what it accepts and returns: degrees Celsius, whatever unit the screen shows",
     ("SOURce:ARBitrary:DATA", "arbitrary.cpp:8"): "what it accepts: a block of DAC codes, their range and how many points on each model",
     ("SOURce:ARBitrary:DATA", "arbitrary.cpp:9"): "what it returns: the loaded waveform as the same block",
     ("SOURce:ARBitrary:SRATe", "arbitrary.cpp:10"): "what it accepts and returns: the sample rate, and its limits on each model",
@@ -125,18 +130,18 @@ SOURCE_COMMENTS = {
     ("SYSTem:CALibration:FACTory:FORMat", "common.cpp:232"): "what it returns: the two fields of the reply",
     ("OUTPut:STARtup", "generator.cpp:27"): "what it accepts: OFF or RESTore, and which is the default",
     ("SYSTem:DMM:HOLD:STATe", "meter.cpp:86"): "what it returns: the four fields, and the phases the first can name",
-    ("SYSTem:DMM:PACKet", "meter.cpp:148"): "what it returns: the newest raw packet, in hex",
-    ("SYSTem:DMM:STATistics", "meter.cpp:174"): "what it returns: the six fields, in order, and what it gives with no reading",
-    ("SYSTem:DMM:RANGe:LIST", "meter.cpp:188"): "what it returns: the full scales of the current function, in the order of the range index",
-    ("ACQuire:SETTings", "scope.cpp:30"): "what it returns: the other read-only replies, as one line",
-    ("TIMebase:VERNier", "scope.cpp:102"): "what it accepts and returns: steps only, the query is 0, ON and OFF are taken with no effect",
-    ("ACQuire:MDEPth", "scope.cpp:108"): "what it accepts: a depth per channel, and which record budget it picks",
-    ("ACQuire:INTerleave:STATe", "scope.cpp:124"): "what it returns: the two fields",
-    ("TRIGger:MODE", "scope.cpp:147"): "what it accepts: the five trigger types",
-    ("TRIGger:VIDeo:STANdard", "scope.cpp:152"): "what it accepts: the video standards",
-    ("TRIGger:VIDeo:SYNC", "scope.cpp:160"): "what it accepts: the sync choices, each said in words",
+    ("SYSTem:DMM:PACKet", "meter.cpp:199"): "what it returns: the newest raw packet, in hex",
+    ("SYSTem:DMM:STATistics", "meter.cpp:225"): "what it returns: the six fields, in order, and what it gives with no reading",
+    ("SYSTem:DMM:RANGe:LIST", "meter.cpp:239"): "what it returns: the full scales of the current function, in the order of the range index",
+    ("ACQuire:SETTings", "scope.cpp:31"): "what it returns: the other read-only replies, as one line",
+    ("TIMebase:VERNier", "scope.cpp:103"): "what it accepts and returns: steps only, the query is 0, ON and OFF are taken with no effect",
+    ("ACQuire:MDEPth", "scope.cpp:109"): "what it accepts: a depth per channel, and which record budget it picks",
+    ("ACQuire:INTerleave:STATe", "scope.cpp:125"): "what it returns: the two fields",
+    ("TRIGger:MODE", "scope.cpp:148"): "what it accepts: the five trigger types",
+    ("TRIGger:VIDeo:STANdard", "scope.cpp:153"): "what it accepts: the video standards",
+    ("TRIGger:VIDeo:SYNC", "scope.cpp:161"): "what it accepts: the sync choices, each said in words",
     ("SYSTem:SET", "settings.cpp:44"): "what it accepts: a settings path and a value, and what a query takes",
-    ("SYSTem:POWer:TIMeout", "backend.hpp:247"): "what it accepts: the Settings menu's idle choices",
+    ("SYSTem:POWer:TIMeout", "backend.hpp:248"): "what it accepts: the Settings menu's idle choices",
     ("MMEMory:CATalog", "system.cpp:79"): "what it accepts and returns: a folder, and the fields of the reply",
     ("MMEMory:DATA", "system.cpp:93"): "what it accepts and returns: a path, and the file as a definite block",
     ("MMEMory:UPLoad:DATA", "upload.cpp:5"): (
@@ -145,20 +150,20 @@ SOURCE_COMMENTS = {
         "The block's bytes are taken in as they arrive, and the command writes them to the file"),
     ("MMEMory:UPLoad:END", "upload.cpp:6"): (
         "what it returns: the byte count and the checksum", ["MMEMory:UPLoad:END? closes and publishes it: <bytes>,<crc32>"], None),
-    ("SYSTem:MODE", "common.cpp:247"): "what it does: choosing a different measurement reconnects USB (one whole sentence, as it stands)",
-    ("SYSTem:PARallel", "common.cpp:258"): (
+    ("SYSTem:MODE", "common.cpp:251"): "what it does: choosing a different measurement reconnects USB (one whole sentence, as it stands)",
+    ("SYSTem:PARallel", "common.cpp:262"): (
         "what on and off mean (every sentence names internal commands or is longer than a quotation may be: in our words)", [],
         "Parallel mode is off by default. While it is on, the profile in force stays, with `SYST:PROF?` and the unprefixed commands, until "
         "it is turned off; once it is off, the profile follows the measurement again, and a different measurement ends the USB "
         "session, as `SYST:MODE` does"),
-    ("DISPlay:DATA", "backend.hpp:187"): (
+    ("DISPlay:DATA", "backend.hpp:188"): (
         "what it returns: the copy of the screen is refused when there is no display or its buffer is in use (the comment's words "
         "are internal: in ours)", [],
         "The firmware refuses to copy the screen when there is no display, or when the buffer that holds the copy is in use"),
-    ("HCOPy:DATA", "backend.hpp:187"): (
+    ("HCOPy:DATA", "backend.hpp:188"): (
         "the same command as DISPlay:DATA", [],
         "The firmware refuses to copy the screen when there is no display, or when the buffer that holds the copy is in use"),
-    ("DECode:DATA", "engine.hpp:204"): (
+    ("DECode:DATA", "engine.hpp:209"): (
         "what it returns: a definite block, measured first (the comment's words are internal: in ours)", [],
         "The decoded data is measured first, and then sent as a definite block"),
     ("WAVeform:POINts", "waveform.cpp:430"): "what it accepts: 0 for every point, or a count",
@@ -184,7 +189,7 @@ KIND_NOTES = {
 # model or which profile answers which commands.
 OTHER_COMMENTS = {
     "generator.cpp:36": "which commands belong to which model's generator",
-    "engine.cpp:283": "which commands answer in parallel mode",
+    "engine.cpp:284": "which commands answer in parallel mode",
 }
 # What a generator capability stands for (and its verb), in the words of generator.cpp:36 ("Level profiles and DAC codes are the ZT703S DAC's;
 # a volt amplitude is the ZT706S module's"), and the two drivers in the words the manual uses.
@@ -195,7 +200,7 @@ DRIVER_WORDS = {"DacCapabilities": "DAC", "ModuleCapabilities": "module"}
 
 # (function, profiles that answer it, words that must be on engine.cpp's dispatch)
 CHAIN = [
-    ("settingsCommand", "both", "settingsCommand(c)"),
+    ("settingsCommand", "both", "settingsCommand(c)"), ("pluginCommand", "both", "pluginCommand(c)"),
     ("common", "both", "common(c)"), ("systemCommand", "both", "systemCommand(c)"), ("uploadCommand", "both", "uploadCommand(c)"),
     ("generatorCommand", "both", "generatorCommand(c)"), ("decodeCommand", "both", "decodeCommand(c)"),
     ("analysisDataCommand", "both", "analysisDataCommand(c)"), ("menuCommand", "route", "menuCommand(c)"),
@@ -209,6 +214,7 @@ CALLED_BY = {"arbitraryCommand": "generatorCommand", "decodeSettingsCommand": "d
              "waveformCommand": "scopeCommand", "meterHoldCommand": "meterSystemCommand"}
 GROUP = {
     "settingsCommand": "system", "common": "system", "systemCommand": "system", "uploadCommand": "system", "menuCommand": "system",
+    "pluginCommand": "system",
     "generatorCommand": "meter-generator", "arbitraryCommand": "meter-generator",
     "meterSystemCommand": "meter-generator", "meterProfileCommand": "meter-generator", "meterHoldCommand": "meter-generator",
     "decodeCommand": "decoder", "decodeSettingsCommand": "decoder",
@@ -644,6 +650,9 @@ def evaluate(condition, env, header, query):
         return text == "1"
     if re.fullmatch(r"\w+", text) and text in env:
         return env[text]
+    compared = re.fullmatch(r"(\w+)\s*(==|!=)\s*(\w+::\w+)", text)    # a kind chosen by the header (`field == PluginField::Count`)
+    if compared and isinstance(env.get(compared.group(1)), str):
+        return (env[compared.group(1)] == compared.group(3)) == (compared.group(2) == "==")
     delegate = re.fullmatch(r"(\w+)\(\s*\w+\s*\)", text)
     if delegate and delegate.group(1) in COMMAND_FUNCTIONS:
         return delegate.group(1) == env["__function__"]    # another command function takes the headers that it holds
@@ -662,6 +671,9 @@ def _assign(statement, env, header, query):
     if not found:
         return
     name, value = found.group(1), found.group(2)
+    if re.fullmatch(r"\w+::\w+", value.strip()):
+        env[name] = value.strip()
+        return
     if re.search(r"\bquery\b", value) and "?" in value:
         env["__q__"].add(name)   # a value that comes from the query flag: a test of it is a test of the flag
     while True:
@@ -695,13 +707,20 @@ def _run(statements, env, header, query, line_of):
                 return outcomes, False
         elif kind == "if":
             _, condition, then, other, at = statement
+            if condition == "?":    # a loop: what its body assigns is no longer known after it
+                for name in re.findall(r"(?<![\w.>])(\w+)\s*(?:\+\+|--|[-+*/|&^]?=(?!=))", str(then)):
+                    if name in env and not name.startswith("__"):
+                        env[name] = None
             decided = evaluate(condition, env, header, query)
             mentions = re.search(r"\bquery\b|\bblock\b", condition) or any(re.search(r"\b" + re.escape(v) + r"\b", condition) for v in env["__q__"])
             paths = []
+            # A decided branch without braces is the only way, so what it assigns holds after it (`if (...) field = A; else if
+            # (...) field = B;`). A branch in braces, or one of two ways, is tried on a copy.
             if decided is not False:
-                paths.append(_run([then], _copy(env), header, query, line_of))
+                paths.append(_run([then], env if decided and then[0] == "simple" else _copy(env), header, query, line_of))
             if decided is not True:
-                paths.append(_run([other], _copy(env), header, query, line_of) if other else ({}, True))
+                alone = decided is False and other and other[0] != "block"
+                paths.append(_run([other], env if alone else _copy(env), header, query, line_of) if other else ({}, True))
             lead = witness + ([line_of(at)] if mentions and decided is not None else [])
             falls = False
             for sub, goes in paths:

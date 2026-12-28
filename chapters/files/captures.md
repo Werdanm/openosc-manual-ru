@@ -1,4 +1,4 @@
-{#! sources: wiki:Screenshots-and-Captures; wiki:Third-Party-Applications; src:src/data/recorders.cpp; src:src/data/csv.cpp; src:include/openosc/data/csv.hpp; src:src/application/captures.cpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; src:src/data/fat_file.cpp; src:src/application/instruments/service.cpp; src:src/storage/fat_time.cpp; build inventory (Analyze, Save waveform; Settings, Files & USB, Clear files) !#}
+{#! sources: wiki:Screenshots-and-Captures; wiki:Third-Party-Applications; src:src/data/recorders.cpp; src:src/data/csv.cpp; src:include/openosc/data/csv.hpp; src:src/instrument/data_access.cpp; src:src/application/captures.cpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; src:src/data/fat_file.cpp; src:src/application/instruments/service.cpp; src:src/storage/fat_time.cpp; build inventory (Analyze, Save waveform; Settings, Files & USB, Clear files) !#}
 A **saved waveform** is a file holding a copy of the oscilloscope's record: the numbers behind the picture on the screen, not the
 picture itself. Use one when you want to measure a trace on a computer, compare two saved waveforms, or keep a signal for later.
 The instrument saves it in a compressed form.
@@ -43,8 +43,12 @@ and where the trigger was. Then comes a line of column names:
 
 `index,time_seconds,ch1_code,ch2_code,ch1_volts,ch2_volts`
 
-After that each line is one sample: its number, its time in seconds, the raw code of each channel, and the voltage of each
-channel. Open the decompressed file in a spreadsheet and the table is there. The `#` lines are the description of the saved waveform
+For a channel set to a {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}, its column is named `ch1_amperes` or `ch2_amperes`
+and holds current. The `#` line of each channel ends with `unit=V` or `unit=A`. If you change that channel's **Probe**
+ratio while the trace is held, a file saved afterwards uses the new ratio.
+
+After that each line is one sample: its number, its time in seconds, the raw code of each channel, and the value of each
+channel in volts or amperes. Open the decompressed file in a spreadsheet and the table is there. The `#` lines are the description of the saved waveform
 and can be skipped when you read the table.
 
 The **RAW** file is not text. It holds the samples in the form the instrument stores them, and it needs a viewer. The

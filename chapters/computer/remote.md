@@ -1,4 +1,4 @@
-{#! sources: wiki:USB-and-Remote-Mode; wiki:SCPI-Reference (the identity, parallel mode); src:src/application/remote/mode.cpp; src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:docs/SCPI_DESKTOP.md (identity and profile; released waveform records, error -230); locales/en.json !#}
+{#! sources: wiki:USB-and-Remote-Mode; wiki:SCPI-Reference (the identity, parallel mode); src:src/application/remote/mode.cpp; src:include/openosc/usb/clock_policy.hpp; src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:docs/SCPI_DESKTOP.md (identity and profile; released waveform records, error -230); locales/en.json !#}
 **SCPI** (Standard Commands for Programmable Instruments) is a plain-text language that a computer uses to talk to an
 instrument. A program sends a line such as `*IDN?` and the instrument answers with `OpenOSC`, a profile name, its serial
 number and its firmware version. Commands can set a range, read a measurement, start a capture or save a file, so a computer can

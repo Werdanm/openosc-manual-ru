@@ -90,7 +90,7 @@ and the bar graph and the analog dial cover 0 to 100 % of the span.
 
 ### The CSV columns
 
-A per-packet CSV file, described in {{ ref("dmm-tools/logging", "Logging to a file") }}, ends with four columns that are filled
+A per-packet CSV file, described in {{ ref("dmm-tools/logging", "Logging to a file") }}, has four columns that are filled
 while the 4-20 mA mode shows: `loop_percent`, the percentage after the transfer; `loop_value`, the mapped value at the resolution set; `loop_unit`,
 the unit; and `loop_state`, one of `in_span`, `low`, `high`, `open`, `fault_low`, `fault_high` or `overload`. With the loop open, only
 `loop_state` is filled. In every other function the four columns are empty. The same settings can be read and written over the remote commands: they are the
