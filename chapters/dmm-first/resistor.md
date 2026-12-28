@@ -61,9 +61,9 @@ meter, take the same steps with its own keys.
 5. Put one probe on each of the two points you are going to touch or measure between, and wait until the number settles.
    In a circuit, also read from each of them to the common point, its ground: two points at the same voltage show 0 V
    between them. Every reading must be close to 0 V.
-   - A number that stays is a source still connected: take the probes off and find it.
-   - A number that falls slowly is a capacitor emptying itself: wait, or empty it through a resistor as in
-     {{ ref("dmm-functions/capacitance", "Discharge a capacitor") }}, and read again.
+   - A number that stays is a source still connected, or a large capacitor: take the probes off and find it.
+   - A number that falls slowly is a capacitor emptying itself. Wait, or empty it through a resistor as in
+     {{ ref("dmm-functions/capacitance#discharge", "Discharge a capacitor") }}, and read again.
 6. Lift both probes, press {{ key("F1") }} until the line begins with {{ says("AC") }}, and read the same points again: DC volts
    shows an alternating voltage as nearly nothing. Skip this only where a battery was the only source. A fast signal can
    read too low even here, so a generator's lead must be off the circuit already.
