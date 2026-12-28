@@ -232,6 +232,14 @@ parts:
             brief: "What a current clamp with a voltage output is and when it beats opening the circuit; choosing the scale printed on it; the jacks, one conductor through the jaws, the zero; what then changes on the screen, in the limits, the logs and over SCPI; back to Off. Neither the author of the firmware nor we have tried it with a clamp."
             sources: [docs/DMM_CURRENT_CLAMP.md, src:include/openosc/measurement/dmm/current_clamp.hpp]
           - {id: temperature, title: Temperature, brief: "Thermocouple types and choosing the right one, the cold junction in one paragraph, what accuracy to expect.", sources: [wiki:Multimeter], open: ["Accuracy of the thermocouple readings: no source gives it.", "The temperature reading screen (the thermometer symbol and the °C value): no picture. The screen test draws the Measurement panel rows, not a temperature reading.", "How to identify a probe's type from its markings: not in the sources.", "Neither manufacturer's manual describes a thermocouple: the connection (COM and the V jack) and the junction setting come from the firmware only."]}
+          - id: platinum
+            title: Temperature with a platinum sensor
+            brief: "What Pt100 to Pt2000 are and when one beats a thermocouple; two wires, the jacks, choosing the Sensor; the lead resistance: why it matters, finding it, entering it; the temperature offset; what the reading then shows and what can go wrong. Not tried by us."
+            sources: [src:include/openosc/measurement/dmm/temperature.hpp, src:src/ui/editors/meter_properties.cpp, "issue:696", "issue:635"]
+          - id: dbm
+            title: dBm and its reference
+            brief: "What a decibel and dBm are, from volts and ohms; what the reference resistance is; the presets and what each stands for; a custom value; one worked reading; when dBm is shown and when not."
+            sources: [src:src/ui/format/meter.cpp, src:src/ui/editors/meter_properties.cpp, "issue:748"]
       - id: dmm-tools
         title: Getting more from a reading
         sections:
@@ -273,6 +281,10 @@ parts:
         title: Controlling the picture
         sections:
           - {id: vertical, title: Volts per division, brief: "Scale and position per channel, coupling AC DC, channel on and off.", sources: [wiki:Oscilloscope, wiki:Controls, zoyi:vertical (ZT-706S manual, PDF p16), zoyi:vertical (ZT-703S manual, PDF p16), zoyi:probe (ZT-703S manual, PDF p14), zoyi:specifications (ZT-703S manual, PDF p39), src:include/openosc/acquisition/ranges.hpp, src:include/openosc/ui/scope/display_scale.hpp, locales/en.json], open: ["The channel panel's rows and their order are the firmware's own (tools/inventory.py reads the panel). No picture shows the panel: the emulator cannot reach it."]}
+          - id: filter
+            title: Filter a channel
+            brief: "What a low-pass, a high-pass and a mains notch are for on a channel; choosing one, typing the cutoff; what the filter reaches (the trace and its Screen measurements) and what it does not (trigger, FFT, MATH, saved records); the tag on the plot and each reason a channel stays unfiltered."
+            sources: [docs/SCOPE_MATH.md, src:src/ui/scope/source.cpp, "issue:715"]
           - {id: horizontal, title: Time per division, brief: "Time base, position, sample rate and record length in plain words, the memory label.", sources: [wiki:Oscilloscope, wiki:Performance-Profiles, wiki:Controls, src:include/openosc/acquisition/timebases.hpp, src:include/openosc/acquisition/sample_plan.hpp, locales/en.json], open: ["The emulator cannot change the time per square or the record memory, so no picture shows this section. The record memory choices (64K, 128K, 256K, 512K) are from the wiki; their screen text has not been seen.", "The Deep memory choices are from the wiki. The label <512K is from the wiki and the status bar, not from a picture."]}
           - {id: zoom-pan, title: Zoom and pan, brief: "Looking inside one capture.", sources: [wiki:Oscilloscope, wiki:Controls, wiki:Settings-Menu, locales/en.json], open: ["The emulator cannot reach Zoom and Pan, so no picture shows the card, the zoom note or the F2 reset. Their words come from locales/en.json and the wiki.", "The text ZOOM all is from the wiki; the screen text was not seen."]}
           - id: trace
@@ -287,12 +299,20 @@ parts:
         sections:
           - {id: edge, title: The edge trigger, brief: "Level, slope, source. The level marker. Too high, too low, just right, each with a screenshot.", sources: [wiki:Oscilloscope, docs/SCOPE_TRIGGERS.md, release:v0.23.5, src:src/acquisition/trigger_record.cpp], open: ["With Interleave CH1 the firmware prefers a crossing that both converters confirm; the text does not describe that.", "No screenshot of the trigger level above the wave (too high) or below it (too low): the emulator cannot move the trigger level", "The emulator pictures put the trigger-point marker at the left edge; the instrument default is a quarter of the way across"]}
           - {id: modes, title: "Auto, Normal and Single", brief: "Which mode for a repeating signal, a rare event, a one-off.", sources: [docs/SCOPE_TRIGGERS.md, release:v0.23.5], open: ["No screenshot of the WAIT, SGL WAIT, SINGLE or AUTO badges: the emulator always shows TRIG'D or STOP"]}
+          - id: holdoff
+            title: "Holdoff: one trigger for each burst"
+            brief: "Why a burst makes the picture jump; the shortest time between two accepted triggers; choosing it from the burst and its repetition; the row, what the screen shows; when it does not help."
+            sources: [docs/SCOPE_TRIGGERS.md, src:src/acquisition/trigger_gate.cpp, "issue:377"]
           - {id: pretrigger, title: Seeing what happened before, brief: "Pretrigger position and why a scope can show the past.", sources: [docs/SCOPE_TRIGGERS.md, release:v0.23.4, src:src/ui/scope/markers.cpp], open: ["No screenshot of the pretrigger message or of the trigger-point marker away from the left edge: the emulator cannot change the pretrigger"]}
           - {id: advanced, title: "Pulse width, runt, rise time and video", brief: "One paragraph and one example each; refer to the trigger guide for every option.", sources: [docs/SCOPE_TRIGGERS.md, release:v0.23.6, src:src/acquisition/trigger_qualifier.cpp], open: ["The runt, rise/fall and video examples give channel, mode and levels, but not the timebase and pre/post span that the pulse-width example gives."]}
       - id: scope-measure
         title: Measuring with the oscilloscope
         sections:
           - {id: readouts, title: Automatic measurements, brief: "Frequency, period, peak to peak and the rest; choosing readouts; when a readout lies.", sources: [wiki:Oscilloscope], open: ["No screenshot of readouts with values, of the second readout page or of the MEASUREMENTS menu: the emulator computes no readouts and cannot open panels"]}
+          - id: current-probe
+            title: Current on the oscilloscope with a clamp
+            brief: "A clamp with a voltage output on a scope channel: Type and Probe in the Channel menu, the zero, one conductor; what then reads in amperes; what refuses a current probe (Bode, gain calibration, channel match); the decoder's thresholds; changing the sensitivity on a held trace; back to Voltage. Not tried by us."
+            sources: [src:src/ui/editors/channel_editor.cpp, "issue:387", "issue:780"]
           - {id: cursors, title: Cursors, brief: "Time and voltage cursors as rulers.", sources: [wiki:Oscilloscope], open: ["No screenshot of time cursors or voltage cursors on a waveform; only level cursors appear, on the FFT screen picture"]}
           - {id: counter, title: The frequency counter, brief: "Hardware counter versus on-screen estimate.", sources: [wiki:Oscilloscope], open: ["No screenshot of the counter overlay or the FC readout", "Whether the hardware counter needs the trigger level inside the signal (src/acquisition/frontend.cpp sets one comparator reference from the trigger level); no source says, so the text does not"]}
           - {id: math-fft, title: MATH and FFT, brief: "Adding and subtracting channels; what a spectrum is and one worked example.", sources: [wiki:Oscilloscope, release:v0.23.11, src:src/acquisition/spectrum_thd.cpp], open: ["The label on the screen that names the MATH trace is in neither the firmware text nor the wiki, so the text does not give it.", "No screenshot of the MATH trace or of the FFT settings panel: neither the emulator nor the screen test draws them"]}
@@ -672,6 +692,23 @@ parts:
           - {id: remote-scope, title: "Remote commands: the oscilloscope", brief: "The oscilloscope's commands: channels, timebase, trigger, acquisition, waveform blocks, spectrum and Bode data.", sources: [src:src/scpi/scope.cpp, src:src/scpi/channel.cpp, src:src/scpi/waveform.cpp, src:src/scpi/engine.cpp, src:include/openosc/scpi/engine.hpp, src:src/scpi/errors.cpp, docs/SCPI_DESKTOP.md, docs/SCOPE_TRIGGERS.md, wiki:SCPI-Reference], open: ["Read from the source by tools/scpi.py; none run against an instrument of ours.", "What the data of a block is, where the source does not say, is not described."]}
           - {id: remote-meter-generator, title: "Remote commands: the multimeter and the generator", brief: "The multimeter's commands and the generator's, with the commands each model does not answer.", sources: [src:src/scpi/meter.cpp, src:src/scpi/generator.cpp, src:src/scpi/arbitrary.cpp, src:src/scpi/engine.cpp, src:src/scpi/errors.cpp, src:include/openosc/generator/capabilities.hpp, src:include/openosc/generator/waveform.hpp, src:include/openosc/board/zt703s.hpp, src:include/openosc/board/zt706s.hpp, docs/SCPI_DESKTOP.md, docs/AWG.md, wiki:SCPI-Reference], open: ["Read from the source by tools/scpi.py; none run against an instrument of ours.", "Which commands a model answers is read from the generator's capability test in generator.cpp and the two board headers; a difference below the SCPI layer (in the backend) is not read."]}
           - {id: remote-decoder, title: "Remote commands: the decoder", brief: "The decoder's switch, result and settings, with the kind and limits of each setting from the firmware's own table.", sources: [src:src/scpi/decode.cpp, src:src/scpi/decode_settings.cpp, src:include/openosc/decode/settings.hpp, docs/SCPI_DESKTOP.md, wiki:SCPI-Reference], open: ["Read from the source by tools/scpi.py; none run against an instrument of ours.", "The limits of a setting that the firmware names by a constant are looked up in its headers."]}
+      - id: plugins
+        title: Plugins
+        brief: "Chapter text: what a plugin is and is not, what it can and cannot touch, where the files come from, that we have run none; one paragraph that says where the project explains how to write one."
+        sources: [docs/PLUGINS.md, wiki:Plugins]
+        sections:
+          - id: run
+            title: Put a plugin on the instrument and run it
+            brief: "One worked plugin from the download to the result: the folder, copying, Settings, Plugins, choosing the file, Enable and why it wants a key on the instrument, View, its settings, Save, Allow actions, Disable, what a restart does."
+            sources: [docs/PLUGINS.md, wiki:Plugins]
+          - id: examples
+            title: The ten example plugins
+            brief: "What each of the project's examples is for, what it needs, what it shows: the four of the multimeter, the four of the oscilloscope, the two of the generator."
+            sources: [docs/PLUGINS.md, wiki:Plugins]
+          - id: messages
+            title: When a plugin refuses or shows nothing
+            brief: "Every message of the Plugins page and what to do; no value, no picture; a plugin and the computer (the SCPI commands that read results and set parameters)."
+            sources: [docs/PLUGINS.md, wiki:Plugins]
       - id: settings
         title: Settings
         brief: Chapter text. Hold MENU to open Settings. The sections follow the menu, row by row.
