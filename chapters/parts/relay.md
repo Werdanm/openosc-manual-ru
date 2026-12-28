@@ -33,7 +33,7 @@ The catalogue's contact table, on page 3, is printed beside the coil table of th
 
 The poles and throws are written 2c in the catalogue: two changeover contacts, so each pole connects to either of two outputs (p1).
 
-A latching relay keeps its position with no current in the coil. Some have one winding: a pulse of one polarity sets it, and a pulse of the opposite polarity resets it. Some have two windings, one to set and one to reset. A non-latching relay would drop out when its coil current stops, so it is not a replacement for a latching one.
+A latching relay keeps its position with no current in the coil. Some have one winding: a pulse of one polarity sets it, and a pulse of the opposite polarity resets it. Some have two windings, one to set and one to reset. One diode across the coil, the usual protection for the part that switches it, does not suit a single winding that is driven both ways: it would short one of the two pulses. {{ ref("parts/coil", "What it does") }} says what is used for such a winding instead. A non-latching relay would drop out when its coil current stops, so it is not a replacement for a latching one.
 {% if board.inside is defined %}
 Our part is a latching relay: the coil table on page 3 is headed as the single-winding latching models and names the type printed on our part, and the model legend (p1) gives U for the same kind. The catalogue gives a set or reset time of 3 ms at most and a minimum signal width of 10 ms (p3).
 {% endif %}
