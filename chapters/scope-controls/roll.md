@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/request.hpp; docs/SCOPE_TRIGGERS.md; locales/en.json !#}
+{#! sources: wiki:Oscilloscope; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/request.hpp; docs/SCOPE_TRIGGERS.md; src:src/application/instruments/scope_keys.cpp; locales/en.json !#}
 Most of the time the instrument waits for a trigger, then draws the whole picture at once. When the time per
 division is very slow, waiting for a trigger makes the screen wait for seconds, too. **Roll** mode works
 differently. The picture scrolls from right to left, like a chart that is being written as the readings
@@ -21,7 +21,8 @@ trigger mode is {{ says("Auto") }}, the trigger type is {{ says("Edge") }}, and 
 
 ### Switch Roll on
 
-1. Press {{ key("F4") }} to open the ANALYZE panel.
+1. Press {{ key("F4") }} to open the ANALYZE panel. If the cursors are on, {{ key("F4") }} selects them instead: press
+   {{ key("MENU") }} then, and the panel opens.
 2. Choose {{ says("Acquisition") }}, and press {{ key("MENU") }}.
 3. Look at the {{ says("Rolling") }} row. It is a switch. It reads {{ says("Auto") }} by default. If it reads {{ says("Off") }},
    press {{ key("MENU") }} once to switch it to Auto.

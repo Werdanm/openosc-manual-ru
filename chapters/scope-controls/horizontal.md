@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Performance-Profiles; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/sample_plan.hpp; locales/en.json; src:include/openosc/input/scope_scale_repeat.hpp; release:v0.23.9 !#}
+{#! sources: wiki:Oscilloscope; wiki:Performance-Profiles; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/sample_plan.hpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; src:include/openosc/input/scope_scale_repeat.hpp; release:v0.23.9 !#}
 The horizontal settings decide how much time the screen shows, from left to right. Time per division is the
 main one. Behind it are two settings you rarely need to touch: how many numbers the instrument keeps for each
 picture, and how often it takes them. They are explained here because the memory label on the screen refers
@@ -42,7 +42,8 @@ The setting {{ says("Pan direction") }} in Settings decides which way the arrows
 The {{ says("Record memory") }} is the number of readings kept for one picture across all the channels you have on. The
 choices are 64K, 128K, 256K and 512K readings. Two channels on share the memory equally.
 
-1. Press {{ key("F4") }} to open the ANALYZE panel.
+1. Press {{ key("F4") }} to open the ANALYZE panel. If the cursors are on, {{ key("F4") }} selects them instead: press
+   {{ key("MENU") }} then, and the panel opens.
 2. Choose {{ says("Acquisition") }}, and press {{ key("MENU") }}.
 3. Choose {{ says("Record memory") }} to set the number of readings. The same setting is also at
    {{ menu("Settings", "Device", "Performance", "Record memory") }}.
