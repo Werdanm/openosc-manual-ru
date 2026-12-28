@@ -108,6 +108,9 @@ Bluetooth LE
 BMP
 :   An older picture format that the viewer can still open. {{ ref("files/screenshots", "Screenshots") }}
 
+BNC
+:   The round plug with a twist lock at the end of an oscilloscope probe's cable, and the socket on CH1 and CH2 that takes it. {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}
+
 Bond wire
 :   A fine wire that joins a pad on a chip's die to a lead of its frame. {{ ref("chips/inside", "What is inside a chip") }}
 
@@ -178,6 +181,9 @@ Cell
 Ceramic resonator
 :   A part that sets a clock's frequency in the same circuit as a crystal, with a looser tolerance than a crystal's. {{ ref("time/crystal", "The crystal and the ceramic resonator") }}
 
+Channel filter
+:   A low-pass, high-pass or mains notch set for CH1 or CH2. It changes the drawn trace and its Screen measurements, and leaves the trigger, FFT, MATH and saved records alone. {{ ref("scope-controls/filter", "Filter a channel") }}
+
 Charge
 :   A property of matter. Electrons carry negative charge, and atoms that lack electrons carry positive charge. Charges of one sign repel each other. {{ ref("electricity/current", "Charge and current") }}
 
@@ -230,6 +236,9 @@ Common point
 
 Comparator
 :   A circuit that compares two voltages and says which is higher: its output is high on one side of the level and low on the other. {{ ref("switching/comparator", "Switching levels, and hysteresis") }}{% if board.inside is defined %} The instrument's processor has comparators among its built-in blocks: {{ ref("inside/leads", "The processor's leads") }}.{% endif +%}
+
+Composite video
+:   A whole television picture sent down one wire, as old cameras and players do. {{ ref("plugins/examples", "The ten example plugins") }}
 
 Conductor
 :   A material, usually metal, that lets current pass through it with little resistance. {{ ref("parts/wire", "Wire, cable and connectors") }}
@@ -315,7 +324,10 @@ dBFS
 :   A scale of strength measured downwards from the largest signal the instrument can record, which is 0. {{ ref("scope-measure/math-fft", "MATH and FFT") }}
 
 dBm
-:   A power level in decibels, compared with one milliwatt. The meter shows the level of an AC voltage across a 50 Ω reference. {{ ref("dmm-functions/ac-voltage#dbm", "The level in dBm") }}
+:   A power level in decibels compared with one milliwatt. The meter works it out from an AC voltage and a reference resistance that you choose, 50 Ω on a new instrument. {{ ref("dmm-functions/dbm", "dBm and its reference") }}
+
+dBm reference
+:   The resistance the meter assumes when it turns an AC voltage into dBm: a number in the sum, not a part joined to the circuit. {{ ref("dmm-functions/dbm", "dBm and its reference") }}
 
 dBu
 :   A level in decibels measured against 0.775 V RMS. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
@@ -464,6 +476,9 @@ Factory firmware
 Fall time
 :   The time an edge takes to fall from nine tenths of the height back to a tenth of it. {{ ref("signals/pulses", "A pulse and its four numbers") }}
 
+False reading
+:   A zero, or digits with a misplaced decimal point, that the meter can send for a moment after a change of range. The screen shows it; the statistics leave it out. {{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}
+
 FAT
 :   The kind of file system this instrument uses. {{ ref("install/empty-drive", "If the drive looks empty") }}
 
@@ -578,6 +593,9 @@ Histogram
 Hold time
 :   How long the data stays steady after the clock edge that reads it. {{ ref("scope-measure/eye-settings", "Eye diagram: the clock, the window and the masks") }}
 
+Holdoff
+:   A waiting time after each trigger, in which the oscilloscope takes no other one. With a burst it lets each picture start at the first pulse. {{ ref("scope-trigger/holdoff", "Holdoff: one trigger for each burst") }}
+
 Hole
 :   A gap in silicon where an electron is missing. A neighbouring electron can step into it, so the hole moves the other way, as if it were a positive charge. {{ ref("semiconductors/what", "What a semiconductor is") }}
 
@@ -667,6 +685,9 @@ Lead 1
 
 Lead frame
 :   The metal strip inside a package that carries a chip's die and joins its bond wires to the leads. {{ ref("chips/inside", "What is inside a chip") }}
+
+Lead resistance
+:   The resistance of the wires between the meter and a sensor, which adds to what the meter reads. {{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}
 
 LED
 :   A light-emitting diode: a diode that gives light when current passes through it in its forward direction. {{ ref("semiconductors/led", "The light-emitting diode") }}
@@ -922,6 +943,12 @@ Plated hole
 PlatformIO
 :   The program that builds the firmware from its source code. {{ ref("mods/gd32", "Another processor: the GD32H737") }}
 
+Platinum sensor (RTD)
+:   A temperature sensor whose platinum element gains resistance as it warms. The meter works out the temperature from the resistance. {{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}
+
+Plugin
+:   A small program in one file, written by somebody, that adds one thing to the instrument, such as turning a sensor's voltage into a pressure. {{ ref("plugins/run", "Put a plugin on the instrument and run it") }}
+
 PNG
 :   A picture format that keeps every pixel exactly, so a screenshot is never blurred by saving. {{ ref("files/screenshots", "Screenshots") }}
 
@@ -939,6 +966,9 @@ Polarity
 
 Pole
 :   One separate circuit that a switch opens and closes. {{ ref("parts/switch", "Switches and push buttons") }}
+
+Polyimide tape
+:   A thin tape, usually amber, that stands the heat of a soldering iron. It holds parts in place and keeps bare metal apart. {{ ref("mods/wireless-wires", "The four connections, and what you need") }}
 
 Potentiometer
 :   A resistor with a third terminal, the wiper, that slides along the resistor as the knob turns. {{ ref("parts/potentiometer", "The potentiometer") }}
@@ -973,6 +1003,9 @@ Protected cell
 
 Protocol
 :   The set of rules for what the wiggles mean. {{ ref("scope-decode/what-decoding", "What a decoder does") }}
+
+Pt100, Pt1000
+:   Platinum sensors named by their resistance at 0 °C: 100 Ω and 1000 Ω. {{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}
 
 Pull-down resistor
 :   A resistor from a pin to ground, which holds the pin low when nothing drives it. {{ ref("chips/inputs-outputs", "Inputs and outputs of a chip") }}
@@ -1271,6 +1304,9 @@ Symbol
 TCP
 :   Transmission Control Protocol: the network protocol that carries a connection between two computers, in order and without loss. The module's SCPI port is a TCP connection. {{ ref("mods/wireless", "What it costs") }}
 
+Tearing
+:   For a moment the screen shows part of the old picture and part of the new one together. {{ ref("mods/gd32", "Another processor: the GD32H737") }}
+
 THD (total harmonic distortion)
 :   The size of a tone's harmonics, taken together, as a percentage of the tone. {{ ref("scope-measure/fft-levels", "Levels and distortion in a spectrum") }}
 
@@ -1303,6 +1339,9 @@ Time delay
 
 Timer
 :   A chip, or a part of a chip, that marks moments in time: from a resistor and a capacitor, as the 555 does, or by counting a clock. {{ ref("time/timer", "The 555 timer") }}{% if board.inside is defined %} In the instrument's processor, a timer is a counter that counts clock steps by itself and can change a pin or raise an interrupt at a set count; TIM1, TIM8 and TIM15 are three of its timers. {{ ref("inside/blocks-leads", "The leads of each block") }}{% endif +%}
+
+Tin (a wire)
+:   To melt a little solder into the bare end of a wire before it is joined to anything, so that the joint then takes at once. {{ ref("mods/wireless-fit", "Solder the module in, and check it") }}
 
 TO-92
 :   A three-leg package for small transistors and sensors. {{ ref("chips/packages", "Packages") }}
@@ -1370,6 +1409,9 @@ Unit interval (UI)
 Unmarked
 :   A part with no marking that could be read. This manual describes it by its leads and where it sits, and names it only with a source. {{ ref("inside/parts", "What is on the board") }}
 {% endif %}
+
+Unmount
+:   To tell a computer to stop using a drive's files while the drive stays connected, so that a program can repair it. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
 
 {% if board.inside is defined %}
 USART

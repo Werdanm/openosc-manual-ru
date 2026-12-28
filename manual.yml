@@ -32,6 +32,10 @@ panels_elsewhere:
     source: include/openosc/ui/editors/arrangement_properties.hpp
     what: The Layout pages, which have one row for each place on the screen
     sections: [settings/display/generator-layout, dmm-tools/analog]
+  - class: PluginProperties
+    source: include/openosc/ui/editors/plugin_properties.hpp
+    what: The Plugins page, whose rows below File are those of the plugin chosen
+    sections: [plugins/run]
   - class: MatchRows
     source: src/application/interleave_match.cpp
     in_tree: The Interleave offset page. The Settings tree has its rows, read from the firmware's catalog.
@@ -239,7 +243,7 @@ parts:
           - id: dbm
             title: dBm and its reference
             brief: "What a decibel and dBm are, from volts and ohms; what the reference resistance is; the presets and what each stands for; a custom value; one worked reading; when dBm is shown and when not."
-            sources: [src:src/ui/format/meter.cpp, src:src/ui/editors/meter_properties.cpp, "issue:748"]
+            sources: [src:include/openosc/ui/format/meter.hpp, src:src/ui/editors/meter_properties.cpp, "issue:748"]
       - id: dmm-tools
         title: Getting more from a reading
         sections:
