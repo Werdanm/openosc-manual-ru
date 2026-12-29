@@ -18,7 +18,7 @@ press {{ key("MENU") }}.
 | {{ says("UART") }} | A serial line. Each frame is placed by its own start bit, as a receiver does it. |
 
 {{ says("Data input") }} says which channel carries the data; the clock choices then name the other one. Both channels must be
-switched on for them.{% if board.id == "zt706s" %} When channel 1 uses both converters for more samples (the Interleave CH1 setting), channel 2 has none left, so the clock choices need it off.{% endif +%}
+switched on for them.
 
 **RS-485 and CAN run on a pair of wires.** Each bit is the difference between the two, and the eye reads only one channel.
 First read the RS-485 box in {{ ref("scope-decode/others", "The other decoders") }}. Then probe behind the chip that receives

@@ -64,10 +64,8 @@ at {{ says("Cursors") }}; choose {{ says("Off") }}. The same row offers {{ says(
 - **No cursors in X-Y, the Waterfall or the eye diagram.** The message says {{ says("Cursors need a Y-T or FFT view") }}.
 - **The numbers look wrong by a factor of ten.** The probe ratio does not match the switch on the
   probe. See {{ ref("scope-first/probe", "The probe") }}.
-- **On a spectrum view** the lines are called frequency and level cursors, and read
-  {{ says("dF") }} and {{ says("dL") }}. The spectrum picture in
-  {{ ref("scope-measure/math-fft", "MATH and FFT") }} shows two level cursors. The boxes above then give each line's
-  frequency or level.
+- **On a spectrum view** ({{ ref("scope-measure/math-fft", "MATH and FFT") }}) the lines are called frequency and level cursors, and read
+  {{ says("dF") }} and {{ says("dL") }}. The boxes above then give each line's frequency or level.
 
 {{ shot("meas-fft-dbv-cursors", "Two level cursors on a spectrum: the box at the top right gives the level at each, and the foot of the plot their difference. A made-up signal from the firmware's screen test.") }}
 

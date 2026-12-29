@@ -89,7 +89,7 @@ drawn where they would run together. To separate them, lengthen the time per div
 {{ key("HOLD") }}, press {{ key("F1") }}, then {{ key("→") }}: in the {{ says("FFT") }} view each press zooms in two times.
 
 This picture reads `THD+N 2.41% 40Hz-15.3kHz`. The two frequencies are the band that was really counted: it is narrower
-than 20 Hz to 20 kHz when the spectrum does not reach that far. The same signal in SINAD:
+than 20 Hz to 20 kHz when the spectrum ends lower, or its lowest counted line lies higher. The same signal in SINAD:
 
 $$-20 \log_{10} 0.0241 \approx 32.4\ \mathrm{dB}$$
 

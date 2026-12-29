@@ -60,6 +60,6 @@ Roll has its own controls, so some of the usual ones are not there. The instrume
   a trigger, as explained in {{ ref("scope-trigger", "Trigger") }}.
 
 ::: {.callout .try}
-Before you turn Roll on, check the conditions above: the top line does not read STOP, Rolling reads Auto, the trigger mode and type are Auto and Edge, and the scope is at {{ constant("roll.from_ms_per_div") }} milliseconds per division or slower. Then, if the F1 card is not lit, press {{ key("F1") }} once. Then press {{ key("←") }} to make the time per
+Switch Roll on as above. If the F1 card is not lit, press {{ key("F1") }} once. Then press {{ key("←") }} to make the time per
 division faster, one step at a time. Watch the picture until it stops scrolling. Then press {{ key("→") }} to make it slow again.
 :::

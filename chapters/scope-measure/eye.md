@@ -10,7 +10,8 @@ vary or edges come early and late, the lines spread, and the eye closes.
 **For:** finding out why a data line loses bits now and then. The bits on the ordinary screen look right, and the one edge
 in ten thousand that comes too late, or the one level that is too low, is gone before you see it. The eye keeps every bit
 that it has drawn, so a rare bad one stays on the screen. Use it on a long cable, on a line whose edges look slow, or on
-a serial line between two boards whose clocks may differ.
+a serial line between two boards whose clocks may differ. We have not used it on an instrument: this section comes from
+the firmware's guide and source.
 
 ::: {.callout .jargon}
 The length of one bit is a **unit interval**, written **UI**. At 1 Mb/s one UI is 1 µs. The eye gives times as a part of

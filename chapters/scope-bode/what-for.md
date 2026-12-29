@@ -46,15 +46,7 @@ The {{ board.label }} makes the plot by playing a sine wave into the circuit at 
 It compares the signal going into the circuit with the signal coming out. The circuit's input is read on
 CH1 and its output on CH2. The result is one point on the plot for each frequency.
 
-Next: {{ ref("scope-bode/wire", "Wire the circuit and check the level") }}, then {{ ref("scope-bode/run", "Running a sweep") }}.
+Both models have the Bode analyzer. The project has not tested it on a ZT-706S yet.
 
-::: {.callout .safety}
-The USB port is not isolated from the measurement inputs. While the instrument is connected to a computer,
-the ground clips of both probes are joined to the computer's USB ground. Unplugging the USB cable, running on battery or
-using a USB isolator only takes the computer out of that path: the ground clips of both probes and the generator's ground
-stay joined to each other. None of them shows that a circuit is separated from mains. If you do not know which point is
-the circuit's common, or do not know that it is separated from mains, do not connect. Read
-{{ ref("safety/usb-not-isolated", "the USB isolation section") }} before you connect a circuit.
-:::
-
-The Bode analyzer works on both models. On the ZT-706S it has not been tested on hardware yet.
+Before you connect a circuit, go through {{ ref("scope-bode/wire", "Wire the circuit and check the level") }}: it says which
+circuits you may connect, and in which order. Then comes {{ ref("scope-bode/run", "Running a sweep") }}.
