@@ -42,8 +42,7 @@ well below the marking there.
 The limit of the **mA** jack is what is printed beside it on your instrument{% if board.markings_seen == "instrument" %}, {{ board.markings.ma_jack }} on
 ours{% else %}; the manufacturer's drawing shows {{ board.markings.ma_jack }}{% endif %}.{% if board.id == "zt706s" %} The manufacturer's manual gives other figures
 ({{ ref("safety/limits", "What the inputs can take") }}): obey the case.{% endif %} Keep well below it:
-{% if board.inside is defined %}on {{ board.inside.seen }} (board marked {{ board.inside.board.revision }}), the fuse traced on photographs to
-this jack is marked {{ board.inside.fuses.ma_jack.marking }}.{% if not board.inside.fuses.place_checked %} Which fuse sits behind which jack is not confirmed.{% endif %}
+{% if board.inside is defined %}on {{ board.inside.seen }} (board marked {{ board.inside.board.revision }}), the fuse of this jack is marked {{ board.inside.fuses.ma_jack.marking }}.{% if not board.inside.fuses.place_checked %} Which fuse sits behind which jack is not confirmed.{% endif %}
 {% else %}no source gives the rating of the fuse behind it.
 {% endif +%}
 

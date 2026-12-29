@@ -105,10 +105,11 @@ what the charger of a {{ board.label }} charges to; the OpenOSC wiki's page "Mod
 - **A cell whose data sheet allows up to 4.393 V.** Neither part charges it too high: that is the top of the range in
   the 4.35 V part's data sheet, at 25 °C.
 - **A cell for 4.20 V, charged outside the instrument**, in a charger made for such cells, until you know what your
-  instrument's charger does.
+  instrument's charger does. If the old battery had swollen or got hot, charge any new one this way: the charger may be what
+  harmed it.
 
-**To find out what it does**, charge the old battery, unless it is damaged, ten minutes at a time and measure in between,
-as {{ ref("mods/charger-work", "Check afterwards") }} describes, never to the end on trust. If it reads more than 4.20 V while
+**To find out what it does**, charge the old battery, unless it is damaged, in short steps and measure in between,
+as {{ ref("mods/charger-work", "Check afterwards") }} describes, never to the end on trust. If it reads 4.20 V or more while
 the indicator still shows charging, stop, and take the charger for the 4.35 V kind: at worst, that costs you an outside
 charger. If the charge ends by itself at 4.10 V to 4.25 V, let the instrument cool and plug the cable back in: a charge that
 ends again within minutes points to the 4.20 V kind. Below 4.10 V it ended too early to tell.
