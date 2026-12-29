@@ -30,10 +30,7 @@ the next page at the foot of the screen, where the readings are and, while curso
 cursors. While the multimeter is writing a logging file or a session, a short press stops it and finishes
 its files.
 
-To switch off, hold the key. After half a second the screen shows {{ says("Hold to power off") }}
-with a bar that fills. Keep holding until the bar is full, and the instrument switches off and saves
-its settings. The time is set in {{ menu("Settings", "Device", "Power", "Power-off hold") }}: 1 s,
-1.5 s or 2 s, and 2 s is the default. Let go before the bar is full and the instrument stays on.
+To switch off, hold the key until the bar on the screen is full: {{ ref("tour/power", "Switching off") }} has the steps.
 
 ::: {.callout .jargon}
 {{ key("REL") }} is short for *relative*. The reading on the screen becomes the zero point, and the multimeter then
@@ -54,17 +51,8 @@ starts a {{ ref("dmm-tools/qc-check", "QC check") }}, in the functions that have
 closed those with {{ key("F4") }}, the same hold, or a tap on any of the four, ends the check. To see what each key does when it is tapped and held, on the screen
 Settings was opened from, open {{ menu("Settings", "Keys & tips", "Key guide") }}.
 
-While a menu is open, the same labels are the quickest way about. On the first page of each menu they are:
-
-| Menu | F1 | F2 | F3 | F4 |
-| --- | --- | --- | --- | --- |
-| Channel | {{ says("Measure") }} | Probe, its list of ratios | Settings | Back |
-| Trigger | {{ says("Measure") }} | {{ says("Level 50%") }} | Settings | Back |
-| Analyze | {{ says("Measure") }} | Cursors | Settings | Back |
-| Measurement, on the multimeter | {{ says("Log") }}, the page Logging | {{ says("Digits") }}, their size | Settings | Back |
-| Settings | {{ says("Prev page") }} | {{ says("Next page") }} | the list of languages | Back |
-
-If you go to Settings with {{ key("F3") }}, {{ key("F4") }} brings you back to the row you came from.
+While a menu is open, the same labels are the quickest way about:
+{{ ref("tour/panels", "The labels under the screen in a menu") }} lists them.
 
 ### Short press and hold
 

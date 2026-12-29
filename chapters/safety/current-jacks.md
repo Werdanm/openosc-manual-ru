@@ -93,8 +93,9 @@ pushed home, or a gap left in the circuit, reads the same, so look at those firs
 {% else %}
 {{ place("fuse") }}To replace a fuse (manufacturer's manual, page 30):
 
-1. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Switch the
-   instrument off, pull out the USB cable, and take the leads out of the instrument.
+1. Take every lead off the circuit, and only then the plugs out of the instrument
+   ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Switch the instrument off, and pull out the
+   USB cable.
 2. Unscrew the four screws on the back cover and take the cover off.
 3. We have not opened a ZT-703S. If its battery sits in a holder on the board, lift it out with a plastic tool before
    you touch a fuse: a metal tool that slips on a board with its battery in can short the battery.

@@ -113,8 +113,9 @@ the indicator still shows charging, stop, and take the charger for the 4.35 V ki
 charger. If the charge ends by itself at 4.10 V to 4.25 V, let the instrument cool and plug the cable back in: a charge that
 ends again within minutes points to the 4.20 V kind. Below 4.10 V it ended too early to tell.
 
-1. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}).
-2. Switch off, take out the USB cable and the leads, and open the back, as for a fuse
+1. Take every lead off the circuit, and only then the plugs out of the instrument
+   ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}).
+2. Switch off, take out the USB cable, and open the back, as for a fuse
    ({{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}).
 3. See which way round the old battery lies, and read what is printed on it. Lift it out with a plastic tool: a metal
    tool that slips at the plus end can short it.

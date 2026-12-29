@@ -1,14 +1,21 @@
-{#! sources: zoyi:Main Interface (ZT-706S manual, PDF p. 7); zoyi:Main Interface (ZT-703S manual, PDF p. 7); zoyi:Safety Instructions (ZT-706S manual, PDF pp. 5-6); zoyi:Safety Instructions (ZT-703S manual, PDF pp. 5-6); zoyi:Oscilloscope Mode Main Interface (ZT-706S manual, PDF pp. 8-10); zoyi:Signal Generator Operation Guide (ZT-706S manual, PDF pp. 24-25); zoyi:Multimeter Input Terminal (ZT-706S manual, PDF p. 28); zoyi:Multimeter Input Terminal (ZT-703S manual, PDF p. 28); zoyi:Measuring AC and DC Current (ZT-706S manual, PDF p. 29); zoyi:battery charging, storage and replacement (PDF pp. 33-34); src:include/openosc/measurement/dmm/terminals.hpp; wiki:Multimeter; wiki:USB-and-Remote-Mode; wiki:Home (caution); board:markings, board:generator_terminals (the cover and the two terminals of the generator output) !#}
+{#! sources: zoyi:Main Interface (ZT-706S manual, PDF p. 7); zoyi:Main Interface (ZT-703S manual, PDF p. 7); zoyi:Safety Instructions (ZT-706S manual, PDF pp. 5-6); zoyi:Safety Instructions (ZT-703S manual, PDF pp. 5-6); zoyi:Oscilloscope Mode Main Interface (ZT-706S manual, PDF pp. 8-10); zoyi:Signal Generator Operation Guide (ZT-706S manual, PDF pp. 24-25); zoyi:Multimeter Input Terminal (ZT-706S manual, PDF p. 28); zoyi:Multimeter Input Terminal (ZT-703S manual, PDF p. 28); zoyi:Measuring AC and DC Current (ZT-706S manual, PDF p. 29); zoyi:battery charging, storage and replacement (PDF pp. 33-34); src:include/openosc/measurement/dmm/terminals.hpp; wiki:Multimeter; wiki:USB-and-Remote-Mode; wiki:Home (caution); board:markings, board:front_panel (the order of the meter jacks, seen on an instrument), board:generator_terminals (the cover and the two terminals of the generator output) !#}
 A **jack** is a socket in the case. A lead or a probe plugs into it. Which jack you use depends on what
 you are measuring. A lead in the wrong jack gives a wrong reading. With the current jacks it can also
 damage the instrument and endanger you. Read {{ ref("safety/current-jacks", "The current jacks") }}
 before you put a lead in one. Read {{ ref("safety", "Stay safe") }} before you connect anything to a
 circuit.
 
+{% if board.front_panel is defined %}
+On the {{ board.label }} we photographed, the two oscilloscope inputs are on the top of the case. The USB port and the
+signal generator's two terminals are on the right side, under a rubber cover. The multimeter jacks are along the bottom,
+from left to right: {{ board.front_panel.jacks | join(", ") }}. Our drawing of it is {{ ref("tour/keys#front", "the front view") }}.
+Of the two inputs, the manufacturer's drawing has CH2 on the left and CH1 on the right: go by the labels on yours.
+{% else %}
 The manufacturer's drawing of the {{ board.label }} puts the two oscilloscope jacks at the top of the case:
 CH2 at the top left and CH1 at the top right. The USB port and the signal generator output port are on the right
 side, and the multimeter jacks are along the bottom, from left to right: 10A, mA, COM and VΩHz. The drawing may
 not match the case of your instrument, so check the labels on yours.
+{% endif %}
 
 ### The oscilloscope inputs: CH1 and CH2
 
@@ -58,7 +65,7 @@ The cover is marked **{{ board.markings.generator }}** and **USB**.
 {% if not board.generator_terminals_checked %}
 
 This is how the terminals are on the ZT-706S. By all appearances the {{ board.label }} has the same
-ones, but nobody on this project has checked that on a {{ board.label }}. Compare the drawing with your
+ones, but we have not checked that on a {{ board.label }}. Compare the drawing with your
 instrument before you rely on it.
 {% endif +%}
 
@@ -100,9 +107,8 @@ port, and it connects the instrument to a computer. Before a cable goes in, take
 The USB port is {{ ref("safety/usb-not-isolated", "not isolated") }} from the measurement inputs. While the instrument is connected to a computer,
 the ground clips of both probes are joined to the computer's USB ground. Measuring a circuit with another
 ground potential, such as mains-powered equipment, a car or anything not floating, can short that
-potential through the instrument and the computer: it can damage both and is dangerous. Unplugging the USB cable, running on battery or using a USB isolator only takes the computer out of that path:
-the ground clips of both probes and the generator's ground stay joined to each other. None of them shows that a
-circuit is separated from mains. If you do not know which point is the circuit's common, or do not know that it is
-separated from mains, do not connect. See {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Never
-measure mains voltages with the USB cable connected.
+potential through the instrument and the computer: it can damage both and is dangerous. Running on battery or a USB
+isolator does not make such a circuit safe to measure:
+{{ ref("safety/usb-not-isolated#what-to-do", "What to do") }} says what to find out before you connect. Never measure
+mains voltages with the USB cable connected.
 :::

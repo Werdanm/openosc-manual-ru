@@ -53,14 +53,14 @@ Where a row takes the leads off the circuit and you are measuring a current, swi
 | Symptom | Cause | What to do |
 | --- | --- | --- |
 | You measure a square wave of about 1 kHz, not your wave, or a square wave is on the generator output while the output reads {{ says("Off") }}. | This is the 1 kHz reference: while the oscilloscope is in use and the generator output is off, the instrument puts its probe-check square on the output. It is not a fault. | Take the signal lead off the circuit. To use your own wave, set it up and switch the output on. To stop the square, switch the reference off: {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}. Before you change the wiring or connect another circuit, disconnect every other supply too: {{ ref("bench/safe", "Stay safe while you build") }}. Finish the wiring and check it before you connect a supply again, and clip the signal lead on last. |
-| There is no signal on the generator output while it reads {{ says("Off") }}. | That is normal when {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off, when the oscilloscope is not in use, while a zero calibration runs, or while the multimeter's serial output is on. | For your own wave, switch the output on. For the 1 kHz square, switch to the oscilloscope and check that the reference is on. |
+| There is no signal on the generator output while it reads {{ says("Off") }}. | That is normal when {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off, when the oscilloscope is not in use, {% if board.id == "zt703s" %}while a zero calibration runs, or while the multimeter's serial output is on{% else %}or while a zero calibration runs{% endif %}. | For your own wave, switch the output on. For the 1 kHz square, switch to the oscilloscope and check that the reference is on. |
 {% if board.id == "zt706s" %}| The amplitude is smaller than you set, with the note {{ says("Amplitude clamped to shape limit") }}. | The frequency is too high for that amplitude. | Lower the frequency or the amplitude. See {{ ref("generator/level-module", "Output level") }}. |
 {% endif %}| The output level is not the value you set. | The generator is not calibrated, and a circuit that draws current from it pulls the level down. A wrong probe ratio also changes what you read, and a peak-to-peak readout includes the spikes on the edges. | Check the probe ratio, and measure with only the probe on the output. {% if board.id == "zt703s" %}On this model the level is set in volts, DAC codes or profiles. See {{ ref("generator/level-dac", "Output level") }}.{% else %}On this model the amplitude is nominal, and it is the height from the lowest point to the highest. See {{ ref("generator/level-module", "Output level") }}.{% endif %} Calibration in this manual covers the oscilloscope only. |
 
 ### Installing and files
 
 The files on the releases page are for the original processor. An instrument whose processor has been changed for a GD32H737 takes
-only the files that you build for it: {{ ref("mods/gd32", "First start and later updates") }}.
+only the files that you build for it: {{ ref("mods/gd32-program", "First start and later updates") }}.
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |

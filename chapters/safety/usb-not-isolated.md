@@ -62,10 +62,16 @@ different potentials.
 
 ### What to do
 
-{{ place("before-cable") }}**Before a cable goes into the USB socket**, from a computer or from a charger, take every lead off the circuit:
-the generator's signal lead first, then the test leads and the probe tips, and the ground clips last. If the meter is
-measuring current, switch the circuit off before its leads move. A cable that is plugged in while a clip still sits on
-the circuit joins the circuit to the computer or the charger at that moment.
+{{ place("before-cable") }}**Before a cable goes into the USB socket**, from a computer or from a charger, take every lead off the circuit.
+A cable that is plugged in while a clip still sits on the circuit joins the circuit to the computer or the charger at
+that moment. The order is the same wherever this manual takes the leads off:
+
+1. If the meter is measuring current, switch the circuit off.
+2. Start at the circuit's end: the generator's signal lead first, then the test leads and the probe tips, and the ground
+   clips last.
+3. Only then pull the plugs out of the instrument, if the job needs them out. A test lead that you pull out there first
+   still carries the circuit's voltage, now on a loose plug.
+4. Only then touch the USB cable, or switch the instrument off.
 
 To charge or to copy files, leave the leads off until the cable is out again. To measure with the cable in, as for
 remote control, plug it in first, and then go through the steps below.
@@ -82,8 +88,6 @@ remote control, plug it in first, and then go through the steps below.
    or if the circuit's ground may not be the computer's ground, unplug the USB cable before you connect anything.
 4. Clip both probes' ground clips, and the generator's ground if you use it, to that one point.
 5. Then connect the probe tips and the test leads, and the generator's signal lead last, each to its own point.
-
-Never measure mains voltages with the USB cable connected. See {{ ref("safety/mains", "Mains electricity") }}.
 
 Turning off USB data does **not** help. With
 {{ menu("Settings", "Files & USB", "USB", "USB controller") }} on **Disabled**, only the data side is switched
