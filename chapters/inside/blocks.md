@@ -23,9 +23,9 @@ A row in a box reads: the peripheral in bold, the leads it uses, then what it do
 **Serial link.** A connection that sends the bits of a byte one after another. How many leads it takes depends on its kind. The links to the meter chip and to the generator module are of the kind called UART: two leads, one for each direction, and no clock, so both ends must be set to the same speed. The link to the external flash, SPI, has a clock lead as well, which tells the other end when to take each bit. The speed of a UART is given in baud, which here is bits a second: at 9600 baud a byte, with its start and stop bits, takes about a millisecond.
 :::
 
-How we know each line is in its style. In the first drawing every line is solid: the firmware's source states it, and an arrowhead shows which way the source moves data or drives the lead. No line of it was followed with a meter: it is what the firmware does that the drawing shows. One line ends in an open circle: the source drives that lead, PE10, and says itself that it does not know what the lead joins. A solid outline is a part that a source names by its type (the processor, the ADC, the meter chip); a dashed outline is a block that the source names only by what it does.
-
 {{ blocks("Our own drawing of how the firmware connects the processor to the other blocks of a ZT-706S. Every line is what the firmware's source states, and none was followed with a meter. Not a schematic; the table in the next section names the leads and the files.") }}
+
+How we know each line is in its style. In this drawing every line is solid: the firmware's source states it, and an arrowhead shows which way the source moves data or drives the lead. No line of it was followed with a meter: it is what the firmware does that the drawing shows. One line ends in an open circle: the source drives that lead, PE10, and says itself that it does not know what the lead joins. A solid outline is a part that a source names by its type (the processor, the ADC, the meter chip); a dashed outline is a block that the source names only by what it does.
 
 ### The jack end
 
