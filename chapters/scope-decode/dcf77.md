@@ -15,9 +15,9 @@ receiver module gives them.
 
 ### Wiring and settings
 
-1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Touch the probe to the receiver module's data
-   output and clip the ground clip to the module's ground.
-2. Open the decoder ({{ ref("scope-decode/what-decoding", "What a decoder does") }}) and set {{ says("Protocol") }} to
+1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Clip the ground clip to the receiver module's
+   ground, then touch the probe tip to its data output.
+2. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}) and set {{ says("Protocol") }} to
    {{ says("DCF77") }}.
 3. Open {{ menu("Analyze", "Protocol decoder", "Protocol settings") }}. {{ says("DCF line") }} is the channel.
    {{ says("Mode") }} is {{ says("Baseband") }} for a module's pulses, or {{ says("77.5kHz AM") }} to decode a carrier that an

@@ -78,7 +78,7 @@ The height follows `Level %` in BARS and `Amplitude %` in HARMONICS, not the gen
 ({{ ref("scope-measure/waveform-clone#how-high", "How high the output goes") }}). So measure first:
 
 1. With no circuit connected, turn the output on and look at the height and the frequency on the oscilloscope.
-2. Turn the output off. The 1 kHz reference, nominally 3.0 V high, can then be on the terminal: for an input that takes
+2. Turn the output off. The 1 kHz reference{% if board.id == "zt706s" %}, nominally 3.0 V high,{% endif %} can then be on the terminal: for an input that takes
    less, switch it off too ({{ ref("generator/background", "The probe reference square wave") }}).
 3. Connect the generator's ground lead to the circuit's common point
    ({{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}), its signal lead last. Turn the output on.

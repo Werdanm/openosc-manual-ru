@@ -7,7 +7,7 @@ dropped, or the highest point of a rise.
 
 ### Look at a recording
 
-1. Tap {{ key("F3") }} to stop the recording, as on the previous page. The whole recording is shown, with the
+1. Tap {{ key("F3") }} to stop the recording, as in {{ ref("recorder/record", "Start and stop a recording") }}. The whole recording is shown, with the
    {{ says("HOLD") }} badge.
 2. Press {{ key("←") }} or {{ key("→") }} to move the cursor along the time axis. Hold a key to move faster.
 

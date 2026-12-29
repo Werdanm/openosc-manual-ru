@@ -8,8 +8,8 @@ decompression tool and a spreadsheet.
 ### Saving a waveform
 
 1. Set up the oscilloscope so the waveform you want is on the screen. The record the screen shows is the one that is saved.
-2. On the oscilloscope, press {{ key("F4") }} to open the **ANALYZE** menu, when no cursor is on the screen. (With cursors
-   shown, {{ key("F4") }} works on the cursor lines instead.) {{ ref("tour/panels", "How every menu works") }}
+2. On the oscilloscope, press {{ key("F4") }} to open the **ANALYZE** menu. If cursors are on, {{ key("F4") }} selects the
+   {{ says("Cursor") }} card instead; then press {{ key("MENU") }}. {{ ref("tour/panels", "How every menu works") }}
    explains how menus open.
 3. Open **Save waveform** and choose {{ menu("Analyze", "Save waveform", "Save CSV.gz") }} for a spreadsheet-friendly
    file, or {{ menu("Analyze", "Save waveform", "Save RAW.gz") }} for the raw samples.

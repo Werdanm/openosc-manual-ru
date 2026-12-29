@@ -46,8 +46,9 @@ that was in force when parallel mode was turned on. `SYST:PAR?` answers `1` or `
 Then the identity follows the screen again, which can reconnect the link.
 
 Parallel mode changes the instrument too. Outside it, the oscilloscope captures nothing while the meter is on the screen.
-In it, both keep running, and the oscilloscope captures as its run and trigger state allow. The screen does not show
-which of the two you have. Parallel mode is off after every start of the instrument, and only a program turns it on.
+In it, both keep running, and the oscilloscope captures as its run and trigger state allow. The 1 kHz reference can then be on
+the generator's terminal with the meter on the screen, too
+({{ ref("generator/background", "The probe reference square wave") }}). The screen does not show whether parallel mode is on. Parallel mode is off after every start of the instrument, and only a program turns it on.
 
 ### Using the instrument while a computer reads
 

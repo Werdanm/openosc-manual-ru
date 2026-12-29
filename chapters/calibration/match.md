@@ -61,7 +61,8 @@ choose Save.
 Interleave CH1 is experimental on this model. Its offset is measured on its own.
 
 1. Turn on {{ ref("settings/device/performance/interleave-ch1", "Interleave CH1") }} for the run mode you use.
-   Run the oscilloscope with CH1 on, CH2 off, the trigger on Auto and Roll off.
+   Switch the generator's output off. Run the oscilloscope with CH1 on, CH2 off, the trigger on Auto and Roll off, at 10 or
+   25 ns/div: with Interleave CH1 on Auto, the measurement starts only there.
 2. Take the CH1 probe off any circuit, the tip first, and connect its tip to its own ground clip.
 3. Open {{ ref("settings/device/scope-calibration/interleave-offset", "Interleave offset") }} and press
    {{ key("MENU") }}. Confirm {{ says("GROUND CH1?") }}. The row shows {{ says("Measuring...") }}, then the value.

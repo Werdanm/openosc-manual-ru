@@ -20,7 +20,7 @@ and that it is separated from mains before anything is connected.
 
 ### SWD
 
-1. Open the decoder ({{ ref("scope-decode/what-decoding", "What a decoder does") }}) and set {{ says("Protocol") }} to
+1. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}) and set {{ says("Protocol") }} to
    {{ says("SWD") }}.
 2. Open {{ menu("Analyze", "Protocol decoder", "Protocol settings") }}. {{ says("SWCLK line") }} is the channel on the clock;
    the other channel is SWDIO. {{ says("Turnaround cycles") }} is how many clocks SWDIO takes to change direction

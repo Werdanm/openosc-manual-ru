@@ -15,12 +15,9 @@ computer out of that path: the ground clips of both probes and the generator's g
 them shows that a circuit is separated from mains. If you do not know which point is the circuit's common, or do not know
 that it is separated from mains, do not connect.
 
-Something else may already join a point of the circuit to earth, the earth contact of a mains socket: the same or another
-computer, a bench supply, a second oscilloscope.
-Look for it before you clip on. With the cable in, your ground clips join the circuit's common to the computer's ground. If
-another point of the circuit is already earthed, that shorts the two points: unplug the cable, or take the other connection away.
-
-The reasons, and the order of the steps, are in {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
+A computer, a bench supply or a second oscilloscope may already join another point of the circuit to earth. With the cable
+in, your ground clip then shorts the two points. Before you clip on, go through
+{{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}.
 :::
 
 ### The three choices
@@ -76,9 +73,6 @@ notes give the full steps.
   switched itself off, because no computer answered. Take the leads off the circuit first. If no computer is connected,
   connect one. If one is, use a cable that you know carries data, in a port on the computer itself: pulling the cable out and
   plugging it in again starts a new attempt at once. Or choose **Enabled**, which goes on waiting for the computer.
-- **You are about to measure a circuit that may not be floating.** Do not connect until you know its common, what already
-  earths it, and that it is separated from mains: see {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
-  Unplugging the cable tells you none of the three.
 
 ::: {.callout .try}
 With no lead on any circuit, connect the instrument to a computer with the USB controller on Enabled. Check that the computer lists the instrument. Then set

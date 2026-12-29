@@ -26,7 +26,7 @@ earlier pictures, marked {{ says("hist") }}; a message cut off by the picture gi
 capture that begins at the next message's first start bit. Held pictures and saved files show only the current one.
 
 ::: {.callout .safety}
-**Connecting to an RS-485 pair.** The probe ground clips set the reference for both channels, and they
+{{ place("pair") }}**Connecting to an RS-485 pair.** The probe ground clips set the reference for both channels, and they
 are connected to each other inside the instrument.
 
 1. **Stop unless this bus is one circuit whose common you have identified and whose separation from mains you know.**
@@ -50,9 +50,8 @@ are connected to each other inside the instrument.
    Never clip a ground lead to Data+ or Data−. The clip would short that line to the instrument's ground.
 7. Connect the **CH1 tip to Data+** and the **CH2 tip to Data−**. Then choose V/div for a readable trace.
 
-Removing the USB cable does not separate the instrument from its ground: the probe ground clips and the generator's ground
-are connected inside it. Keep the probe ground clips, the generator's ground and the meter's COM lead on the one common. The two probe tips,
-on Data+ and Data−, are meant to measure different voltages, so never join them.
+Keep the probe ground clips, the generator's ground and the meter's COM lead on the one common. The two probe tips, on
+Data+ and Data−, are meant to measure different voltages, so never join them.
 :::
 
 **DMX512** controls stage lighting. Connect it as in the box above. Its settings are fixed at 250 kbaud,
