@@ -7,7 +7,7 @@ This is about a module that is fitted and answers the instrument. We have not ru
 After the full image, the module's network has the password **12345678** (`src/esp32/README.md`, line 79). Anyone who can join
 the network can reach the web page, which opens without a login. Change it as soon as the module runs in the instrument, before you
 use the network for anything else. The new password has 8 to 63 characters, and the steps are in
-{{ ref("settings/wireless-module", "Who can reach it") }}.
+{{ ref("settings/wireless-module#reach", "Who can reach it") }}.
 
 ### What the module's web page offers
 

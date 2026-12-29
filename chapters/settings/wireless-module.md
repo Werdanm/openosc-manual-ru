@@ -31,7 +31,7 @@ The panel's rows are not pictured in this manual. The main page has the power, W
   page with **Save password**: 8 to 63 characters.
 - The web page opens without a login. Whoever is on the same network can use it, including its file manager.
 - To switch both radios off, choose {{ says("Power") }} again. Switching the instrument off sends the module to sleep as well, and a module
-  that hears nothing from the instrument for two minutes sleeps by itself. None of this works while the module's Development Mode is on: {{ ref("mods/wireless-pins", "Development Mode") }} says what that mode is for.
+  that hears nothing from the instrument for two minutes sleeps by itself ({{ ref("mods/wireless-use", "Sleep and waking") }}). None of this works while the module's Development Mode is on: {{ ref("mods/wireless-pins", "Development Mode") }} says what that mode is for.
 
 **Joining your own network.**
 

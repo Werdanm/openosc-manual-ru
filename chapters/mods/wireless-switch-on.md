@@ -13,7 +13,7 @@ This follows {{ ref("mods/wireless-check", "Fix the module, join it, and check i
 3. Choose {{ menu("Settings", "Wireless Module") }}, then {{ says("Power") }}. The notice {{ says("Waking the companion") }} shows and the row reads {{ says("Starting") }}. When the module answers, the row reads {{ says("On") }}. We know this from the firmware's source.
 4. Choose {{ says("Wi-Fi mode") }}, then {{ says("Access point") }}. The rows {{ says("Network") }} and {{ says("IPv4 address") }} fill.
 5. On a phone or a computer, join that network, `OpenOSC-` and six characters, with the password `12345678`, and open `http://192.168.4.1/`. This is the module's web page.
-6. Change the password there at once: {{ ref("settings/wireless-module", "Who can reach it") }}.
+6. Change the password there at once: {{ ref("settings/wireless-module#reach", "Who can reach it") }}.
 
 Then switch the instrument off. If the module did not answer, take the cell out and go on below. If it answered and nothing got warm, look once more that the module is held fast and that no wire or tape lies on the contacts of the cell holder. Then close the back with the cell in ({{ ref("opening/back", "Open the back, and close it again") }}). If the back does not close without force, open it again and take the cell out: the module needs another place. Then go on with {{ ref("mods/wireless-closed", "The case is closed: two checks and the first charge") }}.
 
