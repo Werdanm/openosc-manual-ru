@@ -34,9 +34,9 @@ header the tool records:
   * which board answers it, where the source says so: a test of the generator's capabilities in its branch, read for
     each board from the board's header (include/openosc/board/zt703s.hpp, zt706s.hpp);
   * what the project's own pages say: the line of a table in docs/*.md of the firmware or in the wiki's SCPI-Reference,
-    quoted (at most about 25 words), with the document and the line. A page line that lists several commands under one
-    description is a group: its description is printed as the group's label ("Listed with other commands under ..."), and
-    only the sentences of it that name one command are printed in that command's row.
+    quoted (at most about 25 words, except the few of WHOLE), with the document and the line. A page line that lists several
+    commands under one description is a group: its description is printed as the group's label ("Listed with other commands
+    under ..."), and only the sentences of it that name one command are printed in that command's row.
 
 The source wins. Where a page calls a command a query and the source only sets it (or the other way), the row prints the
 source's fact and says that the page says otherwise; the case is in `--findings`. A command that no page describes keeps
@@ -59,6 +59,9 @@ tool prints (the form of a block reply, the board sentence, the note on parallel
   * nothing in the flow reader is typed: the tests, the error calls, the replies and the returns are all read from the
     function's text. KIND_NOTES: a row that the reader settles but that "Query and set" would mislead (MMEMory:UPLoad:DATA takes
     a block and never replies, with or without a "?") is described in our words instead, and the build stops if its code replies;
+  * WHOLE: the quotations that are printed whole, each with its reason; ROW_NOTES: what a row says in our words because a
+    reader who acts on it needs it (a unit, a limit set by another command, what a number counts), each tied to words of the
+    source that the build looks for; LEVEL_NOTE: the same for every decoder setting that the source's table calls Millivolts;
   * FLAG_WORDS and DRIVER_WORDS: the manual's words for what the generator capabilities `Levels` and `Amplitude` stand for
     ("level profiles", "volt amplitude"), and for the two drivers ("DAC", "module");
   * ESCAPE_NOTES: a source comment line with a C escape is described in the manual's words, not quoted with the escape taken
@@ -185,6 +188,48 @@ REPORTED_ERRORS = (-200, -241)
 KIND_NOTES = {
     "MMEMory:UPLoad:DATA": "It takes a block and gives no reply, whether or not it is written with a question mark",
 }
+# Quotations printed whole, however long, each with its reason: a list that is cut tells a program's writer less than it seems
+# to, and a cut may not hide what a command can do to the instrument or what it refuses. The key is the page, or the comment's
+# line, and the command's short form. The build stops if a quotation listed here is gone.
+WHOLE = {
+    ("docs/SCPI_DESKTOP.md", "ACQ:SETT"): "the fields of the reply, in order",
+    ("docs/SCPI_DESKTOP.md", "BODE:DATA"): "the layout of the reply",
+    ("docs/SCPI_DESKTOP.md", "WAV:SPEC"): "the layout of the reply",
+    ("docs/SCPI_DESKTOP.md", "DEC:PROT"): "the names that the command takes",
+    ("wiki:SCPI-Reference.md", "ACQ:INT:STAT"): "the bits of the reply",
+    ("common.cpp:130", "SYST:KEY"): "the two keys that end the connection or switch the instrument off",
+    ("docs/SCPI_DESKTOP.md", "SYST:CAL:GAIN"): "the reference, its limits and what the calibration then waits for",
+    ("docs/SCPI_DESKTOP.md", "DEC:UART:SOUR"): "the protocols whose input it sets",
+    ("wiki:SCPI-Reference.md", "SYST:DMM:TEMP:CJUN"): "NONE also changes the multimeter's function",
+    ("scope.cpp:109", "ACQ:MDEP"): "a deeper record than there is room for is refused",
+}
+# What a row says besides, in our words, where neither the source's comment nor the page says it and a reader who acts on the
+# row needs it: ([(file, words that the file must still hold), ...], the sentence). The build stops if any of the words are gone.
+ROW_NOTES = {
+    "SYSTem:MEMory": ([("src/scpi/common.cpp", "// valid,total,used,peak,free,largest_free,fragmentation_pct (bytes)"),
+                       ("src/scpi/common.cpp", 'reply("1,%lu,%lu,%lu,%lu,%lu,%u"'),
+                       ("src/scpi/common.cpp", 'reply("0,NAN,NAN,NAN,NAN,NAN,NAN")')],
+                      "`valid` is 1 or 0, `fragmentation_pct` is a percentage, and the five between them are bytes"),
+    "SOURce:VOLTage": ([("src/scpi/generator.cpp", "settings.amplitudeMillivolts = uint16_t(millivolts)"),
+                        ("include/openosc/generator/capabilities.hpp",
+                         "ZT706S the module's amplitude as set, nominal (its output has not been measured)")],
+                       "It sets the Amplitude of the Params panel: volts from the lowest point of the wave to its highest, nominal, "
+                       "with no load named"),
+    "WAVeform:POINts": ([("src/scpi/waveform.cpp", "points && range && end - first > points"),
+                         ("include/openosc/scpi/engine.hpp", "enum class PointMode : uint8_t { Stride = 0, Peak = 1, Mean = 2 };")],
+                        "The number counts places along the record, not values: how many values each place gives depends on "
+                        "`WAVeform:POINts:MODE`"),
+    "DECode:CAN:BITRate": ([("src/decode/settings.cpp", "can.dataBitrate >= can.bitrate"),
+                            ("src/scpi/decode_settings.cpp", "if (!settings.valid()) { error(-221); return; }")],
+                           "Never above the rate that `DECode:CAN:FD:BITRate` holds at that moment: a higher one is refused "
+                           "with error −221, so to raise both, send that one first"),
+    "DECode:CAN:FD:BITRate": ([("src/decode/settings.cpp", "can.dataBitrate >= can.bitrate"),
+                               ("src/scpi/decode_settings.cpp", "if (!settings.valid()) { error(-221); return; }")],
+                              "Never below the rate that `DECode:CAN:BITRate` holds at that moment: a lower one is refused with "
+                              "error −221, so to lower both, send that one first"),
+}
+# A decoder level (Kind::Millivolts): its limits are those of a number, and a row must not read as a rating.
+LEVEL_NOTE = "The limits are those of the number, not of what an input takes"
 # Two comments quoted under a table, not in a row, and why: neither says what a command accepts or returns, each says which
 # model or which profile answers which commands.
 OTHER_COMMENTS = {
@@ -227,7 +272,15 @@ PROFILE_WORDS = {
     "meter-system": "the multimeter profile, or either in parallel mode",
     "meter-prefix": "the multimeter profile, or either in parallel mode",
 }
-ROUTE_WORDS = {"Scope": "the oscilloscope profile", "Meter": "the multimeter profile", "Any": "either profile"}
+# The menus' commands: menuCommand serves a Scope route while `scopeRuns()` and a Meter route in the multimeter profile or in
+# parallel mode, so parallel mode answers both, as it does the commands of the two chains above. ROUTE_CITES are the words of
+# the source that say so; dispatch_check looks for them on every build.
+ROUTE_CITES = [
+    ("src/scpi/menu.cpp", "route->profile == Profile::Any || (route->profile == Profile::Scope ? scopeRuns() : "
+                          "parallelLatched_ || backend_.multimeter())"),
+    ("include/openosc/scpi/engine.hpp", "bool scopeRuns() const { return parallelLatched_ || !backend_.multimeter(); }"),
+]
+ROUTE_WORDS = {"Scope": PROFILE_WORDS["scope"], "Meter": PROFILE_WORDS["meter-system"], "Any": PROFILE_WORDS["both"]}
 
 
 def lines_of(path):
@@ -337,13 +390,14 @@ def classify(condition, after, at=0):
     return None
 
 
-def quote(text):
-    """At most about 25 words of a quotation, cut at a sentence or a clause, with an ellipsis where it is cut. The words are the
-    source's. What is done to them, and all that is done: the markup of a wiki link or of bold type is dropped (`[[Recovery]]`
-    is `Recovery`, a link keeps its text), and a double quotation mark inside the quotation becomes a single one, because
-    a quotation mark inside a quotation mark is not readable. Nothing else is changed: a C escape is never removed or turned
-    into a space (a comment line that has one is not given to this function: see `sayings` and ESCAPE_NOTES). Where a quotation
-    is cut, its line breaks and runs of spaces become single spaces."""
+def quote(text, whole=False):
+    """At most about 25 words of a quotation (all of it with `whole`: see WHOLE), cut at the end of a sentence or a clause, never
+    inside a bracket or a code span, with an ellipsis wherever something is left out. The words are the source's. What is done to
+    them, and all that is done: the markup of a wiki link or of bold type is dropped (`[[Recovery]]` is `Recovery`, a link keeps
+    its text), and a double quotation mark inside the quotation becomes a single one, because a quotation mark inside a quotation
+    mark is not readable. Nothing else is changed: a C escape is never removed or turned into a space (a comment line that has one
+    is not given to this function: see `sayings` and ESCAPE_NOTES). Where a quotation is cut, its line breaks and runs of spaces
+    become single spaces."""
     text = re.sub(r"\[\[([^\]|]+)(?:\|[^\]]+)?\]\]", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = text.replace("**", "").replace("\\|", "|").strip()
@@ -352,14 +406,21 @@ def quote(text):
         pieces[index] = pieces[index].replace('"', "'")
     text = "`".join(pieces)
     words = text.split()
-    if len(words) <= QUOTE_WORDS:
+    if whole or len(words) <= QUOTE_WORDS:
         return text
-    head = " ".join(words[:QUOTE_WORDS])
-    for stop in (". ", "; ", ", "):
-        cut = head.rfind(stop)
-        if cut > len(head) // 2:
-            return head[:cut + (1 if stop == ". " else 0)].rstrip(";,") + ("" if stop == ". " else " …")
-    return head + " …"
+    text, limit = " ".join(words), len(" ".join(words[:QUOTE_WORDS]))
+
+    def stops(mark):
+        """Where the text may be cut: before each `mark` that stands outside every bracket and code span."""
+        return [m.start() for m in re.finditer(re.escape(mark), text)
+                if text.count("(", 0, m.start()) <= text.count(")", 0, m.start()) and text.count("`", 0, m.start()) % 2 == 0]
+
+    for mark in (". ", "; ", ", "):
+        cut = max((at for at in stops(mark) if limit // 2 < at < limit), default=None)
+        if cut is not None:
+            return text[:cut + (1 if mark == ". " else 0)] + " …"
+    cut = min((at for mark in (". ", "; ", ", ") for at in stops(mark) if at >= limit), default=None)   # the first end after them
+    return text if cut is None else text[:cut + (1 if text[cut] == "." else 0)] + " …"
 
 
 def comment_lines(lines, number, deep=False):
@@ -1068,6 +1129,7 @@ def dispatch_check(source):
     names = re.findall(r"(\w+)\(c\)", first.group(1)) if first else []
     if names != ["common", "systemCommand", "uploadCommand", "generatorCommand", "decodeCommand", "analysisDataCommand", "menuCommand"]:
         problems.append(f"the first chain of dispatch is {names}")
+    problems += [f"{name} no longer says {words!r} (ROUTE_CITES)" for name, words in ROUTE_CITES if words not in "\n".join(source.lines(name))]
     if problems:
         raise SystemExit("scpi: the order in which the firmware asks its command functions has changed since this tool was written; "
                          "read engine.cpp's dispatch again, and update CHAIN (tools/scpi.py): " + "; ".join(problems))
@@ -1386,9 +1448,11 @@ def cell(text):
 def sayings(row, text, where):
     """The sentences that give a source comment: "The source says: “…” (`file:line`)", the comment as it stands. A comment that
     has a C escape in one of its lines is read line by line (`comment_pieces`): the lines without one are quoted, each run of
-    them with the line it starts at, and a line with one is described from ESCAPE_NOTES, with its own line."""
+    them with the line it starts at, and a line with one is described from ESCAPE_NOTES, with its own line. Commands that
+    share a branch share its comment: a line that begins with the name of one of them (`ENV? [buckets]: ...`), and what follows
+    it, is said of that one alone."""
     if not re.search(ESCAPE, text):
-        return [f"The source says: “{quote(text)}” (`{where}`)"]
+        return [f"The source says: “{quote(text, (where, row['short']) in WHOLE)}” (`{where}`)"]
     source = row["_source"]
     base, number = where.rsplit(":", 1)
     place = row["file"] if Path(row["file"]).name == base else next(
@@ -1397,8 +1461,13 @@ def sayings(row, text, where):
     pieces = comment_pieces(lines, int(number))
     if " ".join(t for t, _ in pieces).strip() != text.strip():
         raise SystemExit(f"scpi: {where} has a C escape in a comment this tool cannot read line by line; describe it in ESCAPE_NOTES")
-    out, run = [], []
+    out, run, mine = [], [], True
     for words, line in pieces + [(None, None)]:
+        named = re.match(r"([A-Z]{3,})\?", words or "")
+        if named:   # and the lines under it, until another command is named
+            mine = named.group(1) == row["short"].split(":")[-1]
+        if words is not None and not mine:
+            continue
         if words is not None and not re.search(ESCAPE, words):
             run.append((words, line))
             continue
@@ -1449,6 +1518,19 @@ def check_comments(rows):
     if gone:
         raise SystemExit("scpi: SOURCE_COMMENTS (tools/scpi.py) lists comments that the source no longer has where it says: "
                          + ", ".join(f"{header} at {where}" for header, where in gone) + ". Read the source again and correct the list.")
+    quoted = {(where, row["short"]) for row in rows for _, where in comments_of(row)} | {(doc["doc"], row["short"]) for row in rows for doc in row["docs"]}
+    gone = sorted(key for key in WHOLE if key not in quoted)
+    if gone:
+        raise SystemExit("scpi: WHOLE (tools/scpi.py) lists quotations that are no longer there: "
+                         + ", ".join(f"{short_form} in {place}" for place, short_form in gone) + ". Read the page again and correct the list.")
+    headers = {row["header"]: row for row in rows}
+    for header, (ties, _) in ROW_NOTES.items():
+        if header not in headers:
+            raise SystemExit(f"scpi: ROW_NOTES (tools/scpi.py) has a note on {header}, which the source no longer has. Correct the list.")
+        for name, words in ties:
+            if words not in "\n".join(headers[header]["_source"].lines(name)):
+                raise SystemExit(f"scpi: ROW_NOTES (tools/scpi.py) says of {header} what {name} no longer shows ({words!r}). Read the "
+                                 "source again and correct the note.")
 
 
 def kept_sayings(row, text, where, entry):
@@ -1487,6 +1569,8 @@ def what(row, board, extra=()):
         elif table["low"] is not None:
             text += f", from {table['low']} to {table['high']}" + (f" ({table['unit']})" if table.get("unit") else "")
         parts.append(text)
+        if table["kind"] == "Millivolts":
+            parts.append(LEVEL_NOTE)
     elif table and "function" in table:
         parts.append("Set only. Selects a multimeter function")
     elif table:
@@ -1508,6 +1592,8 @@ def what(row, board, extra=()):
     for text, where in comments_of(row):
         if (row["header"], where) in SOURCE_COMMENTS:
             parts.extend(kept_sayings(row, text, where, SOURCE_COMMENTS[(row["header"], where)]))
+    if row["header"] in ROW_NOTES:
+        parts.append(ROW_NOTES[row["header"]][1])
     for code in row["errors"]:
         message = error_message(row["_source"], code)
         parts.append(f"The command's own code answers error {str(code).replace('-', '−')}"
@@ -1546,7 +1632,8 @@ def words_of(row):
             says = " The page lists it as a set: the page says otherwise."
         elif row["kind"] == "set" and any(d["query"] and not d["set"] for d in docs) and not any(d["set"] for d in docs):
             says = " The page lists it as a query: the page says otherwise."
-        said = "; ".join(f"{head} “{quote(value)}”" for head, value in words) if isinstance(words, tuple) else f"“{quote(words)}”"
+        whole = (name, row["short"]) in WHOLE
+        said = "; ".join(f"{head} “{quote(value, whole)}”" for head, value in words) if isinstance(words, tuple) else f"“{quote(words, whole)}”"
         out.append(f"{said} ({place}, for {spans}).{says}")
     return " ".join(out)
 
@@ -1602,7 +1689,8 @@ def table(reading, group, board):
             text += "No page describes them. "
         if unlisted and described:
             text += "The firmware also has " + ", ".join(f"`{r['header']}`" for r in unlisted) + ", which the page does not list. "
-        text += "Each row below says what the source shows of it.\n\n"
+        text += ("Each row below says what the source shows of it. A command changes the function and moves no lead: take the "
+                 "leads off the circuit before you send one.\n\n")
         rows_out = [f"| Command | {COLUMN} |", "|------------------|----------------------------|"]
         for row in family:
             extra = [f"The example on the page: “{quote(seg)}” ({page_place(doc['doc'])}, line {doc['line']})"
