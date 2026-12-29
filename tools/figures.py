@@ -783,7 +783,9 @@ def breadboard_rows(ex):
     for (left, right, row, name) in ((3, 8, 1, "R1"), (8, 13, 3, "R2")):
         y, a, b = y0 + row * dy, x(left), x(right)
         middle = (a + b) / 2
-        body += [line(a, y, b, y, MUTED, 2.6), f'<rect x="{middle - 34}" y="{y - 9}" width="68" height="18" rx="8" fill="#d9c7a1" stroke="{INK}" stroke-width="1.2"/>',
+        # the wire in two pieces, up to the body: drawn through, it would run under the part's name
+        body += [line(a, y, middle - 34, y, MUTED, 2.6), line(middle + 34, y, b, y, MUTED, 2.6),
+                 f'<rect x="{middle - 34}" y="{y - 9}" width="68" height="18" rx="8" fill="#d9c7a1" stroke="{INK}" stroke-width="1.2"/>',
                  text(middle, y + 4.5, name, size=12, weight=700),
                  f'<circle cx="{a}" cy="{y}" r="3.6" fill="{INK}"/>', f'<circle cx="{b}" cy="{y}" r="3.6" fill="{INK}"/>']
     body += [path([(x(3), 22), (x(3), y0)], RED, 3), f'<circle cx="{x(3)}" cy="{y0}" r="4" fill="{RED}"/>',
@@ -1437,7 +1439,7 @@ def regulator_loop(ex):
         d += (a := elm.Dot(open=True).label("red lead: input row", "top", ofst=0.25))
         d += elm.Capacitor().at(a.center).down().toy(source.start).label(c.label(t, "C1"), "left")
         d += elm.Line().at(a.center).right().length(2.2)
-        d += (u := elm.VoltageRegulator().anchor("in").label("U1  78L05", "top", ofst=0.2))
+        d += (u := elm.VoltageRegulator(lofst=0.24).anchor("in").label("U1  78L05", "top", ofst=0.2))
         d += elm.Line().at(u.gnd).toy(source.start)
         d += (g := elm.Dot(open=True).label("black lead: ground row", "bottom", ofst=0.2))
         d += elm.Line().at(u.out).right().length(2.2)
