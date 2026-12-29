@@ -6,8 +6,14 @@ matters how you do it.
 
 ### Switching on
 
-1. Hold {{ key("POWER") }} for two seconds. The manufacturer's manual gives this time for switching on and off,
+1. If the signal generator is wired to a circuit, take its signal lead off.{% if board.id == "zt706s" %} At every start its terminal can carry a square
+   wave of about 5 V for a moment, whatever the settings say
+   ({{ ref("generator/background", "What happens when you switch the instrument on") }}).{% else %} Its output can come on by itself at a start
+   ({{ ref("generator/background", "What happens when you switch the instrument on") }}).{% endif +%}
+2. Hold {{ key("POWER") }} for two seconds. The manufacturer's manual gives this time for switching on and off,
    on both models.
+3. If you took the generator's signal lead off, put it back when the instrument has started and you know what its
+   terminal carries, last of all the leads.
 
 Keys held down while the instrument starts must be let go first. See
 {{ ref("tour/keys", "The keys") }}.
@@ -57,11 +63,15 @@ and then switches itself off. The battery chapter explains what to do:
 
 {{ ref("settings/device/performance/restart-device", "Restart device") }} in Settings restarts the
 instrument without switching it off. It asks you to confirm first. Like switching off, a restart saves
-the settings.
+the settings. Take the generator's signal lead off the circuit first, as for switching on.
 
 ::: {.callout .try}
-Press {{ key("POWER") }} quickly, for less than half a second, and let go. The instrument stays on. On
-the multimeter, relative measurement ({{ key("REL") }}) turns on or off. On the oscilloscope, the
-foot of the screen turns to its next page. On the multimeter, press it again to turn {{ key("REL") }} off. On the oscilloscope, press
-until you are back at the page you started on.
+Do this with no lead connected, and with no logging file or session being written: a short press would end it, and a
+second press does not start it again.
+
+- **On the multimeter**, press {{ key("F1") }} for volts, and start with {{ says("REL") }} not showing at the top left. Press
+  {{ key("POWER") }} quickly, for less than half a second, and let go. The instrument stays on, and {{ says("REL") }} shows.
+  Press it again, and {{ says("REL") }} goes.
+- **On the oscilloscope**, the same short press turns the foot of the screen to its next page. Press until you are back at
+  the page you started on.
 :::

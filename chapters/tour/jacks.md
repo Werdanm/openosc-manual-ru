@@ -70,8 +70,10 @@ To look at the signal, hook the oscilloscope probe onto the signal terminal. The
 To feed the signal into a circuit, put a lead with a small hook clip on each terminal, one for the signal
 and one for the ground. Put the ground clip on the circuit's one identified common point. If you do not know which point that
 is, or do not know that the circuit is separated from mains, do not connect; see
-{{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. With the output OFF, the 1 kHz reference can still be on the signal terminal. Connect the signal lead last, after the wiring is checked against the drawing. Disconnect the
-signal lead before you change the wiring or connect another circuit: switching the output off is not enough.
+{{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Connect the signal lead last, after the wiring is checked against the drawing. Take it off first,
+before you change the wiring, connect another circuit or restart the instrument. Switching the output off is not enough:
+the 1 kHz reference can still be on the terminal{% if board.id == "zt706s" %}, nominally 3.0 V high, and at every start a square wave of
+about 5 V can be there for a moment ({{ ref("generator/background", "What happens when you switch the instrument on") }}){% endif %}.
 
 ::: {.callout .safety}
 Do not apply any external voltage to the signal generator output port.
@@ -91,7 +93,8 @@ are covered in {{ ref("dmm-tools/logging", "Logging to a file") }}.
 ### The USB port
 
 The **USB port** takes a TYPE-C data cable. It charges the battery from a 5 V USB adapter or from a computer's USB
-port, and it connects the instrument to a computer.
+port, and it connects the instrument to a computer. Before a cable goes in, take every lead off the circuit:
+{{ ref("safety/usb-not-isolated#before-cable", "What to do") }} gives the order.
 
 ::: {.callout .safety}
 The USB port is {{ ref("safety/usb-not-isolated", "not isolated") }} from the measurement inputs. While the instrument is connected to a computer,

@@ -63,26 +63,28 @@ different potentials.
 ### What to do
 
 {{ place("before-cable") }}**Before a cable goes into the USB socket**, from a computer or from a charger, take every lead off the circuit:
-the generator's signal lead first, then the test leads and the probe tips, and the ground clips last. A cable that is plugged in while a
-clip still sits on the circuit joins the two at that moment.
+the generator's signal lead first, then the test leads and the probe tips, and the ground clips last. If the meter is
+measuring current, switch the circuit off before its leads move. A cable that is plugged in while a clip still sits on
+the circuit joins the circuit to the computer or the charger at that moment.
 
-Before you connect a probe or a test lead:
+To charge or to copy files, leave the leads off until the cable is out again. To measure with the cable in, as for
+remote control, plug it in first, and then go through the steps below.
+
+**Before you connect a probe or a test lead**, with the cable in or out:
 
 1. {{ place("what-to-do") }}Look whether the USB cable is plugged in.
 2. Find the point that is the circuit's common, its ground. Check that you know the circuit is separated from mains,
    as a circuit that runs only from a battery is. If you do not know which point is the common, or do
    not know that the circuit is separated from mains, stop here: do not connect. A label, running on battery or a USB
    isolator does not tell you.
-3. If the circuit's ground may not be the computer's ground, unplug the USB cable before you connect anything. An
-   isolator does not part the two ground clips: they stay joined to each other and to the generator's ground.
+3. Look whether something else already joins the circuit to earth: a computer, a bench supply, a second oscilloscope.
+   If it joins a point other than the common, your ground clip shorts the two while the USB cable is in. In that case,
+   or if the circuit's ground may not be the computer's ground, unplug the USB cable before you connect anything.
 4. Clip both probes' ground clips, and the generator's ground if you use it, to that one point.
-5. Never measure mains voltages with the USB cable connected. See
-   {{ ref("safety/mains", "Mains electricity") }}.
+5. Then connect the probe tips and the test leads, and the generator's signal lead last, each to its own point.
+
+Never measure mains voltages with the USB cable connected. See {{ ref("safety/mains", "Mains electricity") }}.
 
 Turning off USB data does **not** help. With
 {{ menu("Settings", "Files & USB", "USB", "USB controller") }} on **Disabled**, only the data side is switched
 off. The cable still connects power and ground.
-
-::: {.callout .tip}
-If you only need to move files or screenshots, copy them with no probes connected, then unplug.
-:::
