@@ -67,6 +67,8 @@ datasheets:
       aol:       {text: "100 V/mV typical, 25 V/mV at least", page: 10, condition: "15 V supply, a load of 2 kΩ or more"}
       gbw:       {text: "0.7 MHz typical", page: 10, condition: "25 °C"}
       sr:        {text: "0.3 V/µs typical", page: 10, condition: "25 °C"}
+      sink_low:  {text: "12 µA at least, 30 µA typical", page: 10, condition: "5 V supply, the output held at 200 mV, 25 °C"}
+      sink_curve: {text: "about 0.08 V", page: 23, condition: "typical curve, 5 V supply, 15 µA to 16 µA flowing into the output"}  # Figure 5-47
       iq:        {text: "350 µA typical, 600 µA at most", page: 10, condition: "per amplifier, 5 V supply"}
       sec_first: {text: "the first page", page: 1, condition: "the parts the sheet covers"}
       sec_curves: {text: "the typical curves", page: 22, condition: "section 5.12, the LM358 and its family"}

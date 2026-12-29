@@ -347,18 +347,23 @@ def coil_switch(v, entry):
 def comparator_levels(v, entry):
     """switching/comparator on a 5 V supply: the pot P with a series resistor S above it sets one input; a divider T
     over U ∥ W sets the reference, and F feeds the output back to it. The levels follow V = (Vref·F + Vout·Rth) /
-    (Rth + F), with the output's high and low bounded by the sheet's swing rows at 5 V (vout_high_max, vout_low_max)."""
+    (Rth + F). The output's high is bounded by the sheet's swing row at 5 V (vout_high_max). While it is low, F sends a
+    current into it, (V - Vout) / F, and the output takes at least sink_min once it stands at 200 mV or more (sink_low; the
+    sheet's curve rises all the way), so it stops where the two are equal: Vout = Vref - sink_min (Rth + F)."""
     vs = entry["supply"]
     bottom = v["U"] * v["W"] / (v["U"] + v["W"])
     ref, rth = vs * bottom / (v["T"] + bottom), v["T"] * bottom / (v["T"] + bottom)
     level = lambda vout: (ref * v["F"] + vout * rth) / (rth + v["F"])
-    vh_lo, vh_hi, vl_lo, vl_hi = level(vs - entry["drop_max"]), level(vs), level(0.0), level(entry["vol_max"])
+    low_most = ref - entry["sink_min"] * (rth + v["F"])
+    assert low_most >= 0.2, "sink_low is stated with the output at 200 mV"
+    vh_lo, vh_hi, vl_lo, vl_hi = level(vs - entry["drop_max"]), level(vs), level(0.0), level(low_most)
     return {"supply": eng(vs, "V"), "r_top": eng(v["S"], "Ω"), "r_fb": eng(v["F"], "Ω"), "r_th": eng(rth, "Ω"),
             "span_lo": eng(0.0, "V"), "span_hi": eng(vs * v["P"] / (v["S"] + v["P"]), "V"), "vcm_hi": eng(vs - entry["vcm_drop"], "V"),
             "ref": eng(ref, "V"), "vh": f"{vh_lo:.2f} V to {vh_hi:.2f} V", "vl": eng(vl_hi, "V") if abs(vl_hi - vl_lo) < 0.005 else f"{vl_lo:.2f} V to {vl_hi:.2f} V",
             "gap": f"{vh_lo - vl_hi:.2f} V to {vh_hi - vl_lo:.2f} V",
             "high_least": eng(vs - entry["drop_max"], "V"), "high_least_value": vs - entry["drop_max"],
-            "low_most": eng(entry["vol_max"], "V"), "low_most_value": entry["vol_max"]}
+            "low_most": eng(low_most, "V", 2), "low_most_value": low_most, "low_typical_value": entry["low_typical"],
+            "sink": eng((level(entry["low_typical"]) - entry["low_typical"]) / v["F"], "A", 2)}
 
 
 def gain_ratio(v, entry):

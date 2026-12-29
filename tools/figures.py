@@ -1523,25 +1523,27 @@ def comparator_levels(ex):
     """switching/comparator: the output against the wiper's voltage, with the levels of comparator-levels: the output
     high below the lower level, low above the upper one, and between them it keeps what it had. The upper level is a
     range (the output's high level is a range by the sheet); it is drawn at its middle with its range written. Both
-    sweeps run along the same two outputs: the high one at the middle of its band (grey), the low one at the sheet's most."""
+    sweeps run along the same two outputs, each inside its grey band: the high one at the middle, the low one at the
+    typical value of the sheet's curve."""
     q = ex["comparator-levels"]
     num = lambda s: float(str(s).split()[0].replace("\u00a0", " ").split()[0])
     vs, ref, vl = 5.0, num(q["ref"].replace("\xa0", " ")), num(q["vl"].replace("\xa0", " "))
     lo_hi = [float(x) for x in q["vh"].replace(" V", "").split(" to ")]
     vh, span = sum(lo_hi) / 2, num(q["span_hi"].replace("\xa0", " "))
     least = q["high_least_value"]
-    vhigh, vlow = (vs + least) / 2, q["low_most_value"]
+    vhigh, vlow, most = (vs + least) / 2, q["low_typical_value"], q["low_most_value"]
     w, h, left, top, pw, ph = 600, 310, 70, 40, 480, 210
     X = lambda v: left + pw * v / span
     Y = lambda v: top + ph * (1 - v / vs)
     head = lambda x, y, way, colour: path([(x - 5, y - 8 * way), (x, y), (x + 5, y - 8 * way)], colour, 2)
-    body = [f'<rect x="{X(0):.1f}" y="{Y(vs):.1f}" width="{X(vh) - X(0):.1f}" height="{Y(least) - Y(vs):.1f}" fill="{RULE}" fill-opacity="0.35"/>']
+    body = [f'<rect x="{X(0):.1f}" y="{Y(vs):.1f}" width="{X(vh) - X(0):.1f}" height="{Y(least) - Y(vs):.1f}" fill="{RULE}" fill-opacity="0.35"/>',
+            f'<rect x="{X(vl):.1f}" y="{Y(most):.1f}" width="{X(span) - X(vl):.1f}" height="{Y(0) - Y(most):.1f}" fill="{RULE}" fill-opacity="0.35"/>']
     body += _plot_axes(left, top, pw, ph, span, 0, vs, 0.5, 1, "V", "V")
     body += [path([(X(0), Y(vhigh)), (X(vh), Y(vhigh))], INK, 2.2), path([(X(vl), Y(vlow)), (X(span), Y(vlow))], INK, 2.2),
              path([(X(vh), Y(vhigh)), (X(vh), Y(vlow))], RED, 2.2), head(X(vh), Y(vhigh * 0.5), 1, RED),
              path([(X(vl), Y(vlow)), (X(vl), Y(vhigh))], BLUE, 2.2), head(X(vl), Y(vhigh * 0.55), -1, BLUE),
              text(X(0) + 10, Y(least) + 16, f"output high: {q['high_least']} or more", size=9.5, anchor="start"),
-             text(X(span) - 4, Y(vlow) - 8, f"output low: {q['low_most']} at most", size=9.5, anchor="end")]
+             text(X(span) - 4, Y(most) - 8, f"output low: {q['low_most']} at most", size=9.5, anchor="end")]
     body += [text(X(vh) + 10, Y(vhigh * 0.55), f"wiper rising: {q['vh']}", size=9.5, anchor="start", fill=RED),
              text(X(vl) - 10, Y(vhigh * 0.35), f"wiper falling: {q['vl']}", size=9.5, anchor="end", fill=BLUE),
              line(X(ref), top, X(ref), top + ph, MUTED, 1, "3 3"), text(X(ref), top - 22, f"reference {q['ref']}", size=9.5, fill=MUTED),

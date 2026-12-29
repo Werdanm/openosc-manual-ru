@@ -28,7 +28,7 @@ You need the generator's signal and ground terminals and the probe, set up as in
 5. Set the sine to a frequency below {{ a.shows_up_to }}, where the readout still looks for a tone. Look at the readout and at the strongest line again.
 6. Switch the spectrum and the cursor off, and set the time per division back to {{ a.fast }}.
 
-**Check.** At {{ a.fast }} the rate is {{ a.rate_fast }}, many times the sine's, and the readout shows the sine's own {{ a.signal }}. At {{ a.time }} the rate you wrote down is {{ a.rate }}, so the sine less {% if a.multiple | string != "1" %}{{ a.multiple }} times {% endif %}the rate is {{ a.alias }}. The readout and the spectrum's strongest line show about that, and not {{ a.signal }}. If the readout shows no frequency, it has stopped where it is unsure, and the spectrum's line still gives the alias. In step 5 both show the frequency you set, because there are now more than two samples to each cycle.
+**Check.** At {{ a.fast }} the rate is {% if board.id == "zt703s" %}half of {{ a.rate_fast }}, because the generator is running ({{ ref("generator/background", "Keeping the output on") }}), and still{% else %}{{ a.rate_fast }},{% endif %} many times the sine's, and the readout shows the sine's own {{ a.signal }}. At {{ a.time }} the rate you wrote down is {{ a.rate }}, so the sine less {% if a.multiple | string != "1" %}{{ a.multiple }} times {% endif %}the rate is {{ a.alias }}. The readout and the spectrum's strongest line show about that, and not {{ a.signal }}. If the readout shows no frequency, it has stopped where it is unsure, and the spectrum's line still gives the alias. In step 5 both show the frequency you set, because there are now more than two samples to each cycle.
 
 ### In the instrument
 

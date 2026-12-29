@@ -34,7 +34,7 @@ and two clip leads ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips
 {{ ref("practice/pwm", "A voltage made from pulses") }} says, with its wiring and its checks, but leave the generator's signal
 lead off until step 2 below. This section adds one thing to that build: the readings at two duties.
 
-1. Press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts, and check the three things in
+1. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts, and check the three things in
    {{ ref("dmm-first/battery#check", "Measure a battery") }}. Clip the black lead on C1's minus leg, in the ground row, and the red
    lead on its plus leg, in the output row. They stay there for the whole measurement.
 2. Clip the generator's signal lead on the input row, last of all. Hold {{ key("MODE") }} for the generator. Set a square wave at

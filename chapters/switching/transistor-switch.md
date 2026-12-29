@@ -1,4 +1,4 @@
-{#! sources: physics: a coil's voltage is L times the rate of change of its current, so cutting the current makes the coil's voltage rise until something carries the current on, and a coil's time constant is L over R; a diode across the coil holds a nearly steady voltage against the current, which therefore falls to nothing in a finite time, not later than the coil's own decay (the standard relations; no published figure is copied); datasheet:onsemi, "1N5817, 1N5818, 1N5819, 1.0 A Schottky Rectifier", publication 1N5817/D, Rev. 11, August 2021, p1 (maximum ratings, among them the reverse voltage of the 1N5817) and p2 (maximum instantaneous forward voltage of the 1N5817: 0.32 V at 0.1 A, 0.45 V at 1.0 A), printed through ex("ds-1n5817") from course/datasheets.yml; datasheet:onsemi, "MOSFET, Advanced Small-Signal 2N7000BU / 2N7000TA", 2N7000TA/D, July 2023, Rev. 1, p1 (absolute maximum: 60 V drain to source, 200 mA drain current; the order of the legs) and p2 (on-resistance: 5.0 Ω at most, 10 V on the gate, 0.5 A), printed through ex("ds-2n7000") from course/datasheets.yml; circuits/parts.yml (l-1m, the coil's typical resistance; r-1k; d-schottky; q-nfet; bt-9v); circuits/circuits.yml (timer-astable) through tools/circuits.py (astable_facts: the duty of the 555); boards/zt706s.yml (the relay's marking and place); this manual: practice/timer-astable and practice/transistor-switch (the loops), semiconductors/bipolar and semiconductors/fet (the switches on and off), parts/coil (the diode across a coil), practice/tank (the coil's resistance read first), dmm-functions/resistance, dmm-tools/statistics (the average and its reset), dmm-first/battery, bench/safe, bench/breadboard (clip leads), scope-first/probe !#}
+{#! sources: physics: a coil's voltage is L times the rate of change of its current, so cutting the current makes the coil's voltage rise until something carries the current on, and a coil's time constant is L over R; a diode across the coil holds a nearly steady voltage against the current, which therefore falls to nothing in a finite time, not later than the coil's own decay (the standard relations; no published figure is copied); datasheet:onsemi, "1N5817, 1N5818, 1N5819, 1.0 A Schottky Rectifier", publication 1N5817/D, Rev. 11, August 2021, p1 (maximum ratings, among them the reverse voltage of the 1N5817) and p2 (maximum instantaneous forward voltage of the 1N5817: 0.32 V at 0.1 A, 0.45 V at 1.0 A), printed through ex("ds-1n5817") from course/datasheets.yml; datasheet:onsemi, "MOSFET, Advanced Small-Signal 2N7000BU / 2N7000TA", 2N7000TA/D, July 2023, Rev. 1, p1 (absolute maximum: 60 V drain to source, 200 mA drain current; the order of the legs) and p2 (on-resistance: 5.0 Ω at most, 10 V on the gate, 0.5 A), printed through ex("ds-2n7000") from course/datasheets.yml; circuits/parts.yml (l-1m, the coil's typical resistance; r-1k; d-schottky; q-nfet; bt-9v); circuits/circuits.yml (timer-astable) through tools/circuits.py (astable_facts: the duty of the 555); boards/zt706s.yml (the relay's marking and place); this manual: practice/timer-astable and practice/transistor-switch (the loops), semiconductors/bipolar and semiconductors/fet (the switches on and off), parts/coil (the diode across a coil), practice/tank (the coil's resistance read first), dmm-tools/statistics (the average and its reset), dmm-first/battery, bench/safe, bench/breadboard (clip leads), scope-first/probe !#}
 {% set x = ex("coil-switch") %}
 {% set f = ex("ds-2n7000") %}
 {% set dd = ex("ds-1n5817") %}
@@ -57,24 +57,25 @@ too. With {{ x.volts }} from the battery, the plateau is therefore no higher tha
 ### Measure it
 
 You need the 555 circuit of {{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}, the 2N7000, the 1N5817,
-the kit's coil and a {{ x.r_series }} resistor, the battery, the meter with two clip leads and one probe. Measure the coil's resistance first, as
-{{ ref("practice/tank", "Measure it") }} does, with the coil out of any circuit and the battery off.
+the kit's coil and a {{ x.r_series }} resistor, the battery, the meter with two clip leads, one probe and jumper wires.
 
-1. Measure the coil with the ohms function, as {{ ref("dmm-functions/resistance", "Resistance") }} explains, and write
-   down its resistance. Divide {{ x.coil_l }} by it: that is your coil's own time constant.
+1. With the battery off and the coil out of any circuit, measure the coil's resistance, as step 1 of
+   {{ ref("practice/tank", "Build it") }} does for another circuit, and write it down. Divide {{ x.coil_l }} by it: that is your coil's own time constant.
 2. With the battery off, build the 555 of its section, but clip no probe on yet and leave the battery off. Its output,
    pin 3, is free for step 4.
-3. Push the {{ x.r_series }} resistor from the +9 V row to a free row, the coil row, and the coil from the coil row to
-   another free row, the drain row. Push the 1N5817 in beside the coil, with the leg at its band in the coil row and the other in the drain row.
+3. Push one leg of the {{ x.r_series }} resistor into the row of pin 8, which is joined to the +9 V row: the +9 V row itself is full. Push
+   its other leg into a free row, the coil row. Push the coil from the coil row to another free row, the drain row, and choose one
+   with two free rows beside it on either side. Push the 1N5817 in beside the coil, with the leg at its band in the coil row and the other in the drain row.
    The band matters at turn-off. A diode the wrong way round blocks when the coil drives the drain up, so it catches
    nothing: the drain rises until something else takes the current. The reversed diode's own limit is {{ dd.vrrm }} (page {{ dd.vrrm_page }}
    of its sheet), and the 2N7000's is {{ f.vds_max }} (page {{ f.vds_max_page }} of its sheet). While the 2N7000 is on, the reversed diode would also bypass
    the coil, and the resistor bounds the current through it at {{ x.reversed_current }}.
-4. Push the 2N7000 in with its drain leg in the drain row, and its other two legs in two free rows. With its flat face towards
-   you and its legs down they are, from the left, {{ f.pins }} (page {{ f.pins_page }} of its sheet). Static can ruin its gate:
-   {{ ref("semiconductors/fet", "How it fails, and how the instrument shows it") }} says how to take the part out of its pack
-   and push it in. Join the row of the source to the ground row, which is the common point, and the row of the gate to the 555's
-   pin 3, with no resistor between them.
+4. Turn the board so that its rows lie side by side from left to right. The row to the left of the drain row is the gate's row,
+   and the next one the source's row. Join the source's row to the ground
+   row, which is the common point, and the gate's row to the 555's pin 3, with no resistor between them. The 2N7000 goes in last,
+   because static can ruin its gate: {{ ref("semiconductors/fet", "How it fails, and how the instrument shows it") }} says how to
+   take the part out of its pack and push it in. With its flat face towards you and its legs down they are, from the left,
+   {{ f.pins }} (page {{ f.pins_page }} of its sheet).
 5. Clip the probe to the drain row, and its ground clip to the ground row. If the meter is showing, press {{ key("MODE") }} for
    the oscilloscope. Set the probe to X10 and the channel's probe
    row to 10:1, as {{ ref("practice/rectifier", "A rectifier and its smoothing capacitor") }} does, and set the volts per
