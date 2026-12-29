@@ -41,7 +41,7 @@ has the same board inside: if you are not sure which model yours is, ask in the 
    <https://github.com/bve/OpenOSC/releases/tag/v{{ version }}>:
 
    - `{{ files.recovery }}`, for step 1;
-   - `{{ files.firmware }}`, for step 2.
+   - `{{ files.firmware }}`, for step 2. It is English only: for another language, see below.
 
 5. **The manufacturer's firmware file** (`.ZTK`) for your model, from the manufacturer's own website: its
    page *{{ board.factory.downloads_title }}*, <{{ board.factory.downloads }}>, in the row
@@ -61,7 +61,7 @@ A release that the releases page marks as *Pre-release* is a test build.
 The one it marks as *Latest* may be older than this manual.
 
 For a language other than English, download `{{ files.localized }}` as well,
-and take the `.OSC` for your model and language out of it. The plain `.OSC` is English only. The other
+and take the `.OSC` for your model and language out of it. That one is then your file for step 2. The other
 languages are {% for language in others %}{{ language.english }}{% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} and {% endif %}{% endfor %}.
 
 The files on the releases page with `ESP32` in their names are for the optional

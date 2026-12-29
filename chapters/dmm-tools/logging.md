@@ -62,7 +62,7 @@ The first line of the file names the columns, and each following line is one rea
 timestamp_us,sequence,status,quantity,value_si,unit,display,packet_hold,user_hold,peer_relative,loop_percent,loop_value,loop_unit,loop_state,temp_raw_si,temp_offset_c
 ```
 
-The four `loop_` columns are filled only while the 4-20 mA mode shows: {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}
+The four `loop_` columns are filled only while the 4-20 mA mode shows: {{ ref("dmm-functions/current-loop-settings", "The CSV columns") }}
 explains them. The last two are filled for a temperature. `value_si` is the reading with the {{ says("Temp offset") }}, as the
 screen shows it. `temp_raw_si` is the reading before the offset, in °C, and `temp_offset_c` is the offset in °C. Under the
 meter's own REL both are empty, and {{ says("OL") }} has no `temp_raw_si`.

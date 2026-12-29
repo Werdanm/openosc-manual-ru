@@ -39,7 +39,7 @@ larger steps. {{ key("F3") }} jumps to the last reading, then back to the first,
 The viewer opens the original ten-column files, the files with four current-loop columns, and the newest ones, which add two
 temperature columns. A loop row
 shows the percentage recorded with it, even if you have changed the scale since. The loop columns are described in
-{{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}.
+{{ ref("dmm-functions/current-loop-settings", "The CSV columns") }}.
 
 ### Deleting
 

@@ -235,7 +235,7 @@ Colour code
 :   The bands on a leaded resistor, each colour a digit, a multiplier or a tolerance. {{ ref("parts/resistor-codes", "Reading a resistor's value") }}
 
 Command Prompt
-:   The window of Windows in which you type commands. *Run as administrator* gives it the right to repair a drive. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
+:   The window of Windows in which you type commands. *Run as administrator* gives it the right to repair a drive. {{ ref("troubleshooting/repair-on-computer", "Repair the drive on a computer") }}
 
 Common point
 :   The point in a circuit that voltages are counted from, and the one the black lead stays on. It is also called ground or 0 V. {{ ref("electricity/voltage", "Voltage: a difference between two points") }}
@@ -390,7 +390,7 @@ DIP
 :   A dual in-line package: a chip with two rows of leads, one along each long side, that fits a breadboard. The DIP-8 has eight leads. {{ ref("chips/pins", "How the leads of a chip are counted") }}, {{ ref("chips/packages", "Packages") }}
 
 Discharge
-:   Letting the charge a capacitor holds leave it, so it is no longer charged. {{ ref("dmm-functions/capacitance", "Capacitance") }}
+:   Letting the charge a capacitor holds leave it, so it is no longer charged. {{ ref("dmm-functions/capacitance#discharge", "Discharge a capacitor") }}
 
 {% if board.inside is defined %}
 DMA
@@ -1428,7 +1428,7 @@ Unmarked
 {% endif %}
 
 Unmount
-:   To tell a computer to stop using a drive's files while the drive stays connected, so that a program can repair it. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
+:   To tell a computer to stop using a drive's files while the drive stays connected, so that a program can repair it. {{ ref("troubleshooting/repair-on-computer", "On Linux") }}
 
 {% if board.inside is defined %}
 USART

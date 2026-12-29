@@ -149,6 +149,8 @@ parts:
               - "What the factory bootloader's screen shows while it installs the .ZTK is not documented."
               - "The F1 update-mode keys were checked on the ZT703S (wiki, README); for the ZT706S only an owner's report in issue 298 supports them."
               - "ZT703S: the manufacturer's manual does not describe the factory update mode; the F1 steps come from the README and wiki, which checked them on a ZT703S."
+              - "Leaving the factory update mode without installing anything: issue 16 (ZT-703S) says only that the factory firmware ran again after a restart. The power key there was not tried by us, and the text says so."
+              - "The factory firmware's format (Apps, Image Viewer, F1, F3) comes from issues 16 and 297, both about the ZT-703S; not seen on a ZT-706S."
           - id: firmware
             title: "Step 2: install the firmware"
             brief: Copying the .OSC to /openosc/UPDATE, ejecting, UPDATE FIRMWARE, first start.
@@ -158,7 +160,7 @@ parts:
               - "The screen the instrument opens on after the first start is not described: not seen."
           - id: empty-drive
             title: If the drive looks empty
-            brief: New units can ship with an unfinished file system. Symptoms, CHECK / REPAIR FAT, FORMAT EXTERNAL DISK, that calibration is not on the drive.
+            brief: New units can ship with an unfinished file system. Symptoms, saving the files, CHECK / REPAIR FAT, where to go when Recovery cannot repair it, that calibration is not on the drive.
             sources: [wiki:Troubleshooting, wiki:Recovery, "issue:298", src:src/recovery/screens.cpp, src:src/recovery/fat_actions.cpp, src:src/recovery/format.cpp]
             open:
               - "No screenshot of any Recovery screen: the emulator cannot reach Recovery."
@@ -947,11 +949,25 @@ parts:
         title: Troubleshooting
         sections:
           - {id: symptoms, title: Symptoms and fixes, brief: "A table from symptom to cause to fix, grouped by instrument, each fix linking to the section that explains it.", sources: [wiki:Troubleshooting, wiki:FAQ], open: ["The power-off when the button is released: the OpenOSC documentation gives only the fix; that the software has to hold the supply is read from the source, and a weak battery as a cause has not been seen by us. The Factory calibration unavailable row goes no further than the wiki. The rows INVALID, NO DATA and STALE are read from the source, not from an instrument.", "The ZT-703S file-name row comes from wiki:Troubleshooting only: the ZT-703S manual does not mention boot version 1.0.15."]}
-          - {id: recovery-screens, title: Recovery, brief: "Each Recovery menu item and message.", sources: [wiki:Recovery], open: ["Recovery cannot be pictured in the emulator. Every item, message and key comes from the literals in src/recovery and src/update, not from a screen; the wiki screenshots were not used.", "wiki:Recovery gives FAT VOLUME OR DIRECTORIES NOT READY for a backup failure; that text is not in the firmware and is left out. Its NOT ENOUGH SPACE figure is about 130 KiB; the firmware needs 128 KiB plus 8 KiB.", "REPAIR ON PC REQUIRED: the sources do not say how the repair is done on a computer.", "The FORMAT INTERRUPTED line and the journal are from src/storage/block_journal.cpp and README.md; neither was tried on an instrument.", "The failed-copy paragraph (0.23.20) is read from vendor/usb/Class/MSC/Src/usbd_msc_bot.c and the release note; no write was interrupted on an instrument."]}
+          - {id: recovery-screens, title: Recovery, brief: "Each Recovery menu item and message.", sources: [wiki:Recovery], open: ["Recovery cannot be pictured in the emulator. Every item, message and key comes from the literals in src/recovery and src/update, not from a screen; the wiki screenshots were not used.", "wiki:Recovery gives FAT VOLUME OR DIRECTORIES NOT READY for a backup failure; that text is not in the firmware and is left out. Its NOT ENOUGH SPACE figure is about 130 KiB; the firmware needs 128 KiB plus 8 KiB.", "The FORMAT INTERRUPTED line and the journal are from src/storage/block_journal.cpp and README.md; neither was tried on an instrument.", "The failed-copy paragraph (0.23.20) is read from vendor/usb/Class/MSC/Src/usbd_msc_bot.c and the release note; no write was interrupted on an instrument."]}
           - id: read-only
             title: The drive is read-only, or files are gone
-            brief: "What protects the files at power-on, what read-only then means, what to do; the factory bootloader's rewrite of the root directory; what we saw once."
-            sources: [release:v0.23.32]
+            brief: "What protects the files at power-on, what read-only then means, what to do, in one order: copy, the check with the Recovery there is, and a newer Recovery only when the result needs it; the factory bootloader's rewrite of the root directory; what we saw once."
+            sources: [release:v0.23.32, release:v0.24.4, release:v0.24.5, wiki:Recovery, "issue:463", src:src/storage/volume_guard.cpp, src:src/storage/block_journal.cpp, src:src/recovery/controller.cpp, src:src/recovery/fat_actions.cpp, src:src/recovery/fat_screens.cpp]
+            open:
+              - "We have not met the read-only state on an instrument of ours, nor watched a saved copy being put back. The notices and Recovery's lines are the firmware's literals."
+              - "The damage we did see, once, was on one ZT-706S before this protection existed; we did not reproduce its second step (the factory folders made again)."
+          - id: repair-on-computer
+            title: Repair the drive on a computer
+            brief: "For REPAIR ON PC REQUIRED, or a damaged drive that takes no file: how to be sure which drive is the instrument's, chkdsk on Windows, fsck.fat on Linux, where to do it when Recovery is older or missing, and OpenOSC's own check afterwards."
+            sources: [wiki:Recovery, release:v0.24.5, "issue:298", "issue:744", src:src/recovery/controller.cpp, src:src/recovery/fat_actions.cpp, src:src/recovery/fat_screens.cpp, src:src/usb/msc_storage.cpp, src:src/usb/device.cpp]
+            open:
+              - "The question ALLOW REPAIR ON PC? and the lines after it are the firmware's literals: not seen on an instrument. One ZT-706S of ours was mended with two rounds of fsck.fat under Recovery 0.22.20, which had no such question and no lock; another in the factory's update mode with our own program (issue 298)."
+              - "chkdsk was not run by us; issue 298 has one report of it mending a ZT-703S."
+              - "fsck.fat 4.2 was tried on 2026-12-28 on copies of our two ZT-706S' drives, each judged by the firmware's own checker. New drive: -a wrote nothing, two rounds without it left it clean. A cut chain and a cross-linked one: -a, one and two rounds, clean; it saved the loose chain as FSCK0000.REC. FAT and root all erased (the state issue 298 opened with): not mended with or without -a, still REPAIR ON PC REQUIRED."
+              - "The factory update mode shows 14 of the 16 MiB. On an image of a volume of the whole chip, as a Recovery before 0.23.16 formatted it, cut to 14 MiB, fsck.fat stopped at Failed to read sector and wrote nothing. Such a Recovery does not lock the drive, so the text has its owner repair under Recovery; one that was updated to 0.23.32 up to 0.24.4 since then is not covered."
+              - "chkdsk's hidden folder FOUND.000 and its answer about RAW drives come from general knowledge of Windows and forum posts, not from Microsoft's page, which says that the files go to the top of the drive."
+              - "No source says which names the drive carries on a computer in the factory's update mode on every boot version; the text goes by the drive that is added."
 
       - id: faults
         title: Finding a fault with a second instrument

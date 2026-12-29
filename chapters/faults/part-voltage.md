@@ -27,12 +27,12 @@ Why it is done this way: on a breadboard both leads go on the part ({{ ref("dmm-
 crowded board, with one lead fixed and one hand free, two readings to the same ground give the same figure, as near as the meter's load on the board and the last digits of the
 two readings allow.
 
-1. Take every lead off the circuit, the generator's signal lead first and the ground clips last. Switch off, take out the USB cable, and take the test leads, the probes and the generator's leads off the instrument. Open the back as {{ ref("opening/back", "Open the back, and close it again") }} says, and take the cell out.
+1. Take every lead off the circuit, the generator's signal lead first and the ground clips last ({{ ref("opening/before#rule", "the rule every procedure starts with") }}). Switch off, take out the USB cable, and take the test leads, the probes and the generator's leads off the instrument. Open the back as {{ ref("opening/back", "Open the back, and close it again") }} says, and take the cell out.
 2. Clip the black lead on the ground point that {{ ref("opening/live-ground", "Where the black lead goes") }} gives, before the cell goes in,
    and leave it there. Its first choice, where its continuity check found it joined to the spring, is the generator's ground terminal, outside
    the case, away from the cell. Its second is the edge of
    the metal shield on the battery side, which lies by the cell holder: with the clip there, the caution below applies. Prove the clip with the cell still out: on continuity, from the clipped lead to
-   the holder's spring, the second instrument beeps. Then set it
+   the holder's spring, the second instrument beeps ({{ ref("opening/live-check#clip", "Check that a reading is right") }}). Then set it
    to DC volts with the red lead in the VΩHz jack, and check its three things, before the cell goes in.
 3. If the clip is on the shield by the cell holder, read the caution below before the cell goes in. Put the cell in last, switch on, and check
    the three things once more, as the method says. Press now whatever has to be pressed on the instrument, and wait until its

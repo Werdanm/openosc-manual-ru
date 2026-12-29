@@ -36,7 +36,6 @@ The status line says {{ says("USB DISK AVAILABLE") }} when the drive is shown to
 {{ says("USB DISK START FAILED") }} when it is not shown. It says {{ says("STORAGE NOT AVAILABLE") }}, or the storage's
 own message, when the storage cannot be read. The red line {{ says("UPDATE FOLDER ERROR. RUN CHECK / REPAIR FAT.") }}
 means `/openosc/UPDATE/` is not ready.
-{{ ref("install/empty-drive#save", "Save your files first") }} before you let it repair anything.
 
 Above the status line the menu shows {{ says("NOR:") }} with the storage chip's ID in hex, and its size in {{ says("MIB") }}. They are the two figures that {{ menu("Settings", "Device", "Storage") }} shows.
 
@@ -78,13 +77,12 @@ you confirm either, your files must be on the computer: {{ ref("install/empty-dr
 with {{ key("F4") }}, copy them, eject the drive and run the check again. Both confirmations say
 {{ says("KEEP POWER ON UNTIL COMPLETE.") }}
 
-If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself. Copy what you can
-still read to a computer. If your Recovery is older than {{ version }}, or you do not know, update it next
-({{ ref("install/updating", "When Recovery needs updating too") }}) and check again: an older one may say this of a drive
-that the new one repairs itself. Then you can press {{ key("MENU") }} and let the computer do the repair: Recovery asks
-{{ says("ALLOW REPAIR ON PC?") }}, and {{ ref("troubleshooting/read-only", "Repair on a computer") }} gives every step.
-An older Recovery may only go back to the menu. Format only as a last resort: see
-{{ ref("troubleshooting/recovery-screens#format", "Formatting") }}.
+If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself. With your files on the
+computer, press {{ key("MENU") }}. If Recovery asks {{ says("ALLOW REPAIR ON PC?") }}, a computer can try:
+{{ ref("troubleshooting/repair-on-computer", "Repair the drive on a computer") }}. If the menu comes back instead, your
+Recovery is an older one, which may say this of a drive that the one of {{ version }} repairs itself. Update it
+({{ ref("install/updating", "When Recovery needs updating too") }}) and check again. If the drive does not take the file, repair it
+on a computer first: {{ ref("troubleshooting/repair-on-computer", "If Recovery is older, or not installed") }}.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
@@ -96,13 +94,15 @@ An older Recovery may only go back to the menu. Format only as a last resort: se
 ### Formatting
 
 {{ place("format") }}A format erases every file on the drive, with your settings, your calibration files and the fonts of
-another language. It is the last thing to try.
+another language. It is the last thing to try. An older Recovery may make a drive without the saved copies that
+{{ ref("troubleshooting/read-only", "What protects your files") }} describes, so update it first if the drive takes its file.
 
 1. Copy every file you can still read to your computer. If one you cannot replace will not copy, stop:
    {{ ref("install/empty-drive#save", "Save your files first") }}.
 2. Close the files, eject the drive, and wait until the computer says you can remove it.
 3. Choose {{ says("FORMAT EXTERNAL DISK") }} and press {{ key("MENU") }}. If it asks
-   {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }}.
+   {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press {{ key("F2") }}, eject it, and choose the item
+   again.
 4. At {{ says("FORMAT EXTERNAL DISK?") }} the screen says {{ says("ALL FILES AND USER ZERO WILL BE LOST") }} and
    {{ says("FACTORY / RECOVERY / APPLICATION ARE KEPT.") }}. Press {{ key("F3") }} to format, or {{ key("F2") }} to
    cancel.
@@ -120,16 +120,16 @@ journal, described under {{ ref("settings/device/storage", "Storage") }}: format
 
 ### The USB drive
 
+Take every lead off the circuit before the cable goes in: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}.
 You **eject** on the computer; the instrument **disconnects**. Eject before you use Recovery to change files: a computer that
 has put its USB port to sleep can look to the instrument like an unplugged cable.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
-| {{ says("DISCONNECT USB DISK?") }} | The computer still has the drive, or a copy is not finished, and Recovery must release it first. After you have ejected the drive it does not ask. | Copy what you want to keep, close the files, eject the drive and wait until the computer says you can remove it. Then press {{ key("F3") }}; {{ key("F2") }} cancels. The drive reconnects when you return to the menu. |
+| {{ says("DISCONNECT USB DISK?") }} | The computer still has the drive, or a copy is not finished, and Recovery must release it first. After you have ejected the drive it does not ask. | Press {{ key("F2") }}. Copy what you want to keep, close the files, eject the drive, wait until the computer says you can remove it, and choose the item again. If it still asks then, press {{ key("F3") }}. The drive reconnects when you return to the menu. |
 | {{ says("USB DISCONNECT FAILED") }}, {{ says("FINISH COPYING FILES AND RETRY.") }} | The drive could not be released. | Finish copying, eject the drive on the computer, then try again. |
 | {{ says("USB ERROR") }}, {{ says("CANNOT RELEASE THE DISK") }} | As above. | Eject the drive on the computer, then try again. |
 
 **The computer says that a copy to the drive failed.** Do not install or use the file you were copying. First
-{{ ref("install/empty-drive#save", "Save your files first") }}, then run {{ says("CHECK / REPAIR FAT") }}, whose check
-only reads. The Recovery of OpenOSC {{ version }} ends such a write cleanly and reports the failure when the storage
+{{ ref("install/empty-drive#save", "Save your files first") }}, then run {{ says("CHECK / REPAIR FAT") }}. The Recovery of OpenOSC {{ version }} ends such a write cleanly and reports the failure when the storage
 returns an error partway; an older Recovery does not, until you install the matching `.ZTK`: {{ ref("install/updating", "Updating later") }}.
