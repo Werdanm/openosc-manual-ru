@@ -21,7 +21,7 @@ press {{ key("MENU") }}.
 switched on for them.
 
 **RS-485 and CAN run on a pair of wires.** Each bit is the difference between the two, and the eye reads only one channel.
-First read the RS-485 box in {{ ref("scope-decode/others", "The other decoders") }}. Then probe behind the chip that receives
+First read the RS-485 box, {{ ref("scope-decode/others#pair", "Connecting to an RS-485 pair") }}. Then probe behind the chip that receives
 the bus, where the pair has become one signal: the tip on its data output, marked RO on many RS-485 chips and RXD on many
 CAN chips, and the ground clip on the ground of that side of the chip. To see the bus itself, put the tip on one wire of the
 pair and the ground clip on the bus's common, its ground wire. Never clip it to the other wire: the clip ties that wire to
