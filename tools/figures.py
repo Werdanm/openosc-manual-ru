@@ -1934,7 +1934,7 @@ def ne555_block(ex):
     body = []
     def box(x, y, bw, bh, label, fill="#eef3f8"):
         return [f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="5" fill="{fill}" stroke="{INK}"/>', text(x + bw / 2, y + bh / 2 + 4, label, size=10)]
-    body += [f'<rect x="20" y="20" width="600" height="290" rx="8" fill="none" stroke="{RULE}" stroke-width="1.5"/>']
+    body += [f'<rect x="20" y="20" width="640" height="290" rx="8" fill="none" stroke="{RULE}" stroke-width="1.5"/>']
     # divider
     for k in range(3):
         y = 60 + k * 70
@@ -2678,9 +2678,12 @@ def nand_gate(ex):
     w, h, top, pitch = 600, 300, 36, 27
     left, right = 230, 370
     body = []
-    # the chip: a fourteen-pin package, pin 1 at the top left and the count going down the left and up the right
+    # the chip: a fourteen-pin package seen from above, the notch at the top, pin 1 to the left of it, the count going down the
+    # left and up the right
+    middle = (left + right) / 2
     body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{7 * pitch}" fill="{WASH}" stroke="{INK}" stroke-width="1.2"/>')
-    body.append(f'<circle cx="{left + 6}" cy="{top + 6}" r="2.5" fill="{INK}"/>')
+    body.append(f'<path d="M{middle - 12},{top} a12,12 0 0 0 24,0" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/>')
+    body.append(text(middle, top - 10, "the notch", size=PS, fill=MUTED))
     gate = {"1A", "1B", "1Y", "VCC", "GND"}
     for k in range(7):
         y = top + pitch * k + pitch / 2
@@ -3551,7 +3554,7 @@ def numbers_buses_frame(ex):
     w, h, left, top, pw = 600, 230, 70, 46, 480
     cw = pw / len(cells)
     hi, lo = top + 22, top + 100
-    points = [(left, hi)]
+    points = [(left - 30, hi), (left, hi)]
     for i, (_, bit) in enumerate(cells):
         y = hi if bit == "1" else lo
         points += [(left + i * cw, y), (left + (i + 1) * cw, y)]
@@ -3562,8 +3565,8 @@ def numbers_buses_frame(ex):
         cx = left + (i + 0.5) * cw
         body.append(text(cx, (hi if bit == "1" else lo) - 8, bit, size=TEXT, fill=INK))
         body.append(text(cx, lo + 34, name, size=TEXT, fill=INK))
-    body.append(text(left - 8, hi + 4, "high", size=TEXT, anchor="end", fill=MUTED))
-    body.append(text(left - 8, lo + 4, "low", size=TEXT, anchor="end", fill=MUTED))
+    body.append(text(left - 38, hi + 4, "high", size=TEXT, anchor="end", fill=MUTED))
+    body.append(text(left - 38, lo + 4, "low", size=TEXT, anchor="end", fill=MUTED))
     body.append(text(left, lo + 62, f"one byte of ten bits: {t['byte']} at {t['rate']} bits a second, {t['bit']} a bit",
                      size=TEXT, anchor="start", fill=INK))
     return frame(w, h, body)
@@ -3770,24 +3773,32 @@ def numbers_starting_timeline(ex):
 
 
 def numbers_usb_roles(ex):
-    """numbers/usb-roles: one socket, two roles. A host (the computer) supplies the power on the cable and starts every
-    transfer; a device answers. A power bank puts power on the cable and starts nothing. No figures: the drawing says what
-    each line carries, and the sections give the numbers."""
-    w, h = 640, 260
-    body = [text(w / 2, 22, "the host starts every transfer; the device answers", size=TEXT, fill=MUTED)]
-    body.append(frame_box(40, 60, 170, 70, "host: the computer"))
-    body.append(frame_box(390, 60, 170, 70, "device: board or instrument"))
-    body.append(frame_box(390, 170, 170, 52, "power bank: power only"))
-    body.append(line(210, 80, 390, 80, colour=BLUE, width=2.4))
-    body.append(text(300, 72, "power (VBUS)", size=TEXT, fill=INK))
-    body.append(line(210, 102, 390, 102, colour=INK, width=1.4))
-    body.append(text(300, 118, "transfer request, from the host", size=TEXT, fill=INK))
-    body.append(line(390, 130, 210, 130, colour=INK, width=1.4, dash="5 3"))
-    body.append(text(300, 146, "answer, from the device", size=TEXT, fill=MUTED))
-    body.append(line(475, 170, 475, 130, colour=BLUE, width=2.4))
-    body.append(text(483, 152, "power only: no transfer", size=TEXT, anchor="start", fill=MUTED))
-    body.append(text(w / 2, 246, "the data lines carry the request and the answer",
-                     size=TEXT, fill=MUTED))
+    """numbers/usb-roles: one socket, two roles, as two arrangements that are never joined to one device together. Above, a
+    host (the computer) supplies the power on the cable and starts every transfer, and the device answers. Below, a power
+    bank puts power on the cable and starts nothing. No figures: the drawing says what each line carries, and the sections
+    give the numbers."""
+    w, h = 640, 330
+    left, right, bw = 40, 420, 180
+
+    def arrow(x1, x2, y, colour, width, dash=None):
+        way = 1 if x2 > x1 else -1
+        return [line(x1, y, x2 - 8 * way, y, colour=colour, width=width, dash=dash),
+                f'<path d="M{x2},{y} l{-9 * way},-4.5 l0,9 z" fill="{colour}"/>']
+
+    body = [text(left, 24, "On a computer", size=TEXT, anchor="start", weight=600)]
+    body.append(frame_box(left, 36, bw, 118, "host: the computer"))
+    body.append(frame_box(right, 36, bw, 118, "device: board or instrument"))
+    middle = (left + bw + right) / 2
+    body += arrow(left + bw, right, 62, BLUE, 2.4) + [text(middle, 54, "power (VBUS)", size=TEXT)]
+    body += arrow(left + bw, right, 100, INK, 1.4) + [text(middle, 92, "request, from the host", size=TEXT)]
+    body += arrow(right, left + bw, 138, INK, 1.4, dash="5 3") + [text(middle, 130, "answer, from the device", size=TEXT)]
+    body.append(line(left, 184, right + bw, 184, colour=RULE, width=1))
+    body.append(text(left, 210, "On a power bank", size=TEXT, anchor="start", weight=600))
+    body.append(frame_box(left, 222, bw, 64, "power bank: no host"))
+    body.append(frame_box(right, 222, bw, 64, "device: board or instrument"))
+    body += arrow(left + bw, right, 258, BLUE, 2.4) + [text(middle, 250, "power (VBUS)", size=TEXT)]
+    body.append(text(middle, 278, "no request, no answer", size=TEXT, fill=MUTED))
+    body.append(text(w / 2, 316, "one cable at a time: the two halves are two separate arrangements", size=TEXT, fill=MUTED))
     return frame(w, h, body)
 
 

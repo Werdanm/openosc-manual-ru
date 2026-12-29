@@ -139,9 +139,12 @@ examples:
   # numbers/levels: the ATmega328P's low limit, 0.3 of its supply (ds-atmega328p vil; its high limit is q-vih). The
   # sketch levels holds the pin high, then low, in turn: its hold comes from the file.
   levels-vil:      {kind: logic_level, supply: 5.0, share: 0.3}
-  levels-hold:     {kind: sketch_time, sketch: levels, name: HOLD_MS}
+  # shown: this many holds stand whole on the rolling screen, so one of each level does, wherever it is stopped.
+  levels-hold:     {kind: sketch_time, sketch: levels, name: HOLD_MS, shown: 2, columns: {fw: scope_columns}}
   # numbers/logic: the four rows of the 74HC00 gate are each held this long (the sketch logic_inputs).
   logic-row:       {kind: sketch_time, sketch: logic_inputs, name: ROW_MS}
+  # the knob's one movement from end to end, by hand: an illustration (about half a second), and the scope setting for it
+  logic-turn:      {kind: hand_turn, turn: 0.5, columns: {fw: scope_columns}}
   q-pullup:        {kind: pullup_current, supply: 5.0, r_min: 2.0e+4, r_max: 5.0e+4}
   ds-packages:     {kind: datasheet, datasheet: packages}
   # semiconductors/bipolar: the senior's switch. vbe is the low end of the 2N3904's VBE(sat), 0.65 V (ds-2n3904 vbe_sat).
@@ -274,4 +277,5 @@ examples:
   loader-wait:     {kind: loader_wait, boot: optiboot, chip: atmega328p, watchdog: watchdog_1s, delay: reset_delay_crystal}
   # edition F, writer 2 (numbers/usb-roles): the USB 2.0 specification's figures, from course/datasheets.yml (usb20).
   ds-usb20: {kind: datasheet, datasheet: usb20}
+  ds-usb-c: {kind: datasheet, datasheet: usb_c}
   ds-uno-r3-schematic: {kind: datasheet, datasheet: uno_r3_schematic}
