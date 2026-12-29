@@ -791,8 +791,12 @@ parts:
             sources: [board:inside, src:include/openosc/power/battery.hpp, "zoyi:battery charging, storage and replacement (ZT-706S manual, PDF p33-34)", "web:US EPA, Used Lithium-Ion Batteries"]
           - id: cell-choice
             title: Choose a cell, and check the charger
-            brief: "A replacement by its specification (R30c): the kind, the charge voltage, the size and the button, protection, capacity, the seller. The charger part as marked (4086B) and what the wiki says of its two versions. How the reader measures what their own charger charges to, with a second meter, and what follows from each answer."
+            brief: "A replacement by its specification (R30c): the kind, the charge voltage, the size and the button, protection, capacity, the seller. The two ways that need no test of the charger (a cell for 4.35 V, or charging outside). The charger part as marked (4086B) and what the wiki says of its two versions."
             sources: [board:inside, wiki:Mod-Battery-Charger, src:include/openosc/power/battery.hpp, "zoyi:battery storage and replacement (ZT-706S manual, PDF p34)"]
+          - id: charger-test
+            title: Measure what your charger does
+            brief: "Which cell to test with; the cell on the second meter; the full charge, for the cell that came in the instrument or one for 4.35 V; the charge in steps for a cell made for 4.20 V, with two stops that keep it near its limit and what they cost; what each reading means, and what to do with it."
+            sources: [board:inside, wiki:Mod-Battery-Charger, wiki:FAQ, src:include/openosc/power/battery.hpp, src:src/ui/components/battery_indicator.cpp]
           - id: cell-hot
             title: A cell that is hot, smoking or hissing
             brief: "The one case in which the case is not opened at once. Only hot: the cable out, outdoors if one can, away from its fumes, never used or charged again. Smoke, hissing or venting: the fire services' rule as theirs (get out, call, even if the smoke stops), then ours for this instrument (one cell in a closed case, no water, let it vent, the door shut). When it may be touched again: our test, said to be ours."
@@ -935,7 +939,7 @@ parts:
             sources: [wiki:Mod-ESP32-C3-Wireless-Module, wiki:Installation, wiki:Memory-and-Flash-Layout, src:src/esp32/README.md, src:src/esp32/main/main.cpp, board:inside]
           - id: charger
             title: A charger that stops at 4.2 V
-            brief: "From wiki:Mod-Battery-Charger, in our words and complete enough to work from (R33): why (a cell specified for 4.20 V needs a charger that stops there), the two versions of the charger and how they differ, where the part marked 4086B sits on our board (by photograph), how the reader finds out which kind their board charges to (opening/cell-choice), the change as the source gives it and the work the source leaves open, and the check afterwards. The project calls it work in progress; we have not done it."
+            brief: "From wiki:Mod-Battery-Charger, in our words and complete enough to work from (R33): why (a cell specified for 4.20 V needs a charger that stops there), the two versions of the charger and how they differ, where the part marked 4086B sits on our board (by photograph), how the reader finds out which kind their board charges to (opening/charger-test), the change as the source gives it and the work the source leaves open, and the check afterwards. The project calls it work in progress; we have not done it."
             sources: [board:inside, wiki:Mod-Battery-Charger, wiki:Hardware-Mods, src:include/openosc/power/battery.hpp]
           - id: charger-work
             title: "Change the charger part, and check it"
