@@ -85,8 +85,7 @@ CARDS = {
                 S("src/platform/control_latch.cpp", 20, "holdPowerAtBoot"), S("src/platform/power.cpp", 53, "ControlLatch::write(0)")])]),
     "frontend": dict(
         kind="function", title=["front end"], sub=[],
-        rows=[("relays and coupling, set by the control word", [S("include/openosc/acquisition/frontend.hpp", 42, "relays, coupling"),
-                                                                S("src/acquisition/frontend.cpp", 95, "ControlLatch::write(scopeWord_")]),
+        rows=[("ranges and channels, set by the control word", [S("src/acquisition/frontend.cpp", 95, "ControlLatch::write(scopeWord_")]),
               ("*DAC1* · {PA4} · trigger level", [S("src/acquisition/frontend.cpp", 117, "DAC1->DHR12R1"),
                                                   S("src/acquisition/frontend.cpp", 111, "GPIO_PIN_4")]),
               ("*TIM8* PWM · {PA7}, {PC8} · offsets", [S("src/acquisition/frontend.cpp", 56, ("GPIOA", "GPIO_PIN_7")),
@@ -188,7 +187,7 @@ CARDS = {
         kind="processor", title=["processor", "(STM32H7B0,", "as the firmware", "is built)"], sub=[],
         rows=[("clock: an outside\noscillator (HSE),\n25 MHz,\nswitched on",
                [S("src/platform/clocks.cpp", 28, "RCC_HSE_ON"), S("platformio.ini", 21, "HSE_VALUE=25000000U")]),
-              ("its leads, by ST's\ndata sheet:\n{PH0}\nand {PH1}.\nNo source names\na crystal or says\nwhat is on them",
+              ("its leads, by ST's\ndata sheet:\n{PH0}\nand {PH1}.\nThe wiki names a\n25 MHz crystal,\nnot its leads",
                [S("boards/zt706s.json", 5, "stm32h7b0vbt6"), S("platformio.ini", 19, "STM32H7B0xx")])]),
 }
 
