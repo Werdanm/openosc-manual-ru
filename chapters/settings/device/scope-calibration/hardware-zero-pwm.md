@@ -18,8 +18,10 @@ Hardware zero suits most cases. {{ menu("Device", "Scope calibration", "Software
 drift. Use one of the two, not both. For the reasons, see {{ ref("calibration/when", "When to calibrate") }}.
 
 **Warning.** This procedure takes any DC voltage on an input as an offset. If an input is not really
-grounded, the run either fails or stores a wrong zero. Take both probes off any circuit, the tips first, and join each probe
-tip to its own ground clip with a short wire or a clip lead before you start.
+grounded, the run either fails or stores a wrong zero. Before you start, take the generator's signal lead off its circuit: the
+run switches the generator output off, but after it the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} can
+come on there. Then take both probes off any circuit, the tips first, and join each probe tip to its own ground clip with a
+short wire or a clip lead.
 
 1. Hold {{ key("MENU") }} to open Settings. The oscilloscope must be the selected instrument, or the
    screen says {{ says("Select Scope first") }}.
@@ -28,8 +30,7 @@ tip to its own ground clip with a short wire or a clip lead before you start.
    {{ says("Any DC on an input is taken as offset") }}. The first choice is {{ says("Cancel") }}. Press
    {{ key("↓") }} to select {{ says("Stop GEN / set offset PWM") }}, then press {{ key("MENU") }}.
 4. Keep both inputs grounded while the progress panel runs. The project's wiki puts a run at about 15 seconds. The generator
-   output is switched off and stays off. Once the run is over, while the oscilloscope is in use, the instrument can put its 1 kHz square back on the generator's signal terminal, unless
-   {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off.
+   output stays off afterwards.
 5. Wait for the result. A new run measures afresh and replaces the old correction. The two do not add up.
 
 **How to undo it.** Choose {{ menu("Device", "Scope calibration", "Use factory zero") }}. It turns off the
@@ -40,4 +41,4 @@ correction on again.
 {{ says("Hardware zero in force: use factory zero first") }}: to change to the software zero, choose Use factory zero, then
 run it. A run that moves the zero too far from the
 built-in value stops, and nothing is saved. For the full procedure, see
-{{ ref("calibration/how", "Running the calibrations") }}.
+{{ ref("calibration/how#hardware-zero", "Running the calibrations, Hardware zero") }}.

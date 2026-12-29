@@ -21,10 +21,8 @@ AC coupling
 AC peak
 :   In the manufacturer's input limits, written DC+AC peak: the voltage at its farthest from zero, at any instant. Take the highest and the lowest voltage the signal reaches, spikes included, leave off the minus sign, and use the larger. It is never less than the number a multimeter shows for the same AC voltage, its RMS, and for a sine wave it is larger. {{ ref("safety/limits", "What the inputs can take") }}
 
-{% if board.inside is defined %}
 Access point
-:   A Wi-Fi network that a device makes itself, so that other devices join it directly. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
+:   The device through which others join a Wi-Fi network: a router, or the Wireless Module itself while it runs a network of its own. {{ ref("settings/wireless-module", "Wireless Module") }}
 
 Accuracy
 :   A figure written ±(0.5%+3) means the true value is within 0.5 % of the number you see, plus 3 steps of its last digit. {{ ref("reference/specifications", "Specifications") }}
@@ -374,6 +372,9 @@ Density
 Derivative
 :   How fast a signal rises or falls: the slope of its trace, in volts per second. {{ ref("scope-measure/math-functions", "MATH: multiply, integrate and filter") }}
 
+Development Mode
+:   A setting of the Wireless Module. While it is on, the module starts its Wi-Fi as soon as it has power, and stays awake as long as it has it. Only an instrument at readout protection level 0 offers it. {{ ref("mods/wireless-pins", "Development Mode") }}
+
 Die
 :   The small square of silicon inside a chip's package, on which its parts are made. {{ ref("chips/inside", "What is inside a chip") }}
 
@@ -397,10 +398,8 @@ DMA
 :   Direct memory access: a circuit that copies data between a peripheral and memory, so that the processor does not handle each item. {{ ref("inside/blocks-leads", "The leads of each block") }}
 {% endif %}
 
-{% if board.inside is defined %}
 DMA unit
 :   A block of the processor that copies data between memory and a peripheral while the program does other work. {{ ref("mods/wireless-pins", "Job one: the link") }}
-{% endif %}
 
 Doping
 :   Adding a trace of another element to silicon, so that it carries current by electrons (n-type) or by holes (p-type). {{ ref("semiconductors/what", "What a semiconductor is") }}
@@ -443,15 +442,11 @@ Envelope (of a carrier)
 Envelope (trace style)
 :   A trace style that draws the highest and the lowest sample in each column of the grid as a band. {{ ref("scope-controls/trace", "How the trace is drawn") }}
 
-{% if board.inside is defined %}
 ESP32
 :   A family of processors, most of them with Wi-Fi and Bluetooth built in. The Wireless Module carries one of two of them. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
 
-{% if board.inside is defined %}
 esptool
 :   The program that writes a firmware file into a module's flash memory, over its USB serial port. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
 
 Event band
 :   The percentage a reading may move from its reference before event mode writes a new row. {{ ref("dmm-tools/logging", "Logging to a file") }}
@@ -459,8 +454,8 @@ Event band
 Event mode (session log)
 :   A session mode in which a row is written only when the reading moves beyond the event band, and nothing while it stays inside. {{ ref("dmm-tools/logging", "Logging to a file") }}
 
-exposed-pad package
-:   A chip package with a flat metal pad under its body, soldered to the board to carry heat away. What the pad is connected to inside, ground or something else, differs from part to part: the part's data sheet says. {{ ref("mods/charger", "A charger that stops at 4.2 V") }}
+Exposed pad
+:   A flat metal pad under the body of some chips, soldered to the board to carry heat away. What it is connected to inside, ground or something else, differs from part to part: the part's data sheet says. {{ ref("mods/charger", "A charger that stops at 4.2 V") }}
 
 {% if board.inside is defined %}
 EXTI
@@ -500,10 +495,8 @@ File system
 Firmware
 :   The program stored inside an instrument that makes it work. {{ ref("install/before", "Before you start") }}
 
-{% if board.inside is defined %}
 Flash
 :   A kind of memory that keeps its contents when the power is off. Its contents are written and erased in blocks. {{ ref("mods/wireless-wires", "What you need") }}
-{% endif %}
 
 Flat cable
 :   Several wires side by side in one flat sheath. {{ ref("parts/wire", "Wire, cable and connectors") }}
@@ -567,10 +560,8 @@ good instrument
 :   The ZT-706S that is known to work, used to compare readings with the unit. {{ ref("faults/order", "Two instruments, and the order of work") }}
 {% endif %}
 
-{% if board.inside is defined %}
 GPIO
 :   General-purpose input and output: a chip pin that the program switches on or off, or reads. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
 
 Ground
 :   The point that voltages in a circuit are measured from. On this instrument it is the ground clip of each probe and the generator's ground terminal, all joined inside. It is not the same as earth, the protective wire of a building's mains wiring, but the two can be joined, for example by a USB cable to a computer that is earthed. {{ ref("safety/mains", "Mains electricity") }}
@@ -653,15 +644,13 @@ Interval mode (session log)
 :   A session mode in which each row covers a fixed period, such as one second, and holds the count, first, last, minimum, maximum and average of the readings in it. {{ ref("dmm-tools/logging", "Logging to a file") }}
 
 Ipp
-:   The peak-to-peak reading of a channel set to Current: from the lowest to the highest current. {{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}
+:   The peak-to-peak reading of a channel set to Current: from the lowest to the highest current. {{ ref("scope-measure/current-probe-read", "What reads in amperes") }}
 
 Isolated
 :   Two things are isolated when no current can pass directly between them. This instrument's measurement side and its USB side are not. {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}
 
-{% if board.inside is defined %}
 JEDEC ID
 :   The three bytes that a memory chip gives when asked: its maker's code, its kind and its size. {{ ref("mods/flash", "A larger storage chip") }}
-{% endif %}
 
 Jitter
 :   How far the edges of a signal come from the moment they should come. {{ ref("scope-measure/eye", "The eye diagram") }}
@@ -735,11 +724,6 @@ LTDC
 :   The processor's display controller: the block that sends picture data to a colour display. {{ ref("inside/leads", "The processor's leads") }}
 {% endif %}
 
-{% if board.inside is defined %}
-MAC address
-:   The hardware address that a network card carries, unique to that card. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
-
 mAh
 :   Milliamp-hour: the charge a current of one milliamp carries in one hour. The unit of a cell's capacity. {{ ref("parts/cell", "Cells and batteries") }}
 
@@ -754,10 +738,8 @@ Marking
 Mask (eye diagram)
 :   A shape in the middle of an eye diagram that no trace should enter. {{ ref("scope-measure/eye-settings", "Eye diagram: the clock, the window and the masks") }}
 
-{% if board.inside is defined %}
 MiB
 :   A mebibyte: $1024 \times 1024$ bytes. Memory sizes are given in MiB. {{ ref("mods/flash", "A larger storage chip") }}
-{% endif %}
 
 Micro
 :   The prefix µ, a millionth: 1 µF is a millionth of a farad. {{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}
@@ -790,7 +772,7 @@ n-type
 :   Silicon doped to carry current by spare electrons. {{ ref("semiconductors/what", "What a semiconductor is") }}
 
 NAMUR NE43
-:   A set of current limits for fault indication in a 4-20 mA loop; with NAMUR on, the meter shows FAULT LO and FAULT HI outside its normal band. {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}
+:   A set of current limits for fault indication in a 4-20 mA loop; with NAMUR on, the meter shows FAULT LO and FAULT HI outside its normal band. {{ ref("dmm-functions/current-loop-settings", "What each row does") }}
 
 Nano
 :   The prefix n, $10^{-9}$, a thousandth of a micro: 1000 nF is 1 µF. {{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}
@@ -812,10 +794,8 @@ Noise
 Nominal voltage
 :   The voltage a maker names a cell by, such as 1.5 V for an alkaline cell. The real voltage moves with charge and load. {{ ref("parts/cell", "Cells and batteries") }}
 
-{% if board.inside is defined %}
 NOR flash
 :   A kind of flash memory that keeps its contents with the power off, and is written and erased in blocks. {{ ref("mods/flash", "A larger storage chip") }}
-{% endif %}
 
 Normally closed
 :   Said of contacts that are closed when the coil of a relay is off. {{ ref("parts/relay", "The relay") }}
@@ -843,6 +823,9 @@ Offset
 :   A fixed difference added to a reading. Here it is the amount by which one converter reads higher than the other, counted in ADC codes. {{ ref("settings/device/scope-calibration/interleave-offset/offset", "Offset") }}
 {% endif %}
 
+Offset (temperature)
+:   A fixed number that the meter adds to every temperature, to take out the error that is left when the sensor sits at a temperature you know. {{ ref("dmm-functions/temperature-offset", "The temperature offset, and how close a reading is") }}
+
 Ohm
 :   The unit of resistance, written Ω (the Greek letter omega). {{ ref("dmm-first/resistor", "Measure a resistor") }}
 
@@ -855,10 +838,8 @@ Open
 Open drain
 :   An output that can only pull its pin down to ground. A pull-up resistor raises the pin when the output lets go. {{ ref("chips/inputs-outputs", "Inputs and outputs of a chip") }}{% if board.inside is defined %} {{ ref("mods/wireless-programmer", "The module's other wires") }}{% endif +%}
 
-{% if board.inside is defined %}
 OpenOCD
 :   A free program for a computer that talks to a processor's programming interface through a probe: it can stop the processor, read and write its memory, set breakpoints, reset it, and program its flash. {{ ref("mods/wireless-pins", "Job two: the programmer") }}
-{% endif %}
 
 OpenOSC Panel
 :   A page, served by the Wireless Module, that controls the instrument. {{ ref("mods/wireless-use", "The module's web page, its password and its sleep") }}
@@ -878,10 +859,8 @@ p-type
 Package
 :   The case a chip or a part comes in, with its leads. Its leads and their pitch decide how it is put on a board. {{ ref("chips/inside", "What is inside a chip") }}, {{ ref("chips/packages", "Packages") }}
 
-{% if board.inside is defined %}
 Pad
 :   A bare metal contact on a board, for a connection or a test. Some pads carry a printed label. {{ ref("mods/wireless-wires", "The four connections, and what you need") }}
-{% endif %}
 
 Panel
 :   The menu that opens with a short press of {{ key("MENU") }} on a screen. Settings is the menu for the whole instrument, and you open it by holding {{ key("MENU") }} on the oscilloscope, the multimeter or the generator screen. {{ ref("tour/panels", "How every menu works") }}
@@ -936,10 +915,8 @@ Piezo
 Pillow
 :   A free add-on for Python that reads and writes pictures. {{ ref("files/startup-picture", "A startup picture of your own") }}
 
-{% if board.inside is defined %}
 Pin
 :   One of a chip's connections. The program uses its name, such as PA13, and the package carries its number. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
 
 Pitch
 :   The distance from one lead of a package to the next. {{ ref("chips/packages", "Packages") }}
@@ -1000,10 +977,8 @@ Prefix
 Pretrigger
 :   The share of the picture recorded before the trigger, from 0 % to 100 %. {{ ref("scope-trigger/pretrigger", "Seeing what happened before") }}
 
-{% if board.inside is defined %}
 Programming interface
 :   A pair of wires built into the processor, by which a programmer joined to them can stop it, read and write its memory and start it again. In this processor it is SWD: SWDIO carries data and SWCLK the clock. {{ ref("mods/wireless-pins", "What the module does with the two leads") }}
-{% endif %}
 
 {% if board.inside is defined %}
 Protected cell
@@ -1114,6 +1089,9 @@ Resistance
 Resistor
 :   A part that makes it harder for current to pass, with a resistance in ohms. {{ ref("parts/resistor", "The resistor") }}
 
+Return
+:   The side of a source that its voltage is counted from. A meter's black lead and a probe's ground clip go there. {{ ref("calibration/how#gain", "Running the calibrations") }}
+
 Reverse voltage
 :   The voltage across a diode the other way round, when it should pass no current. Each diode has a highest reverse voltage on its maker's sheet. {{ ref("semiconductors/diode", "The diode") }}
 
@@ -1163,10 +1141,8 @@ SDI-12
 SDK
 :   Software development kit: the tools and files that a person needs to write programs for a device. {{ ref("plugins", "Plugins") }}
 
-{% if board.inside is defined %}
 Sector
 :   The smallest part of a flash chip that can be erased at once. The chip in the instrument erases 4 KiB at a time. {{ ref("mods/flash", "A larger storage chip") }}
-{% endif %}
 
 Semiconductor
 :   A material that carries less current than a conductor and more than an insulator, and whose current can be controlled. Silicon is the one in diodes, transistors and chips. {{ ref("semiconductors/what", "What a semiconductor is") }}
@@ -1176,10 +1152,8 @@ serial link
 :   A connection that sends the bits of its data one after another. How many leads it takes depends on its kind: a UART has two, SPI has more, one of them for a clock. {{ ref("inside/blocks", "How the parts work together") }}
 {% endif %}
 
-{% if board.inside is defined %}
 Serial port
 :   The name a computer gives to a USB link that sends data one bit after another. On Linux a name such as /dev/ttyACM0, on Windows COM3. {{ ref("mods/wireless-load", "Load the module before it is wired") }}
-{% endif %}
 
 Series
 :   Measuring in series means the meter sits in the path of the current, like a link added to a chain. {{ ref("safety/current-jacks", "The current jacks") }}
@@ -1193,10 +1167,8 @@ Session log
 Setup time
 :   How long the data was steady before the clock edge that reads it. {{ ref("scope-measure/eye-settings", "Eye diagram: the clock, the window and the masks") }}
 
-{% if board.inside is defined %}
 SFDP
 :   Serial Flash Discoverable Parameters: a table inside a flash chip that gives the chip's own size and commands. {{ ref("mods/flash", "A larger storage chip") }}
-{% endif %}
 
 SHA-256
 :   A checksum like CRC32: a short number computed from a file, so that a copy which differs from the original shows up. {{ ref("troubleshooting/recovery-screens", "Recovery") }}
@@ -1236,10 +1208,8 @@ Solder bridge
 Solder wick
 :   Copper braid that soaks up solder. {{ ref("mods/gd32", "Another processor: the GD32H737") }}
 
-{% if board.inside is defined %}
 Soldering
 :   Joining two metal parts with solder, a metal alloy that melts when heated with a soldering iron. {{ ref("mods/wireless-wires", "What you need") }}
-{% endif %}
 
 SOT-23
 :   A small surface-mounted package with three leads. {{ ref("chips/packages", "Packages") }}
@@ -1285,10 +1255,8 @@ Step-up converter
 Stranded
 :   Said of a wire made of many fine strands twisted together, which bends more easily than a solid one. {{ ref("parts/wire", "Wire, cable and connectors") }}
 
-{% if board.inside is defined %}
 SuperMini
 :   A small board with an ESP32 chip, the board the Wireless Module is built on. It is not part of the instrument. {{ ref("mods/wireless", "The Wireless Module: what it takes") }}
-{% endif %}
 
 Suppressor diode
 :   A diode made to clamp a short, large voltage spike. {{ ref("semiconductors/diode-kinds", "Kinds of diode") }}
@@ -1380,6 +1348,9 @@ Track
 Transformer
 :   Two windings on one core, which pass an alternating voltage from one to the other in the ratio of their turns, and pass no steady voltage. {{ ref("parts/transformer", "The transformer") }}
 
+Transmitter
+:   A sensor with the electronics that report its reading as a current, in a 4-20 mA loop. {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}
+
 Trend
 :   Direction over time. A trend chart is a picture of how a value has moved, so a slow drop or a sudden step shows at a glance. {{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}
 
@@ -1445,11 +1416,17 @@ USB OTG HS
 :   The processor's USB block, named for On-The-Go (it can work as a device or as a host) and High Speed. The firmware runs it as a device, and not at high speed but at the slower speed that USB calls full speed, 12 Mb/s. {{ ref("inside/blocks-leads", "The leads of each block") }}
 {% endif %}
 
+USBTMC
+:   The way in which programs built on VISA talk to an instrument over USB. {{ ref("computer/remote", "Remote control") }}
+
 Value code
 :   The digits and the letter or multiplier printed on a part to give its value, such as 202 for 2 kΩ on a chip resistor. {{ ref("parts/resistor-codes", "Reading a resistor's value") }}
 
 Valve
 :   An older electronic part: a glass tube with a hot cathode in a vacuum, which passes current one way. {{ ref("semiconductors/older", "Older switching parts") }}
+
+VISA
+:   A standard library that computer programs use to talk to instruments. {{ ref("computer/remote", "Remote control") }}
 
 Volt
 :   The unit of voltage. {{ ref("dmm-functions/millivolts", "Millivolts") }}

@@ -144,7 +144,8 @@ OpenOSC's table of ranges is the same.
 Continuity and diode test are also listed. The manufacturer also lists a frequency function (9.999 Hz
 to 99.99 kHz, ±(2.0%+2) on the lowest range and ±(0.1%+2) above it). OpenOSC has no frequency function
 of its own: it shows a frequency beside a true RMS AC reading. It adds temperature with a thermocouple or a
-platinum sensor, for which no accuracy is stated.
+platinum sensor, for which no accuracy is stated. What the resistance figures above mean for a platinum sensor is worked
+out in {{ ref("dmm-functions/temperature-offset", "How close is it?") }}.
 
 The list of continuity, diode test and frequency is from the manufacturer's manual, page 34.
 

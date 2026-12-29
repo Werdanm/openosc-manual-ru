@@ -29,8 +29,9 @@ chapter follows this tree row by row.
 
 {{ settings_tree() }}
 
-For what each row does, see its own section in the {{ ref("settings", "Settings") }} chapter, and the
-{{ ref("calibration/how", "Running the calibrations") }} section for the calibration procedures.
+For what each row does, see its own section in the {{ ref("settings", "Settings") }} chapter. The calibrations, step by step, are
+in {{ ref("calibration/how", "Running the calibrations") }} (zero and gain) and
+{{ ref("calibration/match", "Matching the two channels, and the interleave offset") }}.
 
 ### Oscilloscope
 
@@ -104,7 +105,8 @@ Several of its rows open pages of their own: Logging, Statistics, Alerts, Temper
 
 {{ panel("meter/qc") }}
 
-{{ says("4-20 mA loop") }} is a row of {{ says("MEASUREMENT") }}. It is not shown while {{ says("F4 4-20 mA") }}, on the page Function keys, is off. Its panel:
+{{ says("4-20 mA loop") }} is a row of {{ says("MEASUREMENT") }}. It is not shown while {{ says("F4 4-20 mA") }}, on the page Function keys, is off. Its panel, explained in
+{{ ref("dmm-functions/current-loop-settings", "The settings of the 4-20 mA loop") }}:
 
 {{ panel("meter/current-loop") }}
 

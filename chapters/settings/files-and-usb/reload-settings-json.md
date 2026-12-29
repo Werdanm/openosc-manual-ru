@@ -3,7 +3,8 @@
 Reads the settings again from the settings file on the drive, `/openosc/SETTINGS/settings.json`. Use it
 after you have edited that file on a computer and copied it back.
 
-**When to change it.** Only after you have edited the settings file on a computer.
+**When to change it.** Only after you have edited the settings file on a computer. If a USB cable goes in for that, first
+take every lead off the circuit: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}.
 
 Changes you made on the instrument and have not yet saved are lost when you do this. The question that the row asks
 first says so: {{ says("Unsaved changes are replaced by the file") }}.

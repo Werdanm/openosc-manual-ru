@@ -17,13 +17,8 @@ both channels to it, use a square wave whose height fits it, and match again.
 - Select the oscilloscope as the instrument. Otherwise the screen says {{ says("Select Scope first") }}.
 - Enable RUN, and finish any other operation first. Otherwise the screen says
   {{ says("Enable RUN and finish other operations") }}.
-- Connect both ground clips to the ground of one stable square wave, one and the same point, then both probe tips to its
-  signal. With a source of your own, you must first know which point its ground is, that the source is separated from
-  mains, and that the most it can give is within {{ ref("safety/limits", "What the inputs can take") }}. Otherwise leave
-  it unconnected: see {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
-- While the oscilloscope is in use and the generator output is off, the instrument puts a 1 kHz square on the
-  generator's signal terminal, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is
-  switched off.
+- Put both probes on one steady square wave, as {{ ref("calibration/match", "Match the two channels") }} says: which source
+  will do, how high its wave must be, what you must know of it before you connect, and the order of the clips and tips.
 - Set the same probe ratio on both channels.
 - Set Type to Voltage on both, in each channel's panel. With a current probe on either one, the screen says
   {{ says("Not for a current probe: set Type to Voltage") }}.
@@ -36,8 +31,8 @@ both channels to it, use a square wave whose height fits it, and match again.
    {{ key("MENU") }}. The match page opens with the title {{ says("MATCH CHANNEL GAIN") }}.
 3. Follow the rows on the match page. It measures the signal, and then shows the new correction and how
    far the two channels differ near their edges. If it says {{ says("Under 60 codes: lower V/div") }} or
-   {{ says("Input at the ADC limit: raise V/div") }}, the wave does not fit this range: change its height, or choose another
-   range on both channels, and measure again. With equal probe ratios, use {{ says("Swap probes") }} too: you exchange the
+   {{ says("Input at the ADC limit: raise V/div") }}, the wave does not fit this range. Change its height and measure again.
+   Another V/div would correct another range. With equal probe ratios, use {{ says("Swap probes") }} too: you exchange the
    two probes' plugs at the inputs, as in {{ ref("calibration/match", "Match the two channels") }}.
 4. Save the correction if the result is right. Choose Cancel to leave it as it was. Then take both tips off the signal, and
    the ground clips last.
