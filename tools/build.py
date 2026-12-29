@@ -36,6 +36,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocks  # noqa: E402
+import breaks  # noqa: E402
 import package  # noqa: E402
 import circuits  # noqa: E402
 import collisions  # noqa: E402
@@ -1173,7 +1174,7 @@ class Book:
         glossary_terms(page, self.board["id"])
         page_checks(page, self.board["id"], self.release)
         if print_variant:
-            page = number_continued_lists(page)
+            page = breaks.set_breaks(number_continued_lists(page))
         else:
             print(f"manual: {self.board['id']}: {formulas} formula(s) set")
         path.write_text(page)
@@ -1199,9 +1200,10 @@ class Book:
         # of @page in assets/manual.css. tools/pdf.py still fails the build if anything reaches beyond a page.
         tallest = PAGE_HEIGHT_MM[page] - PAGE_MARGINS_MM - DRAWING_ROOM_MM
         rules = f"@page {{ size: {size}; }}\nfigure.circuit svg {{ max-height: {tallest:.0f}mm; width: auto; }}\n"
-        if page != "a4":  # The cover block is sized to the page.
-            height = {"letter": "11in"}[page]
-            rules += f".cover {{ height: {height}; }}\n"
+        # The cover block is as high as the page. Its height stands here only: to WeasyPrint this file is a user's
+        # style sheet, and a rule for the same property in assets/manual.css would win over it (on Letter the cover
+        # was 297 mm high and the edition line stood 0.4 mm from the edge of the paper).
+        rules += f".cover {{ height: {PAGE_HEIGHT_MM[page]}mm; }}\n"
         (self.out / f"page-{page}.css").write_text(rules)
         target = f"{self.name}-{label}.pdf"
         # tools/pdf.py renders with WeasyPrint as a library and then looks at every page for text or
@@ -1279,6 +1281,8 @@ def _caption(text):
     return re.sub(r"\$([^$\s][^$]*)\$", lambda found: f'<span class="math inline">\\({found.group(1)}\\)</span>',
                   html.escape(text, quote=False))
 _GLUED = re.compile(r"[a-z)]\.(?:\d{1,2}\. |[-*] )[A-Z]")
+# A list with no blank line above it is not a list to Pandoc: its steps run on in the paragraph.
+_RUN_ON = re.compile(r"[a-z)][.:] 1[.)] [A-Z]")
 
 
 def _text(fragment):
@@ -1311,9 +1315,13 @@ def page_checks(page, board, release):
         closed = re.search(r"</(h\d|figcaption|div|p|table|section|figure|pre)>\s*$", page[max(0, match.start() - 40):match.start()])
         if (first and first[0].islower()) or (before and before[-1] not in ".:;!?\u201d\")" and not closed):
             suspects.append(f"after ...{before[-60:]} | first item: {first[:60]}")
+    for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p>", prose, flags=re.S):
+        hit = _RUN_ON.search(_text(paragraph))
+        if hit:
+            suspects.append(f"steps in one paragraph (no blank line above step 1?): {_text(paragraph)[max(0, hit.start() - 50):hit.end() + 40]}")
     if suspects:
         text = (f"{board}: {len(suspects)} numbered list(s) look like running text that the converter took for a "
-                "list:\n  " + "\n  ".join(suspects[:12]))
+                "list, or a list that it took for running text:\n  " + "\n  ".join(suspects[:12]))
         if release:
             fail(text)
         print("manual: " + text)

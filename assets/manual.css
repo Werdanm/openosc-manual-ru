@@ -35,7 +35,8 @@ span.math svg { overflow: visible; }
 span.math.display { display: block; text-align: center; margin: 0.7em 0; break-before: avoid; break-inside: avoid; }
 .header-section-number { color: var(--link); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
 code, kbd, .key { font-family: var(--mono); }
-/* Nothing may leave the page: a token longer than the line breaks (tools/pdf.py checks every page). */
+/* Nothing may leave the page: a token longer than the line breaks (tools/pdf.py checks every page). In print the build
+   sets the places where a piece of code may break (tools/breaks.py); overflow-wrap is what is left when none fits. */
 code { font-size: 0.92em; background: var(--wash); padding: 0.05em 0.3em; border-radius: 3px; overflow-wrap: break-word; }
 a { overflow-wrap: break-word; }
 pre { background: var(--wash); padding: 0.8em 1em; border-radius: 4px; break-inside: avoid; font-size: 0.88em; line-height: 1.4; white-space: pre-wrap; overflow-wrap: break-word; }
@@ -58,6 +59,9 @@ pre code { background: none; padding: 0; }
 /* A long message, and any message in a table, may wrap at its spaces: kept in one piece it makes a table
    column wider than the page allows. Each piece keeps its own rounded box. */
 .screen-text.long, td .screen-text, th .screen-text { white-space: normal; overflow-wrap: break-word; box-decoration-break: clone; }
+/* WeasyPrint fits the words of such a piece to the column and leaves out the space at its two ends: less space, or the
+   box reaches the next column. */
+td .screen-text, th .screen-text { padding: 0.05em 0.25em; }
 
 /* Screenshots: the 320 x 240 screen, one CSS pixel per screen pixel, framed like the instrument's bezel. */
 figure { margin: 1.1em 0 1.2em; break-inside: avoid; text-align: center; }
@@ -105,8 +109,11 @@ figure { counter-increment: figure; }
 .callout.stub::before { content: "Not written yet"; color: var(--muted); }
 
 table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: 0.94em; }
-th { text-align: left; font-weight: 700; border-bottom: 1.25pt solid var(--ink); padding: 0.35em 0.6em 0.35em 0; }
-td { border-bottom: 0.5pt solid var(--rule); padding: 0.35em 0.6em 0.35em 0; vertical-align: top; }
+/* The space beside a column is 1em, not less: a screen text or a closing bracket at the end of a line reaches up to half
+   an em into it (WeasyPrint does not count the end of the box), and with 0.6em two columns touched. */
+th { text-align: left; font-weight: 700; border-bottom: 1.25pt solid var(--ink); padding: 0.35em 1em 0.35em 0; }
+td { border-bottom: 0.5pt solid var(--rule); padding: 0.35em 1em 0.35em 0; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0.6em; }
 ul { padding-left: 1.4em; margin: 0 0 0.85em; }
 /* Room for a two-digit number: with less, the marker of step 10 reaches past the left margin. */
 ol { padding-left: 1.9em; margin: 0 0 0.85em; }
@@ -165,13 +172,18 @@ dd { margin: 0 0 0.4em 1.4em; }
   h2 { font-size: 15.5pt; margin: 20pt 0 7pt; string-set: section content(text); }
   h3 { font-size: 12pt; margin: 14pt 0 5pt; }
   /* Keep with what follows: a heading or a glossary term never stands alone at the foot of a page, the
-     first step of a procedure stays with the second, and a paragraph does not leave one line behind. */
+     first step of a procedure stays with the second. */
   h1, h2, h3, h4, dt { break-after: avoid; }
   ol > li:first-child { break-after: avoid; }
-  p, li { orphans: 2; widows: 2; }
+  /* The last item of a list stays with the one before it, and the last block of a chapter with the block before it: the
+     next chapter begins on a page of its own, so the last page would hold that one item or box and nothing else. */
+  li:last-child { break-before: avoid; }
+  section.level1 > section:last-child > :last-child, section.level1 > section:last-child > section:last-child > :last-child { break-before: avoid; }
   /* Long things may break across pages instead of leaving half a page empty before them: a printed
      sketch or text drawing between its lines. */
   pre.wide { break-inside: auto; orphans: 4; widows: 4; }
+  /* A line of a code block that is longer than the page is wide (tools/breaks.py): what goes on is set further in. */
+  .long-line { display: block; padding-left: 2.5em; text-indent: -2.5em; }
   /* A table breaks between its rows, never inside one, and its head stays with the first row. A table
      that had to stay whole left its heading alone at the foot of the page before it whenever it was
      longer than the room left (WeasyPrint 70 does not carry the heading over with it). */
@@ -184,7 +196,8 @@ dd { margin: 0 0 0.4em 1.4em; }
   section.own-page > table td, section.own-page > table th { padding-top: 2pt; padding-bottom: 2pt; }
   /* A part's title page carries no running heads: they would still name the part before it. */
   h1.part { page: part; }
-  p, li, dd { orphans: 3; widows: 3; }
+  /* A paragraph of up to seven lines is not parted by a page break: its last sentence often limits its first. */
+  p, li, dd { orphans: 4; widows: 4; }
   a { color: inherit; text-decoration: none; }
   a.xref { color: var(--link); }
   /* The page numbers of references and of the contents are set with digits of one width (tabular figures). The
@@ -213,7 +226,8 @@ dd { margin: 0 0 0.4em 1.4em; }
   @page front { @top-left { content: none; } @top-right { content: none; } }
   @page part { @top-left { content: none; } @top-right { content: none; } }
 
-  .cover { page: cover; break-after: page; height: 297mm; box-sizing: border-box; padding: 34mm 22mm 20mm; position: relative; }
+  /* The cover's height is in the build's page-<size>.css: it is the height of the page (tools/build.py, pdf()). */
+  .cover { page: cover; break-after: page; box-sizing: border-box; padding: 34mm 22mm 20mm; position: relative; }
   .cover-brand { font-size: 11pt; }
   .cover-title { font-size: 54pt; margin-top: 10mm; }
   .cover-title span { font-size: 30pt; margin-top: 3mm; }
