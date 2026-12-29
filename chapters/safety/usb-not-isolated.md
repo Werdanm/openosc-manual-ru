@@ -69,9 +69,9 @@ that moment. The order is the same wherever this manual takes the leads off:
 1. If the meter is measuring current, switch the circuit off.
 2. Start at the circuit's end: the generator's signal lead first, then the test leads and the probe tips, and the ground
    clips last.
-3. Only then pull the plugs out of the instrument, if the job needs them out. A test lead that you pull out there first
-   still carries the circuit's voltage, now on a loose plug.
-4. Only then touch the USB cable, or switch the instrument off.
+3. Only then touch the USB cable, or switch the instrument off.
+4. The plugs come out of the instrument last, if the job needs them out. A test lead that you pull out there first still
+   carries the circuit's voltage, now on a loose plug.
 
 To charge or to copy files, leave the leads off until the cable is out again. To measure with the cable in, as for
 remote control, plug it in first, and then go through the steps below.
