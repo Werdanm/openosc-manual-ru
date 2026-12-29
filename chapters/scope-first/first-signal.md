@@ -90,7 +90,7 @@ oscilloscope probe (page 28): mind which wire is which.
   it. Check the connections first. Then change the scale as shown in
   {{ ref("scope-first/what-it-shows", "What the grid means") }}. A 1 kHz square with the output off is the reference, not a
   fault. No square with the output off is normal when the {{ says("1 kHz reference") }} setting is off, the oscilloscope is
-  not the instrument in use, a zero calibration is running, or the multimeter's serial output is on: see
+  not the instrument in use, {% if board.id == "zt703s" %}a zero or gain calibration is running, or the multimeter's serial output is on{% else %}or a zero or gain calibration is running{% endif %}: see
   {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}.
 - **The square wave looks rounded or has a bump at each corner.** The probe may not be adjusted to the
   channel, or a filter is set on the channel. {{ ref("scope-first/probe", "Compensate the probe") }} deals with both.

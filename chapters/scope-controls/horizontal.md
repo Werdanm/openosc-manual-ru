@@ -58,14 +58,14 @@ The instrument picks the sample rate from the time per division and the memory y
 performance profile are in {{ ref("scope-controls/performance", "Performance profiles") }}.
 
 The top line of the screen shows the memory label for the picture. A label such as **<512K** means the picture
-used fewer readings than the 512K you allowed. The {{ says("Captured") }} row in the Acquisition part of the ANALYZE panel shows the exact
-number of readings for each channel.
+used fewer readings than the 512K you allowed. In the Acquisition part of the ANALYZE panel, the {{ says("Captured") }} row
+shows the exact number of readings for each channel, and the {{ says("Sample rate") }} row how many it took each second.
 
 ### When it goes wrong
 
-- **A slow sweep takes a long time to draw.** A long capture takes longer to complete. The picture scrolls, as explained
-  in {{ ref("scope-controls/roll", "Slow signals and Roll mode") }}, only while the top line does not read {{ says("STOP") }}, {{ says("Rolling") }} is set to {{ says("Auto") }}, the trigger is in {{ says("Auto") }} mode on the {{ says("Edge") }} type,
-  and the scope is at {{ constant("roll.from_ms_per_div") }} milliseconds per division or slower.
+- **A slow sweep takes a long time to draw.** A long capture takes longer to complete. From
+  {{ constant("roll.from_ms_per_div") }} milliseconds per division on, the picture can scroll as it is taken instead:
+  {{ ref("scope-controls/roll", "Slow signals and Roll mode") }}.
 - **The wave is cut short on the right.** Pan it with {{ key("F2") }} and the arrows. Or choose a slower time per
   division, so the whole wave fits the record.
 {% if board.id == "zt703s" %}

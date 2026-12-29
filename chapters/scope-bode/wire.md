@@ -6,7 +6,8 @@ circuit, and the level check again for every new level.
 ::: {.callout .safety}
 Use the analyzer only on a circuit whose common you have identified and which you know is separated from mains. If you do
 not know which point is the common, or that the circuit is separated from mains, do not connect. The ground clips of both
-probes and the generator's ground are joined to each other: all three go on that one common. Unplugging the USB cable,
+probes and the generator's ground are joined to each other, and to the computer while a USB cable is in: all three go on
+that one common. Unplugging the USB cable,
 running on battery or using a USB isolator only takes the computer out of that path. None of them shows that a circuit is
 separated from mains. Read
 {{ ref("safety/usb-not-isolated", "the USB isolation section") }} first.
@@ -27,7 +28,8 @@ circuit's documents. Then look at what the generator gives, before the circuit i
 2. Hold {{ key("MODE") }} for the generator screen. Set a sine at 100 Hz with the level that you want. Below 1 kHz the
    Dedicated level reaches furthest.
 {% endif %}
-3. Put the channel 1 probe on the generator alone: its ground clip on the ground terminal, its tip on the signal terminal.
+3. Hook the tip of the channel 1 probe onto the generator's signal terminal, with nothing else on it. The probe's ground clip
+   stays free, away from anything metal ({{ ref("scope-first/first-signal", "Put a signal on the screen") }} says why).
 4. Press {{ key("F4") }} to switch the output on, and tap {{ key("MODE") }} for the oscilloscope. Set channel 1 to DC
    coupling ({{ ref("scope-controls/vertical", "Volts per division") }}), and read the lowest and the highest point of the wave ({{ says("Min") }} and {{ says("Max") }} in
    {{ ref("scope-measure/readouts", "Automatic measurements") }}). Both must lie inside the limits of the input. If not,
@@ -37,7 +39,7 @@ circuit's documents. Then look at what the generator gives, before the circuit i
 5. Switch the output off on the generator screen, and go back to the oscilloscope. The square that you see is the 1 kHz
    reference: with the output off, it is on the terminal before and after every sweep. If the input cannot take it, switch
    {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} off.
-6. Take the probe off the terminals.
+6. Take the probe off the terminal.
 
 ### Wiring
 

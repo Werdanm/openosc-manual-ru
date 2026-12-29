@@ -84,7 +84,7 @@ To see waveform and spectrum at once, open {{ says("ANALYZE") }} the same way, c
 {{ says("View") }}, and set it to {{ says("Y-T+FFT") }}.
 
 {{ shot("meas-ytfft", "Waveform and spectrum together: a 2 kHz sine in yellow, and its spectrum in green along the bottom, with one tall spike near the left edge. A made-up signal from the firmware's screen test.") }}
- To leave the FFT, set
+To leave the FFT, set
 {{ says("FFT source") }} to {{ says("Off") }} or {{ says("View") }} to {{ says("Y-T") }}. {{ says("View") }} also offers {{ says("Waterfall") }}: {{ ref("scope-measure/waterfall", "The FFT waterfall") }}.
 
 ### If the spectrum looks odd
@@ -98,7 +98,8 @@ To see waveform and spectrum at once, open {{ says("ANALYZE") }} the same way, c
   for rising and falling edges of different steepness, a top or bottom cut off, or a second signal.
 - **A line in the wrong place.** Frequencies above half the sample rate cannot be shown: what is left of them folds back
   into the spectrum at a lower frequency. When $d$ is above 1, take the sample rate divided by $d$ instead. The picture then
-  ends at three eighths of that: beyond it, folded lines could not be told apart. The sample rate is on the Acquisition panel: see {{ ref("scope-controls/horizontal", "Change the time per division") }}.
+  ends at three eighths of that: beyond it, folded lines could not be told apart. The sample rate stands at
+  {{ row_path("panel/scope/acquisition/counter-sample-rate") }}; less time per division raises it.
 - **No more detail after zooming.** Zooming a stopped trace adds no samples. The step from one line of the spectrum to the
   next is the sample rate divided by $d \cdot N$. With {{ says("FFT full rate") }} off, that is about one divided by the time
   the capture lasts: a capture of 10 ms has lines about 100 Hz apart. For finer lines, take a longer capture: choose more time

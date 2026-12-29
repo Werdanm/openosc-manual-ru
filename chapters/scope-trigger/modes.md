@@ -42,23 +42,19 @@ trigger. The triangles for the level and the trigger point are already on the sc
 {{ key("→") }} set the pretrigger, before anything is captured.
 
 At {{ constant("roll.from_ms_per_div") }} ms per division and slower, Auto mode normally switches to a scrolling display
-called Roll, which has no trigger. Roll needs the scope running (the top line not {{ says("STOP") }}), {{ says("Rolling") }} set to {{ says("Auto") }}, the edge
-trigger in Auto, and that timebase or slower. See {{ ref("scope-controls/roll", "Slow signals and Roll mode") }}.
+called Roll, which has no trigger. See {{ ref("scope-controls/roll", "Slow signals and Roll mode") }}.
 
 ### Catch a one-off
 
 Suppose you want to see what a signal does at the moment you connect it.
 
-1. Connect the probe to the instrument's own test signal first, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off (then use a 1 kHz square
-   wave from your generator, as in {{ ref("generator/what-for", "What a signal generator is for") }}), and set up the
-   {{ ref("scope-trigger/edge", "edge trigger") }} so that the picture stands still. This puts the
-   level in the right place.
+1. Put the test signal on channel 1 and set up the {{ ref("scope-trigger/edge", "edge trigger") }} so that the picture
+   stands still. This puts the level in the right place.
 2. Take the probe tip off the signal.
-3. Press {{ key("F3") }} until the card shows {{ says("SNGL") }}. Read the top line: it reads {{ says("SGL WAIT") }}.
-4. Read the top line before you make the event. If it reads {{ says("SGL WAIT") }}, the scope is armed: touch the probe tip
-   to the signal again. If it reads {{ says("SINGLE") }} or {{ says("STOP") }}, the scope is stopped: press {{ key("HOLD") }} to arm it,
-   and touch the tip to the signal only when the top line reads {{ says("SGL WAIT") }}. Then the badge changes to
-   {{ says("SINGLE") }} and the picture of that moment stays on the screen.
+3. Press {{ key("F3") }} until the card shows {{ says("SNGL") }}. Read the top line: {{ says("SGL WAIT") }} means that the
+   scope is armed. If it reads {{ says("SINGLE") }} or {{ says("STOP") }}, press {{ key("HOLD") }} to arm it.
+4. When the top line reads {{ says("SGL WAIT") }}, touch the probe tip to the signal again. The badge changes to
+   {{ says("SINGLE") }}, and the picture of that moment stays on the screen.
 5. To catch the next one, press {{ key("HOLD") }} to arm the scope, and make the event only when the top line reads
    {{ says("SGL WAIT") }}.
 

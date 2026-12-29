@@ -32,8 +32,8 @@ cable.
 8. Read the surge: from where the trace rested to its highest point, in divisions, times the amperes per division. Its
    length is from the rise to where the trace levels out, times the time per division.
 9. Switch the circuit off. To take another, press {{ key("HOLD") }}, wait for {{ says("SGL WAIT") }}, then switch on again.
-10. When you finish, take the clamp off the wire and press {{ key("F3") }} until the card reads {{ says("AUTO") }}. The channel
-    stays in amperes until you change it: {{ ref("scope-measure/current-probe", "Go back to volts") }}.
+10. When you finish, take the clamp off the wire and press {{ key("F3") }} until the card reads {{ says("AUTO") }}. If
+    the top line reads {{ says("STOP") }}, press {{ key("HOLD") }}. The channel stays in amperes until you change it: {{ ref("scope-measure/current-probe", "Go back to volts") }}.
 
 ### Readouts, when the clamp has no zero control
 

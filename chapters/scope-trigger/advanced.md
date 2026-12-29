@@ -67,7 +67,7 @@ settings the oscilloscope may lower the rate to fit the search into memory.
 
 ### Time limits and the sample rate
 
-The time limits run from 1 ns to 1 s, but the oscilloscope counts whole samples, not nanoseconds. A sample is one
+The oscilloscope counts whole samples, not nanoseconds. A sample is one
 reading at one instant. The sample period, the time from one sample to the next, is one over the sample rate.
 Without interleave the rate is at most 100 MS/s in the 200/100 profile, so the samples are at least 10 ns apart. With
 {{ says("Interleave CH1") }} it is at most 280 MS/s in the 280/140 profile, and they are at least about 3.57 ns apart.
