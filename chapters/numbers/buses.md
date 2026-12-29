@@ -23,7 +23,7 @@ A **parallel** bus sends a whole word at the same moment, one bit on each wire. 
 
 You need the kit's board with the serial_uart sketch loaded, built as {{ ref("practice/serial", "The serial line") }} says: the probe on D1, its ground clip on GND, and the power bank last. The decoder is not needed: switch it off, or set its {{ says("View") }} to {{ says("Wave + annotations") }}, because the keys for the scale and the cursors do not work on its table.
 
-1. Set the trigger and the pretrigger as in steps 2 and 3 of {{ ref("practice/serial", "The serial line") }}. Then set the time per division to {{ t.fit }}. The frame starts at the trigger point, and this is the smallest setting at which the whole of it fits on the screen after that point. One pixel is {{ t.pixel }} here.
+1. Set the trigger and the pretrigger as in steps 2 and 3 of the measurement in {{ ref("practice/serial", "The serial line") }}. Then set the time per division to {{ t.fit }}. The frame starts at the trigger point, and this is the smallest setting at which the whole of it fits on the screen after that point. One pixel is {{ t.pixel }} here.
 2. Press {{ key("HOLD") }}, so that one frame stands still. Switch the time cursors on ({{ ref("scope-measure/cursors", "Cursors") }}), and put line A on the falling edge that starts the frame: the start bit's first edge.
 3. Put line B on the rising edge four bits later: the edge where the data bit of weight 8 begins, after the start bit and the three zero data bits of weights 1, 2 and 4.
 4. Read the time between the two lines, {{ says("dT") }}.
