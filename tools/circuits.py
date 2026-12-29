@@ -16,6 +16,7 @@ be bought. Nothing else is kept by hand:
 The drawings are this project's own. No figure of any book is copied: a book is cited by section and page.
 """
 import cmath
+import functools
 import itertools
 import math
 from pathlib import Path
@@ -286,46 +287,52 @@ def observed(board, name, value):
         raise SystemExit(f"circuits: {path}: observed.{name}.{value} is missing or is not a figure")
 
 
-# The rectifier section reads the generator's wave before it fits C2, and compares the wave's average with this share of its
-# height ("the limit" in the text, which divides the height by turn_parts): further from zero than that, on either side, the
-# average alone decides C2's plus side. The height is an example of the sum, for a board whose wave nobody has read.
-C2_TURN_SHARE = 1 / 20
-C2_TURN_EXAMPLE = 2.0
+@functools.lru_cache(maxsize=None)
+def rectified(height, frequency, r3, c2, r2, r1, c1, forward):
+    """The rectifier in its steady state, stepped through time: a sine `height` volts peak to peak behind R3 and C2, and
+    a diode that drops `forward` while it conducts and passes nothing otherwise. Returns the top and the bottom of the
+    wave at the diode's input and the top of the output. C2 passes no steady current, so the wave's own average only
+    charges it and is left out."""
+    steps = 1000
+    dt = 1 / (frequency * steps)
+    cycles = math.ceil(8 * max(r1 * c1, (r2 + r3) * c2) * frequency) + 1
+    held = output = 0.0
+    top, bottom, peak = -height, height, 0.0
+    for step in range(cycles * steps):
+        behind = height / 2 * math.sin(2 * math.pi * step / steps) - held
+        entry = behind * r2 / (r2 + r3)
+        through = 0.0
+        if entry > output + forward:
+            entry = output + forward
+            through = (behind - entry) / r3 - entry / r2
+        output += dt * (through - output / r1) / c1
+        held += dt * (behind - entry) / r3 / c2
+        if step >= (cycles - 1) * steps:
+            top, bottom, peak = max(top, entry), min(bottom, entry), max(peak, output)
+    return top, bottom, peak
 
 
 def rectifier_facts(v):
     tau = v["R1"] * v["C1"]
     # C2 takes away the steady part of the generator's wave, so the diode's input swings about half the height
-    # each way. It sits a little below the middle: all the current the diode passes comes back through R2, so the
-    # middle drops by R2/R1 of the output. The seen_* figures are computed for the height seen on one ZT-706S
-    # (board data) and belong in that edition only.
+    # each way. It sits a little below the middle: all the current the diode passes comes back through R2, so its
+    # average is R2 / R1 of the output's, below zero. The seen_* figures are computed for the height seen on one
+    # ZT-706S (board data) and belong in that edition only.
     seen = observed("zt706s", "generator_sine", "peak_to_peak")
-    # R3 and R2 divide the wave on its way in: C2 is a short at the signal's frequency (its reactance at 1 kHz is a
-    # few ohms against R2's kilohms), so the diode's input swings R2 / (R2 + R3) of what it would without R3.
-    into = seen / 2 * v["R2"] / (v["R2"] + v["R3"])
-    output = (into - v["D1_forward"]) / (1 + v["R2"] / v["R1"])
-    shift = output * v["R2"] / v["R1"]
-    # C2's voltage, from R3's side to the diode's, is the generator's average and the shift together: no steady current
-    # passes R3. The shift is largest for a diode without a drop and with C1 in, it is smaller with C1 out and nothing with D1
-    # out, and with D1 the wrong way round it has the other sign. So where the average is further from zero than the largest
-    # shift, C2's voltage has the sign of the average in every state of the section's steps; nearer to zero its sign changes from one step
-    # to the next, and no way round is right for a part with a plus side.
-    largest = 0.5 * v["R2"] / (v["R2"] + v["R3"]) / (1 + v["R2"] / v["R1"]) * v["R2"] / v["R1"]  # as a share of the height
-    if largest > C2_TURN_SHARE:
-        raise SystemExit("circuits: rectifier: with these parts the wave's average no longer decides C2's plus side as the section says")
-    picofarads = f"{v['c-330n_value'] * 1e12:.0f}"  # the ceramic capacitor that has no plus side, for the case between
+    parts = (v["R3"], v["C2"], v["R2"], v["R1"], v["C1"], v["D1_forward"])
+    top, bottom, output = rectified(seen, FAST_HZ, *parts)
+    slow_top, _, slow_output = rectified(seen, SLOW_HZ, *parts)
+    picofarads = f"{v['C2'] * 1e12:.0f}"
     # Half-wave: the capacitor is filled once a cycle and empties through R1 for the rest of it.
     return {"series_ohms": eng(v["R3"], "Ω"),
             # No data of ours gives the generator's highest level: the bound is per volt of it, over R3.
             "gen_bound_per_volt": eng(1.0 / v["R3"], "A"),
-            "seen_pp": volts(seen, 2), "seen_input_peak": volts(into - shift), "seen_output_peak": volts(output),
-            "seen_shift": volts(shift), "diode_drop": volts(v["D1_forward"]), "schottky_drop": volts(v["d-schottky_forward"]),
-            # The height and the average of the wave seen on one ZT-706S, which stands on the zero line, and the share of the
-            # height that its average is compared with. On any board the shift is shift_ratio (R2 / R1) times the output.
-            "turn_seen": volts(seen * C2_TURN_SHARE, 2), "seen_average": volts(seen / 2), "turn_parts": f"{1 / C2_TURN_SHARE:.0f}",
-            "turn_example_height": eng(C2_TURN_EXAMPLE, "V"), "turn_example": volts(C2_TURN_EXAMPLE * C2_TURN_SHARE),
-            "shift_ratio": f"{v['R2'] / v['R1']:g}", "ceramic_c2": eng(v["c-330n_value"], "F"),
-            "ceramic_mark": picofarads[:2] + str(len(picofarads) - 2),  # as it is printed: two digits and a number of zeros
+            "seen_pp": volts(seen, 2), "seen_average": volts(seen / 2),
+            "seen_input_peak": volts(top), "seen_output_peak": volts(output), "seen_shift": volts(-(top + bottom) / 2),
+            "seen_slow_input_peak": volts(slow_top), "seen_slow_output_peak": volts(slow_output),
+            "shift_ratio": f"{v['R2'] / v['R1']:g}",
+            "c2": eng(v["C2"], "F"), "c2_mark": picofarads[:2] + str(len(picofarads) - 2),  # as printed: two digits, then how many zeros
+            "diode_drop": volts(v["D1_forward"]), "schottky_drop": volts(v["d-schottky_forward"]),
             # The variation: a Schottky diode needs less voltage, so the peaks come that much higher.
             "schottky_rise": volts(v["D1_forward"] - v["d-schottky_forward"]),
             "tau": eng(tau, "s"), "decay_tau": percent(math.exp(-1)),
@@ -333,7 +340,9 @@ def rectifier_facts(v):
             "f_slow": eng(SLOW_HZ, "Hz", 2), "period_slow": eng(1 / SLOW_HZ, "s", 2),
             "ripple_fast": percent(1 - math.exp(-1 / (FAST_HZ * tau))),
             "ripple_slow": percent(1 - math.exp(-1 / (SLOW_HZ * tau))),
-            **drain(v["R2"], v["C2"])}  # C2; R1 stays across C1 and empties that one
+            # A second resistor of R3's value from the input row to the ground row empties C2 through itself, R3 and R2;
+            # R1 stays across C1 and empties that one.
+            "drain_r": eng(v["R3"], "Ω"), "drain_wait": drain(v["R2"] + 2 * v["R3"], v["C2"])["drain_wait"]}
 
 
 def astable_facts(v):
@@ -1139,11 +1148,11 @@ def draw_rectifier(d, elm, t):
     d += elm.Line().right().length(1)
     d += (entry := elm.Dot())
     # R3 bounds every current through the generator's output (the project lead's rule (i)): the path C2, D1, C1 to
-    # ground has no other resistor. C2, plus toward the generator, takes away the steady part of its wave; R2 holds
+    # ground has no other resistor. C2 takes away the steady part of its wave; R2 holds
     # the diode's input at ground.
     d += elm.Resistor().at(entry.center).right().label(label(t, "R3"))
     d += (middle := elm.Dot())
-    d += elm.Capacitor(polar=True).at(middle.center).right().label(label(t, "C2"), ofst=0.4)  # clear of the plus sign
+    d += elm.Capacitor(polar="C2" in t.polar).at(middle.center).right().label(label(t, "C2"))
     d += (source := elm.Dot())
     d += elm.Line().at(source.center).up().length(1)
     d += elm.Dot(open=True).color(CH1).label("CH1", "top", ofst=0.15, color=LETTERING["CH1"])
