@@ -79,7 +79,8 @@ The cell goes in last, just before the back goes on.
 ### Afterwards
 
 Every USB cable with power in it charges the cell, a computer's cable too. So leave the cable out, for files as well,
-until step 3 or 4 lets it in.
+until step 3 or 4 lets it in. If the old cell had swollen or got hot, go by
+{{ ref("opening/cell-damaged", "Before you charge the new cell") }} in place of those two steps.
 
 1. With the back closed and the screws in, hold {{ key("POWER") }} for two seconds to switch on
    ({{ ref("tour/power", "Switching on and off") }}).
@@ -90,7 +91,8 @@ until step 3 or 4 lets it in.
    check that the indicator shows charging ({{ ref("safety/battery", "Battery and charging") }}). After the first full charge,
    measure once what the cell was charged to.
 4. Any other cell is charged outside the instrument until you know where your charger stops:
-   {{ ref("opening/charger-test", "Measure what your charger does") }}.
+   {{ ref("opening/charger-test", "Measure what your charger does") }}. How to copy files meanwhile is under
+   {{ ref("opening/cell-choice", "Two ways that need no test") }}.
 
 ### The old cell
 
