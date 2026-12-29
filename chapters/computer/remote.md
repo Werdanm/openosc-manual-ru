@@ -10,28 +10,29 @@ computer to drive it.
 
 ::: {.callout .safety}
 Remote control does not change the USB isolation rule. While the instrument is on a computer, the ground clips of both
-probes are joined to the computer's USB ground. Do not leave probes on a circuit unless you know its common and that it
-is separated from mains. {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }} gives the rule.
+probes are joined to the computer's USB ground. Take every lead off the circuit before the cable goes in
+({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). To measure with the cable in, put them back only on a circuit
+whose common you know, which is separated from mains and which nothing else earths at another point:
+{{ ref("safety/usb-not-isolated#what-to-do", "What to do") }} has the steps.
 :::
 
 ### How the computer connects
 
 On current operating systems the instrument appears as a USB instrument with two interfaces. The **USBTMC** interface
 carries SCPI and binary waveforms, and is used by programs built on a VISA library. The **CDC** interface is a virtual
-serial port that carries the same SCPI commands as text. The serial port needs no driver on current systems.
-Each command line ends with a line feed, or with a carriage return and a line feed. If a command gets no answer in a
-terminal program, set the program to send one of these when you press Enter.
+serial port that carries the same SCPI commands as text. The serial port needs no driver on current systems. To send a
+command by hand, see {{ ref("computer/remote-commands", "The first command, in a terminal program") }}.
 
 ::: {.callout .jargon}
 **VISA** is a standard library that programs use to talk to instruments over USB, Ethernet or serial links. **USBTMC** is
 the USB class that VISA uses for instruments. You need it only if the program you use asks for it.
 :::
 
-Two things matter for a stable connection. Plug the cable straight into the computer, because USB hubs are a known
-cause of disconnects. And the instrument's active screen sets the identity it reports, unless parallel mode is on
-(below): the oscilloscope profile while the oscilloscope is in use, and the multimeter profile while the multimeter is
-in use. Switching between the two reconnects the USB link, which the project's wiki puts at about 0.3 seconds: reopen
-the connection and check the answer to `*IDN?`.
+Plug the cable straight into the computer, because USB hubs are a known cause of disconnects. The screen in use sets the
+**profile**, the identity that the instrument reports: the oscilloscope profile or the multimeter profile. Switching between the
+two reconnects the USB link, unless parallel mode is on (below): reopen the connection and check the answer to `*IDN?`.
+
+### The name it gives
 
 The profile name is not the model of your instrument. It is `DS1052` for the oscilloscope profile and `XDM1041` for the
 multimeter profile, names that existing programs recognise. To read the model and the firmware version, send
@@ -71,15 +72,12 @@ hold only leaves Remote. It does not open Settings, as a held {{ key("MENU") }} 
 go and hold it again. Holding {{ key("REL") }} still switches the instrument off, so do not use that key to leave. After
 power-on the instrument is always in local mode.
 
-The commands that this release of the firmware answers, and the programs that other people have made to drive the instrument, are in {{ ref("computer/remote-commands", "The commands, and the programs that use them") }}. It leads to four tables, one each for
-{{ ref("computer/remote-system", "Remote commands: system, status, files and menus") }},
-{{ ref("computer/remote-scope", "Remote commands: the oscilloscope") }},
-{{ ref("computer/remote-meter-generator", "Remote commands: the multimeter and the generator") }} and
-{{ ref("computer/remote-decoder", "Remote commands: the decoder") }}.
+The commands, in four tables, and the programs that other people have made to drive the instrument are in
+{{ ref("computer/remote-commands", "The commands, and the programs that use them") }}.
 
 ::: {.callout .try}
-Connect the instrument to a computer. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. First send `SYST:PAR?` from a terminal or a program. If
-the answer is `1`, a program has left parallel mode on: send `SYST:PAR OFF`, and reopen the connection if it drops.
-Now send `SYST:PROF?`. The answer should be `XDM1041`. Press {{ key("MODE") }} for the oscilloscope screen, reconnect,
+Connect the instrument to a computer, with no lead on any circuit. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. Open its port in a terminal program ({{ ref("computer/remote-commands", "The first command, in a terminal program") }}) and
+send `SYST:PAR?`. If the answer is `1`, a program has left parallel mode on: send `SYST:PAR OFF`, and reopen the connection if
+it drops. Now send `SYST:PROF?`. The answer should be `XDM1041`. Press {{ key("MODE") }} for the oscilloscope screen, reconnect,
 and send `SYST:PROF?` again: it should now say `DS1052`.
 :::

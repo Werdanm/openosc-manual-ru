@@ -3,7 +3,8 @@ The {{ board.label }} can be connected to a computer by its USB port. The USB po
 it can carry data, so that a computer program can control the instrument and read its measurements. The **USB
 controller** setting decides whether the data side is switched on, and when.
 
-**You need:** the {{ board.label }}, a USB data cable, and a computer. Read the warning below before you connect the cable.
+**You need:** the {{ board.label }}, a USB data cable, and a computer. Before you plug the cable in, take every lead off the
+circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), and read the warning below.
 
 ::: {.callout .safety}
 **The USB port is not isolated from the measurement inputs.** While the instrument is connected to a computer, the ground clips
@@ -14,7 +15,12 @@ computer out of that path: the ground clips of both probes and the generator's g
 them shows that a circuit is separated from mains. If you do not know which point is the circuit's common, or do not know
 that it is separated from mains, do not connect.
 
-The same warning is in {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}, with the reasons.
+Something else may already join a point of the circuit to earth, the earth contact of a mains socket: the same or another
+computer, a bench supply, a second oscilloscope.
+Look for it before you clip on. With the cable in, your ground clips join the circuit's common to the computer's ground. If
+another point of the circuit is already earthed, that shorts the two points: unplug the cable, or take the other connection away.
+
+The reasons, and the order of the steps, are in {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
 :::
 
 ### The three choices
@@ -44,7 +50,7 @@ uses:
 
 ::: {.callout .tip}
 If a computer cannot see the instrument on Auto, choose **Enabled**. It keeps the data side on, and it is the simplest
-choice for a computer that stays connected.
+choice for a computer that stays connected. It cannot cure a cable that has no data wires.
 :::
 
 The screen confirms each change with a short message: {{ says("USB controller enabled") }},
@@ -56,7 +62,7 @@ Auto appeared in a later firmware. If you have been using Auto and want to load 
 **Enabled** or **Disabled** and save it, so the older firmware starts with a choice it knows. The project's downgrade
 notes give the full steps.
 
-### What can go wrong
+### What can go wrong {.checks}
 
 - **The computer does not see the instrument.** Check the cable carries data, not only power. Plug it straight into a port on
   the computer, because disconnects are known through USB hubs. Then, on Auto, choose Enabled.
@@ -66,14 +72,16 @@ notes give the full steps.
   computer is there. If the link still drops in a faster profile, choose 200/100 and see whether it stops.
 - **The screen says {{ says("Enable USB controller first") }} when you choose USB Remote.** The controller is Disabled, so
   there is no link to take control over. Choose **Enabled** in the USB controller row, then choose USB Remote again.
-- **The screen says {{ says("USB Auto: no computer found") }} when you choose USB Remote.** The controller is on Auto and
-  no computer is connected. Connect the computer, or choose **Enabled**.
-- **You are about to measure a circuit that may not be floating.** This is the case of the warning above. Do not
-  connect until you know the circuit's common and that the circuit is separated from mains: see
-  {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Unplugging the cable does not tell you either.
+- **The screen says {{ says("USB Auto: no computer found") }} when you choose USB Remote.** The controller is on Auto and has
+  switched itself off, because no computer answered. Take the leads off the circuit first. If no computer is connected,
+  connect one. If one is, use a cable that you know carries data, in a port on the computer itself: pulling the cable out and
+  plugging it in again starts a new attempt at once. Or choose **Enabled**, which goes on waiting for the computer.
+- **You are about to measure a circuit that may not be floating.** Do not connect until you know its common, what already
+  earths it, and that it is separated from mains: see {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
+  Unplugging the cable tells you none of the three.
 
 ::: {.callout .try}
-Connect the instrument to a computer with the USB controller on Enabled. Check that the computer lists the instrument. Then set
+With no lead on any circuit, connect the instrument to a computer with the USB controller on Enabled. Check that the computer lists the instrument. Then set
 the choice to Disabled, and check that the computer no longer lists it, while the instrument still charges. Set the choice back
 to Enabled before you leave.
 :::
