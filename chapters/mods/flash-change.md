@@ -10,7 +10,7 @@ We have not changed the storage chip of an instrument. The steps below are the p
 We have not identified the storage chip on our board: our photographs do not show it. What the firmware does say is this. It drives the chip over its SPI4 bus (`src/storage/spi_bus.cpp`).
 That bus uses four of the processor's leads, and their numbers in ST's table for the 100-lead package are these:
 
-{% for pin in board.inside.pins if pin.name in ["PE2", "PE4", "PE5", "PE6"] +%}
+{% for pin in board.inside.pins if pin.name in ["PE2", "PE4", "PE5", "PE6"] %}
 - {{ pin.name }}, lead {{ pin.lead }}: {{ pin.used_for }}.
 {% endfor +%}
 

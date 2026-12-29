@@ -16,7 +16,7 @@ oscilloscope sockets at the top and the meter jacks at the bottom. We could foll
 
 What we could not follow on the photographs:
 
-{% for item in board.inside.traced.not_followed +%}
+{% for item in board.inside.traced.not_followed %}
 - {{ item }}
 {% endfor %}
 

@@ -181,6 +181,7 @@ _LONE_TAG = re.compile(r"^\s*\{%.*?%\}\s*$")
 _LEAD_TAGS = re.compile(r"^((?:\s*\{%.*?%\})*)(.*)$", re.S)
 _ALWAYS_A_BLOCK = re.compile(r"(#{1,6} |::: *\{|\*\*Read more)")
 _MARK = re.compile("\u27e6(\\d+)\u27e7")
+_ITEM = re.compile(r"- ")
 
 
 def mark_blocks(text):
@@ -205,6 +206,10 @@ def lost_blank_lines(rendered, starts):
     glued = []
     for found in _MARK.finditer(rendered):
         before = rendered[:found.start()].rstrip(" \t")
+        # The items of a list that a loop writes stand one under another without a blank line: that is a list, not a fault.
+        above = _MARK.sub("", before.rstrip("\n").rsplit("\n", 1)[-1])
+        if before.endswith("\n") and _ITEM.match(rendered[found.end():]) and _ITEM.match(above.lstrip()):
+            continue
         if before and not re.search(r"\n[ \t]*\n[ \t]*$", before) and not _MARK.fullmatch(before.strip() or "x"):
             glued.append(int(found.group(1)))
     return _MARK.sub("", rendered), glued

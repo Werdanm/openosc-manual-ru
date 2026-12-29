@@ -36,6 +36,6 @@ The second drawing shows the meter's current path. Three of its joints were trac
 Other points were read on continuity, with the cell out; {{ board.inside.measured.continuity_how or "each once" }}. A beep means that the resistance between the two points is low. No beep means that it was above that meter's threshold, not that the two points are isolated. These joints are in neither drawing.
 
 {% set joints = [("spring_to_shield", "the cell holder's spring and the shield"), ("spring_to_scope_ground", "the cell holder's spring and the ground of the oscilloscope's sockets"), ("spring_to_generator_ground", "the cell holder's spring and the generator's ground terminal"), ("spring_to_usb_shell", "the cell holder's spring and the USB socket's shell"), ("spring_to_jack_tabs", "the cell holder's spring and the tab of each of the four meter jacks"), ("spring_to_wire_end", "the cell holder's spring and the bare wire's upper end"), ("spring_to_fuse_clips", "the cell holder's spring and each clip of both fuses"), ("usb_shell_to_shield", "the USB socket's shell and the shield"), ("usb_shell_to_scope_ground", "the USB socket's shell and the ground of the oscilloscope's sockets"), ("usb_shell_to_generator_ground", "the USB socket's shell and the generator's ground terminal")] %}
-{% for key, words in joints +%}
+{% for key, words in joints %}
 - {{ words }}: {{ "not measured" if board.inside.measured[key] is none else ("beep" if board.inside.measured[key] is sameas true else "no beep") }}
 {% endfor %}
