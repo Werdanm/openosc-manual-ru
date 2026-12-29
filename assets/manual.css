@@ -176,9 +176,12 @@ dd { margin: 0 0 0.4em 1.4em; }
   h1, h2, h3, h4, dt { break-after: avoid; }
   ol > li:first-child { break-after: avoid; }
   /* The last item of a list stays with the one before it, and the last block of a chapter with the block before it: the
-     next chapter begins on a page of its own, so the last page would hold that one item or box and nothing else. */
-  li:last-child { break-before: avoid; }
-  section.level1 > section:last-child > :last-child, section.level1 > section:last-child > section:last-child > :last-child { break-before: avoid; }
+     next chapter begins on a page of its own, so the last page would hold that one item or box and nothing else.
+     A subsection is not such a block (:not(section)): it may begin on a new page. */
+  li + li:last-child { break-before: avoid; }
+  section.level1 > section:last-child > :last-child:not(section),
+  section.level1 > section:last-child > section:last-child > :last-child:not(section),
+  section.level1 > section:last-child > section:last-child > section:last-child > :last-child { break-before: avoid; }
   /* Long things may break across pages instead of leaving half a page empty before them: a printed
      sketch or text drawing between its lines. */
   pre.wide { break-inside: auto; orphans: 4; widows: 4; }
@@ -189,6 +192,9 @@ dd { margin: 0 0 0.4em 1.4em; }
      longer than the room left (WeasyPrint 70 does not carry the heading over with it). */
   tr { break-inside: avoid; }
   thead { break-after: avoid; }
+  /* The last row stays with the one before it, and in a table of 20 rows or more the last three stay together:
+     no page holds the last row of a table and nothing else. */
+  tbody > tr:last-child, tbody > tr:nth-child(n+19):nth-last-child(2) { break-before: avoid; }
   /* `page: own` in manual.yml: a sheet to print by itself starts on a new page. */
   section.own-page { break-before: page; }
   /* Set a little smaller, so that a sheet of about 500 words and a table stays on its one page. */

@@ -19,7 +19,7 @@ have a white ceramic body. Here is what is printed on each, and where each sits 
 back with the jacks along the bottom:
 
 | Printed on the fuse | Where it sits |
-|:-----------------------|:----------------------------|
+|:------------------|:-----------|
 | **{{ board.inside.fuses.a_jack.marking }}**, also {{ board.inside.fuses.a_jack.maker_marking }}{% if board.inside.fuses.a_jack.trade_mark %}, {{ board.inside.fuses.a_jack.trade_mark }}{% endif %} and {{ board.inside.fuses.a_jack.approval_mark }} | {{ board.inside.fuses.a_jack.place }} |
 | **{{ board.inside.fuses.ma_jack.marking }}**, also {{ board.inside.fuses.ma_jack.maker_marking_part }} (the rest of that print is under the clip) and {{ board.inside.fuses.ma_jack.approval_mark }} | {{ board.inside.fuses.ma_jack.place }} |
 

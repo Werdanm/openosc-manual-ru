@@ -42,7 +42,7 @@ Above the status line the menu shows {{ says("NOR:") }} with the storage chip's 
 ### Firmware messages
 
 | Message | What it means | What to do |
-|----------------|--------------------|------------|
+|-------------|----------------|---------------|
 | {{ says("NO .OSC/.BIN FILES. COPY FROM PC.") }} | No file Recovery can use is in `/openosc/UPDATE/`. | First {{ ref("install/empty-drive#save", "Save your files first") }}. Then copy the file there, eject the drive and choose {{ says("UPDATE FIRMWARE") }} again. |
 | {{ says("IMAGE REJECTED") }}, with a reason | Refused before anything was erased. The reason names the fault, for example {{ says("INVALID OPENOSC IMAGE HEADER") }} (not an OpenOSC file), {{ says("IMAGE IS FOR A DIFFERENT BOARD") }}, {{ says("FULL FILE CRC FAILED") }} or {{ says("IMAGE FILE IS INCOMPLETE") }} (damaged or cut short), or {{ says("PACKAGE NEEDS A NEWER RECOVERY") }}. | Check the model in the file name and the checksum on the release page. For a newer Recovery, see {{ ref("install/updating", "Updating later") }}. Otherwise {{ ref("install/empty-drive#save", "Save your files first") }}, then copy the file again. |
 | {{ says("UPDATE FAILED") }}, with a reason | An install step failed. {{ says("IMAGE CHANGED. SELECT IT AGAIN.") }} means the file changed during the install. {{ says("USB HOST STILL OWNS THE DISK") }} means the computer still has the drive. | {{ ref("install/empty-drive#save", "Save your files first") }}. Copy the file again if it changed, eject the drive, and start the update again. |
