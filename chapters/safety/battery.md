@@ -60,6 +60,14 @@ If you will not use it for a long time, such as more than six months:
 3. Keep the storage temperature between -20 °C and 60 °C, and the humidity below 80 % (manufacturer's
    manual, pages 30 and 31).
 
+{{ place("long-rest") }}**After a long rest.** If the instrument stays dark after months unused, or after a Wireless Module has emptied its battery,
+measure the battery before a cable goes in, because a cable charges it at once. Take it out
+({% if board.inside is defined %}{{ ref("opening/cell", "Take the cell out") }}{% else %}{{ ref("safety/battery", "Replacing the battery") }}, steps 1 to 3{% endif %})
+and read it on a second meter, on DC volts, with the black lead in **COM**, the red lead in the jack for volts, and both tips
+away from the rim around the button. Under 2.5 V it has been emptied too far, which can damage it inside, however good it
+looks: do not charge it, replace it. That line is ours. If you have the battery's data sheet, the lowest voltage that it allows
+takes its place.
+
 ::: {.callout .safety}
 {% if board.inside is defined %}{{ place("damaged") }}{% endif %}**A damaged battery comes out.** That is a battery that is swollen, leaks, shows rust, smells, or gets hot when
 nothing is asking much of it.

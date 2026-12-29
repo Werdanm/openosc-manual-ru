@@ -50,8 +50,8 @@ Find out first {{ ref("mods/charger", "How much current it can give") }}: if tha
 than the cell's data sheet allows, charge this cell outside. Allow two hours, and more with a weak adapter.
 
 1. Set {{ menu("Settings", "Display", "Status bar", "Battery") }} to **Volts**, and use the instrument without a cable until
-   the figure is under 3.9 V. A cell too empty to run the instrument gets ten minutes on the cable first,
-   with every lead off the circuit.
+   the figure is under 3.9 V. Measure a cell that is too empty to run the instrument first of all: under 2.5 V
+   it is not charged. From 2.5 V up it gets ten minutes on the cable, with every lead off the circuit.
 2. Measure the cell, fit it, close the case, and switch on without a cable. After a minute, change
    {{ ref("settings/device/power/battery-correction/battery-offset", "Battery offset") }} until the figure reads what the meter read, to
    0.01 V. This is for the test only: write down the old setting. Leave the instrument on the same screen until the end: it then

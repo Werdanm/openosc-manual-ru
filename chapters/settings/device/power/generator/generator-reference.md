@@ -11,7 +11,10 @@ instrument drives a 1 kHz square wave out of the generator. You use it to check 
 {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
 
 **When to change it.** Keep the reference on when you want the probe check ready without setting the generator.
-Turn it off if nothing may come out of the generator while your output is off.
+Turn it off if you do not want this square on the terminal while your output is off.{% if board.id == "zt706s" %} That does not
+keep the terminal quiet at a start: for a moment it can carry a square of about 5 V, whatever this row says.{% endif %} Take the
+signal lead off the circuit before you switch the instrument on or restart it, in any case:
+{{ ref("settings/device/power/generator/generator-at-startup", "Generator at startup") }}.
 
 The choices are {{ choices("settings/device/power/generator/generator-reference") }}.
 
