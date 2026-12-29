@@ -29,7 +29,7 @@ temperature function sits on the same key, as described in {{ ref("dmm-functions
 2. Plug the black lead into the jack marked **COM**, and the red lead into the **V** jack. The screen shows
    {{ says("COM+V") }} at the top.
 3. Press {{ key("F1") }} for voltage: on a current function, {{ key("F4") }} would select milliamps. Then press {{ key("F4") }} until
-   three things are right: the top left reads {{ says("DC") }}, the unit beside the number is mV, and the hint at the top reads
+   three things are right: the top left reads {{ says("DC") }}, the unit at the top right is mV, and the hint at the top reads
    {{ says("COM+V") }}. Each press moves to the next function of the group. DC alone is not enough: the current functions show it too. If the unit is A, mA or kA although the red lead is in the V jack, a current clamp
    scale is set, and no press of a key brings back the millivolts: set {{ row_path("panel/meter/measurement/meter-current-clamp") }} to {{ says("Off") }}
    ({{ ref("dmm-functions/clamp", "Current with a clamp") }}).
@@ -65,10 +65,10 @@ not for this function.
 
 ### The third press
 
-{{ place("third") }}From AC millivolts, the next press of {{ key("F4") }}, the third in the group's own order, goes to the temperature, but only while the F4 Temperature row is on
-(see {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}) and, with a thermocouple, the junction is set. With a
-platinum sensor chosen, no junction is needed ({{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}). The temperature uses the junction set in the
-Temperature page, which holds the manual junction in its own row. The temperature section explains the junction and the probe.
+{{ place("third") }}From AC millivolts, the next press of {{ key("F4") }}, the third in the group's own order, goes to the temperature while the
+F4 Temperature row is on ({{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}), and back to DC millivolts while it is off.
+What to connect and what to set for it is in {{ ref("dmm-functions/temperature", "Temperature") }} for a thermocouple, and in
+{{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }}.
 
 ::: {.callout .jargon}
 **Volt** is the unit of voltage. **Milli** means one thousandth: 1 V is 1000 mV, and 0.1234 V is 123.4 mV.

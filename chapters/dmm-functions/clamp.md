@@ -2,8 +2,9 @@
 {#! open: Neither the author of the firmware nor we have tried the current clamp setting with a clamp. It is described from the firmware's source and documentation; the picture is drawn by the firmware's screen test, with no clamp connected. !#}
 A **current clamp** is a tool whose jaws close around a wire and sense the current in it, without touching the metal.
 This section is about a clamp with a **voltage output**: it gives a voltage in step with the current, on two plugs.
-You tell the multimeter how many millivolts stand for one ampere, and the screen shows amperes. Neither the author of
-the firmware nor we have tried it with a clamp.
+You tell the multimeter how many millivolts stand for one ampere, and the screen shows amperes. A clamp that gives out a
+**current** (its label names mA per A, or a ratio such as 1000:1) is not for this:
+{{ ref("scope-measure/current-probe", "Which clamp") }} says why. Neither the author of the firmware nor we have tried it with a clamp.
 
 Use a clamp when you do not want to cut the circuit to put the meter in it, as
 {{ ref("dmm-functions/current", "Current") }} does, or when the current is more than the **10A** jack is made to carry.

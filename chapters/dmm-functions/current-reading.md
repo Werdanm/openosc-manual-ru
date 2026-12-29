@@ -1,4 +1,4 @@
-{#! sources: wiki:Multimeter; src:include/openosc/measurement/dmm/charge.hpp; zoyi:current (ZT-706S manual, PDF pp29-30; ZT-703S manual, PDF pp29-30) !#}
+{#! sources: wiki:Multimeter; src:include/openosc/measurement/dmm/charge.hpp; src:src/ui/screens/meter_screen.cpp; zoyi:current (ZT-706S manual, PDF pp29-30; ZT-703S manual, PDF pp29-30) !#}
 This section follows {{ ref("dmm-functions/current", "Current") }}, where the meter goes into the loop. Here is what its
 reading shows, what the charge counter adds up, and what to do when something goes wrong.
 
@@ -11,7 +11,7 @@ meter. The top left shows {{ says("DC") }} for a steady current and {{ says("AC"
 ### The charge counter
 
 For DC current, the meter can add up the charge that has passed. Select DC amps or DC milliamps, and the counter
-shows the total beside the range. Small totals are in **mAh** (milliamp-hours), and larger ones in **Ah**
+shows the total under the digits. Small totals are in **mAh** (milliamp-hours), and larger ones in **Ah**
 (amp-hours). A negative current takes charge away from the total. The counter starts again when you change to another
 function, and it keeps its total when you change the range.
 

@@ -22,7 +22,7 @@ cable is good. {{ ref("dmm-first/continuity", "Find a broken wire") }} walks thr
 {{ shot("dmm-continuity", "Continuity: the speaker symbol at the top left, and a reading in ohms.") }}
 
 The buzzer is a yes or no. The manufacturer does not give the resistance at which it sounds, so do not use
-the number to judge a cable more finely than the beep does. Above the beeper's threshold the meter stays silent. Use the
+the number to judge a cable more finely than the beep does. Use the
 resistance function if you need the value. For a fuse the beep is only a quick look: judge it out of its clips, by the resistance between its
 two end caps ({{ ref("dmm-first/continuity-tests", "Testing a fuse and the leads") }}). An open path shows {{ says("OL") }}, as in the next
 picture. That has not been checked on an instrument yet.
@@ -71,7 +71,7 @@ name reads **Diode + Beep**. The manufacturer does not say when the beeper sound
 ### Diode tones
 
 The Measurement list has one more diode option on this model: {{ menu("Measurement", "Alerts", "Diode tones") }}. Press {{ key("MENU") }} briefly
-to open the Alerts page, and go to the {{ row_number("panel/meter/measurement/meter-diode-tones") }} row of that page. If you turn the row on without the Wireless Module on, the screen says {{ says("Diode tones need the Wireless Module on") }}, the row reads {{ says("No module") }}, and no tone sounds. When it is on, a connected Wireless Module plays a sound for each diode reading through its buzzer. The module has to be wired to the buzzer first, by a fifth wire through a small circuit that the project describes: a change to the instrument's own circuit. {{ ref("mods/wireless-wires", "The four connections, and what you need") }} says what the project says of it. We have not opened a ZT-703S, and we give no step for it.
+to open the Measurement list, go down to Alerts and press {{ key("MENU") }}. It is the {{ row_number("panel/meter/measurement/meter-diode-tones") }} row of that page. If you turn it on without the Wireless Module on, the screen says {{ says("Diode tones need the Wireless Module on") }}, the row reads {{ says("No module") }}, and no tone sounds. When it is on, a connected Wireless Module plays a sound for each diode reading through its buzzer. The module has to be wired to the buzzer first, by a fifth wire through a small circuit that the project describes: a change to the instrument's own circuit. {{ ref("mods/wireless-wires", "The four connections, and what you need") }} says what the project says of it. We have not opened a ZT-703S, and we give no step for it.
 
 With a diode reading, the sounds are these. The bands are approximate.
 

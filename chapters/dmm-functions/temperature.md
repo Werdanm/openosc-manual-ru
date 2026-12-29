@@ -43,8 +43,7 @@ says so, and names the type.
    other two choices, **MCU at startup** and **MCU live**, use the temperature inside the instrument's processor instead.
 5. Press {{ key("F4") }} twice: once back to the Measurement list, once to close it. Then press {{ key("F1") }} for the
    voltage group: the hint reads {{ says("COM+V") }}. Press {{ key("F4") }} until the thermometer symbol appears: it comes after
-   DC and AC millivolts, as in {{ ref("dmm-functions/millivolts#third", "The third press") }}, and only
-   once the junction is set. The unit is set in {{ menu("Measurement", "Temperature", "Temp units") }}, the
+   DC and AC millivolts, as in {{ ref("dmm-functions/millivolts#third", "The third press") }}. The unit is set in {{ menu("Measurement", "Temperature", "Temp units") }}, the
    {{ row_number("panel/meter/measurement/meter-temperature-units") }} row of the page: {{ choices("panel/meter/measurement/meter-temperature-units") }}.
 6. Touch the tip of the probe to the place you want to measure, and read the number. Then lift the tip away from it.
 

@@ -34,8 +34,8 @@ prohibited to apply voltage in the continuity and diode modes.
    a cable with several wires, those two ends are two contacts, one in each plug. If you do not know which belong
    together, keep one probe on a contact of the first plug and touch the other probe to each contact of the second plug in turn: the one that beeps is joined to it.
 7. Listen and look. If the resistance between the tips is below the threshold, the beeper sounds and the screen
-   shows a small number in ohms. Above the threshold the meter stays silent. An open path shows {{ says("OL") }}, as the
-   picture below does; that has not been checked on an instrument yet. Then test the next wire of the cable.
+   shows a small number in ohms. Above the threshold the meter stays silent. An open path shows {{ says("OL") }}, as in
+   the second picture below. Then test the next wire of the cable.
 
 {{ shot("dmm-continuity", "Continuity mode with its speaker symbol at the top left. The reading shown is 12.298 Ω; yours will show a value for your cable.") }}
 

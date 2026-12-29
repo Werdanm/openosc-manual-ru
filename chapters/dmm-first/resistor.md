@@ -51,8 +51,8 @@ meter, take the same steps with its own keys.
 
 1. Keep both probes clear of everything. Plug the black lead into **COM** and the red lead into the jack marked **VΩHz**: in a
    current jack it would short the two points that you touch.
-2. Press {{ key("MODE") }} until the multimeter shows, and look at the badge in the top left corner. If {{ says("HOLD") }} or
-   {{ says("WAIT") }} stands in it, press {{ key("HOLD") }} once: {{ key("F1") }} is refused while a reading is held.
+2. Press {{ key("MODE") }} until the multimeter shows, and look at the badge in the top left corner. If {{ says("HOLD") }},
+   {{ says("WAIT") }} or {{ says("DELAY") }} stands in it, press {{ key("HOLD") }} once: {{ key("F1") }} is refused while a reading is held.
 3. Press {{ key("F1") }} until the line under the badge shows {{ says("DC") }}, {{ says("COM+V") }} and the unit
    {{ says("V") }}, as in {{ ref("dmm-first/battery#check", "Measure a battery") }}. The badge must now read {{ says("LIVE") }}.
    If {{ says("REL") }} follows it, press {{ key("REL") }} briefly. With {{ says("REC") }} there too, it takes two presses: the first

@@ -35,7 +35,9 @@ leaves the controller, and divide by the resistance of that input, which its dat
 Otherwise:
 
 1. Read the value that the controller shows now, and write it down.
-2. Plug the black lead into **COM** and the red lead into the **mA** jack.
+2. If a USB cable is plugged into the instrument, unplug it: the USB port is not isolated from the inputs
+   ({{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}). Plug the black lead into **COM** and the red lead into
+   the **mA** jack.
 3. Press {{ key("F3") }} for the current group. Then press {{ key("F4") }} until the top left reads 4-20 mA; it comes after
    mA DC and mA AC. The loop is offered while the row F4 4-20 mA is on, as it is on a new installation
    ({{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }}). Check that the hint beside it reads {{ says("COM+mA") }}.

@@ -34,8 +34,7 @@ foot of a page means more rows below), and then choose {{ menu("Measurement", "H
 
 **Delayed** starts a countdown when you press {{ key("HOLD") }}. The badge shows {{ says("DELAY") }} with the seconds left,
 and when the countdown ends the meter holds the next valid reading. It does not check that the reading is steady. The
-countdown is the **Delay** row, from one to sixty seconds; the default is six seconds. Press {{ key("HOLD") }} during the
-countdown to cancel it.
+countdown is the **Delay** row, from one to sixty seconds; the default is six seconds.
 
 **Stable** waits for a steady reading after you press {{ key("HOLD") }}. The badge shows {{ says("WAIT") }} while it looks,
 and then {{ says("HOLD") }} once it has held one steady reading. The meter counts a reading as steady when the last few
@@ -44,14 +43,15 @@ ten seconds; the default is one second. The stable band is in digits: units of t
 The **Min readings** row sets how many readings must be in the window, from 2 to 16; the default is 3.
 
 **Auto** works like Stable, but it keeps going. After you press {{ key("HOLD") }}, the meter holds every new steady reading
-in turn. The badge shows {{ says("A-WAIT") }} while it looks for a steady reading, and {{ says("A-HOLD") }} while it holds one.
-A held reading stays on the screen until the value moves away from it by more than the **Rearm threshold**, which is in
-digits; the default is 20. For voltage, current and capacitance, a reading inside the **Zero threshold** (default 50 digits) counts as the probes
+in turn. The badge shows {{ says("A-WAIT") }} while it looks for the first one, and {{ says("A-HOLD") }} from then on.
+When the value moves away from the held one by more than the **Rearm threshold**, which is in digits (the default is 20), the
+meter looks for the next steady reading. Until it has one, the old one stays on the screen. For voltage, current and capacitance, a reading inside the **Zero threshold** (default 50 digits) counts as the probes
 being disconnected. Auto then takes no new reading: the held value stays on the screen, and the search starts again when the reading comes back.
 
 While Auto holds a reading, the bar graph, the analog needle and the range keep following the live measurement, so you
-still see the reading move when you move the probes. Manual HOLD, or the meter's own HOLD, freezes them with the
-digits.
+still see the reading move when you move the probes.
+
+In all three modes, another press of {{ key("HOLD") }} ends the countdown, the search or the hold, and the readings are live again.
 
 ::: {.callout .jargon}
 **Digits** here means units of the last digit the screen shows. On a reading of 12.345 V the last digit is thousandths of a
@@ -66,8 +66,8 @@ volt, so a band of 5 digits is 0.005 V. The same band is a wider change on a rea
 | {{ says("HOLD") }} | A reading is held. |
 | {{ says("DELAY") }} with a number | Delayed is counting down, in seconds. When the countdown ends, the meter holds the first valid reading. |
 | {{ says("WAIT") }} | Stable is waiting for a steady reading. |
-| {{ says("A-WAIT") }} | Auto is looking for a steady reading. |
-| {{ says("A-HOLD") }} | Auto is holding a steady reading. |
+| {{ says("A-WAIT") }} | Auto is looking for its first steady reading. |
+| {{ says("A-HOLD") }} | Auto is holding a steady reading, or looking for the next one with the last still on the screen. |
 
 ### What can go wrong
 
@@ -89,4 +89,3 @@ number it holds. Press {{ key("HOLD") }} again to release it. Repeat with Manual
 
 For what the statistics and the trend do in each mode, see {{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}:
 Manual HOLD pauses them, and the other three modes keep counting the live readings.
-For the keys in general, see {{ ref("tour/keys", "The keys") }}.

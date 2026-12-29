@@ -81,12 +81,13 @@ Measurement list. That row offers {{ choices("panel/meter/measurement/analyze-di
 The chart draws the reading as a line over its time window. The window runs from 10 seconds to 24 hours, and the
 default is one minute. The windows are 10 seconds, 30 seconds, one, two, five, ten and thirty minutes, and one, three,
 six, twelve and 24 hours.
-Press {{ key("↑") }} to lengthen the window, and {{ key("↓") }} to shorten it, while the trend is on the screen. At
-the live end the chart stays at the live end; once you have scrolled back, it zooms about the middle of the window.
+Press {{ key("↑") }} to lengthen the window, and {{ key("↓") }} to shorten it, while the trend is on the screen.
 
-The trend keeps the readings from before the window you are looking at. Press {{ key("←") }} to look back through them, and
-{{ key("→") }} to scroll forward again. A press of {{ key("→") }} at {{ says("Now") }} returns to the live reading, and a further
-press changes the view.
+To look at an earlier moment more closely, shorten the window with {{ key("↓") }}. The meter then keeps the longer trend behind it:
+{{ key("←") }} goes back through that, and {{ key("→") }} forward again. While you look back, {{ key("↑") }} and {{ key("↓") }} zoom
+about the middle of the window. Once the right end reads {{ says("Now") }} again, the next press of {{ key("→") }} changes the view.
+Without a longer trend behind the window, as on a meter just switched on, {{ key("←") }} and {{ key("→") }} only change the view. The
+longer trend is lost when you leave the multimeter or change its function.
 
 {{ shot("dmm-trend", "The trend chart: the reading at the top, its highest and lowest values on the scale, and the time axis from one minute ago to now.") }}
 
@@ -99,9 +100,8 @@ right, so the newest reading is always at the edge.
 If you hold a reading with {{ key("HOLD") }} in manual mode, the chart pauses and two dashed lines mark where the break
 is. When the readings resume, the line carries on from there. An overload breaks the line too.
 
-Manual HOLD, and the meter's own HOLD, pause the statistics and the trend, because a held reading is one value and
-nothing new is added. Delayed, Stable and Auto keep the digits on a held value, but the statistics and the trend keep
-counting the live readings, so MIN, MAX and the average can change while the digits are held.
+Manual HOLD pauses the statistics too. Delayed, Stable and Auto keep the digits on a held value, but the statistics and the
+trend keep counting the live readings, so MIN, MAX and the average can change while the digits are held.
 
 ::: {.callout .jargon}
 **Trend** means direction over time. A trend chart is a picture of how a value has moved, so a slow drop or a sudden step
@@ -113,13 +113,14 @@ shows at a glance, even when each single reading looks normal.
 An intermittent fault is one that comes and goes: a loose connector, a cable that breaks when it moves, a switch that
 sometimes fails to make contact. A single reading may miss it. Statistics and the trend catch it:
 
-1. Reset the statistics, and set the trend window to a few minutes. For a cable, connector or switch, disconnect every
-   source first, as in {{ ref("bench/safe", "Stay safe while you build") }}, and go through
+1. For a cable, connector or switch, disconnect every source first, as in {{ ref("bench/safe", "Stay safe while you build") }}, and go through
    {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}. Then select resistance and check it as in
-   {{ ref("dmm-functions/resistance", "How to measure") }}. For a fault that shows as a voltage, select DC volts and check the three things in
-   {{ ref("dmm-first/battery#check", "Measure a battery") }}.
-2. With every source still disconnected, connect the black lead to one end of the cable, connector or switch, then the red lead to the other end, clip them on rather than holding them, and move the part slowly while you watch the
-   screen on resistance. Only a fault that shows as a voltage needs the circuit running. For that, lift both leads and select DC volts, as in
+   {{ ref("dmm-functions/resistance", "How to measure") }}.
+2. Clip one lead to each end of the cable, connector or switch: clips, so that no hand holds them. Press {{ key("→") }} until the trend
+   shows, and set its window to a few minutes. Reset the statistics, so that MIN and MAX do not hold the moment you put the clips on.
+   Then move the part slowly while you watch the screen.
+
+   Only a fault that shows as a voltage needs the circuit running. For that, select DC volts instead, before the clips go on, as in
    {{ ref("dmm-functions/dc-voltage", "How to measure") }}, and do this only on a circuit that you know is separated from mains and
    that stays below the manufacturer's caution voltages, {{ board.manual.caution_dc }} DC and {{ board.manual.caution_ac }} AC.
    Above that, or if you do not know, do not do it. Touch only insulated parts.
@@ -129,9 +130,8 @@ sometimes fails to make contact. A single reading may miss it. Statistics and th
    resistance moves MAX.
 4. Look at the trend to see when the change happened.
 
-The meter takes about three readings a second, so a spike shorter than that may not be among the readings at all. The
-statistics show the readings the meter received; they do not establish a peak or a spike. An
-overload is left out of the statistics, and it shows as a gap in the trend. A reading with no value is left out as well.
+The meter takes about three readings a second, so a shorter spike may not be among them: MIN and MAX are the lowest and the
+highest reading, not the true peaks of the voltage.
 
 ### What can go wrong
 

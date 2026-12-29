@@ -1,4 +1,4 @@
-{#! sources: src:include/openosc/measurement/dmm/dbm_reference.hpp; src:src/measurement/dmm/function.cpp; src:src/ui/components/meter_summary.cpp; src:src/ui/screens/meter_screen.cpp; src:src/application/instruments/meter_keys.cpp; src:src/ui/editors/meter_properties.cpp; screenshots dmm-dbm-reference, dmm-dbm-reference-analog, dmm-dbm-reference-row, dmm-dbm-reference-choices, dmm-dbm-custom-row !#}
+{#! sources: src:include/openosc/measurement/dmm/dbm_reference.hpp; src:src/measurement/dmm/function.cpp; src:src/ui/components/meter_summary.cpp; src:src/ui/screens/meter_screen.cpp; src:src/ui/components/analog_dial.cpp; src:src/application/instruments/meter_keys.cpp; src:src/ui/editors/meter_properties.cpp; screenshots dmm-dbm-reference, dmm-dbm-reference-analog, dmm-dbm-reference-row, dmm-dbm-reference-choices, dmm-dbm-custom-row !#}
 {#! open: nobody on this manual has chosen a reference on an instrument, or compared a dBm figure with another instrument. Where each preset resistance is met is general knowledge, not from the firmware. !#}
 **dBm** writes the strength of a signal as a power, compared with one milliwatt. You meet it in the data of audio,
 radio and test equipment. The multimeter measures volts, not power. It works the dBm figure out from the AC voltage and
@@ -87,8 +87,8 @@ The row takes 1 Ω to 9999 Ω; a new instrument holds 100 Ω. Entering a number 
    {{ ref("dmm-functions/ac-voltage", "AC voltage") }} before the leads touch anything.
 3. Put the leads across the signal. The dBm figure is under the digits, to the right of the frequency.
 
-The figure appears on AC volts and AC millivolts by itself; no row switches it on. On the dial display it is under the
-unit.
+The figure appears on AC volts and AC millivolts by itself; no row switches it on. On the dial display it stands in the
+middle of the dial, under the range.
 
 ::: {.shots}
 {{ shot("dmm-dbm-reference", "A reading made on a computer, with the reference at 9999 Ω: 0.100 mV is -90.00 dBm.") }}

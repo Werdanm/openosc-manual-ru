@@ -4,7 +4,7 @@ to hold charge and give it back. The multimeter shows it in farads. A farad is a
 capacitors read in picofarads (pF), nanofarads (nF) or microfarads (µF).
 
 **You need:** the {{ board.label }}, the red and the black test lead, and a capacitor to test. A small ceramic or
-film capacitor from a kit is the easiest first part.
+film capacitor from a kit is the easiest first part. To discharge a larger one: a 1 kΩ resistor and two clip leads.
 
 ::: {.callout .safety}
 Before you test a capacitor, do the steps in {{ ref("bench/safe", "Stay safe while you build") }}: unclip the generator's
@@ -46,11 +46,11 @@ probe made for several thousand volts.
 
 ### How to measure
 
-1. Switch the instrument on. If the screen shows a grid with waveforms, press {{ key("MODE") }} once to get the multimeter.
+1. Switch the instrument on, and press {{ key("MODE") }} once if the screen shows a waveform grid.
 2. Plug the black lead into **COM** and the red lead into the jack for voltage and resistance. The screen shows
    {{ says("COM+V") }} at the top.
-3. On DC volts, go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }} on the capacitor's two leads. The
-   reading must be live, not held or relative, and stay close to 0 V: if not, discharge the capacitor as above. Then lift both probes.
+3. On DC volts, go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }} on the capacitor's two leads. If the
+   reading is not close to 0 V, discharge the capacitor as above. Then lift both probes.
 4. Press {{ key("F2") }} until three things are right: the top left shows the capacitor symbol, two short parallel plates;
    the unit is a farad unit (pF, nF or µF); and the hint at the top reads {{ says("COM+V") }}. (From voltage that is the fourth press,
    unless {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }} is set to start on another function.)
