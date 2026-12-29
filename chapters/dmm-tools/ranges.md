@@ -80,7 +80,7 @@ range. A higher range changes only what the screen can show. It never raises wha
 
 **On a resistance,** {{ says("OL") }} is also what the meter shows with nothing between the tips. Check the contact first, then step up.
 
-{{ shot("dmm-overload", "An overload on DC volts: OL in place of the number, with the red OVERLOAD badge at the top left.") }}
+{{ shot("dmm-overload", "An overload on DC volts, with the meter held on one range (MANUAL): OL in place of the number, the red OVERLOAD badge at the top left, and beside DC the yellow triangle of the voltage warning, which is on in a new instrument.") }}
 
 ### Functions without ranges
 

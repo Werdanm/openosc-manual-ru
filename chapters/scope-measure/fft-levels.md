@@ -80,7 +80,7 @@ $$\mathrm{THD{+}N} = \frac{V_{\mathrm{rest}}}{V_1} \cdot 100\,\%$$
 
 $$\mathrm{SINAD} = -20 \log_{10} \frac{\mathrm{THD{+}N}}{100\,\%}\ \mathrm{dB}$$
 
-{{ shot("meas-fft-thdn", "THD+N at the foot of the spectrum, with the band it covered. The small triangles mark the harmonics. A made-up signal from the firmware's screen test.") }}
+{{ shot("meas-fft-thdn", "THD+N at the foot of the spectrum, with the band it covered. The small triangles mark the harmonics, here the second to the fifth. The second stands about 33 dB below the tallest spike: about 2.2 % of its voltage. The other harmonics and the noise bring the total to 2.41 %. A made-up signal from the firmware's screen test.") }}
 
 **The small triangles** point down at the harmonics that the readout measured, from the second to the fifth (H2 to
 H5). {{ says("THD") }} marks up to the last
@@ -88,7 +88,7 @@ harmonic it used; {{ says("THD+N") }} and {{ says("SINAD") }} mark those inside 
 drawn where they would run together. To separate them, lengthen the time per division, or stop the picture with
 {{ key("HOLD") }}, press {{ key("F1") }}, then {{ key("→") }}: in the {{ says("FFT") }} view each press zooms in two times.
 
-This picture reads `THD+N 2.41% 25Hz-19.2kHz`. The two frequencies are the band that was really counted: it is narrower
+This picture reads `THD+N 2.41% 40Hz-15.3kHz`. The two frequencies are the band that was really counted: it is narrower
 than 20 Hz to 20 kHz when the spectrum does not reach that far. The same signal in SINAD:
 
 $$-20 \log_{10} 0.0241 \approx 32.4\ \mathrm{dB}$$

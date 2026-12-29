@@ -84,7 +84,7 @@ Under a frozen graph, a recording goes on: the count and the elapsed time at the
 still goes to the file. Stopping the recording with {{ key("F3") }} ends the freeze. In the preview, {{ key("F1") }},
 {{ key("F2") }} or starting a recording ends it too.
 
-{{ shot("recorder-frozen-low-battery", "A frozen graph while recording: the badges REC and HOLD, a dashed cursor near the right, the value -121.3V at the top right, and a red battery reading 7% in the top line. The firmware's screen test made the picture, so its count and time are invented.") }}
+{{ shot("recorder-frozen-low-battery", "A frozen graph while recording: the badges REC and HOLD, and a dashed cursor in the middle, whose value, 3.776V, stands large at the top right. The top line gives the count of readings, 4572, then the elapsed time, 25:24, and a red battery reading 7%. The graph was stopped after one minute, and the recording went on. A made-up recording from the firmware's screen test.") }}
 
 ### How often the graph updates
 

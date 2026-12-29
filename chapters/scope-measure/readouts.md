@@ -1,9 +1,9 @@
-{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_MATH.md; src:src/ui/screens/scope_status.cpp; src:include/openosc/acquisition/measurements.hpp; src:include/openosc/acquisition/readouts.hpp; src:src/acquisition/measurements.cpp; src:src/ui/components/readout_text.cpp; src:src/ui/components/footer_pages.cpp; src:include/openosc/ui/editors/measurement_editor.hpp; locales/en.json; screenshot trig-edge-just-right !#}
+{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_MATH.md; src:src/ui/screens/scope_status.cpp; src:include/openosc/acquisition/measurements.hpp; src:include/openosc/acquisition/readouts.hpp; src:src/acquisition/measurements.cpp; src:src/ui/components/readout_text.cpp; src:src/ui/components/footer_pages.cpp; src:include/openosc/ui/editors/measurement_editor.hpp; locales/en.json; screenshot trig-edge-crossing !#}
 Counting divisions works, but the oscilloscope can do the arithmetic. **Readouts** are numbers
 computed from the picture and shown above the grid, in the colour of their channel. Use them when
 you want the frequency or size of a signal without estimating.
 
-{{ shot("trig-edge-just-right", "The readout boxes above the grid, channel 1 on the left and channel 2 on the right. This simulator picture has no numbers to show, so they read two dashes.") }}
+{{ shot("trig-edge-crossing", "The readout boxes above the grid, channel 1 on the left and channel 2 on the right, each with its frequency and its peak to peak voltage. Made-up signals from the firmware's screen test.") }}
 
 At first each channel shows its frequency ({{ says("f") }}) and its peak to peak voltage
 ({{ says("Vpp") }}). Press {{ key("REL") }} to turn the page: with both channels on, the next page

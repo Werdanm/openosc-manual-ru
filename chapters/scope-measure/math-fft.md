@@ -53,11 +53,14 @@ Use the instrument's own test signal ({{ ref("scope-first/first-signal", "Put a 
 3. Check that {{ says("FFT source") }} names the channel with the signal. Press {{ key("F4") }} to close the settings,
    and again until you are back on the picture.
 
-{{ shot("meas-fft", "A spectrum from the simulator. The tallest spike is near the left edge, and the box above the grid gives its frequency and level. The dashed lines a and b are level cursors.") }}
+{{ shot("meas-fft", "The spectrum of a 1 kHz square wave at 5 ms per division. The tall spikes stand at 1, 3, 5 kHz and so on up to 15 kHz, each lower than the one before. The three low ones, near 10, 12 and 14 kHz, stand where even multiples would, but they are 31, 29 and 27 kHz from beyond the right edge, folded back (A line in the wrong place, below). A made-up signal from the firmware's screen test.") }}
 
 The top line names the channel, window and number of points. The first page of the boxes above shows {{ says("Pk") }}, the frequency of the tallest
-spike, on the dB scales with its level, and the frequency covered by one division. {{ key("REL") }} turns to the readouts page: frequency and peak to peak voltage. While cursors are on, a page with the value at each cursor comes first ({{ ref("scope-measure/cursors", "Cursors") }}), and {{ key("REL") }} turns from it to {{ says("Pk") }}. Count the spikes: on a good square wave they sit
-at odd multiples of the first one.
+spike, on the dB scales with its level, and the frequency covered by one division. {{ key("REL") }} turns to the readouts page: frequency and peak to peak voltage. While cursors are on, a page with the value at each cursor comes first ({{ ref("scope-measure/cursors", "Cursors") }}), and {{ key("REL") }} turns from it to {{ says("Pk") }}.
+
+To count the spikes, make the time per division 5 ms, as in the picture: if the F1 card is not lit, press {{ key("F1") }}
+once, then {{ key("←") }} or {{ key("→") }} until the card reads `5ms`. On a good square wave the spikes sit at
+odd multiples of the first one.
 
 The FFT settings are:
 
@@ -80,7 +83,7 @@ What {{ says("dBV") }} and {{ says("dBu") }} measure, and how to read the distor
 To see waveform and spectrum at once, open {{ says("ANALYZE") }} the same way, choose {{ says("Display") }}, then
 {{ says("View") }}, and set it to {{ says("Y-T+FFT") }}.
 
-{{ shot("meas-ytfft", "Waveforms and spectrum together: the spectrum is the green trace along the bottom.") }}
+{{ shot("meas-ytfft", "Waveform and spectrum together: a 2 kHz sine in yellow, and its spectrum in green along the bottom, with one tall spike near the left edge. A made-up signal from the firmware's screen test.") }}
  To leave the FFT, set
 {{ says("FFT source") }} to {{ says("Off") }} or {{ says("View") }} to {{ says("Y-T") }}. {{ says("View") }} also offers {{ says("Waterfall") }}: {{ ref("scope-measure/waterfall", "The FFT waterfall") }}.
 
@@ -93,9 +96,9 @@ To see waveform and spectrum at once, open {{ says("ANALYZE") }} the same way, c
   {{ says("Linear") }} scale of {{ says("FFT scale") }}, the second spike is about 71 % as tall as the first, and the fourth
   is missing. To set the duty, see {{ ref("generator/waveforms", "Set the duty of a square wave") }}. If it reads 50 %, look
   for rising and falling edges of different steepness, a top or bottom cut off, or a second signal.
-- **A line in the wrong place.** Frequencies above half the sample rate cannot be shown. They fold back into the
-  spectrum at a lower frequency. When $d$ is above 1, the picture ends lower, at three eighths of the sample rate divided by
-  $d$: beyond that, folded lines could not be told apart. The sample rate is on the Acquisition panel: see {{ ref("scope-controls/horizontal", "Change the time per division") }}.
+- **A line in the wrong place.** Frequencies above half the sample rate cannot be shown: what is left of them folds back
+  into the spectrum at a lower frequency. When $d$ is above 1, take the sample rate divided by $d$ instead. The picture then
+  ends at three eighths of that: beyond it, folded lines could not be told apart. The sample rate is on the Acquisition panel: see {{ ref("scope-controls/horizontal", "Change the time per division") }}.
 - **No more detail after zooming.** Zooming a stopped trace adds no samples. The step from one line of the spectrum to the
   next is the sample rate divided by $d \cdot N$. With {{ says("FFT full rate") }} off, that is about one divided by the time
   the capture lasts: a capture of 10 ms has lines about 100 Hz apart. For finer lines, take a longer capture: choose more time

@@ -14,9 +14,9 @@ low parts are the same length.
 :::
 
 {% if board.id == "zt706s" %}
-{{ shot("generator-wave-706", "The Wave panel of the generator: the Wave row is set to Sine, Duty is not available for a sine, and Amplitude is 3.0 V (max 5.0) nominal.") }}
+{{ shot("generator-wave-706", "The Wave panel of the generator: Wave is set to Sine, Frequency reads 1kHz (max 10MHz), and AWG file is for a shape of your own. Duty and Amplitude are not here: F3 opens the Params panel, which has them.") }}
 {% endif %}{% if board.id == "zt703s" %}
-{{ shot("generator-wave-703", "The Wave panel of the generator: the Wave row is set to Sine, Duty is not available for a sine, and Level is Dedicated.") }}
+{{ shot("generator-wave-703", "The Wave panel of the generator: Wave is set to Sine, Frequency reads 1kHz (max 344kHz), and AWG file is for a shape of your own. Duty and Level are not here: F3 opens the Params panel, which has them.") }}
 {% endif %}
 
 ### Choose the shape

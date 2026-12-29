@@ -62,7 +62,7 @@ The {{ says("View") }} row chooses what you see:
 | {{ says("Split") }} | The waveform above, the table below |
 | {{ says("Wave + annotations") }} | The waveform, with each item's value written on its own part of it |
 
-{{ shot("decode-table", "The split view with made-up test data: waveforms above, decoded rows below, the arrow on the selected row. The four soft keys at the bottom are the instrument's own labels: Protocol, View, Jump (HOLD only) and Off.") }}
+{{ shot("decode-table", "The split view with a serial line (UART), a made-up signal from the firmware's screen test: the waveform above, the decoded rows below, the arrow on the selected row. The three bursts on the waveform are the three rows, from left to right: 55, 0F and 41. In each, the line first goes low for one bit, then come the eight bits of the byte, the lowest first: 0F is four high, then four low.") }}
 
 In the table, each row is one item: a run of characters, a transaction or a frame, depending on the
 protocol. The first column is the time, then an identifier where the

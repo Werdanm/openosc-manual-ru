@@ -20,7 +20,7 @@ shots:
     alt: The multimeter screen measuring resistance in kilohms.
   dmm-overload:
     keys: "o"
-    alt: The multimeter screen showing OL because the input is beyond the range.
+    alt: "The multimeter screen on DC volts showing OL because the input is beyond the range. The badge at the top left reads OVERLOAD in red, a yellow triangle with a lightning bolt stands beside DC, and MANUAL with the top of the range stands at the top right."
   dmm-large:
     keys: "b,a"
     alt: The multimeter screen with the bar graph and statistics off, so the reading fills the screen.
@@ -29,7 +29,11 @@ shots:
     alt: The oscilloscope screen with a yellow sine wave on channel 1 and a blue square wave on channel 2. Above the grid, the measurement boxes read f -- and Vpp -- for each channel.
   trig-edge-just-right:
     keys: "m,Down,Down,Down,Down,Down,Down"
-    alt: The oscilloscope screen with a steady yellow sine wave on channel 1 and a blue square wave on channel 2, both standing still. The status badge at the top left reads TRIG'D. A small yellow triangle on the right edge marks the trigger level, and a small yellow triangle at the top edge of the grid marks the trigger point.
+    alt: The oscilloscope screen with a steady yellow sine wave on channel 1 and a blue square wave on channel 2, both standing still. The status badge at the top left reads TRIG'D. A small yellow triangle on the right edge marks the trigger level, and a small white triangle at the top left corner of the grid marks the trigger point.
+  trig-edge-crossing:
+    tool: screens
+    screen: scope-edge
+    alt: "The oscilloscope screen with a yellow sine wave on channel 1 and a blue square wave on channel 2, below it. The badge at the top left reads TRIG'D, and beside the memory label stand a rising edge, a 1 and 1.52V. A small yellow triangle on the right edge marks the trigger level and a small white one at the top edge the trigger point, a quarter of the way across. A dashed line runs from each, and they cross on the yellow wave where it rises. The boxes above the grid read f 1kHz and Vpp 3V for channel 1, f 2.01kHz and Vpp 3V for channel 2."
   safety-current-a:
     keys: "3"
     alt: The multimeter screen on DC current, with the large jack. The line above the reading, next to DC, names the jacks to use, COM+10A. Under the reading are MIN, MAX and AVG, and a bar with a scale from 0 to 6.6 A.
@@ -43,8 +47,8 @@ shots:
     alt: The TRIGGER panel, page 2 of 3, with the rows Mode Auto, Noise reject switched off, Holdoff 1.2ms (selected), Pretrigger 25.0% and Center trigger, and More at the bottom. The badge at the top left reads TRIG'D. The soft keys read Measure, Level 50%, Settings and Back.
   meas-fft:
     tool: screens
-    screen: scope-fft-gen
-    alt: The FFT view, stopped. Thin spikes stand along the bottom, the tallest near the left edge. A line near the top reads FFT CH1 DC Hann N2048, with 0Hz at the left and 384kHz at the right, and a level scale from 0 to -80. The boxes above read Pk 8kHz -10.1dBFS and 38.4kHz/div. Two dashed level lines are marked a and b, and the reading dL -40dB is at the bottom left.
+    screen: scope-fft-square
+    alt: "The FFT view, stopped. Eight tall thin spikes stand at equal distances from left to right, each a little lower than the one before; three much lower ones stand among the last. A line near the top reads FFT CH1 DC Hann N2048, with 0Hz at the left and 15.36kHz at the right, and a level scale from 0 to -80. The boxes above read Pk 1kHz -8.6dBFS and 1.54kHz/div. The card under F1 reads Scale CH1, 1V 5ms."
   meas-math-panel:
     tool: screens
     screen: display-math-average-1
@@ -87,8 +91,8 @@ shots:
     alt: A stopped spectrum on the dBV scale. A box above the grid reads Pk 8kHz -11.0dBV. The top line of the grid is labelled -0.9dBV and the bottom -80.9.
   meas-fft-thdn:
     tool: screens
-    screen: scope-fft-thdn
-    alt: A stopped spectrum with several spikes. A box above the grid reads Pk 1.6kHz -4.9dBV, and the foot of the plot reads THD+N 2.41% 25Hz-19.2kHz. Small white triangles stand above the spikes at two, three, four and five times the frequency of the first spike.
+    screen: scope-fft-thdn-clear
+    alt: "A stopped spectrum with five spikes above low noise. A box above the grid reads Pk 2.5kHz -4.9dBV, and the foot of the plot reads THD+N 2.41% 40Hz-15.3kHz. Small white triangles stand above the spikes at two, three, four and five times the frequency of the first and tallest spike. Two dashed lines, a and b, stand 40 dB apart."
   meas-clone:
     tool: screens
     screen: waveform-clone-1
@@ -99,8 +103,8 @@ shots:
     alt: The Waveform clone panel with the message No whole period, lengthen the time/div, in its first row, and No AWG waveform loaded where the preview belongs.
   meas-ytfft:
     tool: screens
-    screen: scope-ytfft-gen
-    alt: The Y-T plus FFT view, stopped. A yellow sine wave and a blue square wave fill the grid, and a green spectrum with spikes lies along the bottom of the same grid, scaled from 0Hz to 384kHz. The readout boxes above read f -- and Vpp --.
+    screen: scope-ytfft-sine
+    alt: "The Y-T plus FFT view, stopped. A yellow sine wave crosses the grid twenty times over, and a green spectrum lies along the bottom of the same grid, scaled from 0Hz to 76.79kHz, with one tall spike near the left edge and low noise elsewhere. The readout boxes above read f 2kHz, Vpp 3V, RMS 1.84V and Duty 50%."
   meas-eye:
     tool: screens
     screen: scope-eye
@@ -163,20 +167,20 @@ shots:
     alt: "The multimeter screen on DC volts with MIN, MAX and AVG under the reading, on the main screen."
   dmm-tc-manual:
     tool: screens
-    screen: dmm-thermocouple-manual
-    alt: "The Temperature page with Manual junction selected. Its value reads -10.0 °C, with the range B 0..100 beside it."
+    screen: dmm-temperature-manual
+    alt: "The Temperature page with Manual junction selected, reading 25.0 °C. Above it are Sensor Thermocouple, Thermocouple type K and Junction source Manual."
   dmm-tc-mcu:
     tool: screens
-    screen: dmm-thermocouple-mcu
-    alt: "The Temperature page with Junction source set to Live: the row reads Live -10.0 °C, B 0..100, and the processor's junction temperature is the value used."
+    screen: dmm-temperature-live
+    alt: "The Temperature page with Junction source selected, reading Live 31.4 °C. The row below it, Manual junction, reads 25.0 °C."
   dmm-tc-menu:
     tool: screens
-    screen: dmm-thermocouple
-    alt: "The Temperature page, first of two screens: Sensor Thermocouple, Thermocouple type B selected, Junction source Manual, Manual junction -10.0 °C, and More at the foot. The line under the title reads Resistance, because the picture was made with a resistance reading."
+    screen: dmm-temperature-type
+    alt: "The Temperature page, first of two screens: Sensor Thermocouple, Thermocouple type K selected, Junction source Manual, Manual junction 25.0 °C, and More at the foot. The line under the title reads Temperature: 23.4 °C."
   dmm-tc-warning:
     tool: screens
-    screen: dmm-thermocouple-warning
-    alt: "The Temperature page with a note at its foot that reads Type B: junction 0..100 °C."
+    screen: dmm-temperature-window
+    alt: "The Temperature page with Thermocouple type B, Junction source Manual, and Manual junction selected, reading -10.0 °C, B 0..100. A note at its foot reads Type B: junction 0..100 °C. The badge at the top left reads NO VALUE."
   dmm-rtd-sensor:
     tool: screens
     screen: dmm-rtd-sensor
@@ -231,8 +235,8 @@ shots:
     alt: "The list titled QC check: Resistance, page 1 of 2: Method Nominal ± tolerance, Nominal 1.000 kΩ, Tolerance 5.0 %, further rows with Display PASS / FAIL among them, and More at the foot."
   dmm-qc-pass:
     tool: screens
-    screen: dmm-qc-pass
-    alt: "A resistance check: the tag QC ±5% beside LIVE, the reading 1.012 with the unit Ω in green, and under it a green band that reads PASS, with the limits 950.0 Ω to 1.050 kΩ and the counts PASS 12, FAIL 3."
+    screen: dmm-qc-pass-kohm
+    alt: "A resistance check: the tag QC ±5% beside LIVE, the reading 1.0120 with the unit kΩ in green, MIN, MAX and AVG below it, and under them a green band that reads PASS, with the limits 950.0 Ω to 1.050 kΩ and the counts PASS 12, FAIL 3."
   dmm-qc-statistics:
     tool: screens
     screen: qc-statistics
@@ -361,8 +365,8 @@ shots:
     alt: The Recorder while it records. The REC badge is red at the top left, the file REC00001.CSV is named at the bottom left, and the key under F3 reads Stop F3.
   recorder-frozen-low-battery:
     tool: screens
-    screen: recorder-frozen-low-battery
-    alt: The Recorder with its graph frozen while it records. The badges REC and HOLD stand at the top left, a red battery and 7% at the top right, and a dashed cursor near the right of the graph. The value at the cursor, -121.3V of the DMM, is large. The count and the time in the top line are test values.
+    screen: recorder-frozen-cell
+    alt: "The Recorder with its graph frozen while it records. The badges REC and HOLD stand at the top left, then 4572 and 25:24, and a red battery with 7% at the top right. A green line falls slowly, drops for a while in the middle and comes back. A dashed cursor stands in the drop, and the value there, 3.776V of the DMM, is large."
   recorder-held:
     tool: screens
     screen: recorder-held
@@ -434,8 +438,8 @@ shots:
     alt: The DECODER panel, page 1 of 1. A line says Decoder off, the Scope as it is. The rows are Protocol set to Off, View Decoder only, Update Complete and Thresholds with an arrow.
   decode-table:
     tool: screens
-    screen: decoder
-    alt: The oscilloscope screen split in two. The waveforms are at the top. Below is a table headed t0,us with the words DONE 8 ev, and rows each giving a time, a pair of dashes, a number and ok. One row is highlighted and marked with an arrow. The four soft keys at the bottom read Protocol UART (TTL), View Split, Jump HOLD only and Off Decoder.
+    screen: decoder-trace
+    alt: "The oscilloscope screen split in two. At the top, a yellow line rests high and dips in three short bursts. Below is a table headed t,us with the words cov100% and 3ev, and three rows, each giving a time, a pair of dashes, a byte (55, 0F, 41) and ok. The first row is highlighted and marked with an arrow. The four soft keys at the bottom read Protocol UART (TTL), View Split, Jump HOLD only and Off Decoder."
   decode-uart-settings:
     tool: screens
     screen: decoder-uart-options-1

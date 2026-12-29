@@ -88,6 +88,6 @@ Two corrections start at 0. Set one only with a figure of your own:
 - `SYST:DMM:TEMP:LEAD 0.35` takes 0.35 Ω off a platinum sensor's reading, for leads that you measured at 0.35 Ω:
   {{ ref("dmm-functions/platinum", "The resistance of the leads") }}.
 - `SYST:DMM:TEMP:OFFS -0.5` adds −0.5 °C to every temperature, for a thermometer that read 0.5 °C too high at a temperature you
-  know. It is in °C even when the screen shows °F.
+  know: {{ ref("dmm-functions/temperature-offset", "The offset") }}. It is in °C even when the screen shows °F.
 
 We have not tried any of this on an instrument.

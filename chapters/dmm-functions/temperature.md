@@ -52,17 +52,18 @@ With a thermocouple the Temperature page has six rows, on two screens: below the
 {{ says("More ↓") }}, are {{ menu("Measurement", "Temperature", "Temp offset") }} and Temp units. With a temperature on the screen, the line
 under the title reads Temperature and the number.
 
-{{ shot("dmm-tc-menu", "The Temperature page: Sensor Thermocouple, Thermocouple type B, Junction source Manual and Manual junction -10.0 °C, with More at the foot. The line under the title reads Resistance, because the picture was made with a resistance reading.") }}
+{{ shot("dmm-tc-menu", "The Temperature page: Sensor Thermocouple, Thermocouple type K, Junction source Manual and Manual junction 25.0 °C, with More at the foot. The line under the title gives the reading, 23.4 °C.") }}
 
-{{ shot("dmm-tc-manual", "The Temperature page with Manual junction selected. Its value here reads -10.0 °C, with the range B 0..100 beside it; a new instrument starts at 25.0 °C.") }}
+{{ shot("dmm-tc-manual", "The Temperature page with Manual junction selected. It reads 25.0 °C, as on a new instrument.") }}
 
-With Junction source set to **MCU live**, the same row shows the processor's temperature instead of a value you typed:
+With Junction source set to **MCU live**, the Junction source row shows the processor's temperature. The meter then uses that
+value, not the one in the Manual junction row below it:
 
-{{ shot("dmm-tc-mcu", "Junction source set to Live: the row reads Live -10.0 °C, B 0..100, and the processor's junction temperature is the value used.") }}
+{{ shot("dmm-tc-mcu", "Junction source set to MCU live: its row reads Live 31.4 °C. The Manual junction row still shows its 25.0 °C, for when you choose Manual again.") }}
 
 If the junction is outside the window of the type you chose, the page shows a note at its foot:
 
-{{ shot("dmm-tc-warning", "The Temperature page with a note at its foot that reads Type B: junction 0..100 °C.") }}
+{{ shot("dmm-tc-warning", "Type B with a manual junction of -10.0 °C, which is outside its window: the row shows the window beside the value, B 0..100, the note at the foot repeats it, and the badge at the top left reads NO VALUE.") }}
 
 ### What the number is
 
