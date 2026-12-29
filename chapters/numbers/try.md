@@ -19,8 +19,8 @@ Work these out first, then try the ones that need the instrument. The answers ar
 
 ### Try it
 
-6. Load the sketch levels, and power the board as that section says. Touch the meter's leads to GND and to pin D7, and read it
-   while it is held high, then while it is held low. Is each
+6. Load the sketch levels, and power the board as that section says. Touch the meter's black lead to GND and then its red lead to
+   pin D7, and read it while it is held high, then while it is held low. Is each
    reading on the right side of the processor's limits? ({{ ref("numbers/levels", "High and low") }})
 7. Load the sketch program_loop and unplug the board from the computer. Put the probe on, then connect the power bank, and
    read the period on channel 1. Unplug the bank and take the probe off. Change HALF_US to {{ pp.to_us }}, load the sketch

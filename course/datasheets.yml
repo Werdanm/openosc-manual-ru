@@ -381,8 +381,8 @@ datasheets:
     figures:
       roles_not_by_shape: {text: "the shape of the socket and of the plug does not say which end is the host", page: 33, condition: "Section 2.3.3"}
       contacts: {text: "CC1 and CC2", page: 33, condition: "Section 2.3, the two contacts of the receptacle that settle the first power and data roles (Section 2.3.3)"}
-      power_after_attach: {text: "the host puts no power on its socket until it finds a set resistance to ground on one of them", page: 33, condition: "Section 2.3.1"}
-      first_roles: {text: "the end that supplies the power starts as the host", page: 34, condition: "Section 2.3.3: the Source behaves as a DFP, the Sink as a UFP; USB Power Delivery may swap the roles later"}
+      power_after_attach: {text: "a host with a socket of this type puts no power on it until it finds a set resistance to ground on one of the two", page: 33, condition: "Section 2.3.1"}
+      first_roles: {text: "where the two ends exchange data, the one that supplies the power starts as the host", page: 34, condition: "Section 2.3.3: the Source behaves as a DFP, the Sink as a UFP (page 33: DFP and UFP map to host and device ports, but need not carry data); USB Power Delivery may swap the roles later"}
   kester_sn63pb37:
     document: "Kester, Leaded Solid Solder Wire for High Reliability Soldering, technical data sheet, issue 18 May 2021"
     url: https://www.kester.com/downloads?Command=Core_Download&EntryId=1143

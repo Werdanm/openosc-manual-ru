@@ -35,17 +35,19 @@ of the one-shot, or its LED. The steps say what the sheet leads us to expect.
 Build with the battery open. The two long rails at the breadboard's edge are the **+9 V rail**, for the battery's red wire, and
 the **ground rail**, for its black wire. A rail has holes enough for the many joints to ground.
 
+Test both buttons first, while the breadboard is still empty, as "Measure it" in {{ ref("parts/switch", "Switches and push buttons") }}
+says. In Omron's sheet for its own buttons of this size, the two pins that face each other across the gap are joined inside, and two pins at
+opposite corners are joined only while the button is pressed, whichever way it is turned.
+
 1. Turn the NE555 so that its notch is at the end away from you, and push it across the centre gap. Pin 1 is now to the left of
    the notch, pins 2 to 4 follow it down the left side, and pins 5 to 8 go up the right side
    ({{ ref("chips/pins", "How the leads of a chip are counted") }}). The sheet's pins are {{ n.pins }} (page {{ n.pins_page }}).
 2. Join pin 8 to the +9 V rail and pin 1 to the ground rail.
-3. The reset: a resistor from pin 4 to the +9 V rail, and a push button between pin 4 and the ground rail. Push the button
-   across the centre gap, two pins on each side, and use two pins at opposite corners. In Omron's sheet for its own buttons of
-   this size, the two pins that face each other across the gap are joined inside, and opposite corners are joined only while the
-   button is pressed, whichever way it is turned. Test yours before it goes in, as "Measure it" in
-   {{ ref("parts/switch", "Switches and push buttons") }} says.
-4. The set: a resistor from pin 2 to the +9 V rail, and the other push button between pin 2 and the ground rail, on two opposite
-   corners again.
+3. The reset: a resistor from pin 4 to the +9 V rail. Then push one button across the centre gap, two pins on each side, in four rows
+   that nothing else uses. Join one of its pins to pin 4 of the chip, and the pin at the opposite corner to the ground rail. Nothing goes in the
+   rows of its other two pins.
+4. The set: a resistor from pin 2 to the +9 V rail, and the other button in four rows of its own, joined in the same way: one pin to pin 2
+   of the chip, and the pin at the opposite corner to the ground rail.
 5. Join pin 6 to the ground rail. Put the capacitor between pin 5 and the ground rail. Nothing goes on pin 7.
 6. Put channel 1's probe on pin 3, the output, and its ground clip on the ground rail.
 7. Check every wire against these steps, and the chip's notch and pin numbers against step 1. See that the battery's red wire is

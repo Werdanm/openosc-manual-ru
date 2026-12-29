@@ -242,14 +242,15 @@ def superposition_node(v, entry):
 
 def sketch_time(v, entry):
     """A time a sketch sets, read out of its file by name (circuits.constant), in milliseconds there. With `shown`, also the
-    smallest time per division at which that many such times stand on the screen (numbers/levels)."""
+    smallest time per division at which that many such times stand whole on the screen, wherever it is stopped: one more
+    must fit, because the screen may begin inside one (numbers/levels)."""
     from circuits import constant
     ms = float(constant(entry["sketch"], entry["name"]))
     out = {"time": eng(ms / 1000, "s")}
     if "shown" in entry:
         from circuits import _firmware_time_bases
         out["division"] = eng(min(base for base in _firmware_time_bases()
-                                  if base * entry["columns"] >= entry["shown"] * ms / 1000 * (1 - 1e-9)), "s", 3)
+                                  if base * entry["columns"] >= (entry["shown"] + 1) * ms / 1000 * (1 - 1e-9)), "s", 3)
     return out
 
 

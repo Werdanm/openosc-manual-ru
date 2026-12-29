@@ -1,4 +1,4 @@
-{#! sources: datasheet:Texas Instruments, SNx4HC00 Quadruple 2-Input NAND Gates (SN74HC00, SN54HC00), SCLS181H, December 1982, revised August 2021: p3 (the pins), p4 (the recommended supplies, the input levels at 2 V, 4.5 V and 6 V, and the input rise and fall time), p9 (unused inputs; an input that crosses too slowly), p10 (the function table), read through course/datasheets.yml (ds-hc00); circuits/sketches/logic_inputs (compiled on a computer only, not run on a board); this manual: numbers/levels (the levels as numbers), chips/inputs-outputs, scope-decode/i2c-spi (the instrument's decoders), chips/pins (the notch and the count), scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-measure/cursors, scope-controls/vertical, scope-controls/horizontal, scope-controls/roll, dmm-functions/dc-voltage, practice/sketches, parts/potentiometer, bench/breadboard; src:include/openosc/decode/protocols/i2c.hpp (START, repeated START and STOP are SDA edges while SCL is high; a bit is SDA at the rising SCL edge) and src:include/openosc/decode/protocols/spi.hpp (no chip-select wire: a word's start is known after a pause in the clock, or from a start set by hand); book citations are printed by book() from the manual's data !#}
+{#! sources: datasheet:Texas Instruments, SNx4HC00 Quadruple 2-Input NAND Gates (SN74HC00, SN54HC00), SCLS181H, December 1982, revised August 2021: p3 (the pins), p4 (the recommended supplies, the input levels at 2 V, 4.5 V and 6 V, and the input rise and fall time), p9 (unused inputs; an input that crosses too slowly), p10 (the function table), read through course/datasheets.yml (ds-hc00); circuits/sketches/logic_inputs (compiled on a computer only, not run on a board); this manual: numbers/levels (the levels as numbers), chips/inputs-outputs, scope-decode/i2c-spi (the instrument's decoders), chips/pins (the notch and the count), scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-first/probe, scope-measure/cursors, scope-controls/vertical, scope-controls/horizontal, scope-controls/roll, dmm-functions/dc-voltage, practice/sketches, parts/potentiometer, bench/breadboard; src:include/openosc/decode/protocols/i2c.hpp (START, repeated START and STOP are SDA edges while SCL is high; a bit is SDA at the rising SCL edge) and src:include/openosc/decode/protocols/spi.hpp (no chip-select wire: a word's start is known after a pause in the clock, or from a start set by hand); book citations are printed by book() from the manual's data !#}
 {% set h = ex("ds-hc00") %}
 {% set row = ex("logic-row") %}
 {% set supply = ex("levels-vil") %}
@@ -55,14 +55,16 @@ First the table, row by row.
    apart, so that one trace stands above the other ({{ ref("scope-controls/vertical", "Vertical") }}). Set the trigger to the edge type and
    Auto, and the time per division to {{ row.time }} ({{ ref("scope-controls/horizontal", "Horizontal") }}), so that one row of the
    table fills one division. The picture rolls ({{ ref("scope-controls/roll", "Slow signals and Roll mode") }}). Press
-   {{ key("HOLD") }} when all four rows are on the screen.
-7. Switch the time cursors on ({{ ref("scope-measure/cursors", "Cursors") }}), and put line A in the middle of a row. A time cursor marks
-   one moment on both traces. Where line A crosses them, write H or L for pin 2 and for pin 3. Move line A on by one division to the
-   next row, until you have four rows in turn.
-8. Press {{ key("HOLD") }} again, and unplug the power bank. Move channel 1's probe from pin 2 to pin 1. Plug the power bank in again,
-   press {{ key("HOLD") }} when all four rows are on the screen, and write four rows in turn for pin 1 and pin 3, as in step 7.
-9. Lay the two lists together. In each of them pin 3 is low in one row only. Begin both lists at that row, and you have pins 1, 2
-   and 3 for all four rows.
+   {{ key("HOLD") }} when both traces fill the screen from edge to edge.
+7. Switch the time cursors on ({{ ref("scope-measure/cursors", "Cursors") }}), and find the first whole row in
+   which pin 3 is low: there channel 2's trace stays low for one division. Put line A in the middle of it. A time cursor marks one moment
+   on both traces. Where line A crosses them, write H or L for pin 2 and for pin 3. Move line A to the right by one division, to the
+   middle of the next row, and write that row too, until you have four.
+8. Press {{ key("HOLD") }} again, and unplug the power bank. Move channel 1's probe from pin 2 to pin 1. Plug the power bank in again.
+   What was drawn without power moves off the screen at the left. When the rows fill the screen from edge to edge, press {{ key("HOLD") }}.
+   Write four rows for pin 1 and pin 3 as in step 7, again from the first whole row in which pin 3 is low.
+9. Lay the two lists side by side. Both begin at the row in which pin 3 is low, and the sketch always goes round in the same order. So the
+   lines beside each other belong to the same row, and you have pins 1, 2 and 3 for all four rows.
 
 Then the level at which the gate decides. The potentiometer moves pin 2 from one end of the supply to the other. The sheet asks for
 an input that rises or falls in {{ h.tt_4v5 }} (page {{ h.tt_4v5_page }}), at 4.5 V. An input that crosses more slowly {{ h.slow_input }}
@@ -74,7 +76,7 @@ at a time. For that reason the knob never rests between its ends: at each end pi
    ground rail, and its middle leg to pin 2. Move channel 1's probe back to pin 2. Turn the knob to one of its ends. Check every wire
    against this step.
 11. Plug the power bank in. Set the time per division to {{ turn.division }}. Set the trigger to channel 2, the falling edge, with the level
-   half way up the trace ({{ ref("scope-trigger/edge", "The edge trigger") }}), and the trigger point to the middle of the screen
+   at about half the voltage you wrote down in step 5 ({{ ref("scope-trigger/edge", "The edge trigger") }}), and the trigger point to the middle of the screen
    ({{ ref("scope-trigger/pretrigger", "Seeing what happened before") }}). The mode is still Auto. If channel 1 stands at the supply's
    level, turn the knob to its other end in one movement, so that channel 1 stands at 0 V. Channel 2 is then high.
 12. Set the trigger mode to Single ({{ ref("scope-trigger/modes", "Auto, Normal and Single") }}). When the top line reads
@@ -91,7 +93,9 @@ at a time. For that reason the knob never rests between its ends: at each end pi
 The switching level of step 13 is an expectation, not a figure at our supply. The overlap of the sheet's two gaps, from the
 6 V low input to the 4.5 V high input, is where a level may be read either way at both supplies, so we expect the switching
 level there. The sheet guarantees each gap only at its own supply, so a level a little outside the overlap is not a fault of
-the chip. If it lies far outside, leave the knob at one end, connect the power bank again and press {{ key("MODE") }} for the meter. Touch
+the chip. If it lies far outside, look first at the two flat ends of channel 1's trace in the picture of step 13: one stands at 0 V, and the
+other should stand at the voltage of step 5. If it does not, compare the probe's switch with the channel's probe ratio
+({{ ref("scope-first/probe", "The probe") }}). Then leave the knob at one end, connect the power bank again and press {{ key("MODE") }} for the meter. Touch
 the black lead to the ground rail and the red lead to the 5 V rail and then to pin 14, and compare the two with the reading of step 5.
 If they differ, look at the power wiring; if they agree, look at the potentiometer, with the power bank unplugged.
 
