@@ -861,7 +861,7 @@ OpenOCD
 {% endif %}
 
 OpenOSC Panel
-:   A page, served by the Wireless Module, that controls the instrument. {{ ref("mods/wireless-first", "The module's first start, on its own") }}
+:   A page, served by the Wireless Module, that controls the instrument. {{ ref("mods/wireless-use", "The module's web page, its password and its sleep") }}
 
 Oscillator
 :   A circuit that keeps itself ringing at a frequency. A chip's clock is one, and a crystal often sets its frequency. {{ ref("parts/crystal", "The crystal") }}
@@ -1357,7 +1357,7 @@ Timer
 
 {% if board.inside is defined %}
 Tin (a wire)
-:   To melt a little solder into the bare end of a wire before it is joined to anything, so that the joint then takes at once. {{ ref("mods/wireless-fit", "Solder the module in, and check it") }}
+:   To melt a little solder into the bare end of a wire before it is joined to anything, so that the joint then takes at once. {{ ref("mods/wireless-fit", "Lay the module down, and solder the four wires") }}
 {% endif %}
 
 TO-92
