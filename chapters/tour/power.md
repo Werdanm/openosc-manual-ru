@@ -73,6 +73,6 @@ second press does not start it again.
 - **On the multimeter**, press {{ key("F1") }} for volts, and start with {{ says("REL") }} not showing at the top left. Press
   {{ key("POWER") }} quickly, for less than half a second, and let go. The instrument stays on, and {{ says("REL") }} shows.
   Press it again, and {{ says("REL") }} goes.
-- **On the oscilloscope**, the same short press turns the foot of the screen to its next page. Press until you are back at
+- **On the oscilloscope**, the same short press turns the two boxes above the grid to their next page. Press until you are back at
   the page you started on.
 :::

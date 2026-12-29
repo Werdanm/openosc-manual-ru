@@ -15,9 +15,9 @@ A resistor passes a current in proportion to the voltage across it. Divide the v
 
 {{ circuit("led-across", "The LED circuit of An LED and its resistor, with the multimeter's two leads across R1. The jumper wire closes the gap that the current measurement leaves, so the LED lights. The red lead is on the end of R1 toward the battery and the black lead on the end toward the LED.") }}
 
-1. Build the circuit as in {{ ref("practice/led", "Build it") }}, with one change: put a jumper wire between rows B and C, where those steps leave a gap for the meter, and connect the battery last. The LED lights.
+1. Build the circuit as in {{ ref("practice/led", "Build it") }}, with one change: put a jumper wire from the resistor row to the anode row, where those steps leave a gap for the meter, and connect the battery last. The LED lights. {{ ref("bench/breadboard", "Rows have names here") }} says what a row is and how it gets its name.
 2. With both leads lifted, select DC volts and check its three signs, as in {{ ref("dmm-functions/dc-voltage", "How to measure") }}, steps 2 to 4: they check the jacks and take the USB cable out as well.
-3. Touch the black lead to row B, the end of R1 that leads to the LED, and then the red lead to row A, its end toward the battery's red wire.
+3. Touch the black lead to the resistor row, the end of R1 that leads to the LED, and then the red lead to the plus row, its end toward the battery's red wire.
 4. Read the number. Lift the red lead first, then the black one.
 
 The reading should be near {{ c.resistor_drop }}: the battery's {{ c.battery }} less the LED's forward drop of {{ c.forward }}. Divide it by the resistor's value:

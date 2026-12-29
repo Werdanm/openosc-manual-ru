@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; zoyi:safety instructions (PDF p6); src:src/application/plot_actions.cpp; src:src/ui/scope/trace_move.cpp; src:src/ui/scope/control_groups.cpp; src:src/application/instruments/scope_keys.cpp (F4 and MENU while cursors are on); the figures of two sines, worked out here; locales/en.json !#}
+{#! sources: wiki:Oscilloscope; zoyi:safety instructions (PDF p6); src:src/application/plot_actions.cpp; src:src/ui/scope/trace_move.cpp; src:src/ui/scope/control_groups.cpp; src:src/ui/scope/control_properties.cpp (Persistence, 0 ms); src:include/openosc/ui/scope/options.hpp (persistenceMs starts at 0); src:src/application/instruments/scope_keys.cpp (F4 and MENU while cursors are on); the figures of two sines, worked out here; locales/en.json !#}
 Three views that are not about one waveform at one moment. The steps open {{ says("ANALYZE") }} with {{ key("F4") }}. If
 {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("F4") }} selects the {{ says("Cursor") }} card instead: press
 {{ key("MENU") }} then.
@@ -47,7 +47,7 @@ between the normal grid and the square grid clears references too.
 like the glow of an old screen.
 
 1. Press {{ key("F4") }}, choose {{ says("Display") }}, then {{ says("History") }}.
-2. Set {{ says("Persistence") }}: from 250 ms up to 10 000 ms, or {{ says("Infinite") }}.
+2. Set {{ says("Persistence") }}: from 250 ms up to 10 000 ms, or {{ says("Infinite") }}. {{ says("0 ms") }}, where it starts, is off.
 3. Close the panel.
 
 Earlier pictures fade in three steps of brightness and disappear after the chosen time, in normal and

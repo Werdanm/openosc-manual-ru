@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_MATH.md; src:src/ui/screens/scope_status.cpp; src:include/openosc/acquisition/measurements.hpp; src:include/openosc/acquisition/readouts.hpp; src:src/acquisition/measurements.cpp; src:src/ui/components/readout_text.cpp; src:src/ui/components/footer_pages.cpp; src:include/openosc/ui/editors/measurement_editor.hpp; locales/en.json; screenshot trig-edge-crossing !#}
+{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_MATH.md; src:src/ui/screens/scope_status.cpp; src:include/openosc/acquisition/measurements.hpp; src:include/openosc/acquisition/readouts.hpp; src:src/acquisition/measurements.cpp; src:src/ui/components/readout_text.cpp; src:src/ui/components/footer_pages.cpp; src:src/ui/components/scope_footer.cpp (the page of scales); src:include/openosc/ui/scope/options.hpp (it is on, with no row to switch it); src:include/openosc/ui/editors/measurement_editor.hpp; locales/en.json; screenshot trig-edge-crossing !#}
 Counting divisions works, but the oscilloscope can do the arithmetic. **Readouts** are numbers
 computed from the picture and shown above the grid, in the colour of their channel. Use them when
 you want the frequency or size of a signal without estimating.
@@ -10,6 +10,10 @@ At first each channel shows its frequency ({{ says("f") }}) and its peak to peak
 shows two more per channel, {{ says("RMS") }} and {{ says("Duty") }}. With one channel on, all four
 fit on one page. While {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("REL") }} also passes one page with the
 value at each cursor.
+
+After the readouts comes one more page, with the **scales**: for each channel its coupling, its probe ratio and its volts per
+division. The next press of {{ key("REL") }} brings the first page back. If the readouts are gone and you see this page, press
+{{ key("REL") }}. If it stays, every readout is {{ says("Off") }}: choose one as below.
 
 On a channel set up for a current clamp
 ({{ ref("scope-measure/current-probe", "Current on the oscilloscope with a clamp") }}), the voltage readouts are in amperes,

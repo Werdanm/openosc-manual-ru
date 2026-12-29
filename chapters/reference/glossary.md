@@ -190,7 +190,7 @@ Charge
 
 {% if board.inside is defined %}
 Charge voltage
-:   The voltage a charger holds a lithium cell at when the cell is full. Each cell has its own figure, given in its data sheet, and the charger has to match it. {{ ref("opening/cell-choice", "Choose a cell, and check the charger") }}
+:   The voltage a charger holds a lithium-ion cell at when the cell is full. Each cell has its own figure, given in its data sheet, and the charger has to match it. {{ ref("opening/cell-choice", "Choose a cell, and check the charger") }}
 {% endif %}
 
 {% if board.inside is defined %}

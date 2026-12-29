@@ -52,7 +52,7 @@ To leave, choose {{ menu("Analyze", "Display", "View") }} and take {{ says("Y-T"
 
 ### The readings above the grid
 
-They stand where the measurements stand in the ordinary view. {{ key("REL") }} turns between two pages.
+They stand where the measurements stand in the ordinary view. {{ key("REL") }} turns through two pages of them and one with the scales.
 
 | Reading | What it says |
 | --- | --- |

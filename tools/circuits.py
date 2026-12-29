@@ -1740,6 +1740,10 @@ def draw_led_across(d, elm, t):
     tap(d, elm, "red lead\n(V\u03a9Hz jack)", "top", RED)
     d += elm.Line().at(led_end.center).up().length(1.4)
     tap(d, elm, "black lead\n(COM jack)", "top")
+    row_name(d, elm, battery_end.center, "plus row", dx=0.0, dy=-0.6)
+    row_name(d, elm, led_end.center, "resistor row")
+    row_name(d, elm, light.start, "anode row", dy=0.0)
+    row_name(d, elm, light.end, "cathode row", dy=0.0)
 
 
 DRAWINGS["led-across"] = draw_led_across
