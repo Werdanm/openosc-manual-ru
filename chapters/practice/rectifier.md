@@ -70,8 +70,8 @@ need these steps yet. The text sends you here each time before you put a part in
 3. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. With both leads in the air, select DC volts, as in
    {{ ref("dmm-functions/dc-voltage", "How to measure") }}, and check the three things in
    {{ ref("dmm-first/battery#check", "Measure a battery") }}.
-4. Touch the black lead to the ground row first and hold it there. Touch the red lead to the middle row, then to the anode row: both
-   should read close to 0 V, and then C2 is empty. Touch it to the output row: close to 0 V as well, and then C1 is empty if it is in. If a
+4. The black lead stays on the ground row here, so the probes and the clips can stay on the circuit too. Touch it there first and hold it.
+   Touch the red lead to the middle row, then to the anode row: both should read close to 0 V, and then C2 is empty. Touch it to the output row: close to 0 V as well, and then C1 is empty if it is in. If a
    reading stays up, lift both leads, check that every leg of the extra resistor, R3, R2 and R1 is in its row, and repeat from step 2.
 5. Lift both leads, take the extra resistor out, and make the change.
 6. Check that the extra resistor is out, and check the circuit against the drawing. Connect the generator's signal lead to the input row
