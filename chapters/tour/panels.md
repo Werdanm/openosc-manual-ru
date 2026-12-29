@@ -49,13 +49,14 @@ The four labels above {{ key("F1") }} to {{ key("F4") }} change with the menu. O
 
 | Menu | F1 | F2 | F3 | F4 |
 | --- | --- | --- | --- | --- |
-| Channel | Measure | Probe | Settings | Back |
-| Trigger | Measure | Level 50% | Settings | Back |
-| Analyze | Measure | Cursors | Settings | Back |
-| Measurement (the multimeter) | Log | Digits | Settings | Back |
-| Settings, first level | Previous page | Next page | Language | Back |
+| Channel | {{ says("Measure") }} | {{ says("Probe") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Trigger | {{ says("Measure") }} | {{ says("Level 50%") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Analyze | {{ says("Measure") }} | {{ says("Cursors") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Measurement (the multimeter) | {{ says("Log") }} | {{ says("Digits") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Settings, first level | {{ says("Prev page") }} | {{ says("Next page") }} | the language in use, such as {{ says("English") }} | {{ says("Back") }} |
 
 {{ key("F3") }} Settings opens that menu's settings page. {{ key("F4") }} Back then returns to the menu, on the row it came from.
+On the first level of Settings, {{ key("F3") }} opens the list of languages.
 
 {{ key("→") }} also opens a sub-page, selects the next choice or flips a switch. Choices and switches take
 one step per press. If a

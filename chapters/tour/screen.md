@@ -10,7 +10,8 @@ Their items differ, so each has its own part below.
 
 - **{{ says("LIVE") }}** at the top left. The reading follows the probes. Press {{ key("HOLD") }} and
   the badge changes to {{ says("HOLD") }}, and the reading stays still. Press {{ key("HOLD") }} again
-  to return to live readings.
+  to return to live readings. {{ says("REL") }} behind the word means that the number is the difference from a
+  {{ ref("dmm-tools/relative", "reference") }}, not the value itself.
 - **{{ says("REC") }}** appears while the multimeter is writing a log file to the storage. See
   {{ ref("dmm-tools/logging", "Logging to a file") }}.
 - A tag such as *QC ±5%* or *QC Min-Max* stands after the badge while a
@@ -59,7 +60,7 @@ Their items differ, so each has its own part below.
   to join or a join has failed. It has faint arcs while it joins or scans for a network. It is in the accent colour when it is connected, or when
   the module runs its own network.
 - **The battery** is at the top right, as on the multimeter. While the battery charges, the icon shows a
-  plus sign, and the text modes show {{ says("CHG") }}, except Percent at 100 %, which shows the number. The colour of
+  plus sign, and the text modes show {{ says("CHG") }} until the charger reports the battery full. The colour of
   the number is set in {{ menu("Settings", "Display", "Status bar", "Battery color") }}.
 
 ### Pop-ups over the picture
