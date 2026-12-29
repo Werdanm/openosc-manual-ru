@@ -11,8 +11,7 @@ instrument drives a 1 kHz square wave out of the generator. You use it to check 
 {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
 
 **When to change it.** Keep the reference on when you want the probe check ready without setting the generator.
-Turn it off if you do not want the instrument to put this square wave out while your output is off. The sources
-do not say why you would do that, so the choice is yours.
+Turn it off if nothing may come out of the generator while your output is off.
 
 The choices are {{ choices("settings/device/power/generator/generator-reference") }}.
 
@@ -31,18 +30,18 @@ To go back, press {{ key("MENU") }} on the row again.
 - the row is {{ says("On") }};
 - the oscilloscope is the instrument in use, not the multimeter;
 - your generator output is {{ says("Off") }} (when you switch the output on, the reference stops);
-- nothing is holding the generator output: the instrument is not switching off or changing its clock, no zero
-  calibration is running, and the multimeter's serial output is not running (see
-  {{ ref("dmm-tools/logging", "Logging") }}).
+- nothing is holding the generator output: the instrument is not switching off or changing its clock, and no zero or gain
+  calibration is running{% if board.id == "zt703s" %};{% else %}.{% endif +%}
 {% if board.id == "zt703s" %}
+- the multimeter's serial output is not running ({{ ref("dmm-tools/logging", "Send readings to a computer") }});
 - after a fault in the generator output, it stays off until you switch the output off yourself.
 {% endif %}
 
 The check looks at which instrument is in use, not at what the screen shows. A menu open over the oscilloscope
 does not stop it. By our reading of the source, neither does the generator screen when you opened it from the
 oscilloscope: switch your output off there, and the square takes its place. In parallel mode, which a program turns on
-with SYST:PAR ON, the oscilloscope counts as in use even while the multimeter is on screen. The square can then be on the output with the multimeter shown, so disconnect the
-lead first.
+with SYST:PAR ON, the oscilloscope counts as in use even while the multimeter is on screen. The square can then be on the output
+with the multimeter shown, so disconnect the lead first.
 
 **What it looks like.** The square is 1 kHz with a 50 % duty.
 {% if board.id == "zt703s" %}

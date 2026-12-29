@@ -1,13 +1,11 @@
 {#! fingerprint: 6a91d716e73940bf !#}
 {#! sources: src:include/openosc/settings/scope_keys.hpp; src:src/ui/settings/properties.cpp; src:locales/en.json; wiki:Settings-Menu; wiki:Controls !#}
 F4 hold chooses what holding the F4 key does on the oscilloscope's waveform screen. Most choices open
-a panel or a page. Four act at once, without asking. {{ says("AC/DC / MATH") }} changes the coupling of the selected
-channel. {{ says("Home view") }} and {{ says("Reset zoom & pan") }} change the picture. {{ says("Pretrigger + Level 50%") }}
-changes the trigger.
+a panel or a page. Four act at once, without asking.
 
 **The choices.** The same twelve as for F1: {{ says("Probe / MATH") }}, {{ says("AC/DC / MATH") }}, {{ says("Home view") }}, {{ says("Reset zoom & pan") }}, {{ says("Pretrigger + Level 50%") }}, {{ says("Cursor settings") }}, {{ says("Measurements") }}, {{ says("Acquisition") }}, {{ says("Record memory") }}, {{ says("Recorder") }}, {{ says("Interleave CH1") }} and
 {{ says("Decoder") }}.
-{{ ref("settings/keys-and-tips/scope-shortcuts/f1-hold", "F1 hold") }} says what each one does.
+{{ ref("settings/keys-and-tips/scope-shortcuts/f1-hold", "F1 hold") }} says what each one does, and which four act at once.
 
 The default is {{ says("Cursor settings") }}.
 

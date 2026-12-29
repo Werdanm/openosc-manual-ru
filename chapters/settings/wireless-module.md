@@ -23,7 +23,7 @@ The panel's rows are not pictured in this manual. The main page has the power, W
 2. Choose {{ menu("Settings", "Wireless Module") }} and press {{ key("MENU") }}.
 3. Choose {{ says("Power") }} to switch the module on.
 
-**Who can reach it.** Check these before you use a fitted module.
+{{ place("reach") }}**Who can reach it.** Check these before you use a fitted module.
 
 - The {{ says("Network") }} and {{ says("IPv4 address") }} rows, on the main page, show how to reach it. The
   {{ says("AP password") }} row is in the Wi-Fi options group.

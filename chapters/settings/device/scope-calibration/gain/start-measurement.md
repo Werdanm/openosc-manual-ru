@@ -10,7 +10,8 @@ and stored in `scope_gain.json`. Running it again replaces the value; it does no
 Use factory gain had switched the gain corrections off, it switches all the saved ones back on, on both channels and
 every range.
 
-**Before you start.** Select the oscilloscope as the instrument, set the probe ratio and the reference, and check
+**Before you start.** Take the generator's signal lead off its circuit: the run switches the generator output off, but after it
+the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} can come on there. Select the oscilloscope as the instrument, set the probe ratio and the reference, and check
 that Expected span reads 40 to 110 codes, with or without a minus sign. A channel whose Type is Current is refused:
 {{ says("Not for a current probe: set Type to Voltage") }}. Have the reference voltage ready, from a
 source whose return you know, that you know is separated from mains, and whose highest voltage is within
@@ -18,10 +19,6 @@ source whose return you know, that you know is separated from mains, and whose h
 the probe's ground clip to that return and leave it there; only the tip moves. Hook the tip onto the ground clip before
 you begin the steps: the instrument starts to measure the zero as soon as you confirm. The steps with a positive and a
 negative voltage are in {{ ref("calibration/how#gain", "Running the calibrations") }}.
-
-The run switches the generator output off, and it stays off. Once the run is over, while the oscilloscope is in use,
-the instrument can put its 1 kHz square back on the generator's signal terminal, unless
-{{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off.
 
 1. {{ place("steps") }}Hold {{ key("MENU") }} to open Settings.
 2. Choose {{ menu("Device", "Scope calibration", "Gain", "Start measurement") }}, on the {{ row_page("settings/device/scope-calibration/gain/start-measurement") }} page of its list, and press {{ key("MENU") }}.

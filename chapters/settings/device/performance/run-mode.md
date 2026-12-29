@@ -39,6 +39,5 @@ To go back, choose 200/100 again in the same way.
   {{ says("Run mode busy: finish the current operation") }}. Finish the operation, then try again.
 - If the new clock does not lock, the screen says
   {{ says("Clock did not lock; previous mode restored") }}, and the old profile runs again.
-- Some results end with the clock that runs now, after a colon: an outcome, then a colon and the clock, for example
-  `: 200 MHz`.
+- A message that ends in a colon and a clock, such as `: 200 MHz`, names the clock that runs now.
 - If a start at 360/90 is not confirmed, the next start uses 200/100 on its own and shows a message.
