@@ -7,7 +7,7 @@ has to match. One point is open, the voltage at which your charger stops, and tw
 
 ### What the new cell has to match
 
-**The kind.** A rechargeable lithium-ion cell with a nominal voltage of 3.6 V or 3.7 V. Ours is printed
+**The kind.** A rechargeable lithium-ion cell with a nominal voltage of 3.6 V to 3.8 V. Ours is printed
 {{ board.inside.cell.nominal_marking }}. A lithium iron phosphate cell, sold as
 LiFePO4 or IFR with 3.2 V, is the wrong kind: this charger would overcharge it.
 
@@ -35,10 +35,11 @@ known makers print on this size is a reason to go elsewhere. Ours is printed 340
   kind of charger. One that stops at 4.20 V only leaves it a little less than full.
 - **Charge the cell outside the instrument**, in a charger set for the voltage in its data sheet, and keep USB power off the
   instrument: a computer's cable charges the cell too. If you need the cable for files, plug it in for a few minutes, with
-  the cell at 3.9 V or less.
+  the battery figure at 3.9 V or less.
 
 To charge a cell made for 4.20 V in the instrument, find out first where your charger stops:
-{{ ref("opening/charger-test", "Measure what your charger does") }}. Until you know, take one of the two ways.
+{{ ref("opening/charger-test", "Measure what your charger does") }}. The old cell, if it is sound, can tell you before you buy.
+Until you know, take one of the two ways.
 
 ### What our charger part is
 

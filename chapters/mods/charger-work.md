@@ -7,12 +7,20 @@ This is the work of {{ ref("mods/charger", "A charger that stops at 4.2 V") }}: 
 
 - **The cell comes out first.** A soldering iron held near a lithium cell can heat it, and a solder bridge between two pins of a
   small package can short the cell's supply to ground. Take the cell out before the iron is switched on, and put it where nothing
-  metal can reach it.{% if board.inside is defined %} The steps for the cell are in {{ ref("opening/cell", "Replace the cell") }}.{% endif +%}
+  metal can reach it.{% if board.inside is defined %} The steps for the cell are in {{ ref("opening/cell", "Replace the cell") }}.{% else %} The way in, from the leads off the circuit to the battery out, is in
+  {{ ref("safety/battery", "Replacing the battery") }}, steps 1 to 3.{% endif +%}
 - **The USB cable is out, and stays out.** A cable to a computer's USB port charges the cell too (the manufacturer's manual,
   page 29), so it feeds the charger part as well. Take it out before the iron or the hot air is on the board, and keep it out
   until the work is done and the case is closed.
-- **Have the lead table before the iron is used.** The page says to confirm the fitted part, the package and the pinout on the board. The maker's sheet for the part (Micro One, "ME4086", version V03, a distributor's copy reached through the wiki's link, read on 10 December 2026) gives one pin assignment for both versions (page 4) and one typical circuit for both (page 2); we do not print them.{% if board.inside is defined %} What our board joins to each pin has not been traced.{% endif +%}
-  Before you start, have that sheet, with its pin table and package drawing, and the cell's own data sheet. Do the checks with the cell out and the board on the bench. With the cable and the cell out, check that the board's capacitors have emptied ({{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}), then measure the resistance between the two contacts of the cell holder and write it down: you need it afterwards. The package is small enough that a wrong pin is easy to make. This book gives no method yet for matching the old part's pins to the new part's, and we have not tried one, so start the work only with the pin table in hand.
+- **Have the maker's sheet before the iron is used,** with its pin table and package drawing, and the cell's own data sheet.
+  The project's page says to confirm the fitted part, the package and the pinout on the board. The sheet (Micro One, "ME4086", version V03)
+  gives both versions of the part one pin assignment (page 4) and one typical circuit (page 2). So if the old part is the one in the sheet, the new one sits
+  the same way round. Photograph the old part before it comes off, with the corner of its lead 1, which a dot or a notch in the
+  body marks as a rule. The package is so small that a wrong pin is easy to make, and we have not tried the change.{% if board.inside is defined %} What
+  our board joins to each pin has not been traced.{% endif +%}
+- **Take one reading before the work.** With the cable and the cell out, check that the board's capacitors have emptied
+  ({{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}). Then measure the resistance between the two
+  contacts of the cell holder and write it down: you need it afterwards.
 - **The exposed pad.** This is general practice for such a package, not a step from the project's page. The pad under the
   body is soldered too, and a soldering iron cannot reach it, so the part comes off with hot air, or with the board heated
   from below, and the new one goes on the same way. Hot air also loosens the small parts around the charger and softens
@@ -41,9 +49,11 @@ a solder bridge shows itself only now, so do not let the first charge run to its
    4.05 V. From there on the figure, an estimate, is not good enough: after every step take the battery out
    ({{ ref("safety/battery", "Replacing the battery") }}, steps 1 to 3) and read it on the second meter, with the black lead in **COM**, the red
    lead in the jack for volts, because in a jack for amperes it shorts the battery, and both tips away from the rim around the
-   button. Let each step raise it by half of what is missing to 4.20 V, but by 0.02 V at least. Stop if it reads 4.20 V or more
-   while the indicator still showed charging. If {{ says("CHG") }} stays with the cable out, as it did on one ZT-703S, measure the
-   battery itself after every step.{% endif +%}
+   button. Then fit it and close the case for the next step. If the battery still lacks four times what the last step added,
+   or more, to 4.20 V, make the next step twice as long; if it lacks less than twice that, half as long, but two minutes at least;
+   between the two, as long again. Stop if it reads 4.20 V or more while the indicator still showed charging. While it charges, the
+   battery stands higher than you read it afterwards, with the wrong part up to 4.393 V. If {{ says("CHG") }} stays with the cable
+   out, as it did on one ZT-703S, measure the battery itself after every step.{% endif +%}
    A charge that you had to stop says that the new part is the wrong version, is not joined as it should be, or stops at the top of
    its own range, up to 4.242 V. A full charge of a cell whose data sheet allows up to 4.393 V tells which: only the right part
    ends at 4.242 V or less.

@@ -61,7 +61,7 @@ jacks, or a track or a part is eaten away, use the instrument on low-voltage bat
 - Do not send it by post. The US EPA's sheet says that damaged lithium batteries may not be carried by aircraft, and
   that shipping them at all takes packaging made for it.
 
-### Before the new cell goes in
+### Before you charge the new cell
 
 Something damaged the cell: a charger that charges too high, a long time left empty, heat, a hard knock, or age. The
 charger is the one you can check. If the old cell swelled or got hot, do not trust it, whatever its marking says: a
@@ -71,7 +71,8 @@ matching data sheet helps only when the charger still holds its voltage.
    the one inside.
 2. Test it with {{ ref("opening/charger-test", "The charge in steps") }}, even if the data sheet allows 4.35 V: a charger at
    fault may stop nowhere. For a cell that is allowed 4.393 V, both stops there are 0.15 V higher: 4.40 V for the first
-   figure, 4.35 V for the second. If one of them stops you, charge nothing in this instrument. If the
-   charge ends by itself, the table there says what the reading means.
-3. If the charger goes higher than the new cell may, or never ends, keep every USB cable out, and go on charging outside.
-4. Stay with the instrument at each of these charges, so that you notice at once if the cell gets hot.
+   figure, 4.35 V for the second. If one of them stops you, charge nothing in this instrument: a sound charger at the top of
+   its range can end there too, and this test cannot tell the two apart. If the charge ends by itself, the table there says
+   what the reading means.
+3. If the charger goes higher than the new cell may, or does not end even with the instrument switched off
+   ({{ ref("faults/charging", "Charging never ends, or ends too soon") }}), keep every USB cable out, and go on charging outside.

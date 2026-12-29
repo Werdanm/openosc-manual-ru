@@ -63,10 +63,12 @@ keep a part. Do not take the amperes of the cable alone: a switching charger, as
 and more amperes than it takes in. Compare the figure with the highest charge current in the cell's data sheet. If the data
 sheet allows less, charge that cell outside the instrument.
 
+No USB meter? Use an adapter marked 5 V and 1 A, and only that one from then on: by the same sum the cell gets about 1.4 A,
+if the adapter keeps to its print.
+
 ### What is still open
 
 The page says of the rework: "Board-specific rework and validation steps are still pending." So this chapter gives no steps
-made for one board. What is known is the part's package, and that its pinout has to be confirmed on the board before any
-part is changed.
+made for one board.
 
 How such work is done on any board, its hazards and the check afterwards are in {{ ref("mods/charger-work", "Change the charger part, and check it") }}.
