@@ -1,4 +1,4 @@
-{#! sources: board:inside, src:include/openosc/board/capabilities.hpp, src:src/ui/settings/information.cpp, openosc/boards/zt706s.json, platformio.ini, wiki:Mod-FPGA-and-Fast-ADC, wiki:Mod-Larger-NOR-Flash, wiki:Supported-Devices; board:inside (connectors; parts: leads as the form, does and does_from; editor-3's bill-of-materials rows of job 8; the two fuses: maker and series, from the print on their caps and the maker's data sheet, inside.fuses) !#}
+{#! sources: board:inside, src:include/openosc/board/capabilities.hpp, src:src/ui/settings/information.cpp, openosc/boards/zt706s.json, platformio.ini, wiki:Mod-FPGA-and-Fast-ADC, wiki:Mod-Larger-NOR-Flash, wiki:Supported-Devices, wiki:Mod-Battery-Charger; board:inside (connectors; parts: leads as the form, does and does_from; editor-3's bill-of-materials rows of job 8; the two fuses: maker and series, from the print on their caps and the maker's data sheet, inside.fuses) !#}
 These are the parts whose markings we read on our photographs of {{ board.inside.seen }}. That is one instrument: other units may differ. The board carries {{ board.inside.board.printed }} and is marked {{ board.inside.board.revision }}.
 
 Left, right, above and below are as you see the battery side with the back cover off, the oscilloscope sockets at the top and the meter jacks at the bottom; for the display side, as you see it from the front with the sockets at the top.
@@ -12,7 +12,8 @@ Each row gives the marking as it is printed. What a part is, is given only where
 
 **What a part does.** For six of the parts, the firmware's source says what the processor does with them, or a
 photograph shows a cable or a joint. The table gives that and how far it goes: a line in the source is not a track
-that anyone followed.
+that anyone followed. The part marked 4086B is taken for the charger by its marking alone: the project's page names a
+charger ME4086B, and we have not confirmed that ours is that part.
 
 | Part | What it does | Ground for it |
 | --- | --- | --- |

@@ -4,9 +4,12 @@ lead 1 first: {{ ref("inside/lead1", "Find lead 1 of the processor") }} says how
 
 ### What the columns say
 
-A lead is one metal leg of the package. Each lead has a name in the firmware, such as PB12: the letter is a port, a group of
-sixteen leads, and the number is the lead's place in that port.
+A lead is one metal leg of the package.
 
+- **Name.** A lead that the firmware uses has a name such as PB12: the letter is a port, a group of sixteen leads, and the number
+  is the lead's place in that port. The supply, ground, reset and boot leads have names of ST's, such as VDD. Two leads have two
+  names: the firmware uses the inputs PC2 and PC3, and ST calls the leads of the package that carry them PC2_C and PC3_C. Their
+  rows give both.
 - **Mode, in words.** The mode is what the firmware sets the lead to. **Input** means the processor reads the lead. **Output**
   means the processor drives it. **Push-pull** means an output that drives the lead both high and low itself. **Pull-up** is a weak connection inside the chip to its supply, which holds an input high when
   nothing else drives it. **Pull-down** is a weak connection inside the chip to ground, which holds an input low when nothing else drives it. **No pull** means no such connection is set. **Very high**, **high** or **low speed** is the drive strength
@@ -21,7 +24,8 @@ sixteen leads, and the number is the lead's place in that port.
   in step; UART is an asynchronous link with no shared clock. A **shift clock** is the clock line of a serial link.
   **LTDC** is the display controller, and **USART3** and **UART5** are two serial ports of the processor.
   **SWJ** is the processor's programming and debug port, on the two leads that the Wireless Module also uses (alternate
-  function 0). **USB OTG HS** is the processor's USB block (OTG: it can act as a device or as a host; HS: high speed).
+  function 0). **USB OTG HS** is ST's name for the processor's USB block (OTG: it can act as a device or as a host; HS: high speed). The
+  firmware runs it at the lower speed that USB calls full speed, 12 million bits a second.
 - **Backup domain.** Some leads belong to a part of the chip that keeps running on a battery when the main supply is off.
   The table below marks such leads (supply). A **regulator** holds a supply at a set voltage. A **reference voltage** is
   a fixed voltage that other voltages are compared with.
@@ -30,7 +34,7 @@ sixteen leads, and the number is the lead's place in that port.
 
 ### What the numbers rest on
 
-The names are the firmware's, and the last column gives the firmware's file and line for each lead (or the data sheet,
+The names are the firmware's where the firmware uses the lead by name, and ST's for the others. The last column gives the firmware's file and line for each lead (or the data sheet,
 for a lead that no firmware line sets). The lead numbers are those of ST's data sheet DS13196 Rev 7 for the 100-lead
 package, Table 7. Lead 1 is found by its marks, as {{ ref("inside/lead1", "Find lead 1 of the processor") }} explains,
 and it is still not checked with a meter. No lead in this table was tied to anything by a meter.
@@ -47,7 +51,7 @@ marked "(supply)": no firmware line sets it, and where one supply has several le
 {% set _ = rows.append({"n": n, "p": p}) %}
 {% endfor %}
 {% endfor %}
-| Lead | What it does on the board | Firmware name | Mode | Source |
+| Lead | What it does on the board | Name | Mode | Source |
 | --- | --- | --- | --- | --- |
-{% for r in rows | sort(attribute="n") %}| {{ r.n }} | {{ r.p.used_for }}{% if r.p.group == "wireless" %} (module){% elif r.p.group == "supply" %} (supply){% endif %} | {{ r.p.name }} | {{ r.p.mode }} | {% for s in r.p.source.split("; ") %}{{ s.split("/")[-1] }}{% if not loop.last %}; {% endif %}{% endfor %} |
+{% for r in rows | sort(attribute="n") %}| {{ r.n }} | {{ r.p.used_for }}{% if r.p.group == "wireless" %} (module){% elif r.p.group == "supply" %} (supply){% endif %} | {% if r.p.name.endswith("_C") %}{{ r.p.name[:-2] }} (ST: {{ r.p.name }}){% else %}{{ r.p.name }}{% endif %} | {{ r.p.mode }} | {% for s in r.p.source.split("; ") %}{{ s.split("/")[-1] }}{% if not loop.last %}; {% endif %}{% endfor %} |
 {% endfor +%}
