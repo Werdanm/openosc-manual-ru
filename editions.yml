@@ -9,6 +9,21 @@
 # `date` is empty until the edition is published: the tag v<version> publishes it (DESIGN.md, "Publishing an
 # edition"), and the entry is then never changed again. `changes` is written for a reader: what is new or
 # corrected since the edition before, most important first. It becomes the text of the release on GitHub.
+- version: 0.24.7-2
+  date:
+  changes:
+    - "This edition corrects the manual after a page-by-page review of the whole ZT-706S manual of edition 0.24.7-1 by a second AI model. It describes the same firmware, OpenOSC v0.24.7. The review made 512 remarks. Each was checked against the firmware's source, the makers' data sheets and our own text, and nearly all of them pointed at something to put right. Forty-seven corrections were already in the edition before; the rest are here."
+    - "Electronics from the beginning: the rows of a breadboard have names now, such as plus row, middle row and ground row. The steps used letters, which a breadboard also prints with another meaning, so that a reader could put both wires of the battery on one joined run. The breadboard explains the names once, with a drawing, and every build and every circuit drawing uses them."
+    - "The builds of that part keep one order: every supply is off while a part, a wire or a probe moves; the meter's red lead comes out of a current jack before DC volts is selected; the generator's signal lead goes on last and comes off first. Chips are drawn from above beside their symbols, a push button is wired by two pins at opposite corners, and the leg orders of the temperature sensor and of the infrared receiver come from their makers' sheets."
+    - "Charging a lithium cell says which lithium cells are charged and which never. A coil that is driven both ways gets no single diode across it. The rectifier of the practice circuits has a ceramic capacitor where a polarised one could be fitted the wrong way round."
+    - "Opening the case: one order before the case is opened, which every procedure starts from. The cell and the charger: what a new cell has to match, two ways that need no test, and a new section, Measure what your charger does, with a charge in steps for a cell made for 4.20 V. A cell that reads less than 2.5 V is measured and not charged, wherever the manual speaks of charging."
+    - "The Wireless Module is in smaller sections, with the range that the module's supply pad B+ must have and how to find it for your own module, a drawing of how an ESP32-S3 SuperMini lies over the four holes, the checks before the cell goes in, and the first charge. We have still fitted none."
+    - "Another processor: the GD32H737 has two new sections, Exchange the processor and Program the new processor: how a blank chip gets its first program was missing."
+    - "The generator on a circuit of your own: the level is set first, the circuit is switched on before the signal lead goes on, and a probe looks first that the input carries no voltage of its own (Wire the circuit and check the level). Discharging a capacitor has figures now, and a check that no voltage is left."
+    - "Finding a fault: a clip is proved before its reading counts, a fuse is judged out of its clips, and Where the checks end says what would be exchanged. Files are saved first wherever the drive is worked on, and Repair the drive on a computer is a section of its own."
+    - "A hot or damaged cell: three clauses make the order plain. A cell that smokes, hisses or vents is left at once, before the cable is taken out; indoors we leave the building, not only the room; and a battery that does not come out with light force stays in. No water, as before."
+    - "Eleven pictures of the screen were made again so that their readings and their traces agree, and one is new. The block diagram is two drawings. In print a command breaks only where it can still be read, and table columns take their widths from their content."
+    - "Nothing in this edition was tried on an instrument or on a breadboard. The corrections come from the firmware's source, the makers' data sheets and arithmetic, and each section says what was not tried."
 - version: 0.24.7-1
   date: 2026-12-28
   changes:

@@ -141,6 +141,8 @@ releases of a private repository open only for its members.
 | Release tracking: `tools/release.py`, `openosc.accepted.json`, `reviews/<tag>.yml` | works; first used for v0.23.3 to v0.23.19 (142 items) |
 | Text checks (`tools/check.py`): keys, Settings paths, menu items against the firmware's texts, cited files against the firmware's tree, doubled words | works |
 | Page breaks: a heading alone at the foot of a page or a table row cut in two fails the build | works |
+| Line breaks in print (`tools/breaks.py`): code breaks only at a space, after a comma, a bar or a slash; a table whose columns nobody chose gets the widths that need the fewest lines; a release build stops at numbered steps that run on in a paragraph | works |
+| Screen pictures whose readings agree with their traces: `patches/0012` (the emulator's voltage warning) and `patches/0013` (the screen test) | carried in `patches/`, not proposed to OpenOSC |
 | `--board` for the emulator | pull request bve/OpenOSC#344; carried in `patches/` until merged |
 | `--board` for the screen test; settled time base in the emulator and the screen test | carried in `patches/`, not yet proposed to OpenOSC |
 | Patches as one stack: `tools/openosc.py` remembers which stack a checkout carries and re-applies all of it when a patch changes | works |

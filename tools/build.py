@@ -460,7 +460,7 @@ class Book:
         return "\n\n" + scpi.table(self._scpi, group, self.board["id"]) + "\n\n"
 
     def wireless(self, name, caption):
-        """One of our own drawings for the Wireless Module chapter (tools/wireless.py): "link", "tips" or "wires". Each
+        """One of our own drawings for the Wireless Module chapter (tools/wireless.py): "link", "tips", "wires" or "lay". Each
         fact of it carries the line of the firmware's source, the module's README or the wiki that states it, and the
         build stops when that line no longer says so. A caption names the kind of source in words and never its files
         (the project lead's rule): "{files}" in a caption stops the build. "tips" draws our own cell and is for a board whose `inside.cell` was read, so only a section for that board uses it."""

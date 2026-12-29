@@ -100,7 +100,11 @@ lists what was found, with the page and the section. The usual causes and their 
   (` ```{.wide} `): the type is small enough for 100 characters on a line. Not inline code: a long
   inline code token breaks in the middle and still hangs over the edge a little.
 - **Columns of a wide table.** Pandoc takes the relative widths from the numbers of dashes in the line
-  under the heading: `|---|------|------|` gives the first column a fifth of the width.
+  under the heading: `|---|------|------|` gives the first column a fifth of the width. Where every column has the
+  same number of dashes, the build takes it that nobody chose, and in print gives the columns the widths that need the
+  fewest lines (`tools/breaks.py`). Different numbers are kept as you wrote them.
+- **Code in print.** Code breaks only at a space, after a comma, a bar or a slash, and after `:` or `_` only where the
+  piece is wider than its column. Write no `<wbr>` and no special characters for it.
 
 The same check fails on a **heading left alone at the foot of a page** and on a **table row cut in two
 by a page break**. The style sheet prevents both (a table breaks only between rows, and its head stays
