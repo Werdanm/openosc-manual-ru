@@ -11,7 +11,14 @@ A fuse that sits in a device or a circuit comes out of its holder first, for two
 full supply voltage can stand between the two ends of a blown fuse. And in the holder the meter measures the rest of the
 circuit as well. So unplug the device or disconnect its battery, go through
 {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }} from each end of the fuse to the circuit's
-common point (between its own two ends a whole fuse shows 0 V even when it is live), and then take it out. A fuse in a mains plug or beside a mains socket comes out only after the plug has been pulled out of the wall.{% if board.inside is defined %} The fuses of this instrument are inside its case: see {{ ref("opening/fuse", "Replace a fuse") }}.{% endif +%}
+common point (between its own two ends a whole fuse shows 0 V even when it is live), and then take it out.
+
+That is for a device that runs on a battery or on the low-voltage cable of an adapter. **Inside equipment with its own mains
+plug**, a capacitor near the fuse can hold more than 300 V after the plug is out, and 0 V against the ground of the low-voltage
+side says nothing about it. Leave that fuse where it is, unless you can find that capacitor and read close to 0 V across its
+own two leads: {{ ref("dmm-functions/capacitance#discharge", "Discharge a capacitor") }}.
+
+A fuse in a mains plug or beside a mains socket comes out only after the plug has been pulled out of the wall.{% if board.inside is defined %} The fuses of this instrument are inside its case: see {{ ref("opening/fuse", "Replace a fuse") }}.{% endif +%}
 
 1. Lay the fuse on the bench and press {{ key("F2") }} until the speaker shows. Touch both end caps at the same time, one probe on each. A beep means that the wire inside
    still joins the two caps.

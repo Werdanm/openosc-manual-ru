@@ -80,8 +80,8 @@ The height follows `Level %` in BARS and `Amplitude %` in HARMONICS, not the gen
 1. With no circuit connected, turn the output on and look at the height and the frequency on the oscilloscope.
 2. Turn the output off. The 1 kHz reference{% if board.id == "zt706s" %}, nominally 3.0 V high,{% endif %} can then be on the terminal: for an input that takes
    less, switch it off too ({{ ref("generator/background", "The probe reference square wave") }}).
-3. Connect the generator's ground lead to the circuit's common point
-   ({{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}), its signal lead last. Turn the output on.
+3. Connect the generator's ground lead to the circuit's common point, and its signal lead last, on a circuit that is switched on:
+   {{ ref("generator/what-for#own-circuit", "On a circuit that is not one of ours") }}. Turn the output on.
 
 **BARS.OPL** makes one repeating line of black-and-white video to test a video input or a decoder. `0PAL 1NTSC` picks the
 standard; `Pattern 0..3` grey steps, a ramp, bursts or white; `Level %` the size; `NTSC setup IRE` NTSC's black level.

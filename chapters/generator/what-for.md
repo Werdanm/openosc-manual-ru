@@ -87,8 +87,10 @@ and comes off first. Take it off
 - before the instrument is switched on or restarted{% if board.id == "zt706s" %}: for a moment the terminal can then carry a square of about 5 V, whatever the settings say{% endif +%}
   ({{ ref("generator/background", "What happens when you switch the instrument on") }}).
 
-On a circuit that is not one of ours, first find its one common point. The probes' ground clips and the generator's
-ground lead go there. The signal lead goes on its own point, an input that nothing else drives. If you do not know which
+{{ place("own-circuit") }}On a circuit that is not one of ours, first find its one common point. The probes' ground clips and the generator's
+ground lead go there. The signal lead goes on its own point, an input that nothing else drives. Switch the circuit on before
+the lead goes on, and off only after it is off: an input without its supply can be damaged even by a voltage that it takes
+when it runs. Look at the input with the probe first: it must carry no voltage of its own. If you do not know which
 point is the common, or do not know that the circuit is separated from mains, stop. See
 {{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}.
 

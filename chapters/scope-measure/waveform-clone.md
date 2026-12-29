@@ -110,8 +110,10 @@ oscilloscope again, and the capture is gone. If 25 % is still too much, put a di
    input, its bare end clear of everything: a clip that slips on a running board can join two points.
 3. Put the generator's ground lead on the circuit's common. The far end of its signal lead touches nothing yet.
 4. Switch the circuit on. While a circuit has no supply, its input can be damaged even by a voltage that it takes when it
-   runs.
-5. Last, clip the signal lead to the free end of the wire.
+   runs. Now touch the probe's tip to the free end of the wire, with its ground clip on the common and the channel on DC
+   coupling. The trace must lie on the channel's zero. If it does not, the circuit puts a voltage there that would go into the
+   generator: leave the signal lead off.
+5. Take the probe off the wire. Last, clip the signal lead to the free end of the wire.
 6. When you finish, take the signal lead off first. Then switch the circuit off.
 
 ### Keep it as a file

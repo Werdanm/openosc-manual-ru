@@ -101,7 +101,8 @@ your last signal did. What we know of the volts is in
    sample rate there.
 6. Press {{ key("F4") }}, which reads {{ says("Output") }}, if the output is off. The shape starts to repeat.
 7. Measure it with the probe, as in {{ ref("generator/what-for", "Feed the signal into the oscilloscope") }}. If the circuit
-   takes its lowest and its highest voltage, clip the generator's signal lead on, last.
+   takes its lowest and its highest voltage, clip the generator's signal lead on, last, as
+   {{ ref("generator/what-for#own-circuit", "On a circuit that is not one of ours") }} says.
 
 ### A waveform that a plugin calculates
 

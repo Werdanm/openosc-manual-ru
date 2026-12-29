@@ -45,9 +45,12 @@ So measure it before a device gets it:
 3. Send `OUTP OFF`, and take the probe and the resistor away. The 1 kHz reference{% if board.id == "zt706s" %}, nominal 3.0 V,{% endif %} is then on
    the terminal while the oscilloscope is in use or parallel mode is on. If the device cannot take that, send
    `SYST:SET "generator.reference_output",OFF` ({{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}).
-4. Join the generator's ground lead to the device's ground, put the signal lead on last, and send `OUTP ON`.
+4. Take off whatever else drives the device's input. Join the generator's ground lead to the device's ground, and switch the
+   device on: an input without its supply can be damaged even by a voltage that it takes when it runs. Look at the input with
+   the probe, on DC coupling: it must carry no voltage of its own ({{ ref("scope-bode/wire", "Wiring") }}, step 5).
+5. Put the signal lead on, last, and send `OUTP ON`.
 
-The signal lead comes off first, and always before a restart or a switch-on
+The signal lead comes off first, before the device is switched off, and always before a restart or a switch-on
 ({{ ref("generator/background", "What happens when you switch the instrument on") }}).
 
 ### With a current clamp

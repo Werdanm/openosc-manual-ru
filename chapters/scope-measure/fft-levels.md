@@ -55,8 +55,8 @@ a current clamp ({{ ref("scope-measure/current-probe", "Current on the oscillosc
 ### Measure the distortion
 
 1. {{ ref("scope-bode/wire", "Check the level before you wire") }}. Put the generator's ground lead and the probe's ground clip
-   on the circuit's one common, the probe's tip on its output, and the generator's signal lead on its input last. Feed it one
-   clean sine and get its output on screen.
+   on the circuit's one common, the probe's tip on its output, and the generator's signal lead on its input last
+   ({{ ref("generator/what-for#own-circuit", "On a circuit that is not one of ours") }}). Feed it one clean sine and get its output on screen.
 2. Open the FFT settings as above, and set the {{ says("THD") }} row to {{ says("THD") }}, {{ says("THD+N") }} or
    {{ says("SINAD") }}. It starts at {{ says("Off") }}.
 3. Press {{ key("F4") }} until the picture is back, and read the line at the foot of the spectrum. In the
