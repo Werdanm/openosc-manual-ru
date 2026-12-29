@@ -10,7 +10,7 @@
 # edition"), and the entry is then never changed again. `changes` is written for a reader: what is new or
 # corrected since the edition before, most important first. It becomes the text of the release on GitHub.
 - version: 0.24.7-2
-  date:
+  date: 2026-12-29
   changes:
     - "This edition corrects the manual after a page-by-page review of the whole ZT-706S manual of edition 0.24.7-1 by a second AI model. It describes the same firmware, OpenOSC v0.24.7. The review made 512 remarks. Each was checked against the firmware's source, the makers' data sheets and our own text, and nearly all of them pointed at something to put right. Forty-seven corrections were already in the edition before; the rest are here."
     - "Electronics from the beginning: the rows of a breadboard have names now, such as plus row, middle row and ground row. The steps used letters, which a breadboard also prints with another meaning, so that a reader could put both wires of the battery on one joined run. The breadboard explains the names once, with a drawing, and every build and every circuit drawing uses them."
