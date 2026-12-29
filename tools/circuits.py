@@ -562,10 +562,12 @@ def opamp_facts(v):
 
 def relaxation_facts(v):
     supply, top = v["BT1"], v["BT1"] - v["U1_high_drop"]  # an LM358's output does not reach its supply
-    upper, lower = (supply + top) / 3, supply / 3  # three equal resistors: to the supply, to ground, to the output
+    # Nor ground: while it is low, R3 and R4 send it 50 µA to 75 µA, more than it can take near 0 V.
+    bottom = v["U1_low_sinking"]
+    upper, lower = (supply + top) / 3, (supply + bottom) / 3  # three equal resistors: to the supply, to ground, to the output
     rising = v["R4"] * v["C1"] * math.log((top - lower) / (top - upper))
-    falling = v["R4"] * v["C1"] * math.log(upper / lower)
-    return {"frequency": eng(1 / (rising + falling), "Hz", 2), "lower": volts(lower), "upper": volts(upper),
+    falling = v["R4"] * v["C1"] * math.log((upper - bottom) / (lower - bottom))
+    return {"frequency": eng(1 / (rising + falling), "Hz", 2), "bottom": volts(bottom), "lower": volts(lower), "upper": volts(upper),
             "top": volts(top), "ideal": eng(1 / (2 * math.log(2) * v["R4"] * v["C1"]), "Hz", 2)}
 
 

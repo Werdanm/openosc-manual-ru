@@ -53,8 +53,7 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
    way down while a current flows into it, and here R3 and R4 send it one ({{ l.vout_sink_condition }},
    page {{ l.vout_sink_page }}). The output is a square-like wave, and its edges slope
    a little: the LM358's slew rate is {{ l.sr }} ({{ l.sr_condition }}, page {{ l.sr_page }}). The slope is not a fault.
-3. Channel 2, the capacitor, ramps between about {{ c.lower }} and about {{ c.upper }}. The lower level can read a little
-   higher, because the output stops above the ground row. Put two cursors on the peaks of
+3. Channel 2, the capacitor, ramps between about {{ c.lower }} and about {{ c.upper }}. Put two cursors on the peaks of
    that ramp, as in {{ ref("scope-measure/cursors", "Cursors") }}, and read the two levels.
 4. Read the frequency of channel 1 with the counter: {{ ref("scope-measure/counter", "The frequency counter") }}. The reading should be
    close to {{ c.frequency }}. The mark on C1 gives its value, and a letter M after it says that the part can be {{ tc.tolerance }} away, which is {{ tc.low }} to {{ tc.high }}. A

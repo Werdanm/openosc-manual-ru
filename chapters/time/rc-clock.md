@@ -10,7 +10,7 @@ about 63 % of the gap that is left, and {{ ref("parts/capacitor-time", "The time
 
 ### The time for one swing
 
-The time to charge from a level V1 to a level V2, when the charge heads for a voltage V, is RC times the natural logarithm of (V − V1) over (V − V2). The relaxation circuit of {{ ref("practice/relaxation", "An oscillator from one op-amp") }} is such a clock. Its output heads for {{ c.top }} while the capacitor rises from {{ c.lower }} to {{ c.upper }}, and then heads for the bottom of the output, close to 0 V, while the capacitor falls back. Its resistor R4 is {{ rc.resistor }} and its capacitor C1 is {{ rc.capacitor }}, so the time constant is {{ rc.tau }}.
+The time to charge from a level V1 to a level V2, when the charge heads for a voltage V, is RC times the natural logarithm of (V − V1) over (V − V2). The relaxation circuit of {{ ref("practice/relaxation", "An oscillator from one op-amp") }} is such a clock. Its output heads for {{ c.top }} while the capacitor rises from {{ c.lower }} to {{ c.upper }}, and then heads for the bottom of the output, {{ c.bottom }}, while the capacitor falls back. Its resistor R4 is {{ rc.resistor }} and its capacitor C1 is {{ rc.capacitor }}, so the time constant is {{ rc.tau }}.
 
 The rise takes {{ rc.rise }} and the fall takes {{ rc.fall }}. The period is their sum, {{ rc.period }}, and the frequency is {{ rc.frequency }}.
 
@@ -29,7 +29,7 @@ ceramic resonator have tolerances of their own, which {{ ref("time/crystal", "Th
 
 Build the relaxation circuit as {{ ref("practice/relaxation", "Build it") }} says. Then read its frequency with the counter, as {{ ref("scope-measure/counter", "Show the counter on the waveform") }} shows. The reading should lie between {{ rc.low }} and {{ rc.high }}, and near {{ rc.frequency }}. Then disconnect the battery.
 
-**Check.** The band covers the parts' tolerances only: the four resistors and the capacitor, each at its limit. The op-amp's high level is not in it. The LM358's drop there is a range on its sheet, and so is its input offset, and either moves the two levels. A reading a little outside the band is therefore not yet a fault. A reading outside it by more than those shifts could account for points to a part or to the wiring: check the parts and the wiring first, then the arithmetic.
+**Check.** The band covers the parts' tolerances only: the four resistors and the capacitor, each at its limit. The op-amp's own levels are not in it. How close its output comes to the supply and to 0 V differs from part to part, and so does its input offset, and each moves the two levels. A reading a little outside the band is therefore not yet a fault. A reading outside it by more than those shifts could account for points to a part or to the wiring: check the parts and the wiring first, then the arithmetic.
 
 ### How it fails
 

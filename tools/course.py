@@ -500,14 +500,14 @@ def astable_spread(v, entry):
 
 def rc_clock(v, entry):
     """time/rc-clock: practice/relaxation's oscillator. R1, R2, R3 set the two levels (to the supply, to the common,
-    to the output); R4 and C1 the timing. The output's high level stops short of the supply (parts.yml high_drop,
-    typical). The band tries every corner of the four resistors at tol_r and C1 at tol_c."""
-    vs, top = v["BT1"], v["BT1"] - v["U1_high_drop"]
+    to the output); R4 and C1 the timing. The output's high level stops short of the supply and its low level short of
+    the common (parts.yml high_drop and low_sinking, typical). The band tries every corner of the four resistors at tol_r and C1 at tol_c."""
+    vs, top, bottom = v["BT1"], v["BT1"] - v["U1_high_drop"], v["U1_low_sinking"]
     def run(r1, r2, r3, r4, c1):
         g = 1 / r1 + 1 / r2 + 1 / r3
-        upper, lower = (vs / r1 + top / r3) / g, (vs / r1) / g
+        upper, lower = (vs / r1 + top / r3) / g, (vs / r1 + bottom / r3) / g
         rise = r4 * c1 * math.log((top - lower) / (top - upper))
-        fall = r4 * c1 * math.log(upper / lower)
+        fall = r4 * c1 * math.log((upper - bottom) / (lower - bottom))
         return rise, fall
     nom = run(v["R1"], v["R2"], v["R3"], v["R4"], v["C1"])
     tr, tc = entry["tol_r"], entry["tol_c"]
@@ -1063,7 +1063,7 @@ def load(parts):
                 raise SystemExit(f"course: {ident}: {letter} is {name!r}, which is not in circuits/parts.yml")
             if "value" in parts[name]:
                 values[letter] = parts[name]["value"]
-            for extra in ("resistance", "forward", "forward_low", "saturation", "forward_current", "name", "high_drop"):
+            for extra in ("resistance", "forward", "forward_low", "saturation", "forward_current", "name", "high_drop", "low_sinking"):
                 if extra in parts[name]:
                     values[f"{letter}_{extra}"] = parts[name][extra]
         entry = {k: (_firmware_number(x["fw"]) if isinstance(x, dict) and set(x) == {"fw"} else x) for k, x in entry.items()}

@@ -1861,10 +1861,11 @@ def rc_clock(ex):
     values: rising towards the output's high level from the lower level to the upper, falling towards the common."""
     parts = _parts_values()
     vs, drop = parts["bt-9v"]["value"], parts["u-opamp"]["high_drop"]
+    bottom = parts["u-opamp"]["low_sinking"]
     r, c = parts["r-100k"]["value"], parts["c-10n"]["value"]
     top = vs - drop
-    upper, lower = (vs + top) / 3, vs / 3
-    rise = r * c * math.log((top - lower) / (top - upper)); fall = r * c * math.log(upper / lower)
+    upper, lower = (vs + top) / 3, (vs + bottom) / 3
+    rise = r * c * math.log((top - lower) / (top - upper)); fall = r * c * math.log((upper - bottom) / (lower - bottom))
     period = rise + fall
     w, h, left, top_, pw, ph = 600, 280, 70, 30, 500, 190
     span = 2 * period
@@ -1873,7 +1874,7 @@ def rc_clock(ex):
     pts = []
     for i in range(0, 601):
         tt = span * i / 600; ph_ = tt % period
-        v = top - (top - lower) * math.exp(-ph_ / (r * c)) if ph_ < rise else upper * math.exp(-(ph_ - rise) / (r * c))
+        v = top - (top - lower) * math.exp(-ph_ / (r * c)) if ph_ < rise else bottom + (upper - bottom) * math.exp(-(ph_ - rise) / (r * c))
         pts.append((left + pw * tt / span, Y(v)))
     body.append(path(pts, BLUE, 2.2))
     for lv, name in ((upper, "upper level"), (lower, "lower level")):
@@ -2079,16 +2080,17 @@ def relaxation_trace(ex):
     rises and low while it falls; from the kit's values."""
     parts = _parts_values()
     vs, drop = parts["bt-9v"]["value"], parts["u-opamp"]["high_drop"]
+    bottom = parts["u-opamp"]["low_sinking"]
     r, c = parts["r-100k"]["value"], parts["c-10n"]["value"]
     top = vs - drop
-    upper, lower = (vs + top) / 3, vs / 3
-    rise = r * c * math.log((top - lower) / (top - upper)); fall = r * c * math.log(upper / lower)
+    upper, lower = (vs + top) / 3, (vs + bottom) / 3
+    rise = r * c * math.log((top - lower) / (top - upper)); fall = r * c * math.log((upper - bottom) / (lower - bottom))
     period = rise + fall
     span = 2 * period
     def cap(tt):
         ph = tt % period
-        return top - (top - lower) * math.exp(-ph / (r * c)) if ph < rise else upper * math.exp(-(ph - rise) / (r * c))
-    outp = lambda tt: top if tt % period < rise else 0.0
+        return top - (top - lower) * math.exp(-ph / (r * c)) if ph < rise else bottom + (upper - bottom) * math.exp(-(ph - rise) / (r * c))
+    outp = lambda tt: top if tt % period < rise else bottom
     w, h = 600, 330
     body = _two_traces(w, h, 70, 500, 30, 100, 160, 130, span, cap, 0, 9, outp, 0, 9, BLUE, RED,
                        "the capacitor", "the output", 0.5e-3, "worked from the kit's values, not measured")

@@ -4,7 +4,7 @@
 # The parts are deliberately the most common ones there are: any assortment of the kind named has them.
 # Other numbers of a part, all typical values from data sheets, not promises: an LED's voltage at a few
 # milliamperes (`forward`) and at a few microamperes (`forward_low`), a transistor's voltage when fully on
-# (`saturation`), a diode's voltage (also `forward`) at the current `forward_current`, how far below its supply an LM358's output stays (`high_drop`), the carrier an infrared receiver listens for, in hertz
+# (`saturation`), a diode's voltage (also `forward`) at the current `forward_current`, how far below its supply an LM358's output stays (`high_drop`), how far above ground it stays while some tens of microamperes flow into it (`low_sinking`), the carrier an infrared receiver listens for, in hertz
 # (`carrier`), the resistance of a coil's wire, in ohms (`resistance`: small coils of an assortment have about
 # 10 to 30 Ω). `polar: true` marks a capacitor with a plus side.
 parts:
@@ -33,7 +33,7 @@ parts:
   u-timer: {kind: ic, text: "NE555", name: "Timer NE555, 8-pin DIP (the CMOS kinds TLC555, LMC555 and ICM7555 fit too)", buy: timers}
   # gbw, gbw_b: gain bandwidth product, typical. Texas Instruments data sheet SLOS068AB (Oct 2024): 0.7 MHz for the
   # LM358 and LM358A, 1.2 MHz for the LM358B and LM358BA. Other makers' parts differ.
-  u-opamp: {kind: ic, high_drop: 1.5, gbw: 7.0e+5, gbw_b: 1.2e+6, text: "LM358", name: "Dual op-amp LM358, 8-pin DIP", buy: opamps}
+  u-opamp: {kind: ic, high_drop: 1.5, low_sinking: 0.6, gbw: 7.0e+5, gbw_b: 1.2e+6, text: "LM358", name: "Dual op-amp LM358, 8-pin DIP", buy: opamps}
   rv-10k:  {kind: potentiometer, value: 1.0e+4, text: "10 kΩ", name: "Potentiometer 10 kΩ, linear (marked B103), with pins that fit a breadboard", buy: pots}
   u-ds18b20: {kind: ic, text: "DS18B20", name: "Temperature sensor DS18B20, three legs (TO-92 package)", buy: sensors}
   u-irrx:  {kind: ic, carrier: 3.8e+4, text: "38 kHz receiver", name: "Infrared receiver for remote controls, 38 kHz, with three legs (TSOP38238, or another type whose data sheet you have)", buy: irreceivers}
