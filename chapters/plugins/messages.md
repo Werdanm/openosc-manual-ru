@@ -77,10 +77,5 @@ off or very small on the screen: set the volts per division so that the whole si
 
 ### From a computer
 
-A computer can ask about the enabled plugin with remote commands, sent as in
-{{ ref("computer/remote", "Remote control") }}. `PLUG:ID?` gives its id, or an empty text. `PLUG:COUN?` gives the number of
-settings. `PLUG:PAR? 1` reads the first setting and `PLUG:PAR 1,2.5` sets it. `PLUG:CHAN?` and `PLUG:CHAN 2` read and
-choose an oscilloscope plugin's channel, if the plugin lets you choose. `PLUG:RES? 1` reads the result, or an oscilloscope plugin's first number (`2`
-for its second). Changes are refused with error -221 while actions are allowed. None of these commands chooses a file,
-starts a plugin or allows anything. The table with these commands and the others is in
-{{ ref("computer/remote-system", "Remote commands: system, status, files and menus") }}.
+A computer can ask for the id of the enabled plugin, read its results and change its settings with remote commands:
+{{ ref("computer/remote-system", "Plugins") }} has them. None of them chooses a file, starts a plugin or allows anything.

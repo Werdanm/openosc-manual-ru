@@ -14,9 +14,9 @@ receiver works it out again. A different result means a byte went wrong on the w
 ### Wiring and settings
 
 1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Then wire as for I2C
-   ({{ ref("scope-decode/i2c-spi", "I2C and SPI") }}): channel 1 on SDA, channel 2 on SCL, both ground clips on the board's
-   ground.
-2. Open the decoder ({{ ref("scope-decode/what-decoding", "What a decoder does") }}) and set {{ says("Protocol") }} to
+   ({{ ref("scope-decode/i2c-spi", "I2C and SPI") }}): both ground clips on the board's ground, then channel 1 on SDA and
+   channel 2 on SCL.
+2. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}) and set {{ says("Protocol") }} to
    {{ says("SMBus") }}.
 3. Open {{ menu("Analyze", "Protocol decoder", "Protocol settings") }}. {{ says("SDA / SCL") }} says which channel is
    which. {{ says("Checksum") }} is the PEC setting:

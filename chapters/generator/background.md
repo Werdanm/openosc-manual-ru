@@ -15,10 +15,8 @@ signal is not sent. It does not mean that the module is without power.
 
 **When would I use it?** You are testing a circuit with the generator and you switch to the oscilloscope to watch
 the result. Or you have finished and want to connect something else: unclip the generator's signal lead first.
-Switching the output off is not enough: the 1 kHz reference can still be on the terminal, as explained below. On a
-circuit that is not one of ours, the probes' ground clips and the generator's ground lead go on its one common point, and
-the generator's signal lead goes on its own point, last. Stop if you do not know which point is the common, or do not
-know that the circuit is separated from mains. See
+Switching the output off is not enough: the 1 kHz reference can still be on the terminal, as explained below.
+Which lead goes where on a circuit that is not one of ours, and when to stop, is in
 {{ ref("safety/usb-not-isolated#what-to-do", "What to do") }}.
 
 {{ shot("generator-on-scope", "The oscilloscope screen with a small orange sine symbol in the top bar, just left of the memory label. It shows the generator output is on.") }}
@@ -75,11 +73,18 @@ While the oscilloscope is in use and the generator output is off, the instrument
 signal terminal, unless {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off. It is
 there so that you can check a probe, as in {{ ref("scope-first/first-signal", "Put a signal on the screen") }}, and it is
 not the wave you set. The oscilloscope still counts as in use on the generator screen that you opened from it: by our reading
-of the source, the square is on the terminal as soon as you switch your own output off there.
+of the source, the square is on the terminal as soon as you switch your own output off there. In
+{{ ref("computer/remote#parallel", "parallel mode") }}, which only a program on a computer turns on, the oscilloscope counts as
+in use with the multimeter on the screen too.
+
+A zero or gain calibration stops both your signal and the square. When it is over, your output stays off, and the square
+can come back.
+
 A 1 kHz square on the terminal while the generator screen reads {{ says("Off") }} is this reference, not a fault. No
-square at all with the output off is normal when the reference setting is off, the oscilloscope is not in use, a zero
-calibration runs, or the multimeter's serial output is on.
+square at all with the output off is normal when the reference setting is off, the oscilloscope is not in use, or a zero or
+gain calibration runs.
 {% if board.id == "zt703s" %}
+It is normal, too, while the multimeter's serial output is on, which uses the same port.
 On the ZT-703S the square wave is made by the timer as PWM, at 1 kHz and 50 % duty, and it comes out of the signal generator
 output port.
 {% endif %}

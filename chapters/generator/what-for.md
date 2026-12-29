@@ -31,8 +31,7 @@ The generator has its own screen. The oscilloscope and the multimeter are the ot
 1. Hold {{ key("MODE") }} for about one second, while the oscilloscope or the multimeter is showing. The generator
    screen opens.{% if board.observed is defined and board.observed.generator_screen is defined %} On one ZT-706S running OpenOSC {{ board.observed.on_firmware }}, after
    switching on and holding {{ key("MODE") }}, it opened with the {{ says(board.observed.generator_screen.card_lit_when_opened) }} card
-   lit, the one above {{ key("F2") }}, not the {{ says("Wave") }} card. The first picture below shows Wave lit, because it was made on a
-   computer with Wave selected; the second is a screenshot from that instrument.{% endif +%}
+   lit, the one above {{ key("F2") }}, not the {{ says("Wave") }} card.{% endif +%}
 2. Tap {{ key("MODE") }} to go back to the oscilloscope.
 3. Hold {{ key("MODE") }} in the oscilloscope or the multimeter to return to the generator.
 
@@ -107,9 +106,8 @@ oscilloscope probe (page 28): mind which wire is which.
 
 - **The wave does not appear.** Look at the word at the top left of the generator screen. If it reads {{ says("Off") }},
   press {{ key("F4") }} to turn the output on. With the output off, a 1 kHz square on
-  the oscilloscope is the reference, not your wave. No square at all with the output off is normal when the 1 kHz
-  reference setting is off, the oscilloscope is not in use, a zero calibration runs, or the multimeter's serial output
-  is on.
+  the oscilloscope is the reference, not your wave. No square at all with the output off can be
+  normal too: {{ ref("generator/background", "The probe reference square wave") }} says when.
 - **The top-left word reads {{ says("OUTPUT ERROR") }} or {{ says("NO ACK") }}.** {{ says("OUTPUT ERROR") }} means the
   output has an error. {{ says("NO ACK") }} means the output module did not answer, so the output state is unknown.
 - **The wave on the oscilloscope does not match the frequency you set.** Check the time per division first, as in

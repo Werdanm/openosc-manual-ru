@@ -13,7 +13,7 @@ inside the instrument. Clip both to the board's ground, at the same point.
 I2C has a clock line, SCL, and a data line, SDA. The controller names a device by its address and says
 whether it reads or writes.
 
-1. Probe SDA with channel 1 and SCL with channel 2, grounds to the board's ground. This is the
+1. With both ground clips on the board's ground, probe SDA with channel 1 and SCL with channel 2. This is the
    starting arrangement.
 2. Switch on both channels and get the traffic on screen. See
    {{ ref("scope-trigger/edge", "The edge trigger") }}.
@@ -37,8 +37,8 @@ although the details count one NACK. The details also say whether the transactio
 SPI has a clock (SCLK) and one or two data lines. The decoder reads **one** data line. It does not use
 the chip-select wire, so the panel says {{ says("SPI without CS: words from pauses or a manual start") }}.
 
-1. Probe SCLK with channel 2 and the data wire with channel 1. This is the starting arrangement; it
-   can be changed.
+1. With both ground clips on the board's ground, probe SCLK with channel 2 and the data wire with channel 1. This is the
+   starting arrangement; it can be changed.
 2. Get the traffic on screen.
 3. Choose {{ says("SPI") }} as the protocol.
 4. Open {{ says("Protocol settings") }} and check these rows against your device's documentation. {{ says("SCLK / data") }} is

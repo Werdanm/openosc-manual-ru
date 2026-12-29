@@ -16,9 +16,9 @@ device asking for attention over the data line. **Hot-Join** is a device announc
 
 ### Wiring and settings
 
-1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Put channel 1 on SDA, channel 2 on SCL and
-   both ground clips on the board's ground. I3C often runs at 1.8 V or 1.2 V, so check the board's documents.
-2. Open the decoder ({{ ref("scope-decode/what-decoding", "What a decoder does") }}) and set {{ says("Protocol") }} to
+1. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. Put both ground clips on
+   the board's ground, then channel 1 on SDA and channel 2 on SCL. I3C often runs at 1.8 V or 1.2 V, so check the board's documents.
+2. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}) and set {{ says("Protocol") }} to
    {{ says("I3C") }}.
 3. Open {{ menu("Analyze", "Protocol decoder", "Protocol settings") }} and set {{ says("SDA / SCL") }} if your probes are
    the other way round.

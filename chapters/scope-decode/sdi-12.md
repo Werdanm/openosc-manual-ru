@@ -14,7 +14,7 @@ line feed. An address, one character, says which sensor is meant.
    you do not know the common of the installation and that it is separated from mains, do not connect.
 2. Put the ground clip on the bus ground and the tip of channel 1 on the data wire. Below 1 V is
    a 1 and also the idle line; above 3.5 V is a 0 and also the start of each character and the break.
-3. Open the decoder ({{ ref("scope-decode/what-decoding", "What a decoder does") }}) and set {{ says("Protocol") }} to
+3. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}) and set {{ says("Protocol") }} to
    {{ says("SDI-12") }}.
 4. On {{ menu("Analyze", "Protocol decoder", "Protocol settings") }}, set {{ says("DATA line") }}. {{ says("Idle level") }}
    starts at {{ says("Inverted (idle low)") }}; change it only for a tap where the signal is not inverted.

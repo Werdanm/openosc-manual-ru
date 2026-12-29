@@ -9,7 +9,7 @@ The settings come from a table in the firmware, so each row gives the kind of va
 the two wires: for CAN, CH1 on CANH and CH2 on CANL; for RS-485, CH1 on Data+ and CH2 on Data−. **Both ground clips** go on the
 bus's common, its ground wire, never on a wire of the pair: the clip would short that wire to the instrument's ground, and through the USB
 cable to the computer's. With the cable in, go through {{ ref("safety/usb-not-isolated#what-to-do", "What to do") }} first.
-The steps are in {{ ref("scope-decode/others", "The other decoders") }}.
+The steps are in {{ ref("scope-decode/others#pair", "Connecting to an RS-485 pair") }}.
 :::
 
 {{ scpi_table("decoder") }}
