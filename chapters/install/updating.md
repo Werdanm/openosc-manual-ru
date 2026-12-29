@@ -10,12 +10,14 @@ A new version of OpenOSC is installed through Recovery. You do not need to insta
 1. On the releases page, read the release notes. They say what is new, whether Recovery needs updating
    too, and the SHA-256 checksum of every file.
 2. Download the `.OSC` file for **{{ board.name }}** and check its checksum, as in
-   {{ ref("install/before", "Before you start") }}.
+   {{ ref("install/before", "Before you start") }}. It is English only: for another language, take the file that
+   *Other languages*, below, names.
 3. Start Recovery: hold {{ key("F2") }} while the instrument starts. Or, from OpenOSC, choose
    {{ menu("Settings", "Files & USB", "Recovery / USB files") }} and press {{ key("MENU") }}. At
    {{ says("OPEN RECOVERY?") }}, press {{ key("↓") }} to reach {{ says("Open Recovery") }} and press
    {{ key("MENU") }}.
-4. Connect the cable. Before you put anything on the drive, copy to your computer every file on it that you can
+4. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), then connect the cable.
+   Before you put anything on the drive, copy to your computer every file on it that you can
    read and want to keep. If a file you cannot replace will not copy, stop: add nothing to the drive, update
    nothing and ask in the project's [Discussions](https://github.com/bve/OpenOSC/discussions), as in
    {{ ref("install/empty-drive#save", "Save your files first") }}. A drive that looks empty or damaged is not ready for an
@@ -46,10 +48,14 @@ through the factory update mode, exactly as in
 {{ ref("install/recovery", "Step 1: install Recovery") }}. Copying the `.ZTK` writes to the drive too, so copy off
 what you want to keep before you put the file on it. Then install the `.OSC` as above.
 
+If the drive is damaged, first run the check with the Recovery you have, and update only when its result asks for it:
+{{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }} gives the order, also for a drive that
+takes no file.
+
 The Recovery of OpenOSC {{ version }} ends a copy to the drive cleanly when the storage reports an error partway
 through it, and tells the computer that the copy failed. It also checks the drive's file system before it writes to it, and
 asks you to disconnect only when the computer still has the drive or a copy is not finished. When the drive is damaged
-beyond its own repair, it can let a computer try ({{ ref("troubleshooting/read-only", "Repair on a computer") }}). Updating the firmware alone
+beyond its own repair, it can let a computer try ({{ ref("troubleshooting/repair-on-computer", "Repair the drive on a computer") }}). Updating the firmware alone
 leaves your Recovery as it was: you get this Recovery only by installing the matching `.ZTK`. If yours is older, do that
 once with this update.
 
