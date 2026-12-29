@@ -3,9 +3,9 @@ This belongs to {{ ref("opening/live", "Measure on the open board while it runs"
 
 Every reading of a voltage is a difference between two points. One is the point that all the others are measured from, the ground. The black lead of the second instrument, or its probe's ground clip, goes to that point and stays. The ends of a fitted cell are not a place for a clip: the plus end lies on the holder's round contact and the minus end on the spring, both against the cell, and the rim round the plus button is the minus side, so a clip that slips there shorts the cell. So the point is another piece of metal that is joined to the cell's minus end, the spring.
 
-{{ photo("board-ground", "The battery side of one ZT-706S, board marked " ~ board.inside.board.revision ~ ", out of its case, with the cell out. Numbers 1 to 4 are explained below the picture.") }}
+{{ photo("board-ground", "The battery side of one ZT-706S, board marked " ~ board.inside.board.revision ~ ", out of its case, with the cell out. Numbers 1 to 6 are explained below the picture.") }}
 
-In this picture, mark 1 is beside the coil spring at the jack end of the cell holder, where the minus end of the cell lies. Mark 2 is on the soldered metal shield, mark 3 beside one of the two oscilloscope sockets, and mark 4 beside the metal shell of the USB socket, at the top left. The generator's two terminals carry no number: they are the two metal tabs below the USB socket, at the same edge. The nearer one, flat, is the signal terminal. The one below it, which ends in a ring with a round hole, is the ground terminal. The brown ring below that is only its shadow on the paper.
+In this picture, mark 1 is beside the coil spring at the jack end of the cell holder, where the minus end of the cell lies. Mark 2 is on the soldered metal shield, mark 3 beside one of the two oscilloscope sockets, and mark 4 beside the metal shell of the USB socket, at the top left. Marks 5 and 6 are beside the generator's two terminals, the metal tabs below the USB socket at the same edge: 5 is the signal terminal, flat, and 6 the ground terminal, which ends in a ring with a round hole. The brown ring below that is only its shadow on the paper.
 {% set m = board.inside.measured %}
 {% if m.spring_to_usb_shell is none and m.spring_to_shield is none and m.spring_to_com_tab is none %}
 

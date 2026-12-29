@@ -308,9 +308,10 @@ part-banded:
   alt: >-
     Two small tube-shaped parts with pale blue bodies and coloured bands, each soldered between two pads, at the
     top of the picture. Below them the print of the VΩHz jack, turned on its side, the jack's metal tab at the
-    left, and a dull green round part with two leads at the right.
-  source: "our photograph 4028, crop 0.28,0.19,0.64,0.47"
-  cleared: "project lead, 2026-12-09: the board and its parts only; the fingertip at the top of 4028 is outside"
+    left, a slot cut through the board, and at the right a dull green round part, whole, with its two soldered
+    leads beside it.
+  source: "our photograph 4028, crop 0.28,0.19,0.71,0.47"
+  cleared: "project lead, 2026-12-29 (the wider crop, looked at as written): the board and its parts only; the fingertip at the top of 4028 is outside"
 part-meter-chip:
   file: inside/part-meter-chip.jpg
   board: zt706s
@@ -451,3 +452,5 @@ board-ground:
     - {n: 2, at: [54.1, 24.4]}     # the soldered metal shield
     - {n: 3, at: [56.5, 5.6]}      # between the two oscilloscope sockets, beside the left one
     - {n: 4, at: [4.5, 15.6]}      # left of the USB socket's metal shell, on the paper
+    - {n: 5, at: [2.5, 23.0]}      # left of the generator's signal terminal, flat, on the paper
+    - {n: 6, at: [2.5, 27.1]}      # left of the generator's ground terminal, the ring with the round hole, on the paper

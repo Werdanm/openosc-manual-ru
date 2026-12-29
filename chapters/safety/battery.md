@@ -72,13 +72,15 @@ takes its place.
 {% if board.inside is defined %}{{ place("damaged") }}{% endif %}**A damaged battery comes out.** That is a battery that is swollen, leaks, shows rust, smells, or gets hot when
 nothing is asking much of it.
 
-1. Stop charging it and stop using the instrument: take out the USB cable and switch off.
+1. If it smokes, hisses or vents, go to step 2 at once. Otherwise stop charging it and stop using the instrument: take out
+   the USB cable and switch off.
 2. If it is hot now, carry the instrument outdoors if you can, away from anything that can burn, and keep out of its
    fumes. If it smokes, hisses or vents, the fire services we read say that a fire has started, and to get out and call
    them, even if the smoke stops. We do not put water on this instrument: its case is closed, and water inside it damages
-   it. {% if board.inside is defined %}{{ ref("opening/cell-hot", "A cell that is hot, smoking or hissing") }} says what we do instead, and when to touch it again.{% else %}If it has started indoors, leave the room, keep the door shut, and let it finish. Leave it until it is cold to the touch and stays cold before you touch it: that test is ours, and no fire service we read gives one.{% endif +%}
+   it. {% if board.inside is defined %}{{ ref("opening/cell-hot", "A cell that is hot, smoking or hissing") }} says what we do instead, and when to touch it again.{% else %}If it has started indoors, leave the building, close the doors behind you, and let it finish. Leave it until it is cold to the touch and stays cold before you touch it: that test is ours, and no fire service we read gives one.{% endif +%}
 3. Take the battery out.{% if board.inside is defined %} {{ ref("opening/cell-damaged", "A damaged cell") }} says how, and what to have ready.{% else %} Wear safety glasses and gloves. Open the back as for a fuse
-   ({{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}), and lift the battery out with a plastic tool. Never
+   ({{ ref("safety/current-jacks#fuse", "If a fuse has blown") }}), and lift the battery out with a plastic tool. If it does not come with light force, leave it in, set the open instrument
+   in the sand of step 4, and take it whole to the place in step 5. Never
    pierce it, bend it or squeeze it: a pierced or crushed lithium cell can catch fire at once.{% endif +%}
 4. Put tape over both of its ends, put it into a plastic bag by itself, and keep it in a plastic container of dry sand
    or cat litter, away from anything that burns.

@@ -3,7 +3,7 @@
 This is the one case in which you do not open the case at once. What to do depends on whether it is only hot or has
 started to smoke.
 
-**If it is hot, with no smoke:**
+**If it is hot, with no smoke and no hissing:**
 
 1. Take out the USB cable.
 2. If you can, carry the instrument outdoors, away from anything that can burn and away from windows and doors.
@@ -20,7 +20,7 @@ even if you no longer see smoke or flames, because the battery can catch fire ag
 What follows from how this instrument is built is ours. It holds one cell in a closed plastic case. While the case is
 whole, water does not reach the cell, and water inside the case damages the instrument, so we do not put water on it. If
 it is outdoors, or you can carry it out before it smokes, let it vent there, away from anything that can burn. If it has
-started indoors, leave the room, keep the door shut, and let it finish. The plus end of our cell is
+started indoors, leave the building, close the doors behind you, and let it finish. The plus end of our cell is
 {{ board.inside.cell.plus_cap }}, the way out for the gas when a cell vents. We have not seen a cell vent, and we found no
 data sheet for our cell.
 
