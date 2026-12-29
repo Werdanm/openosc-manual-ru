@@ -60,7 +60,7 @@ Where a row takes the leads off the circuit and you are measuring a current, swi
 ### Installing and files
 
 The files on the releases page are for the original processor. An instrument whose processor has been changed for a GD32H737 takes
-only the files that you build for it: {{ ref("mods/gd32", "First start and later updates") }}.
+only the files that you build for it: {{ ref("mods/gd32-program", "First start and later updates") }}.
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
