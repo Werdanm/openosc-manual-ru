@@ -37,7 +37,7 @@ The wiki's rule for both chips is to connect only one power input: wire one supp
 - A soldering iron with a fine tip, thin solder with flux inside, and a braid or a pump that takes solder away. One ZT-706S owner bridged two small pads beside the holes with "a relatively large soldering iron" (issue 674).
 - Insulated wire in four colours, thin enough to go into the holes, a cutter and a stripper for it, and tweezers.
 - Polyimide tape. It stands the iron's heat, where ordinary tape melts. It holds the module, and it keeps bare metal apart.
-- A second meter, with continuity, ohms and DC volts, a clip for its black lead, and sleeving for its red tip.
+- A second meter, with continuity, ohms and DC volts, a clip for its black lead, and sleeving for its red tip.{% if board.inside is defined %} It needs a diode test as well if nobody gives you the range of B+.{% endif +%}
 - A magnifying glass and a good lamp, to look at the joints.
 - A phone or a computer with Wi-Fi, to see the module's network.
 {% if board.inside is defined %}
@@ -47,4 +47,6 @@ The wiki's rule for both chips is to connect only one power input: wire one supp
 ::: {.callout .jargon}
 **Soldering** joins two metal parts with solder, a metal that melts at a low temperature. The hot tip of the soldering iron heats the parts, the solder melts, runs between them and sets as a joint. **Flux** is a cleaning agent, usually inside the solder wire, that lets the solder spread over the metal.
 :::
+
+With these on the table, go on with {{ ref("mods/wireless-load", "Load the module before it is wired") }}.
 

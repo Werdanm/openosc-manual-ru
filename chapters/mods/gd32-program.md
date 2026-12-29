@@ -6,7 +6,7 @@ This is the third part of the job that {{ ref("mods/gd32", "Another processor: t
 
 Normally a short press of the power key is enough: early in its start, the program on the chip switches on the circuit that keeps the supply on. A blank chip has no program to do that, so **you have to hold the supply on: each time a step below says to power the board, and without a break while the file is written and verified**. Two ways follow from the firmware's source, and we have tried neither:
 
-- Have a helper hold the power key down the whole time.
+- Have a helper hold the power key down the whole time.{% if board.id == "zt706s" %} The key is part of the rubber keypad, so the board then lies in the front half, battery side up: steps 1 to 5 of {{ ref("opening/board-back", "Put it back") }}. Before that, solder a thin wire to each point that you need on the display side, and lead it out at the edge.{% endif +%}
 - Put a charger on the USB socket. The source says that on external power the processor may keep running without that circuit.{% if board.id == "zt706s" %} This sets aside one rule of {{ ref("opening/live", "Measure on the open board while it runs") }}, no USB cable: the cell then charges on an open board, so stay beside it.{% endif %} With a Wireless Module fitted, take the first way: the charger can raise the module's supply as well.
 
 Nothing else goes into a jack or a socket: with a wired programmer, the instrument's ground is joined to the computer's ({{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}).
@@ -52,16 +52,14 @@ Start the command soon after the network is up. A programmer that nobody calls s
 The new chip starts Recovery as soon as it is reset, and Recovery starts the firmware. Either one holds the supply on by itself.
 
 - After the module's command: it has reset the chip already. Let the power key go.
-- After a wired programmer: let the power key go or take the charger's cable out, then press the power key as you always do.
+- After a wired programmer: let the power key go or take the charger's cable out, then press the power key as you always do{% if board.id == "zt706s" %}, with the board in the front half{% endif %}.
 
 If the screen comes up, switch off and {% if board.id == "zt706s" %}take the cell out{% else %}disconnect the battery{% endif %}. Take off the programmer's wires or the wire at GPIO5, and join a module's two signal wires again. Then close the instrument{% if board.id == "zt706s" %} ({{ ref("opening/board-back", "Put the board back") }}){% endif %}: nothing goes into a jack or a socket before that. If the screen stays dark, take the power off, and go back to the magnifier and the readings of {{ ref("mods/gd32-change", "Put the new chip on") }}.
-
-Hold {{ key("F2") }} while switching on to stay in Recovery.
 
 Set {{ menu("Settings", "Device", "Performance", "Run mode") }} to **400/100**. Then check the keys, the screen, the power key, the drive over USB and both channels on a low voltage that you know, then the trigger, the meter and the generator, and calibrate ({{ ref("calibration/how", "Running the calibrations") }}). If you turned {{ says("Development Mode") }} on for this job, turn it off again: a module that has it on does not go to sleep with the instrument.
 
 {{ menu("Settings", "Device", "About") }} names the chip the program was built for: {{ board.name }} / GD32H737VMT6.
 
-To update, build again and take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). In Recovery, copy the new `.OSC` file, from the folder `.pio/build/{{ board.id }}_gd32h737_firmware`, to `/openosc/UPDATE/`, eject the drive and choose {{ says("UPDATE FIRMWARE") }}. The factory `.ZTK` update does not work on this chip.
+To update, build again and take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Hold {{ key("F2") }} while you switch on, to stay in Recovery. There, copy the new `.OSC` file, from the folder `.pio/build/{{ board.id }}_gd32h737_firmware`, to `/openosc/UPDATE/`, eject the drive and choose {{ says("UPDATE FIRMWARE") }}. The factory `.ZTK` update does not work on this chip.
 
 {{ says("Run mode") }} pairs the processor's clock in MHz with the highest sample rate in millions of samples a second (MS/s), from 400/100 to 600/150. All above 400/100 drive the converter past its rated 100 MS/s; the project's author saw distorted waveforms at 150. If the instrument resets soon after a start at 600/150, it can go back to 400/100 by itself.

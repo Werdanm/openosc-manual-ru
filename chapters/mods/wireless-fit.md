@@ -8,7 +8,7 @@ Before you start, the module has passed its test, you have named the four holes,
 
 ### Before the iron is hot
 
-Switch the instrument off, take out the USB cable, take off the leads and probes, open the back ({{ ref("opening/back", "Open the back, and close it again") }}) and **take the cell out** ({{ ref("opening/cell", "Take the cell out") }}). The holes lie beside the cell holder, and a hot tip, a drop of solder or a slipped wire on its contacts would short the cell. A shorted cell heats up. It goes in last, after the checks. No USB cable goes into the module from here on.
+Take every lead off the circuit, switch the instrument off, take out the USB cable, and then take the leads and probes out of the instrument ({{ ref("opening/before#rule", "the rule every procedure starts with") }}). Open the back ({{ ref("opening/back", "Open the back, and close it again") }}) and **take the cell out** ({{ ref("opening/cell", "Take the cell out") }}). The holes lie beside the cell holder, and a hot tip, a drop of solder or a slipped wire on its contacts would short the cell. A shorted cell heats up. It goes in last, after the checks. No USB cable goes into the module from here on.
 
 ### Which way round the module lies
 

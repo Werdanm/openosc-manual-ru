@@ -5,7 +5,7 @@ This is work on the board: read {{ ref("opening/before#when", "When the board is
 
 The module's four wires go to four holes on the board. This section finds them on yours. What we say of them rests on {{ board.inside.seen }}, board marked {{ board.inside.board.revision }}; another unit may print or place them otherwise.
 
-Switch the instrument off, take out the USB cable, and take off the test leads, the probes and the generator's leads. Open the back ({{ ref("opening/back", "Open the back, and close it again") }}) and take the cell out ({{ ref("opening/cell", "Take the cell out") }}).
+Take every lead off the circuit, switch the instrument off, take out the USB cable, and then take the test leads, the probes and the generator's leads out of the instrument ({{ ref("opening/before#rule", "the rule every procedure starts with") }}). Open the back ({{ ref("opening/back", "Open the back, and close it again") }}) and take the cell out ({{ ref("opening/cell", "Take the cell out") }}).
 
 ### Where they are
 

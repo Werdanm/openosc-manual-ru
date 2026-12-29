@@ -57,15 +57,14 @@ else the instrument has written there (`wiki:Mod-Larger-NOR-Flash`, "Before you 
 computer before you change anything. The files stay on the old chip, and the new one
 starts empty.
 
-{% if board.inside is defined %}Only then open it. The chip is soldered to the board, and a soldering iron needs the instrument open. So the
-cell comes out before the iron is on, as {{ ref("opening/cell", "Take the cell out") }} says, and the USB cable is out and the instrument
-switched off.{% else %}Only then open it. The chip is soldered to the board, and a soldering iron needs the instrument open. So the cell
-comes out before the iron is on, as {{ ref("safety/battery", "Replacing the battery") }} says, and the USB cable is out and the instrument
-switched off.{% endif %} With the cell in, a bridge of solder across two pads can short the cell's supply, and a
+Only then open it. Take every lead off the circuit, switch off, take out the USB cable, and then take the leads out of the instrument.
+The chip is soldered to the board, so the cell comes out before the iron is on, as
+{% if board.inside is defined %}{{ ref("opening/cell", "Take the cell out") }}{% else %}{{ ref("safety/battery", "Replacing the battery") }}{% endif %} says. With the cell in, a bridge of solder across two pads can short the cell's supply, and a
 shorted lithium cell can catch fire.
 
-The replacement itself is soldering on the open board, and this section gives no steps for it: we have not
-changed a storage chip. Before the cell goes back in, look at the joints under a magnifier and read in ohms from the new chip's supply lead to its
+For the replacement itself the method is that of {{ ref("mods/gd32-change", "Take the old chip off") }} and the heading after it, with far fewer
+leads: flux, heat on all the leads at once, the chip lifted straight up, the pads cleaned, and the new chip set with its lead 1 at the
+mark. We have not changed a storage chip. Before the cell goes back in, look at the joints under a magnifier and read in ohms from the new chip's supply lead to its
 ground lead: a figure close to what the meter's tips show when they touch points to a bridge of solder. What follows starts
 with that done, the cell back in and the instrument closed.
 

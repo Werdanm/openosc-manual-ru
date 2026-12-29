@@ -40,19 +40,14 @@ The can lies beside the middle of that first row. The data sheet gives leads 12 
 outside the chip, and those leads are in the middle of the first row. That agrees with the count but does not prove it: it is a
 place that fits, not a track that we followed.
 
-### What is not checked
-
-{% if not cpu.lead1_measured %}No lead was confirmed with a meter.{% endif %} The lead numbers here, and in the table
-that follows, are the data sheet's for the 100-lead package. The top of the chip is blank, so the count rests on the three marks above.
-
 ### How the count can be checked
 
-We have not made this check. The processor is on the display side, so the board has to come out of the case: read {{ ref("opening/before#when", "When the board is worth opening") }}
+The top of the chip is blank, so the count rests on the three marks above. This check settles it; we have not made it. The processor is on the display side, so the board has to come out of the case: read {{ ref("opening/before#when", "When the board is worth opening") }}
 first. You need a second meter with a clip on its black lead and a fine tip on its red one. By the data sheet's drawing of the package the leads are about half a
 millimetre apart. Work under a good light, and do not press a lead sideways: it bends. {% set vss = pins | selectattr("name", "equalto", "VSS") | first %}{% set vdd = pins | selectattr("name", "equalto", "VDD") | first %}{% set first = vss.lead[0] %}{% set nb = first - 1 +%}
 
-1. Take the board out, as {{ ref("opening/board", "Take the board out") }} says. Its first steps switch the instrument off, take out the USB cable
-   and every lead, and take the cell out. Lay the board with its display side up, and move the display off the processor as far as the flat cable
+1. Take the board out, as {{ ref("opening/board", "Take the board out") }} says. Its first steps take every lead off the circuit, switch the instrument off,
+   take out the USB cable and then the leads, and take the cell out. Lay the board with its display side up, and move the display off the processor as far as the flat cable
    goes by itself, without pulling or folding it.
 2. Set the second meter to DC volts, its black lead in the COM jack and its red lead in the jack for volts. Clip the black lead to the board's ground{% if board.inside.measured.spring_to_generator_ground is sameas true %}: the
    generator's ground terminal, the ring with a round hole at the edge of the board, not the flat tab beside it. On ours the ring beeped to the cell's minus{% endif %}
