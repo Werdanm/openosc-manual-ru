@@ -8,8 +8,8 @@ kind this instrument uses.
 :::
 
 The cause lies in the way the factory bootloader formats the drive: the OpenOSC author reproduced it in a
-simulation of the factory bootloader, and an owner found it on new ZT-706S units before OpenOSC was
-ever installed. Your factory calibration is not at risk. It is stored inside the processor, not on
+simulation of the factory bootloader, and we found it on a new ZT-706S of ours before OpenOSC was
+ever installed on it. Your factory calibration is not at risk. It is stored inside the processor, not on
 this drive.
 
 ### How it looks

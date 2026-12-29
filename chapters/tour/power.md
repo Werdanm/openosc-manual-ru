@@ -20,10 +20,12 @@ Keys held down while the instrument starts must be let go first. See
 
 ### Switching off
 
-1. Press and hold {{ key("POWER") }}.
-2. After half a second, the screen shows {{ says("Hold to power off") }} with a bar. The bar fills
+1. If a lead is on a circuit, take it off first: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}
+   gives the order.
+2. Press and hold {{ key("POWER") }}.
+3. After half a second, the screen shows {{ says("Hold to power off") }} with a bar. The bar fills
    while you keep holding.
-3. Keep holding until the bar is full. The instrument switches off and saves its settings.
+4. Keep holding until the bar is full. The instrument switches off and saves its settings.
 
 The time to hold is set in
 {{ ref("settings/device/power/power-off-hold", "Power-off hold") }}: 1 s, 1.5 s or 2 s. The
@@ -56,8 +58,7 @@ The screen can also dim after a while, long before that:
 {{ ref("tour/keys", "A dimmed or dark screen") }} says what the keys do then.
 
 When the battery runs low, the instrument warns you with {{ says("Low battery: power off in 20 seconds") }}
-and then switches itself off. The battery chapter explains what to do:
-{{ ref("safety/battery", "Battery and charging") }}.
+and then switches itself off. {{ ref("safety/battery", "When the battery runs low") }} says what to do.
 
 ### Restarting
 

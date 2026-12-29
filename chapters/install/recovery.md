@@ -17,16 +17,16 @@ Recovery goes on through the factory update mode, the same way an official updat
 
 ### Install Recovery
 
-1. Switch the instrument off. On the factory firmware, hold the power key for 2 seconds
-   (manufacturer's manual, page 7).
+1. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), and leave
+   them off until Recovery is installed. Switch the instrument off: on the factory firmware, hold the power key for
+   2 seconds (manufacturer's manual, page 7).
 2. Hold {{ key("F1") }} and switch the instrument on.
 3. Let go of {{ key("F1") }} when the screen shows {{ says("USB: Disk Driver") }}.
 {% if board.id == "zt706s" %}
-   The OpenOSC wiki says these keys were checked on the ZT-703S. An owner of a ZT-706S reports in
-   issue 298 that holding {{ key("F1") }} opens the update mode there too.
+   The OpenOSC wiki says these keys were checked on the ZT-703S. On our two ZT-706S, {{ key("F1") }} opened the update
+   mode too.
 {% endif %}
-4. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), then connect the
-   instrument to your computer. A USB drive appears.
+4. Connect the instrument to your computer. A USB drive appears.
 {% if board.id == "zt703s" %}
    It is named `FLASH`.
 {% endif %}

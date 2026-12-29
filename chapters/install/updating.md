@@ -12,12 +12,12 @@ A new version of OpenOSC is installed through Recovery. You do not need to insta
 2. Download the `.OSC` file for **{{ board.name }}** and check its checksum, as in
    {{ ref("install/before", "Before you start") }}. It is English only: for another language, take the file that
    *Other languages*, below, names.
-3. Start Recovery: hold {{ key("F2") }} while the instrument starts. Or, from OpenOSC, choose
+3. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Then start
+   Recovery: hold {{ key("F2") }} while the instrument starts. Or, from OpenOSC, choose
    {{ menu("Settings", "Files & USB", "Recovery / USB files") }} and press {{ key("MENU") }}. At
    {{ says("OPEN RECOVERY?") }}, press {{ key("↓") }} to reach {{ says("Open Recovery") }} and press
    {{ key("MENU") }}.
-4. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), then connect the cable.
-   Before you put anything on the drive, copy to your computer every file on it that you can
+4. Connect the cable. Before you put anything on the drive, copy to your computer every file on it that you can
    read and want to keep. If a file you cannot replace will not copy, stop: add nothing to the drive, update
    nothing and ask in the project's [Discussions](https://github.com/bve/OpenOSC/discussions), as in
    {{ ref("install/empty-drive#save", "Save your files first") }}. A drive that looks empty or damaged is not ready for an

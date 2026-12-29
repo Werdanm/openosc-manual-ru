@@ -77,12 +77,9 @@ you confirm either, your files must be on the computer: {{ ref("install/empty-dr
 with {{ key("F4") }}, copy them, eject the drive and run the check again. Both confirmations say
 {{ says("KEEP POWER ON UNTIL COMPLETE.") }}
 
-If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself. With your files on the
-computer, press {{ key("MENU") }}. If Recovery asks {{ says("ALLOW REPAIR ON PC?") }}, a computer can try:
-{{ ref("troubleshooting/repair-on-computer", "Repair the drive on a computer") }}. If the menu comes back instead, your
-Recovery is an older one, which may say this of a drive that the one of {{ version }} repairs itself. Update it
-({{ ref("install/updating", "When Recovery needs updating too") }}) and check again. If the drive does not take the file, repair it
-on a computer first: {{ ref("troubleshooting/repair-on-computer", "If Recovery is older, or not installed") }}.
+If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself, but a computer can try.
+With your files on the computer, press {{ key("MENU") }}. Steps 3 and 4 of
+{{ ref("troubleshooting/read-only", "What to do") }} say how it goes on, also when your Recovery is an older one.
 
 | Message | What it means | What to do |
 | --- | --- | --- |

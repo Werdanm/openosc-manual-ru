@@ -49,10 +49,10 @@ The four labels above {{ key("F1") }} to {{ key("F4") }} change with the menu. O
 
 | Menu | F1 | F2 | F3 | F4 |
 | --- | --- | --- | --- | --- |
-| Channel | {{ says("Measure") }} | {{ says("Probe") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Channel | {{ says("Measure") }} | {{ says("Probe") }}, its list of ratios | {{ says("Settings") }} | {{ says("Back") }} |
 | Trigger | {{ says("Measure") }} | {{ says("Level 50%") }} | {{ says("Settings") }} | {{ says("Back") }} |
 | Analyze | {{ says("Measure") }} | {{ says("Cursors") }} | {{ says("Settings") }} | {{ says("Back") }} |
-| Measurement (the multimeter) | {{ says("Log") }} | {{ says("Digits") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Measurement (the multimeter) | {{ says("Log") }}, the page Logging | {{ says("Digits") }}, their size | {{ says("Settings") }} | {{ says("Back") }} |
 | Settings, first level | {{ says("Prev page") }} | {{ says("Next page") }} | the language in use, such as {{ says("English") }} | {{ says("Back") }} |
 
 {{ key("F3") }} Settings opens that menu's settings page. {{ key("F4") }} Back then returns to the menu, on the row it came from.
@@ -81,12 +81,9 @@ why. For example, the oscilloscope will not let you switch off the last channel 
 
 ### When a change is saved
 
-Settings and the theme are written to the storage when you switch the instrument off, restart it or
-enter {{ ref("install/recovery", "Recovery") }}. While changes wait to be written, the status line shows
-{{ says("Saved at power-off") }}, or it explains a storage problem.
-
-A battery pull, a crash or a reset loses every change made since the last save. So switch the
-instrument off with {{ key("POWER") }} before you remove the battery or reset the instrument.
+A change you have kept is in force, but it is written to the storage only when you switch the instrument off, restart it
+or enter Recovery: {{ ref("tour/power", "What is saved when you switch off") }}. While changes wait to be written, the
+status line shows {{ says("Saved at power-off") }}, or it explains a storage problem.
 
 If you press {{ key("MODE") }} while a number is being edited, the unfinished edit is dropped. It
 works like {{ key("F4") }}.
@@ -104,13 +101,6 @@ Brightness is a number in Settings, so it shows most of the rules above.
    the old brightness.
 
 The row has its own page: {{ ref("settings/display/brightness", "Brightness") }}.
-
-### What can go wrong
-
-- **The instrument refuses a change.** The row shows the value it is still using, and a message gives the
-  reason. Fix the reason, then make the change again.
-- **You changed a value, then pulled the battery.** The change was not saved. Set it again, then switch
-  off with {{ key("POWER") }}.
 
 ::: {.callout .try}
 Hold {{ key("MENU") }} to open Settings. Choose {{ menu("Settings", "Display") }} and press

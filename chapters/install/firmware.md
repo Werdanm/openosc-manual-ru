@@ -10,10 +10,10 @@ In Recovery, {{ key("↑") }} and {{ key("↓") }} move through the menu, {{ key
 highlighted choice and {{ key("F4") }} goes back. In a question with two answers,
 {{ key("F2") }} takes the left one and {{ key("F3") }} the right one.
 
-1. Start Recovery. It opens by itself when no firmware is installed. Later, hold {{ key("F2") }}
-   while the instrument starts.
-2. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), then connect the
-   instrument to your computer. Recovery shows its storage as a USB drive.
+1. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}), and leave
+   them off until you have finished. Then start Recovery. It opens by itself when no firmware is installed. Later, hold
+   {{ key("F2") }} while the instrument starts.
+2. Connect the instrument to your computer. Recovery shows its storage as a USB drive.
 3. Before you put anything on that drive, copy to your computer every file on it that you can read and want to
    keep. If a file you cannot replace will not copy, stop: add nothing to the drive, update nothing and ask in
    the project's [Discussions](https://github.com/bve/OpenOSC/discussions), as in {{ ref("install/empty-drive#save", "Save your files first") }}. A drive
