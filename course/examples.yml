@@ -171,15 +171,18 @@ examples:
   # practice/rc-highpass: what flows through the output, per volt across R1, which is what channel 2 shows.
   gen-r1:          {kind: ohm, parts: {R: r-1k}, given: {V: 1.0}}
   # switching/comparator on the 78L05's 5 V (ds-mc78l05a vo typical): the output's swing from ds-lm358 vout_high_max
-  # (1.5 V below V+) and vout_low_max (20 mV); the input range from vcm_rec (V+ less 2 V).
-  comparator-levels: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 5.0, drop_max: 1.5, vol_max: 0.02, vcm_drop: 2.0}
+  # (1.5 V below V+); its low side from the current that F sends into it: sink_low (12 µA at least, the output at 200 mV)
+  # bounds it, sink_curve (0.08 V) is the typical one; the input range from vcm_rec (V+ less 2 V).
+  comparator-levels: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 5.0, drop_max: 1.5, sink_min: 1.2e-5, low_typical: 0.08, vcm_drop: 2.0}
   # the same circuit at the lower limit of the 78L05's output, 4.75 V (ds-mc78l05a vo_all, page 3, the whole temperature range);
   # the swing and the input rows are as above, worked at the lower rail.
-  comparator-levels-low: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 4.75, drop_max: 1.5, vol_max: 0.02, vcm_drop: 2.0}
+  comparator-levels-low: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 4.75, drop_max: 1.5, sink_min: 1.2e-5, low_typical: 0.08, vcm_drop: 2.0}
   # power/charging: a kit resistor on a 5 V supply (a USB power bank's printed output, nominal).
   load-220:        {kind: ohm, parts: {R: r-220}, given: {V: 5.0}}
-  # switching/amplifier: the gain the two resistors set, with the band of their 1 % tolerance (parts.yml's pack note).
-  amp-gain:        {kind: gain_ratio, parts: {A: r-4k7, B: r-1k}, tolerance: 0.01}
+  # switching/amplifier: the gain the two resistors set, with the band of their 1 % tolerance (parts.yml's pack note), and
+  # the gain worked with the emitter's own resistance. V, T and U: the battery and the base divider of practice/amplifier.
+  # hfe_min: ds-2n3904 hfe_1ma; probe_x1: the input resistance of a probe at X1 (its leaflet: board.probe.input_resistance).
+  amp-gain:        {kind: gain_ratio, parts: {A: r-4k7, B: r-1k, T: r-47k, U: r-10k, V: bt-9v}, tolerance: 0.01, hfe_min: 70, probe_x1: 1.0e+6}
   # power/switching: the 555's output as the switch, the coil and R to the common, the 1N5817 as the catch diode.
   # drop: the output's high level below the supply at the loop's current, typical (ds-ne555 voh_drop, page 8); the
   # 555's timing parts of practice/timer-astable for the duty.

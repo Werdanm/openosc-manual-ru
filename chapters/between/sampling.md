@@ -21,8 +21,8 @@ The two meet at about {{ s.crossover }} per division. Faster than that the top r
 
 You need the generator's signal terminal and ground terminal, and the oscilloscope's probe.
 
-1. Set the generator to a sine of {{ s.signal }}, as in {{ ref("generator/waveforms", "Waveform and frequency") }}, and switch its output on, as in {{ ref("generator/background", "Keeping the output on") }}.
-2. Put the probe on channel 1 and its tip on the signal terminal, as {{ ref("scope-first/first-signal", "Put a signal on the screen") }} does for the instrument's own square wave, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
+1. Set the generator to a sine of {{ s.signal }}, as in {{ ref("generator/waveforms", "Waveform and frequency") }}, and leave its output off for now.
+2. Put the probe on channel 1 and its tip on the signal terminal, as {{ ref("scope-first/first-signal", "Put a signal on the screen") }} does for the instrument's own square wave. Switch the generator's output on, as in {{ ref("generator/background", "Keeping the output on") }}, go back to the oscilloscope, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
 3. Set the time per division to {{ s.fast }}, as in {{ ref("scope-controls/horizontal", "Change the time per division") }}. Press {{ key("F4") }} for the ANALYZE panel, choose {{ says("Acquisition") }} and press {{ key("MENU") }}. Write down {{ says("Captured") }} and {{ says("Sample rate") }}.
 4. Press {{ key("F4") }} until you are back on the picture, set the time per division to {{ s.slow }}, open the panel again and write down both rows again.
 

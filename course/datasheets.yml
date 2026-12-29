@@ -75,6 +75,8 @@ datasheets:
       aol:       {text: "100 V/mV typical, 25 V/mV at least", page: 10, condition: "15 V supply, a load of 2 kΩ or more"}
       gbw:       {text: "0.7 MHz typical", page: 10, condition: "25 °C"}
       sr:        {text: "0.3 V/µs typical", page: 10, condition: "25 °C"}
+      sink_low:  {text: "12 µA at least, 30 µA typical", page: 10, condition: "5 V supply, the output held at 200 mV, 25 °C"}
+      sink_curve: {text: "about 0.08 V", page: 23, condition: "typical curve, 5 V supply, 15 µA to 16 µA flowing into the output"}  # Figure 5-47
       iq:        {text: "350 µA typical, 600 µA at most", page: 10, condition: "per amplifier, 5 V supply"}
       sec_first: {text: "the first page", page: 1, condition: "the parts the sheet covers"}
       sec_curves: {text: "the typical curves", page: 22, condition: "section 5.12, the LM358 and its family"}
@@ -112,6 +114,7 @@ datasheets:
       freq_max:  {text: "100 kHz or below", page: 12, condition: "the sheet's advice for the astable, against distortion; for higher frequencies it names the TLC555 CMOS timer"}  # writer 2's reading
       # The pin functions table (read by the course senior, 2026-12-10), in our words: what each input does to the output.
       reset_low: {text: "the output held low and the discharge pin pulled low", page: 3, condition: "RESET (pin 4) low, the pin functions table; the sheet adds that RESET can override TRIG, which can override THRES (page 10)"}
+      override:  {text: "RESET can override TRIG, which can override THRES", page: 10, condition: "the note below the functional block diagram"}
       trig_low:  {text: "the output set high and the discharge pin left open", page: 3, condition: "TRIG (pin 2) below half the voltage on CONT, the pin functions table"}
       thres_high: {text: "the output set low and the discharge pin pulled low", page: 3, condition: "THRES (pin 6) above the voltage on CONT, the pin functions table"}
       lead_temp_jg: {text: "300 °C", page: 4, condition: "lead temperature 1.6 mm (1/16 inch) from the case for 60 seconds, the JG package only (the ceramic one); the sheet gives no such row for another package; absolute maximum ratings, revised March 2026"}

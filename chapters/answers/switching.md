@@ -6,7 +6,7 @@ The questions are in {{ ref("switching/try", "Things to try and to work out") }}
 ### Work it out
 
 1. **To carry the coil's current on.** A coil's current cannot stop at once; without the diode the drain would rise until
-   the transistor breaks down, past its rating of {{ n.vds_max }}.
+   something else takes the current. That can be the transistor breaking down, past its rating of {{ n.vds_max }}.
 2. **{{ a.gain_db }}:** twenty times the logarithm of {{ a.gain }}.
 3. **{{ f.gain }},** one plus R2 over R1; with 1 % resistors, between {{ f.gain_low }} and {{ f.gain_high }}.
 4. **About {{ f.slew_pp }} peak to peak:** the slew rate over 2π times the frequency, doubled. A taller output is
