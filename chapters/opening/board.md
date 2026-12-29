@@ -5,11 +5,11 @@ This section is for the reader who needs the display side of the board. We took 
 
 Do these steps first, in this order. Nothing in this section needs the instrument switched on, and nothing is connected to it while it is open.
 
-1. Switch the instrument off.
-2. Take out the USB cable.
-3. Take off the test leads, the probes and the generator's leads.
+1. Take every lead off the circuit, in the order of {{ ref("opening/before#rule", "the rule every procedure starts with") }}.
+2. Switch the instrument off.
+3. Take out the USB cable, then the test leads, the probes and the generator's leads.
 4. Open the back, as in {{ ref("opening/back", "Open the back, and close it again") }}.
-5. Take the cell out, as in {{ ref("opening/cell", "Replace the cell") }}, before you touch anything else: a screwdriver that slips on a board with its cell in shorts a lithium cell.
+5. Take the cell out, as in {{ ref("opening/cell", "Replace the cell") }}, before you touch anything else: a screwdriver that slips on a board with its cell in can short a lithium cell.
 
 A cell that is swollen, leaking or rusty, or that has got hot, comes out too. {{ ref("opening/cell-damaged", "A damaged cell") }} says how to take it out and how to get rid of it.
 
@@ -19,7 +19,7 @@ Have the tools listed in {{ ref("opening/before", "Before you open it") }} ready
 
 ### Take the board out
 
-Take a photograph of each layer before you lift it out. Ours do not settle the order of every loose part (see {{ ref("opening/board-back", "Put the board back") }}), and yours will.
+Take a photograph of each layer before you lift it out. Ours do not settle the order of every loose part (see {{ ref("opening/board-back", "Put the board back") }}), and yours will. Begin with the slotted insert round the USB socket and the generator's two terminals. Its openings are closed all round, so it should come up with the board and then slide off sideways. We read this off its shape; look at yours before you take it off.
 
 {% set places = case.board_screw_places %}
 {% set rev = board.inside.board.revision %}
@@ -27,12 +27,13 @@ Take a photograph of each layer before you lift it out. Ours do not settle the o
 2. Undo the {{ case.terminal_screws }} terminal screws. Each one goes through the tab of one meter jack, and each has a washer. Keep each washer with its screw.
 
    If a screw will not turn, press the {{ case.driver_inside }} screwdriver firmly into its head and turn with steady pressure. A screwdriver of the wrong size, or one that is not pressed in, slips and rounds out the cross in the head.
-3. Lift the board out of the front half. The display is on the other side of the board, in its frames, and it is joined to the board by a flat cable. This manual does not unplug the flat cable: every step is done with the display still joined to the board, so the display comes out with the board. The cable's end goes into a cream connector on the board, under a dark bar along the connector's top; we saw no solder or glue there.{% if not board.inside.display_cable.released %} We pushed and pulled at the connector and nothing moved, and we did not force it.{% endif %}{% if board.inside.display_cable.how_held is none %} How the cable is held there, we do not know.{% endif %} Hold the board by its edges and keep the display with it: a flat cable that is pulled, or folded sharply, can tear or come out of its connector. If the board does not lift freely, a screw is still in: count the screws in the tray, {{ case.board_screws }} black and {{ case.terminal_screws }} terminal screws.
+3. Lift the board out of the front half. The display is on the other side of the board, in its frames, and it is joined to the board by a flat cable. This manual does not unplug the flat cable: every step is done with the display still joined to the board, so the display comes out with the board. The cable's end goes into a cream connector on the board, under a dark bar along the connector's top; we saw no solder or glue there.{% if not board.inside.display_cable.released %} We pushed and pulled at the connector and nothing moved, and we did not force it.{% endif %}{% if board.inside.display_cable.how_held is none %} How the cable is held there, we do not know.{% endif %} Hold the board by its edges and keep the display with it: a flat cable that is pulled, or folded sharply, can tear or come out of its connector. If the board does not lift freely, do not pull. Count the screws in the tray, {{ case.board_screws }} black and {{ case.terminal_screws }} terminal screws: one may still be in. Then look whether the insert has caught at the USB socket.
 4. Keep the loose parts together. These parts are loose once the board is out:
 
 {% for part in case.loose_parts +%}
 - {{ part }}
-{% endfor %}
+{% endfor +%}
+- {{ case.slotted_part }}, a flat part with slots, which sits round the socket and the terminals
 
 {{ photo("part-display-cable", "The display side of one ZT-706S, board marked " ~ rev ~ ": the display's flat cable in its cream connector on the board, under a dark bar along the connector's top. We did not take the cable out of it.") }}
 
@@ -44,7 +45,7 @@ The bottom pair sits {{ places.bottom }}.
 
 The top pair sits {{ places.top }}.{% if case.top_pair_hidden_straight_on %} The top pair cannot be seen straight on, so it has its own picture.{% endif +%}
 
-{{ photo("inside-board-in-place", "One ZT-706S, board marked " ~ rev ~ ", with the board in place and no screw out yet. Numbers 1 to 8 are explained below the picture.") }}
+{{ photo("inside-board-in-place", "One ZT-706S, board marked " ~ rev ~ ", with the board in place and no screw out yet. The picture was taken before the cell came out; yours is out before the first screw is turned. Numbers 1 to 8 are explained below the picture.") }}
 
 In this picture, marks 1 and 2 are on the middle pair. Marks 3 and 4 are on the bottom pair: 3 beside the VΩHz jack, 4 between the mA and 10A jacks. Marks 5 to 8 are beside the screw in each jack's tab: 5 for the VΩHz jack, 6 for COM, 7 for mA and 8 for 10A.
 
