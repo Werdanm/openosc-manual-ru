@@ -10,13 +10,14 @@ So every piece of code gets its own places:
 
   * at a space;
   * after a comma, a bar or a slash, in a piece longer than WHOLE characters;
-  * after ":", then "_", then "=" and ";", then "." and "-", and only in a piece that is wider than the line or the
-    column it stands in. An option (it begins with "-") is never one of these.
+  * after ":", then "_", then "=" and ";", then "." and "-", and only in a piece longer than WHOLE characters that is
+    also wider than the line or the column it stands in. An option (it begins with "-") is cut only when it is that wide.
 
 A place to break is a zero-width space, a place not to break a word joiner. Neither has a glyph and WeasyPrint writes
 neither into the PDF, so the text that a reader copies from the page is the text of the source.
 
-The words of a screen text (says() in tools/build.py) are kept whole in the same way: it may end a line only at a space.
+The words of a screen text (says() in tools/build.py) are kept whole in the same way, up to SCREEN_WORD characters: it
+may end a line only at a space.
 
 And one place in running text. Unicode's rules allow no line to end between a closing quotation mark and the bracket
 after it, so "START..STOP.” (waveform.cpp:430)" was one piece to WeasyPrint, longer than its column, and
@@ -33,7 +34,7 @@ and a twentieth of them. Widths that a writer chose stay as they are.
 import html
 import re
 
-WHOLE = 14            # characters: a piece of code up to this long is never broken at a comma, a bar or a slash
+WHOLE = 14            # characters: a piece of code up to this long has no place to break; a table's column grows to hold it
 LINE = 60             # characters of code on a line of running text, in a list or a box too
 AUTOMATIC = 36        # the same in a table whose columns WeasyPrint sizes by itself
 SCREEN_WORD = 24      # a word of a screen text up to this long is never broken
@@ -70,7 +71,7 @@ def _cut(piece, signs):
 
 def pieces(word, limit):
     """A word of code (no space in it) cut where a line may end."""
-    if len(word) <= min(WHOLE, limit) or (word.startswith("-") and len(word) <= limit):
+    if len(word) <= WHOLE or (word.startswith("-") and len(word) <= limit):
         return [word]
     parts = [part for piece in _cut(word, ",|") for part in _slashes(piece)]
     for signs in (":", "_", "=;", ".\\-"):
@@ -202,7 +203,8 @@ def widths(rows, given):
             extra += seen[column, shares[column]][1]
         counted = [seen[column, shares[column]][0] for column in columns]
         total = sum(max(row) for row in zip(*counted))
-        # Among equals: no word wider than its column, then fewer lines in all, then the widths nearest to equal.
+        # A word wider than its column counts like some lines more: WeasyPrint makes that column as wide as the word and
+        # takes the room from the others. Among equals: fewer lines in all, then the widths nearest to equal.
         return (total + 3 * extra, sum(map(sum, counted)), max(shares) - min(shares)), total
 
     shares = list(given)

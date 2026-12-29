@@ -33,7 +33,7 @@ Where a row takes the leads off the circuit and you are measuring a current, swi
 ### Oscilloscope
 
 | Symptom | Cause | What to do |
-|---------------|-------------|-------------|
+|---------|--------------|------------------|
 | A tap of AUTO starts Auto Setup, not a reset of the pan. | The default AUTO key is Quick: a tap starts Auto Setup. | Choose Classic under {{ menu("Settings", "Keys & tips", "Scope shortcuts", "AUTO key") }} (Scope shortcuts is on the {{ row_page("settings/keys-and-tips/scope-shortcuts") }} page of the Keys & tips list). See {{ ref("settings/keys-and-tips/scope-shortcuts/auto-key", "AUTO key") }} and {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}. |
 | The arrows on the Trigger card change how much is captured before the trigger. | On the Trigger card, the left and right arrows set the pretrigger. | To pan an existing record, use the Position card, selected with {{ key("F2") }}. See {{ ref("scope-trigger/pretrigger", "Seeing what happened before") }} and {{ ref("scope-controls/zoom-pan", "Zoom and pan") }}. |
 | After Back from the F4 hold cursor shortcut, the arrows do not act as you expect. | The arrows move the selected cursor. {{ key("F4") }} selects the next cursor line or pair. | See {{ ref("scope-measure/cursors", "Cursors") }}. |

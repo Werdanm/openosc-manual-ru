@@ -7,7 +7,7 @@ instrument: this section comes from the firmware's guide and source.
 **What it is for.** Seeing one thing in a signal that has two things mixed together.
 
 | {{ says("Filter") }} | What it does | Use it when |
-|---|---|------|
+|---|-----|----|
 | {{ says("Low-pass") }} | Keeps what is slower than the cutoff and weakens what is faster | Fuzz or sharp spikes cover a slow signal |
 | {{ says("High-pass") }} | Keeps what is faster than the cutoff, weakens slow drift, and takes out the steady level | A small fast ripple sits on a level that wanders |
 | {{ says("Notch 50 Hz") }}, {{ says("Notch 60 Hz") }} | Takes out mains hum at 50 or 60 Hz, and at two and three times that | A long lead picks up hum from the wiring around you |
