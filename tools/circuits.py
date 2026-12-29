@@ -261,8 +261,10 @@ def observed(board, name, value):
 
 
 # The rectifier section reads the generator's wave before it fits C2, and compares the wave's average with this share of its
-# height ("a twentieth" in the text): further from zero than that, on either side, the average alone decides C2's plus side.
+# height ("the limit" in the text, which divides the height by turn_parts): further from zero than that, on either side, the
+# average alone decides C2's plus side. The height is an example of the sum, for a board whose wave nobody has read.
 C2_TURN_SHARE = 1 / 20
+C2_TURN_EXAMPLE = 2.0
 
 
 def rectifier_facts(v):
@@ -294,7 +296,8 @@ def rectifier_facts(v):
             "seen_shift": volts(shift), "diode_drop": volts(v["D1_forward"]), "schottky_drop": volts(v["d-schottky_forward"]),
             # The height and the average of the wave seen on one ZT-706S, which stands on the zero line, and the share of the
             # height that its average is compared with. On any board the shift is shift_ratio (R2 / R1) times the output.
-            "turn_seen": volts(seen * C2_TURN_SHARE, 2), "seen_average": volts(seen / 2),
+            "turn_seen": volts(seen * C2_TURN_SHARE, 2), "seen_average": volts(seen / 2), "turn_parts": f"{1 / C2_TURN_SHARE:.0f}",
+            "turn_example_height": eng(C2_TURN_EXAMPLE, "V"), "turn_example": volts(C2_TURN_EXAMPLE * C2_TURN_SHARE),
             "shift_ratio": f"{v['R2'] / v['R1']:g}", "ceramic_c2": eng(v["c-330n_value"], "F"),
             "ceramic_mark": picofarads[:2] + str(len(picofarads) - 2),  # as it is printed: two digits and a number of zeros
             # The variation: a Schottky diode needs less voltage, so the peaks come that much higher.
@@ -567,7 +570,7 @@ def tank_facts(v):
     for name, resistors in (("big", big), ("small", small)):
         top, low, high = ends_of(*resistors)
         swap.update({f"{name}_peak_share": percent(share(top, *resistors)), f"{name}_peak_db": decibels(share(top, *resistors)),
-                     f"{name}_q": f"{top / (high - low):.1f}"})
+                     f"{name}_q": f"{top / (high - low):.1f}", f"{name}_peak_at": eng(top, "Hz", 2)})
         if name == "big" and not (start < low and high < stop):
             raise SystemExit("circuits: tank: the sweep of the first measurement no longer holds the peak of the bigger R1")
     swap.update({"small_start": eng(step125(low, False), "Hz"), "small_stop": eng(step125(high, True), "Hz")})

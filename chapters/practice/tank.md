@@ -25,7 +25,7 @@ no supply connected and the generator's signal lead unclipped.
 1. Measure the coil's resistance with the multimeter, as in {{ ref("dmm-functions/resistance", "Resistance") }}. Push the coil's two
    leads into two free rows. With both meter leads off the
    circuit, plug the black one into COM first, then the red one into the VΩHz jack. Select {{ says("Resistance") }}, and check the three things: the top left names resistance, the unit beside the number is Ω, and
-   the hint at the top reads {{ says("COM+V") }}. Clip the black lead on the row of one coil lead and the red lead on the row of the other, as {{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }} says. Note the reading, then lift both clips, and take the coil out. A small kit coil is about
+   the hint at the top reads {{ says("COM+V") }}. Clip the black lead on the row of one coil lead and the red lead on the row of the other, as {{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }} says. Note the reading, then take off both clips, and take the coil and the jumper wires out. A small kit coil is about
    {{ c.coil_resistance }}, and the figures below are for one. Small coils vary, so yours is the one that counts.
    A coil with less resistance rings longer and peaks higher.
 2. Push **R1** into the breadboard with one leg in one row, the input row, and the other in a second row, the output row. The
@@ -36,11 +36,11 @@ no supply connected and the generator's signal lead unclipped.
 5. Clip **both** ground clips and the generator's ground lead to the ground row.
 6. Clip the channel 1 probe to the input row, and the channel 2 probe to the output row.
 7. Check all the wiring against the drawing.
-8. Last, connect the generator's signal lead to the input row, as in {{ ref("practice/building#generator", "How to build a circuit") }}. It goes on after everything else is in place.
+8. Last, connect the generator's signal lead to the input row, as in {{ ref("practice/building#generator", "How to build a circuit") }}.
 
 The generator is this circuit's only source, so R1 is all that limits what flows through its output. The coil joins the output row to the ground row by its wire resistance, {{ c.coil_resistance }} for a small kit coil. The generator's steady level, its average, therefore drives {{ c.dc_current_per_volt }} through R1 and the coil for each volt of that average.
 
-The most the output gives is a little more than its highest level over R1. When a square wave jumps up, the coil and the capacitor ring, and for a moment the output row swings below zero while the input row is at its highest. R1 then has more than the highest level across it. Worked from the kit's values, for a wave that does not go below zero, that is {{ c.ring_current_per_volt }} for each volt of the highest level with the square wave used below, and less than {{ c.most_current_per_volt }} at any other frequency.
+The most the output gives is a little more than its highest level over R1. When a square wave jumps up, the coil and the capacitor ring, and for a moment the output row swings below zero while the input row is at its highest. R1 then has more than the highest level across it. Worked for the {{ c.coil_resistance }} coil and a wave that does not go below zero, that is {{ c.ring_current_per_volt }} for each volt of the highest level with the square wave used below, and less than {{ c.most_current_per_volt }} at any other frequency.
 
 ### Measure it
 
@@ -82,8 +82,7 @@ Three points show a peak. A Bode plot measures many frequencies in turn and draw
    frequency of the peak by its width.
 4. Compare with the figures for these parts. The peak is at {{ c.resonance }}. For an ideal coil, with no wire resistance, Q is about
    {{ c.q_ideal }}, and the peak is about {{ c.bandwidth_ideal }} wide. With the {{ c.coil_resistance }} coil, the peak is at about {{ c.peak_db }}, which is the {{ c.peak_share }} of the first measurement, Q is about {{ c.q_real }} and the width about
-   {{ c.bandwidth_real }}. Quote a width only when both 3 dB points are inside the sweep. Your coil may differ: measure the peak, and use your own
-   figures.
+   {{ c.bandwidth_real }}. Quote a width only when both 3 dB points are inside the sweep.
 5. Press {{ key("F4") }} to leave the Bode screen. The oscilloscope comes back as it was.
 
 {{ figure("tank-response", "Expected: channel 2 as a share of channel 1 against frequency, on a log scale, low far below and far above the resonance and rising to a peak at it. The width of the peak is read where the curve crosses the dashed line. Worked from the kit's values, not measured.") }}
@@ -133,14 +132,14 @@ Change the resistors around the pair, and see what each does to the peak. The sw
    lead last, and press {{ key("MODE") }} for the oscilloscope.
 3. Sweep from {{ c.sweep_start }} to {{ c.sweep_stop }}, as in {{ ref("practice/tank", "Measure it in one sweep") }}, and work out Q from the Results page. The peak should come to about
    {{ c.big_peak_share }} of channel 1, which is {{ c.big_peak_db }}, with a Q of about {{ c.big_q }}. More resistance in front makes the peak lower and narrower. Press {{ key("F4") }}.
-4. Do step 1 again. Change the {{ c.big_r1 }} resistor back for R1, {{ c.r1 }}. Then push the {{ c.small_r }} resistor in from the output row to the ground row, beside the coil and the
+4. Do step 1 again. Take the {{ c.big_r1 }} resistor out, and push R1, {{ c.r1 }}, back in. Then push the {{ c.small_r }} resistor in from the output row to the ground row, beside the coil and the
    capacitor. Check the wiring, connect the signal lead last, and press {{ key("MODE") }} for the oscilloscope.
 5. This peak is wide: sweep from {{ c.small_start }} to {{ c.small_stop }}. It should come to about {{ c.small_peak_share }}, which is {{ c.small_peak_db }}, with a Q of about
-   {{ c.small_q }}. A small resistor beside the pair makes the peak lower and wider. Press {{ key("F4") }}.
+   {{ c.small_q }}. Its top is a little higher in frequency, at about {{ c.small_peak_at }}. A small resistor beside the pair makes the peak lower and wider. Press {{ key("F4") }}.
 6. Do step 1 again, and take the {{ c.small_r }} resistor out. Check the wiring against the drawing, and connect the signal lead last.
 
-The {{ c.small_r }} resistor does not go in R1's place. R1 is all that limits the current from the generator, and nobody states how much its output can
-give. With {{ c.small_r }} there, the circuit would ask for up to about {{ c.small_current_per_volt }} for each volt of the highest level.
+The {{ c.small_r }} resistor does not go in R1's place. There, the circuit would ask the generator for up to about
+{{ c.small_current_per_volt }} for each volt of its highest level, and nobody states how much its output can give.
 :::
 
 **Read more.** {{ book("tank") }}.

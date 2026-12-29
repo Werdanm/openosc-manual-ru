@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (rectifier); tools/circuits.py (rectifier_facts: the ripple from one exact form; the share of the wave's height that decides C2's plus side, checked there against the largest shift; the seen_* figures are calculated from the generator height seen on one ZT-706S instrument); datasheet:Nichicon, "Application Guidelines for Aluminum Electrolytic Capacitors", no number or date printed, page 1, 1. Circuit Design (4) (polarised; no reverse voltage; a part without polarity where the polarity can turn); src:src/acquisition/measurements.cpp:40 (the average is taken over all that is measured, not over whole waves); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: generator/waveforms, generator/level-dac, generator/level-module, generator/background, scope-controls/vertical, scope-controls/horizontal, scope-measure/readouts, scope-measure/math-fft, scope-first/probe, dmm-functions/dc-voltage, dmm-functions/ac-voltage, practice/building, bench/breadboard, bench/safe, dmm-first/battery, settings/device/power/generator-reference !#}
+{#! sources: circuits/circuits.yml (rectifier); tools/circuits.py (rectifier_facts: the ripple from one exact form; the limit that decides C2's plus side, a share of the wave's height, checked there against the largest shift; the seen_* figures are calculated from the generator height seen on one ZT-706S instrument); datasheet:Nichicon, "Application Guidelines for Aluminum Electrolytic Capacitors", no number or date printed, page 1, 1. Circuit Design (4) (polarised; no reverse voltage; a part without polarity where the polarity can turn); src:src/acquisition/measurements.cpp:40 (the average is taken over all that is measured, not over whole waves); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; this manual: generator/waveforms, generator/level-dac, generator/level-module, generator/background, scope-controls/vertical, scope-controls/horizontal, scope-measure/readouts, scope-measure/math-fft, scope-first/probe, dmm-functions/dc-voltage, dmm-functions/ac-voltage, practice/building, bench/breadboard, bench/safe, dmm-first/battery, settings/device/power/generator-reference !#}
 {% set c = circuits["rectifier"].facts %}
 {% set tr = ex("tol-10k") %}
 A diode lets through only one half of each cycle, and a capacitor holds the voltage between the peaks. A series
@@ -45,11 +45,14 @@ it at {{ c.gen_bound_per_volt }} for each volt that the generator's wave gets aw
    wave, and a part of a wave would falsify the average. Read two of channel 1's readouts, as in
    {{ ref("scope-measure/readouts", "Choose the readouts") }}: {{ says("Vpp") }}, the height of the wave, and {{ says("Avg") }}, its
    average, which the list calls {{ says("Mean") }}.
-5. Take a twentieth of the height{% if board.observed is defined and board.observed.generator_sine is defined %} ({{ c.turn_seen }} for a height of {{ c.seen_pp }}){% endif %}, and compare the average with it:
-    - **The average is above zero by more than that.** C2's plus leg goes in the middle row, beside R3, as the drawing shows.
-    - **The average is below zero by more than that.** C2's plus leg goes on the other side, in the anode row of step 7.
-    - **The average is closer to zero than that, above it or below it.** No way round is right for an electrolytic capacitor here. Use the
-      {{ c.ceramic_c2 }} ceramic capacitor, marked {{ c.ceramic_mark }}, as C2. It has no plus side.
+5. Divide the height by {{ c.turn_parts }}. The result is the limit for this step: {% if board.observed is defined and board.observed.generator_sine is defined %}{{ c.turn_seen }} for a height of {{ c.seen_pp }}{% else %}{{ c.turn_example }} for a height of {{ c.turn_example_height }}{% endif %}, for example.
+   Now look at the average, at its sign and at its number. If it is in mV, divide it by a thousand first: that gives volts.
+    - **No minus sign, and the number is larger than the limit.** The average is above zero. C2's plus leg goes in the middle row, beside
+      R3, as the drawing shows.
+    - **A minus sign, and the number is larger than the limit.** The average is below zero. C2's plus leg goes on the other side, in the
+      anode row of step 7.
+    - **The number is smaller than the limit, with a minus sign or without one.** The average is too close to zero for an electrolytic
+      capacitor, whichever way round it goes in. Use the {{ c.ceramic_c2 }} ceramic capacitor, marked {{ c.ceramic_mark }}, as C2. It has no plus side.
 
 {% if board.id == "zt703s" %}
    On the ZT-703S nobody on this project has measured where the wave sits. The firmware drives that output from a
@@ -76,16 +79,13 @@ it at {{ c.gen_bound_per_volt }} for each volt that the generator's wave gets aw
 13. Last, connect the generator's signal lead to the input row again. Leave the output switched on while the lead is on the circuit: with it off,
     the 1 kHz reference reaches C2, and that wave has an average of its own.
 
-R3 is in series with the generator's output, and it bounds every current through it: {{ c.gen_bound_per_volt }} for each volt
-that the generator's wave gets away from zero. C2's charge, once, flows through R3 and R2.
-
 ::: {.callout .why}
-**Why a twentieth?** C2 lets no steady current through, so it charges until it holds the whole difference between the average on its one
-side and the average on its other. On the generator's side that is the average you read. On the diode's side it is a little
-below zero, by {{ c.shift_ratio }} times the average of the output: the diode takes current only from the upper half of the wave, and that current comes back
-through R2. Worked out for these parts, this small shift is always less than a twentieth of the wave's height, with C1 in or out and with
-either diode. So an average further from zero than a twentieth settles C2's plus side for every step below. Closer to zero, the plus side
-can change from one step to the next, and an electrolytic capacitor must not get any reverse voltage: the maker's guide we read says so.
+**Why this limit?** C2 lets no steady current through. It charges until it holds the difference between the averages on its two sides.
+On the generator's side that is the average you read. On the diode's side it is a little below zero, by {{ c.shift_ratio }} times the average of the
+output: the diode takes current only from the upper half of the wave, and that current comes back through R2. Worked out for these
+parts, this small shift is always less than the limit, with C1 in or out and with either diode. So an average beyond the limit settles
+C2's plus side for every step below. Closer to zero, the plus side can change from one step to the next, and an electrolytic capacitor
+must not get any reverse voltage: the maker's guide we read says so.
 :::
 
 ### See what the diode lets through
@@ -104,7 +104,7 @@ can change from one step to the next, and an electrolytic capacitor must not get
 
 ### Empty C2 before a change
 
-C1 empties through R1 by itself. C2 does not. Once the signal lead is off, its leg in the middle row leads nowhere. Neither of its
+C1 empties through R1 by itself. C2 does not: once the signal lead is off, its leg in the middle row leads nowhere. Neither of its
 legs is on the ground row, so the meter has to be alone on the circuit when it reads across C2. Do these steps each time
 before you put a part in or take one out:
 
@@ -137,7 +137,7 @@ before you put a part in or take one out:
    {% endif %}
 3. Set the generator to a sine wave of {{ c.f_slow }}, and the time per division so that a few cycles fill the screen. One cycle now lasts
    {{ c.period_slow }}, and the output falls a long way between its peaks. The wobble should be about
-   {{ c.ripple_slow }}. Expect a little less. With the ceramic capacitor as C2, both channels are a little lower here too.
+   {{ c.ripple_slow }}. Expect a little less. With the ceramic capacitor as C2, both channels are also a little lower at this frequency.
 4. Set the generator back to {{ c.f_fast }} and show channel 2's spectrum, as in
    {{ ref("scope-measure/math-fft", "MATH and FFT") }}: the wobble is a line at {{ c.f_fast }}. Then set {{ says("View") }} back to
    {{ says("Y-T") }}, as that section says.
@@ -166,18 +166,17 @@ frequencies, and write down what changes. To put the 1N4148 back, follow the sam
 
 ### When it goes wrong
 
-Before you touch a part or a clip, follow {{ ref("practice/rectifier", "Empty C2 before a change") }}. The generator's signal lead comes off first
-and goes back on last.
+Before you touch a part or a clip, follow {{ ref("practice/rectifier", "Empty C2 before a change") }}.
 
 - **Channel 2 goes below zero.** D1 is the wrong way round. Turn it so that its stripe is in the output row.
-- **Channel 1 shows a square wave where you expect your sine.** The generator's output is off, and the instrument is sending
-  its 1 kHz reference square to the signal terminal. With the output off, that square is the reference, not a fault: it is
-  there while the oscilloscope is in use and {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is on, and
-  it is absent when that setting is off. Switch the output on, as in {{ ref("generator/background", "Keeping the output on") }}.
+- **Channel 1 shows a square wave where you expect your sine.** The generator's output is off. The instrument then sends a
+  1 kHz reference square to the signal terminal while the oscilloscope is in use, unless
+  {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off. That is not a fault. Switch the output on, as in {{ ref("generator/background", "Keeping the output on") }}.
 - **Channel 2 stays near zero.** If channel 1 is flat too, nothing reaches the circuit: the signal lead is off, a leg of R3 or C2 is not in its
   row, or the output is off and the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off. If channel 1 shows the
-  wave, look at its peaks. Lower than the diode's drop, about {{ c.diode_drop }}, they do not get through: raise the level, as in step 3 of the build. If they
-  are higher, a leg of D1 or the channel 2 probe is not in its row, or the output row is joined to the ground row.
+  wave, look at its peaks. Lower than the diode's drop, about {{ c.diode_drop }}, they do not get through, and the wave needs a higher level. The average can move with the level, and C2's plus side goes by the
+  average. So take C2 out, and go through the build again from step 2 at the higher level, with the other parts left where they are. If the
+  peaks are higher than the drop, a leg of D1 or the channel 2 probe is not in its row, or the output row is joined to the ground row.
 - **The DC reading is close to zero.** Check the three things: the top left reads {{ says("DC") }}, the unit beside the number
   is {{ says("V") }}, and the hint reads {{ says("COM+V") }}. Use DC volts to read the mean of the output. If it stays close to zero, look at
   channel 2, and go by the rows above.
