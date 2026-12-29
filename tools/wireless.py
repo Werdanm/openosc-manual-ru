@@ -13,7 +13,7 @@ What these draw, and how far they go (R28). Each drawing says what the section i
          each, the levels they rest at, and how the instrument holds the two leads while the link is open and
          when it is closed. Not drawn: the programmer's use of the same leads, the speed negotiation, the frames.
   tips   mods/wireless-supply: where the second meter's two tips go on the loose cell, and where neither goes.
-         Not drawn: the meter, its jacks and its setting (the steps of opening/cell-choice say them).
+         Not drawn: the meter, its jacks and its setting (the steps of opening/charger-test say them).
   wires  mods/wireless-wires: the four wires, as the project's two tables join them: the module's pins to the
          pads the wiki names, and what each supply pad may be given. Not drawn: where the pads are on a board; nothing
          was wired by us.
@@ -209,7 +209,7 @@ def link_alt():
 # What our own cell is, from the board file: the keys the drawing leans on, and the piece of each that must still be there.
 TIPS_BOARD = [("plus_cap", "button"), ("minus_end_look", "flat"), ("size", "18650")]
 TIPS_GENERAL = ("makers' data sheets of button-top 18650 cells, in general: the rim around the button is the minus side "
-                "(as opening/cell-choice says it)")
+                "(as opening/charger-test says it)")
 
 
 def probe(c, x_tip, y, direction, colour):

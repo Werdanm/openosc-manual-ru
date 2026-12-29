@@ -39,7 +39,7 @@ In this picture, mark 1 is the coil spring at the end of the holder nearest the 
 
 ### Take the cell out
 
-1. Take every lead off the circuit, in the order that {{ ref("opening/before", "Before you open it") }} gives.
+1. Take every lead off the circuit, by {{ ref("opening/before#rule", "the rule every procedure starts with") }}.
 2. Switch the instrument off: hold {{ key("POWER") }} until the bar is full. The instrument saves its settings when it
    switches off, and a battery pull loses every change made since the last save; see
    {{ ref("tour/power", "What is saved when you switch off") }}.
