@@ -11,6 +11,9 @@
 // At each start (power on or the reset button) the sketch reads the count from EEPROM address 0,
 // adds one, and writes it back. A fresh EEPROM reads 0xFF, which counts as zero. Then it blinks the
 // LED once for each count and stops. Nothing is printed.
+//
+// It writes over the byte at address 0 at its first start, on the computer too. If another sketch
+// keeps a value there, read it first (File, Examples, EEPROM, eeprom_read) and write it down.
 
 #include <EEPROM.h>
 

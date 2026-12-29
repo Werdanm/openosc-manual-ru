@@ -31,7 +31,7 @@ A replacement is the same kind, with ratings no lower than the circuit needs and
 
 ### How it fails, and how the instrument shows it
 
-A transistor that takes more than its ratings fails **open**, passing no collector current whatever the base does, or **short**, with the collector and the emitter joined. The diode test on its two junctions, below, shows both.
+A transistor that takes more than its ratings can fail **open**, passing no collector current whatever the base does, or **short**, with the collector and the emitter joined. The diode test on its two junctions, below, shows a short, and it shows a junction that is open. It does not show the gain: a transistor whose gain is gone can still read as two sound diodes. Only a circuit that asks for collector current shows that, such as the loop below.
 
 ### Where it sits in the instrument
 
@@ -39,26 +39,28 @@ A transistor that takes more than its ratings fails **open**, passing no collect
 
 ### Measure it
 
-You need the test leads, the {{ s.volts }} battery, the 2N3904, a {{ s.base_ohms }} and a {{ s.collector_ohms }} resistor, the red LED, a jumper wire and the breadboard ({{ ref("bench/kit", "What to buy") }}). It is the loop of {{ ref("practice/transistor-switch", "A transistor as a switch") }}, with a wire in place of the generator.
+You need the test leads, the {{ s.volts }} battery, the 2N3904, a {{ s.base_ohms }} and a {{ s.collector_ohms }} resistor, the red LED, two jumper wires and the breadboard ({{ ref("bench/kit", "What to buy") }}). It is the loop of {{ ref("practice/transistor-switch", "A transistor as a switch") }}, with a wire in place of the generator.
 
 {{ figure("bjt-switch", "The " ~ s.volts ~ " battery feeding a " ~ s.collector_ohms ~ " resistor and the red LED down to the collector of a 2N3904, its emitter to ground, and its base through a " ~ s.base_ohms ~ " resistor to the drive point, which a wire joins to plus or to ground. Open circles mark where the meter's leads go: the red lead on the base or the collector, the black lead on the emitter.") }}
 
 The wire to plus gives the base {{ s.base_current }}, and the collector {{ s.collector_current }}: {{ s.ratio }} times the base current, far below the sheet's gain. The transistor is driven hard on.
 
-1. With the battery off, put the transistor in with its legs in three rows, flat face towards you. Join the emitter's row to the ground row. Put the {{ s.collector_ohms }} resistor between the +9 V rail and the LED's longer leg, and the LED's shorter leg in the collector's row.
-2. Put the {{ s.base_ohms }} resistor between the base's row and a free row. Join that row to the ground row with the jumper wire: the transistor is off. Check every wire against the figure.
-3. With both leads lifted, select DC volts, plug the black lead into COM and the red lead into VΩHz, and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. Connect the battery last. Touch the black lead to the emitter's row first, then the red lead to the base's row, and write the reading down. Move the red lead to the collector's row, and write that down. Lift both leads, and disconnect the battery.
-4. Move the jumper wire from the ground row to the +9 V rail: the transistor is on. Connect the battery last, and read the two voltages as in step 3. The LED lights. Lift both leads, and disconnect the battery.
+1. With the battery off, put the transistor in with its legs in three rows, flat face towards you. Join the emitter's row to the ground row with a jumper wire. Put the {{ s.collector_ohms }} resistor between the +9 V rail and a free row, the LED's row. Put the LED's longer leg in the LED's row and its shorter leg in the collector's row.
+2. Put the {{ s.base_ohms }} resistor between the base's row and another free row, the drive row. Join the drive row to the ground row with the second jumper wire: the transistor is off. Check every wire against the figure, and the direction of the LED once more.
+3. With both leads lifted, select DC volts, plug the black lead into COM and the red lead into VΩHz, and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. Connect the battery last: its red wire to the +9 V rail and its black wire to the ground row. Touch the black lead to the emitter's row first, then the red lead to the base's row, and write the reading down. Move the red lead to the collector's row, and write that down. Lift both leads, and disconnect the battery.
+4. Check as {{ ref("bench/safe", "Stay safe while you build") }} says. Then move the drive row's jumper wire from the ground row to the +9 V rail: the transistor is on. Connect the battery last, and read the two voltages as in step 3. The LED lights. Lift both leads, and disconnect the battery.
 
 | Drive wire | Base to emitter | Collector to emitter |
 | --- | --- | --- |
 | to ground, off | close to 0 V | the battery's voltage less the LED's drop at a tiny current, about {{ s.vce_off }} |
 | to plus, on | within {{ q.vbe_sat }} | about {{ s.vce_on }}, within the sheet's {{ q.vce_sat }} |
 
-**Check.** Our readings are not the sheet's: it states its figures for {{ q.vbe_sat_condition }}, and the loop's currents are near those, not equal. The second way is the diode test, with the battery off and the transistor out of the breadboard. Select the diode test, as {{ ref("dmm-functions/continuity-diode", "The diode test") }} says. The transistor reads as two diodes with their anodes joined at the base:
+**Check.** Our readings are not the sheet's: it states its figures for {{ q.vbe_sat_condition }}, and the loop's currents are near those, not equal. A lit LED and a collector close to {{ s.vce_on }} say that the transistor passes its collector current here, and that its gain is at least about {{ s.ratio }}. They do not say that its gain is the sheet's.
+
+The second way is the diode test on the transistor alone. With the battery off, and checked once more, take the transistor out of the breadboard. Select the diode test, as {{ ref("dmm-functions/continuity-diode", "The diode test") }} says. The transistor reads as two diodes with their anodes joined at the base:
 
 {{ figure("bjt-junctions", "An NPN transistor drawn as two diodes: from the base, one diode points to the collector and one to the emitter.") }}
 
-Black lead on the emitter first, then red on the base: a number. Reversed: {{ says("OL") }}. The same between the base and the collector. Between the collector and the emitter: OL both ways. A number where the pattern gives OL, or OL where it gives a number, does not match a working transistor: check the contacts first. Lift both leads.
+Black lead on the emitter first, then red on the base: a number. Reversed: {{ says("OL") }}. The same between the base and the collector. Between the collector and the emitter: OL both ways. A number where the pattern gives OL, or OL where it gives a number, does not match a working transistor: check the contacts first. The right pattern says that both junctions are whole, and no more. The gain is for the loop above to show. Lift both leads.
 
 **Read more.** {{ book() }}.

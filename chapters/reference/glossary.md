@@ -83,7 +83,7 @@ backup domain
 {% endif %}
 
 Base
-:   The leg of a bipolar transistor that a small current goes into to control a larger one between the collector and the emitter. {{ ref("semiconductors/bipolar", "The bipolar transistor") }}
+:   The leg of a bipolar transistor whose small current controls the larger one between the collector and the emitter. The small current goes into the base of an NPN transistor and comes out of the base of a PNP one. {{ ref("semiconductors/bipolar", "The bipolar transistor") }}
 
 Baseband
 :   A signal without its carrier: here the pulses alone, as a receiver module gives them. {{ ref("scope-decode/dcf77", "The DCF77 time signal") }}
@@ -157,7 +157,7 @@ Capacitance
 :   How much charge a capacitor holds for each volt across it, measured in farads. {{ ref("parts/capacitor", "The capacitor") }}
 
 Capacitor
-:   A part that stores electric charge between two plates and gives it back. It passes a change and blocks a steady voltage. {{ ref("parts/capacitor", "The capacitor") }}
+:   A part that stores electric charge between two plates and gives it back. A current flows in its leads only while the voltage across it changes; at a steady voltage the current stops and the charge stays. {{ ref("parts/capacitor", "The capacitor") }}
 
 Capacity
 :   How much charge a cell delivers before its voltage falls to a stated end voltage, measured in milliamp-hours (mAh) or amp-hours. It depends on the load. {{ ref("parts/cell", "Cells and batteries") }}
@@ -425,10 +425,10 @@ E series
 :   The standard series of values in which resistors are made: E12 has twelve values in each power of ten, E24 has twenty-four, E96 ninety-six. {{ ref("parts/resistor-codes", "Reading a resistor's value") }}
 
 Earth
-:   The protective wire of a building's mains wiring. It is not the common point of a circuit. {{ ref("electricity/ground", "Ground, common and earth") }}
+:   The protective wire of a building's mains wiring. The common point of a circuit is not earth by itself, but a cable to an earthed instrument or computer can join the two. {{ ref("electricity/ground", "Ground, common and earth") }}
 
 Electrolytic
-:   A capacitor in a small can, with a stripe on its minus side and a longer plus leg, made for a large capacitance. It must be fitted the right way round. {{ ref("parts/capacitor", "The capacitor") }}
+:   A capacitor made for a large capacitance, which must be fitted the right way round. On the small aluminium cans of the kit a stripe with minus signs marks the minus side, and the plus leg is the longer one. Other kinds are marked in other ways: read the part's data sheet. {{ ref("parts/capacitor", "The capacitor") }}
 
 Electron
 :   A particle that carries negative charge. In a metal wire the electrons carry the charge, and they move from minus to plus. {{ ref("electricity/current", "Charge and current") }}
@@ -516,7 +516,7 @@ Forward current
 :   The current through a diode or an LED in the direction it lets pass. {{ ref("semiconductors/led", "The light-emitting diode") }}
 
 Forward voltage
-:   The voltage a diode needs across it in order to conduct, with the current passing the way the diode allows. {{ ref("semiconductors/diode", "The diode") }}
+:   The voltage across a diode while a stated current passes the way the diode allows. It rises a little as the current rises. {{ ref("semiconductors/diode", "The diode") }}
 
 FPS
 :   Frames per second: how many times the screen is redrawn each second. {{ ref("settings/display/status-bar/top-bar-counter", "Top bar counter") }}
@@ -851,7 +851,7 @@ Output
 :   A pin the chip sets and drives, high or low. {{ ref("chips/inputs-outputs", "Inputs and outputs of a chip") }}
 
 p-n junction
-:   The place where p-type silicon meets n-type in one crystal. It passes current from p to n once its forward voltage is reached, and almost none the other way. {{ ref("semiconductors/what", "What a semiconductor is") }}
+:   The place where p-type silicon meets n-type in one crystal. It passes current from p to n, far more with each small rise in voltage, and almost none the other way. {{ ref("semiconductors/what", "What a semiconductor is") }}
 
 p-type
 :   Silicon doped to carry current by holes. {{ ref("semiconductors/what", "What a semiconductor is") }}
@@ -1009,7 +1009,7 @@ Pulse train
 :   A run of pulses at a steady rate. {{ ref("signals/pulses", "A pulse and its four numbers") }}
 
 Pulse width
-:   The time a pulse stays high. {{ ref("signals/pulses", "A pulse and its four numbers") }}
+:   The time a pulse lasts: how long a pulse that goes up stays high, or how long one that goes down stays low. {{ ref("signals/pulses", "A pulse and its four numbers") }}
 
 Push button
 :   A switch that is closed while it is pressed and opens when released: a momentary switch. {{ ref("parts/switch", "Switches and push buttons") }}
@@ -1035,7 +1035,7 @@ Quick acting
 {% endif %}
 
 Rail
-:   A point held at one voltage, with every part that needs that voltage joined to it; on a breadboard, one of the long rows along the edge. {{ ref("power/rails", "A supply rail") }}
+:   A point held at one voltage, with every part that needs that voltage joined to it; on a breadboard, one of the long lines of joined holes along the edge. {{ ref("power/rails", "A supply rail") }}
 
 Read-only drive
 :   A drive that can still be read but takes no new writing. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}
@@ -1332,7 +1332,7 @@ TO-92
 :   A three-leg package for small transistors and sensors. {{ ref("chips/packages", "Packages") }}
 
 Tolerance
-:   The allowed distance of a part from its marked value, written as a percentage. A reading inside the band that the tolerance gives is within tolerance. {{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}
+:   The allowed distance of a part from its marked value, written as a percentage. A reading inside that band agrees with the marking, as closely as the meter's own accuracy can tell. {{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}
 
 Tolerance letter
 :   A letter printed after a capacitor's value to give its tolerance: J is ±5 %, K is ±10 % and M is ±20 %. {{ ref("parts/capacitor-codes", "Reading a capacitor's value") }}

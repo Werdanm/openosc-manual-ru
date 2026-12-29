@@ -34,15 +34,15 @@ circuits:
   divider:
     title: A voltage divider
     drawing: divider
-    alt: A {BT1} battery with two resistors, {R1} and {R2}, in a chain across it. The multimeter's red lead, from the VΩHz jack, goes to the point between the resistors. The black lead, from the COM jack, goes to the battery's minus side.
+    alt: A {BT1} battery with two resistors, {R1} and {R2}, in a chain across it. The multimeter's red lead, from the VΩHz jack, goes to the point between the resistors. The black lead, from the COM jack, goes to the battery's minus side. The three joints are named plus row, middle row and ground row.
     parts: {BT1: bt-9v, R1: r-10k, R2: r-10k}
-    also: {r-1m: 2}
+    also: {r-1m: 1}
     book: [{section: "1.2.3", title: "Voltage dividers", page: "7"}, {section: "1.2.5", title: "Thévenin equivalent circuit", page: "9"}]
     exercises: [dmm-first/battery, dmm-first/which-jack, dmm-first/resistor, dmm-functions/dc-voltage, dmm-functions/millivolts, dmm-functions/resistance, dmm-tools/ranges, dmm-tools/relative]
   led:
     title: An LED and its resistor
     drawing: led
-    alt: A {BT1} battery, a {R1} resistor and a red LED in one loop. The loop is opened between the resistor and the LED. The multimeter's red lead, from the mA jack, and its black lead, from the COM jack, close it, so the current flows through the meter.
+    alt: A {BT1} battery, a {R1} resistor and a red LED in one loop. The loop is opened between the resistor and the LED. The multimeter's red lead, from the mA jack, and its black lead, from the COM jack, close it, so the current flows through the meter. The joints are named plus row and resistor row, on the two sides of {R1}, and anode row and cathode row, on the two sides of the LED.
     parts: {BT1: bt-9v, R1: r-1k, D1: led-red}
     book: [{section: "12.5.1", title: "Indicators and LEDs", page: "829-830"}]
     exercises: [safety/current-jacks, dmm-first/which-jack, dmm-functions/current, dmm-functions/continuity-diode, dmm-tools/hold]
@@ -52,6 +52,7 @@ circuits:
     generator: true
     alt: &rc The generator feeds a {R1} resistor. After the resistor a {C1} capacitor goes to ground. Channel 1 looks at the generator's signal and channel 2 at the capacitor. Both ground clips and the generator's ground wire are on the ground point.
     parts: {R1: r-1k, C1: c-100n}
+    also: {r-10k: 1}   # the swap of R1: a larger resistor from the same pack
     book: [{section: "1.4.2", title: "RC circuits: V and I versus time", page: "21-22"}]
     exercises: [generator/waveforms, scope-first/probe, scope-first/what-it-shows, scope-first/first-signal, scope-first/auto-setup, scope-controls/vertical, scope-controls/horizontal, scope-trigger/edge, scope-trigger/advanced, scope-measure/cursors, scope-measure/readouts, files/screenshots, files/captures, dmm-functions/capacitance]
   rc-lowpass:
@@ -66,7 +67,7 @@ circuits:
     title: A high-pass filter
     drawing: cr
     generator: true
-    alt: The generator feeds a {C1} capacitor. After the capacitor a {R1} resistor goes to ground. Channel 1 looks at the generator's signal and channel 2 at the resistor. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds a {C1} capacitor at the input row. After the capacitor, at the output row, a {R1} resistor goes to the ground row. Channel 1 looks at the input row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     parts: {C1: c-100n, R1: r-1k}
     book: [{section: "1.7.8", title: "RC highpass filters", page: "48"}, {section: "1.4.3", title: "Differentiators", page: "25", also: true}]
     exercises: [generator/waveforms, scope-bode/run, scope-controls/vertical, scope-controls/horizontal, scope-trigger/edge, scope-measure/cursors, scope-measure/readouts]
@@ -74,58 +75,69 @@ circuits:
     title: A voltage made from pulses
     drawing: rc
     generator: true
-    alt: The generator feeds a {R1} resistor. After the resistor a {C1} capacitor, plus side up, goes to ground. Channel 1 looks at the generator's signal and channel 2 at the capacitor. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds a {R1} resistor at the input row. After the resistor, at the output row, a {C1} capacitor, plus side up, goes to the ground row. Channel 1 looks at the input row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     parts: {R1: r-10k, C1: c-1u}
     book: [{section: "13.2.8", title: "PWM as digital-to-analog converter", page: "888"}]
-    exercises: [generator/waveforms, scope-first/auto-setup, scope-controls/vertical, scope-trigger/edge, scope-measure/readouts, scope-measure/cursors, scope-measure/math-fft, dmm-functions/dc-voltage, dmm-tools/statistics]
+    exercises: [generator/waveforms, scope-first/auto-setup, scope-controls/vertical, scope-controls/horizontal, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-measure/readouts, scope-measure/cursors, scope-measure/math-fft, dmm-functions/dc-voltage]
   rectifier:
     title: A rectifier and its smoothing capacitor
     drawing: rectifier
     generator: true
-    alt: The generator feeds a {R3} resistor and then a {C2} capacitor, plus side toward the resistor and the generator. After it a {R2} resistor goes to ground and a {D1} diode leads on. After the diode a {R1} resistor and a {C1} capacitor both go to ground. Channel 1 looks at the diode's input and channel 2 at the output. Both ground clips and the generator's ground wire are on the ground point.
-    # C1 is ceramic (no plus side). D1 is a 1N4148 on purpose: a Schottky diode leaks backwards about as much
+    alt: The generator feeds the input row. A {R3} resistor leads from there to the middle row, and a {C2} capacitor from the middle row to the anode row. From the anode row a {R2} resistor goes to the ground row and a {D1} diode leads on to the output row. From the output row a {R1} resistor and a {C1} capacitor both go to the ground row. Channel 1 looks at the anode row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
+    # C1 and C2 are ceramic (no plus side): the average of the wave can lie on either side of zero. D1 is a 1N4148 on purpose: a Schottky diode leaks backwards about as much
     # as this load draws, so it is only the variation.
-    parts: {R3: r-1k, C2: c-10u, R2: r-10k, D1: d-signal, R1: r-100k, C1: c-100n}
-    also: {d-schottky: 1}
+    parts: {R3: r-1k, C2: c-330n, R2: r-10k, D1: d-signal, R1: r-100k, C1: c-100n}
+    also: {d-schottky: 1}   # the exercise's diode
     book: [{section: "1.6.2", title: "Rectification", page: "31"}, {section: "1.6.3", title: "Power-supply filtering", page: "32"}]
     exercises: [generator/waveforms, generator/level-dac, generator/level-module, scope-controls/vertical, scope-measure/readouts, scope-measure/math-fft, dmm-functions/ac-voltage, dmm-functions/dc-voltage]
   tank:
     title: A coil and a capacitor that ring
     drawing: tank
     generator: true
-    alt: The generator feeds a {R1} resistor. After the resistor a {L1} coil and a {C1} capacitor both go to ground. Channel 1 looks at the generator's signal and channel 2 at the coil and the capacitor. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds the input row. A {R1} resistor leads from there to the output row, and from the output row a {L1} coil and a {C1} capacitor both go to the ground row. Channel 1 looks at the input row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     parts: {R1: r-1k, L1: l-1m, C1: c-100n}
-    also: {r-4k7: 1, r-100: 1}   # the swap of R1: a bigger and a smaller resistor from the same pack
+    also: {r-4k7: 1, r-100: 1}   # the exercise: a bigger resistor in R1's place, and a small one beside the coil and the capacitor
     book: [{section: "1.7.14", title: "Resonant circuits", page: "52-53"}]
     exercises: [dmm-functions/resistance, generator/waveforms, scope-first/auto-setup, scope-bode/run, scope-measure/readouts, scope-measure/math-fft, scope-measure/cursors, scope-trigger/edge]
   transistor-switch:
     title: A transistor as a switch
     drawing: switch
     generator: true
-    alt: The generator drives the base of an NPN transistor through a {R1} resistor. The collector is connected to the 9 volt supply through a red LED and a {R2} resistor, and the emitter to ground. Channel 1 looks at the generator's signal and channel 2 at the collector. The battery is drawn beside the circuit.
+    alt: The generator drives the base of an NPN transistor through a {R1} resistor. The collector is connected to the 9 volt supply through a red LED and a {R2} resistor, and the emitter to ground. Channel 1 looks at the generator's signal and channel 2 at the collector. The battery is drawn beside the circuit. Grey words name the rows of the breadboard, which are the input row, the base row, the collector row, the anode row and the ground row. Beside the transistor stand the numbers of its legs, 1 at the emitter, 2 at the base, 3 at the collector.
     parts: {BT1: bt-9v, Q1: q-npn, R1: r-10k, R2: r-1k, D1: led-red}
+    also: {r-100k: 1, r-4k7: 1}  # the try: a larger R1, and a larger R2
     book: [{section: "2.2.1", title: "Transistor switch", page: "73"}]
     exercises: [generator/waveforms, scope-controls/vertical, scope-measure/readouts, scope-trigger/edge]
   amplifier:
     title: A one-transistor amplifier
     drawing: amplifier
     generator: true
-    alt: An NPN transistor on a 9 volt supply. Two resistors, {R1} and {R2}, set the base voltage. The collector has a {R3} resistor to the supply and the emitter a {R4} resistor to ground. The generator's signal is made smaller by a {R5} and a {R6} resistor and reaches the base through a {C1} capacitor. Channel 1 looks at the reduced signal and channel 2 at the collector. The battery is drawn beside the circuit.
+    alt: An NPN transistor on a 9 volt supply. Two resistors, {R1} and {R2}, set the base voltage. The collector has a {R3} resistor to the supply and the emitter a {R4} resistor to ground. The generator's signal is made smaller by a {R5} and a {R6} resistor and reaches the base through a {C1} capacitor. Channel 1 looks at the reduced signal and channel 2 at the collector. The battery is drawn beside the circuit. Grey words name the rows of the breadboard, which are the input row, the base row, the emitter row, the collector row, the supply row and the ground row. Beside the transistor stand the numbers of its legs, 1 at the emitter, 2 at the base, 3 at the collector.
     parts: {BT1: bt-9v, Q1: q-npn, R1: r-47k, R2: r-10k, R3: r-4k7, R4: r-1k, R5: r-10k, R6: r-1k, C1: c-1u}
     book: [{section: "2.2.7", title: "Common-emitter amplifier", page: "87"}]
     exercises: [generator/waveforms, dmm-functions/dc-voltage, scope-controls/vertical, scope-measure/readouts, scope-measure/math-fft, scope-bode/run]
   timer-astable:
     title: A 555 timer that runs by itself
     drawing: astable
-    alt: A 555 timer on a 9 volt supply. A {R1} resistor goes from the supply to the discharge pin, a {R2} resistor from there to the threshold and trigger pins, and a {C1} capacitor from those pins to ground. A {C2} capacitor goes from the control pin to ground. Channel 1 looks at the output and channel 2 at the timing capacitor. The battery, with a {C3} capacitor across it, is drawn beside the circuit.
+    alt: A 555 timer on a 9 volt supply. A {R1} resistor goes from the supply to the discharge pin, a {R2} resistor from there to the threshold and trigger pins, and a {C1} capacitor from those pins to ground. A {C2} capacitor goes from the control pin to ground. Channel 1 looks at the output and channel 2 at the timing capacitor. The battery, with a {C3} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name.
     parts: {BT1: bt-9v, U1: u-timer, R1: r-10k, R2: r-47k, C1: c-10n, C2: c-10n, C3: c-100n}
-    also: {c-10u: 1, r-1k: 1, led-red: 1}
+    also: {c-10u: 1, r-1k: 1, led-red: 1, r-100k: 1}
     book: [{section: "7.1.3", title: "The classic oscillator-timer chip: the 555", page: "428"}]
     exercises: [scope-trigger/edge, scope-measure/counter, scope-measure/readouts, scope-controls/roll, scope-measure/xy-reference]
+  # The same circuit after the section's slow variation: a larger C1, and an LED with its resistor at the output. It shares the
+  # section and its citation and exercises nothing of its own.
+  timer-astable-slow:
+    title: A 555 timer slow enough to watch
+    section: timer-astable
+    drawing: astable
+    alt: The circuit of the 555 timer that runs by itself, with {C1} for C1, its plus side at the threshold and trigger pins and its minus side at ground, and with a {R3} resistor and a red LED in a chain from the output to ground, the LED's longer leg at the resistor. Everything else is as before, the battery and the chip from above too.
+    parts: {BT1: bt-9v, U1: u-timer, R1: r-10k, R2: r-47k, C1: c-10u, C2: c-10n, C3: c-100n, R3: r-1k, D1: led-red}
+    book: []
+    exercises: []
   timer-oneshot:
     title: One pulse from a push button
     drawing: oneshot
-    alt: A 555 timer on a 9 volt supply. A {R1} resistor holds the trigger pin high and a push button pulls it to ground. A {R2} resistor and a {C1} capacitor set the length of the pulse. The output lights an LED through a {R3} resistor. Channel 1 looks at the output and channel 2 at the button. The battery, with a {C2} capacitor across it, is drawn beside the circuit.
+    alt: A 555 timer on a 9 volt supply. A {R1} resistor holds the trigger pin high and a push button pulls it to ground. A {R2} resistor and a {C1} capacitor set the length of the pulse. The output lights an LED through a {R3} resistor. Channel 1 looks at the output and channel 2 at the button. The battery, with a {C2} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name.
     parts: {BT1: bt-9v, U1: u-timer, R1: r-10k, SW1: sw-push, R2: r-47k, C1: c-10u, R3: r-1k, D1: led-red, C2: c-100n}
     book: [{section: "7.2.1", title: "Step-triggered pulses, part E", page: "460"}, {section: "10.4.1", title: "Devices with memory: flip-flops (switch debouncing)", page: "729", also: true}]
     exercises: [scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced, scope-first/run-stop, scope-controls/zoom-pan, scope-controls/roll]
@@ -133,14 +145,14 @@ circuits:
     title: An op-amp amplifier
     drawing: opamp
     generator: true
-    alt: An op-amp on a 9 volt supply. The generator's signal is made smaller by a {R5} and a {R6} resistor and reaches the plus input through a {C1} capacitor. Two {R3} resistors hold the plus input at half the supply. A {R2} resistor from the output to the minus input, and a {R1} resistor with a {C2} capacitor to ground, set the gain. Channel 1 looks at the reduced signal and channel 2 at the output. The battery, with a {C3} capacitor across it, is drawn beside the circuit.
+    alt: An op-amp on a 9 volt supply. The generator's signal is made smaller by a {R5} and a {R6} resistor and reaches the plus input through a {C1} capacitor. Two {R3} resistors hold the plus input at half the supply. A {R2} resistor from the output to the minus input, and a {R1} resistor with a {C2} capacitor to ground, set the gain. Channel 1 looks at the reduced signal and channel 2 at the output. The battery, with a {C3} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name. There pin 7 is joined to pin 6, and pin 5 goes to pin 3.
     parts: {BT1: bt-9v, U1: u-opamp, R1: r-10k, R2: r-100k, R3: r-100k, R4: r-100k, R5: r-10k, R6: r-1k, C1: c-1u, C2: c-10u, C3: c-100n}
     book: [{section: "4.2.2", title: "Noninverting amplifier", page: "226"}]
     exercises: [generator/waveforms, generator/level-module, generator/level-dac, scope-bode/run, scope-measure/readouts, scope-measure/math-fft]
   relaxation:
     title: An oscillator from one op-amp
     drawing: relaxation
-    alt: An op-amp on a 9 volt supply. Three {R1} resistors, to the supply, to ground and to the output, set two switching levels at the plus input. A {R4} resistor from the output charges a {C1} capacitor at the minus input. Channel 1 looks at the output and channel 2 at the capacitor. The battery, with a {C2} capacitor across it, is drawn beside the circuit.
+    alt: An op-amp on a 9 volt supply. Three {R1} resistors, to the supply, to ground and to the output, set two switching levels at the plus input. A {R4} resistor from the output charges a {C1} capacitor at the minus input. Channel 1 looks at the output and channel 2 at the capacitor. The battery, with a {C2} capacitor across it, is drawn below the circuit. At the lower right the chip is drawn from above, its notch at the top and pin 1 to the left of it, every pin with its number and its name. There pin 7 is joined to pin 6, and pin 5 goes to pin 3.
     parts: {BT1: bt-9v, U1: u-opamp, R1: r-100k, R2: r-100k, R3: r-100k, R4: r-100k, C1: c-10n, C2: c-100n}
     book: [{section: "7.1.2", title: "Relaxation oscillators", page: "425"}, {section: "4.3.2", title: "Nonlinear circuits, part B: Schmitt trigger", page: "237", also: true}]
     exercises: [scope-measure/xy-reference, scope-measure/counter, scope-trigger/edge, scope-measure/cursors]
@@ -148,10 +160,10 @@ circuits:
     title: A serial line from a small computer board
     section: serial
     drawing: serial-uart
-    alt: An Arduino Uno or Nano board powered from a USB power bank. Its transmit pin goes to channel 1. The ground clips go to the board's ground pin.
+    alt: An Arduino Uno or Nano board powered from a USB power bank. Its transmit pin goes to channel 1. The ground clip goes to the board's ground pin.
     parts: {A1: a-nano}
     book: [{section: "14.7.8", title: "Asynchronous serial (RS-232, RS-485)", page: "1038"}]
-    exercises: [scope-decode/what-decoding, scope-decode/uart, scope-trigger/modes]
+    exercises: [scope-decode/what-decoding, scope-decode/uart, scope-trigger/modes, scope-trigger/advanced]
   serial-i2c:
     title: The I2C bus from a small computer board
     section: serial-i2c
@@ -159,7 +171,7 @@ circuits:
     alt: An Arduino Uno or Nano board powered from a USB power bank. Its data pin goes to channel 1 and its clock pin to channel 2. Two {R1} resistors hold both lines at the board's 5 volt pin. The ground clips go to the board's ground pin.
     parts: {A1: a-nano, R1: r-4k7, R2: r-4k7}
     book: [{section: "14.7.2", title: "I2C 2-wire interface", page: "1034"}]
-    exercises: [scope-decode/i2c-spi]
+    exercises: [scope-decode/i2c-spi, scope-trigger/advanced]
   serial-spi:
     title: The SPI bus from a small computer board
     section: serial-spi
@@ -167,18 +179,18 @@ circuits:
     alt: An Arduino Uno or Nano board powered from a USB power bank. Its data output pin goes to channel 1 and its clock pin to channel 2. The ground clips go to the board's ground pin.
     parts: {A1: a-nano}
     book: [{section: "14.7.1", title: "SPI", page: "1032-1033"}]
-    exercises: [scope-decode/i2c-spi]
+    exercises: [scope-decode/i2c-spi, scope-trigger/advanced]
   bounce:
     title: A push button and its bounce
     drawing: bounce
-    alt: A {BT1} battery feeds a {R1} resistor. After the resistor a push button goes to ground, and channel 1 looks at that point. A {C1} capacitor, drawn dashed because it is added for the second part, sits across the button. The battery is drawn beside the circuit and the ground clip is on the ground point.
+    alt: A {BT1} battery feeds a {R1} resistor. After the resistor a push button goes to ground, and channel 1 looks at that point. A {C1} capacitor, drawn dashed because it is added for the second part, sits across the button. The battery is drawn beside the circuit and the ground clip is on the ground point. Grey words name two rows of the breadboard, the node row, where the resistor, the button and channel 1 meet, and the ground row.
     parts: {BT1: bt-9v, R1: r-10k, SW1: sw-push, C1: c-100n}
     book: [{section: "10.4.1", title: "Devices with memory: flip-flops, part A: Switch debouncing", page: "729"}, {section: "1.4.2", title: "RC circuits: V and I versus time", page: "21-22", also: true}]
     exercises: [scope-first/run-stop, scope-controls/horizontal, scope-controls/zoom-pan, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced, scope-measure/cursors, scope-measure/xy-reference]
   glitch:
     title: "Faults on purpose: runts and short pulses"
     drawing: glitch
-    alt: An Arduino Uno or Nano board powered from a USB power bank. Its pins D2 and D3 each go through a {R1} resistor to one joint, where channel 1 looks. The ground clip goes to the board's ground pin.
+    alt: An Arduino Uno or Nano board powered from a USB power bank. Its pins D2 and D3 each go through a {R1} resistor of their own to one joining row, where channel 1 looks. The ground clip goes to the board's ground pin.
     parts: {A1: a-nano, R1: r-1k, R2: r-1k}
     book: [{section: "10.8.2", title: "Switching problems, part D: Runt pulses", page: "757"}]
     exercises: [scope-first/run-stop, scope-controls/horizontal, scope-controls/zoom-pan, scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced]
@@ -187,26 +199,27 @@ circuits:
     drawing: slow-rc
     alt: A {BT1} battery feeds a {R1} resistor. After the resistor a {C1} capacitor, plus side up, goes to the battery's minus side. Across the capacitor are a {R2} resistor and a push button in series. The multimeter's red lead, from the VΩHz jack, goes to the point between the resistor and the capacitor. The black lead, from the COM jack, goes to the battery's minus side.
     parts: {BT1: bt-9v, R1: r-100k, C1: c-100u, SW1: sw-push, R2: r-1k}
+    also: {r-47k: 1}   # the swap of R1: a smaller resistor from the same pack
     book: [{section: "1.4.2", title: "RC circuits: V and I versus time", page: "21-22"}]
     exercises: [dmm-functions/dc-voltage, dmm-tools/statistics, dmm-tools/analog, dmm-tools/logging, scope-controls/roll]
   pot:
     title: A knob that sets a voltage
     drawing: pot
-    alt: A {BT1} battery, a {R1} resistor and a {RV1} potentiometer in series. The multimeter's red lead, from the VΩHz jack, goes to the potentiometer's middle leg. The black lead, from the COM jack, goes to the battery's minus side.
+    alt: A {BT1} battery, a {R1} resistor and a {RV1} potentiometer in series. The multimeter's red lead, from the VΩHz jack, goes to the potentiometer's middle leg. The black lead, from the COM jack, goes to the battery's minus side. The joints are named plus row, between the battery and {R1}; row of the top leg, between {R1} and the potentiometer; wiper's row, at the middle leg; and ground row, at the battery's minus side.
     parts: {BT1: bt-9v, R1: r-1k, RV1: rv-10k}
     book: [{section: "1.2.3", title: "Voltage dividers", page: "7-8"}]
     exercises: [dmm-functions/dc-voltage, dmm-tools/ranges, dmm-tools/hold, dmm-tools/relative, dmm-tools/statistics, dmm-tools/analog, scope-controls/roll]
   onewire:
     title: A temperature sensor on one wire
     drawing: onewire
-    alt: An Arduino Uno or Nano board powered from a USB power bank, and a {U1} temperature sensor. The board's 5 volt pin goes to the sensor's supply leg, its ground pin to the sensor's ground leg and its pin D2 to the sensor's data leg. A {R1} resistor holds the data wire at 5 volts. Channel 1 looks at the data wire and the ground clip goes to the ground wire.
+    alt: An Arduino Uno or Nano board powered from a USB power bank, and a {U1} temperature sensor. The board's 5 volt pin goes to the sensor's leg 3, the supply, its ground pin to leg 1, the ground, and its pin D2 to leg 2, the data. A {R1} resistor holds the data wire at 5 volts. Channel 1 looks at the data wire and the ground clip goes to the ground wire.
     parts: {A1: a-nano, U1: u-ds18b20, R1: r-4k7}
     book: [{section: "15.8.1", title: "Peripherals with direct connection", page: "1079"}]
     exercises: [scope-decode/what-decoding, scope-decode/others, scope-trigger/modes, scope-trigger/advanced, scope-controls/zoom-pan, files/captures]
   infrared:
     title: Signals from a remote control
     drawing: infrared
-    alt: A {U1} infrared receiver powered from the 5 volt and ground pins of an Arduino Uno or Nano board, which runs from a USB power bank. A {C1} capacitor sits across the receiver's supply. Channel 1 looks at the receiver's output and the ground clip goes to the ground wire.
+    alt: A {U1} infrared receiver powered from the 5 volt and ground pins of an Arduino Uno or Nano board, which runs from a USB power bank. The supply is on the receiver's leg 3 and the ground on its leg 2. A {C1} capacitor sits across them. Channel 1 looks at the output, leg 1, and the ground clip goes to the ground wire.
     parts: {A1: a-nano, U1: u-irrx, C1: c-100n}
     book: []
     exercises: [scope-decode/what-decoding, scope-decode/others, scope-trigger/modes, scope-trigger/advanced, scope-controls/horizontal, files/screenshots]

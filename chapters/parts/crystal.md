@@ -1,4 +1,4 @@
-{#! sources: board:inside.parts (crystal-25, crystal-8, crystal-4 and the processor and the meter chip beside them; photographs 4086, 4089, 4029; one ZT-706S, board V2.7); src:include/stm32h7xx_hal_conf.h:16 (HSE_VALUE 25000000U, the processor's outside clock); board:observed.probe_reference and board:observed.generator_sine (our readings of 2026-12-08 and 2026-12-09, one ZT-706S each); scope-measure/counter (the counter and its clock correction); physics: quartz is piezoelectric, and a slice of the right size and cut rings at a frequency set mostly by that size !#}
+{#! sources: board:inside.parts (crystal-25, crystal-8, crystal-4 and the processor and the meter chip beside them; photographs 4086, 4089, 4029; one ZT-706S, board V2.7); src:include/stm32h7xx_hal_conf.h:16 (HSE_VALUE 25000000U, the processor's outside clock); board:observed.probe_reference and board:observed.generator_sine (our readings of 2026-12-08 and 2026-12-09, one ZT-706S each); scope-measure/counter (the counter and its clock correction); settings/device/power/generator/generator-reference (when the reference is there); physics: quartz is piezoelectric, and a slice of the right size and cut rings at a frequency set mostly by that size !#}
 ### What it does
 
 A crystal is a slice of quartz that vibrates at one frequency when a circuit drives it. A chip uses it as the beat of its clock, so the chip's timing is only as exact as the crystal.
@@ -55,9 +55,9 @@ We have not examined the crystals of the ZT-703S, so we cannot say which chip ea
 
 The 1 kHz reference is on both instruments, and its frequency can be read with the counter. The crystal itself is not measured here.
 
-1. With the generator output off, hook the channel 1 probe on the signal terminal. The square wave there is the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}.{% if not board.generator_terminals_checked %} Nobody on this project has checked the terminals of the {{ board.label }}; compare the drawing with your instrument.{% endif +%}
-2. Set the probe and the channel as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
-3. Press {{ key("MODE") }} for the oscilloscope if the meter is showing, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
+1. The square wave to read is the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }}, and a setting can switch it off. Look at that row, as its section says. It must read {{ says("On") }}, as on an instrument nobody has changed.
+2. Press {{ key("MODE") }} for the oscilloscope if the meter is showing, and make sure that the generator's output is off. The reference comes out only in this state.
+3. Hook the channel 1 probe on the generator's signal terminal.{% if not board.generator_terminals_checked %} Nobody on this project has checked the terminals of the {{ board.label }}; compare the drawing with your instrument.{% endif %} Set the probe and the channel as in {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}. If there is no square wave, look at steps 1 and 2 again.
 4. Show the counter on channel 1, as in {{ ref("scope-measure/counter", "Show the counter on the waveform") }}.
 5. Read the counter beside the {{ says("f") }} readout, as in {{ ref("scope-measure/readouts", "Automatic measurements") }}.
 

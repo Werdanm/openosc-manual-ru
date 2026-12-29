@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (timer-oneshot); tools/circuits.py (oneshot_facts); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; docs/SCOPE_TRIGGERS.md (pulse width fires on the trailing crossing); this manual: practice/building, practice/timer-astable, scope-first/probe, scope-first/auto-setup, scope-first/run-stop, scope-controls/vertical, scope-controls/horizontal, scope-controls/zoom-pan, scope-controls/roll, scope-measure/cursors, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced !#}
+{#! sources: circuits/circuits.yml (timer-oneshot); tools/circuits.py (oneshot_facts; chip_leads: the chip from above, its leads and their names from course/datasheets.yml ne555, the sheet's page 3); datasheet:Omron, B3F Tactile Switch, Cat. No. A070-E1-08, p4 (6 x 6 mm models, the terminal arrangement: the pins that face each other across the body are joined, the contact is between the two pairs); book citations are printed by book() from the manual's data, and the writer of this amendment opened neither book; docs/SCOPE_TRIGGERS.md (pulse width fires on the trailing crossing); this manual: practice/building, practice/timer-astable, scope-first/probe, scope-first/auto-setup, scope-first/run-stop, scope-controls/vertical, scope-controls/horizontal, scope-controls/zoom-pan, scope-controls/roll, scope-measure/cursors, scope-trigger/edge, scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced, parts/switch !#}
 {% set c = circuits["timer-oneshot"].facts %}
 {% set n = ex("ds-ne555") %}
 {% set b = ex("ohm-loop") %}
@@ -10,13 +10,13 @@ itself when that time has passed. If you hold the button longer than the pulse, 
 **What it teaches.** How a timer makes a pulse of a set length from a button press, which parts set that length, and how
 to catch one pulse on the scope with a trigger.
 
-{{ circuit("timer-oneshot", "A 555 timer that makes one pulse. The button pulls the trigger pin low. Channel 1 shows the output, and channel 2 the trigger pin. The pulse lights the LED. The battery, with a capacitor across it, is drawn beside the circuit.") }}
+{{ circuit("timer-oneshot", "A 555 timer that makes one pulse. The button pulls the trigger pin low. Channel 1 shows the output, and channel 2 the trigger pin. The pulse lights the LED. Below are the battery, with a capacitor across it, and the chip as it stands in the breadboard, seen from above.") }}
 
 ### What you need
 
 {{ bom("timer-oneshot") }}
 
-You also need both probes and the ground clips, as in {{ ref("practice/building", "How to build a circuit") }}.
+You also need both probes with their ground clips, and the multimeter, as in {{ ref("practice/building", "How to build a circuit") }}.
 
 ### Build it
 
@@ -24,12 +24,17 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
 {{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}. The sheet's pin table is {{ n.pins }}
 ({{ n.pins_condition }}, page {{ n.pins_page }}).
 
-1. Push the 555 into the breadboard across the centre gap, so that no two pins share a row.
-2. Join pin 8 and pin 4 to the +9 V rail. Join pin 1 to the ground row.
+1. Turn the 555 so that its notch is at the end away from you. Push it into the breadboard across the centre gap, so that
+   no two pins share a row. Pin 1 is now to the left of the notch, as on the chip from above in the drawing.
+2. Join pin 8 and pin 4 to the +9 V rail. Join pin 1 to a free row, the ground row.
+   The ground row takes more legs and wires than one row has holes, so join a second free row to it with a wire.
+   Both together are the ground row.
 3. Put **R1** between the +9 V rail and pin 2. Pin 2 is the trigger pin, and it stays high until the button is pressed.
-   Put **SW1** between pin 2 and the ground row. A four-pin push button joins its pins in pairs, so use two diagonal
-   pins, one from each side. They are apart until the button is pressed, and a pair of joined pins would be closed all
-   the time.
+   Push **SW1** in across the centre gap, two of its four pins on each side, so that each pin has a row of its own. Join one
+   pin to pin 2 of the chip, and the pin at the opposite corner to the ground row. Inside, the four pins are joined in pairs. On
+   Omron's sheet for its own buttons of this size, a pair is the two pins that face each other across the body. Two pins at
+   opposite corners are never a pair, whichever way round the button stands, so they are apart until you press it.
+   {{ ref("parts/switch", "Measure it") }} shows how to test your button.
 4. Put **R2** between the +9 V rail and pin 7. Join pin 6 to pin 7 with a wire. Put **C1** between that junction and the
    ground row. It is an electrolytic capacitor with a plus side and a minus side. The plus leg goes to the junction, and
    the leg beside the stripe, which is minus, goes to the ground row.
@@ -37,12 +42,13 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
    empty: the short line at pin 5 in the drawing is only the pin's end, and nothing joins it.
 6. Put **C2** across the battery: between the +9 V rail and the ground row, close to the chip.
 7. Clip the channel 1 probe to pin 3 and the channel 2 probe to pin 2. Clip both ground clips to the ground row.
-8. Check every wire against the drawing.
+8. Check every wire against the drawing, and the chip's notch and its pin numbers against the chip from above.
 9. Connect the battery last: its red wire to the +9 V rail, its black wire to the ground row.
 
 ### Measure it
 
-1. Before you measure, turn both channels on, and set the channel 2 probe to X10, as in
+1. If the multimeter is showing, press {{ key("MODE") }} for the oscilloscope. Before you measure, turn both channels on, set
+   the channel 2 probe to X10, and set each channel to match the switch on its probe, as in
    {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}. Set both channels to DC coupling, as in
    {{ ref("scope-controls/vertical", "Open the channel panel") }}: on AC the steady voltages and the thresholds are lost.
    Then check the supply at the chip. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. With
@@ -67,15 +73,18 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
    {{ key("HOLD") }} to arm it, and tap the button only when the top line reads {{ says("SGL WAIT") }}, as in
    {{ ref("scope-first/run-stop", "Freeze and look") }}.
 4. Measure the pulse with two cursors, from the rising edge of channel 1 to the falling edge, as in
-   {{ ref("scope-measure/cursors", "Cursors") }}. The reading should be close to {{ c.pulse }}. The capacitor is
-   electrolytic, and it can be {{ tu.tolerance }} away from its marked value, so the pulse can be {{ tu.low }} to {{ tu.high }} of it in capacitance, and a little longer or shorter. A short
+   {{ ref("scope-measure/cursors", "Cursors") }}. The reading should be close to {{ c.pulse }}. C1 is
+   electrolytic, and its value can be {{ tu.tolerance }} away from its mark: {{ tu.low }} to {{ tu.high }}. The length of the pulse goes with
+   it, so a sound circuit can give anything from about {{ c.shortest }} to about {{ c.longest }}. A short
    tap gives one pulse of that length. Holding the button longer than the pulse keeps the output high until you let go,
    and the pulse then lasts as long as your hold.
 5. Watch the timing capacitor. First disconnect the battery. If the oscilloscope is showing, press
-   {{ key("MODE") }} for the multimeter. With both leads lifted, select DC volts, check the three things in
-   {{ ref("dmm-first/battery#check", "Measure a battery") }}, and check that C1 reads close to 0 V, as in
+   {{ key("MODE") }} for the multimeter. With both leads lifted, select DC volts, and check the three things in
+   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Put the black lead on the ground row, and touch the red lead to
+   pin 6's row, where C1's plus leg is. It must read close to 0 V, as in
    {{ ref("bench/safe", "Stay safe while you build") }}. Lift both leads. Then move the channel 2 probe from
-   pin 2 to the junction of R2, C1 and pins 6 and 7, check it against the drawing, and connect the battery last. Press
+   pin 2 to the row where R2, C1 and pins 6 and 7 meet. The drawing still shows channel 2 at pin 2, its first place: that
+   probe is now the one thing that differs from the drawing. Check that nothing else has moved, and connect the battery last. Press
    {{ key("MODE") }} to go back to the scope: unless a program has turned on
    {{ ref("computer/remote#parallel", "parallel mode") }}, the oscilloscope captures nothing while the meter is on the
    screen. Set the trigger to channel 1 on the rising edge, as in {{ ref("scope-trigger/edge", "The edge trigger") }},
@@ -108,29 +117,36 @@ Count the chip's leads as {{ ref("chips/pins", "How the leads of a chip are coun
 For a check with the meter below, press {{ key("MODE") }} for the multimeter if the oscilloscope is showing. Each time
 you have used it, lift its leads and press {{ key("MODE") }} to go back to the scope.
 
-- **The LED is lit all the time.** The button's two pins are a joined pair, which is always closed. Disconnect the battery
-  first, and check with DC volts that C1 reads close to 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}.
-  Lift both leads, turn the button and use two diagonal pins, check the circuit against the drawing, and connect the
-  battery last.
-- **The LED never lights.** Pin 2 is not reached, or the button is not making contact. With the battery disconnected, and C1 at close to 0 V as in
-  {{ ref("bench/safe", "Stay safe while you build") }}, lift both leads and select resistance. Check its
-  symbol, unit and hint, and touch the tips together first to see a reading near zero. Then check R1 and the button's
-  pins. Lift both leads, check that the LED's longer leg is towards R3 and the wiring against the drawing, and connect
-  the battery last.
+Before you change a part or a wire, disconnect the battery and check that both capacitors are empty. Select DC volts with both
+leads lifted, and put the black lead on the ground row. Touch the red lead to pin 6's row, where C1's plus leg is, and then
+to the +9 V rail, where C2 is. Both must read close to 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}. Lift
+both leads, and make the change. Then check the circuit against the drawing, and connect the battery last.
+
+- **The LED is lit all the time.** The two wires of SW1 may be on two pins that are joined inside, which is always closed. With the
+  battery off and the capacitors empty, see that the button sits across the gap, and that its wires go to pins at opposite corners.
+  With the wires at opposite corners it does not matter which way round the button stands. If the button is right, look at R2
+  and at the wire from pin 6 to pin 7: without either, the pulse may not end.
+- **The LED never lights.** Check pins 8, 4 and 1 as in step 1 of "Measure it". If they read right, pin 2 may not be
+  reached, the button may not make contact, or the LED may be the wrong way round. With the battery off and the capacitors empty,
+  check that the LED's longer leg is towards R3. Then lift both leads and select resistance. Check its
+  symbol, unit and hint, and touch the tips together first to see a reading near zero. Clip the black lead on the ground row
+  and the red lead on pin 2's row, as {{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }} says. While you
+  press the button, the reading must fall to near zero. Lift both clips, check R1 and the wiring against the drawing, and
+  connect the battery last.
 - **The output stays high while you hold the button.** That is the chip, not a fault: {{ n.monostable }} ({{ n.monostable_condition }}, page {{ n.monostable_page }}). The output goes low only after you let go.
-- **The pulse is far from {{ c.pulse }}.** The capacitor is the wrong one, or the wrong way round. C1 is electrolytic:
-  its plus leg goes to the junction. C1 can be {{ tu.tolerance }} away from its mark, so a reading that far off is normal. To change C1, disconnect the battery
-  first, and check with DC volts that C1 reads close to 0 V, as in {{ ref("bench/safe", "Stay safe while you build") }}.
-  Lift both leads, change C1, check the circuit against the drawing, connect the battery last, and capture the pulse
-  again.
-- **The trigger does not fire on the pulse.** Check that the trigger is on channel 2 with the falling edge, or on channel
-  1 with the rising edge, with the level at about {{ c.level }}. With the pulse-width trigger, its limit must be shorter
-  than {{ c.pulse }}.
-- **The chip gets warm.** A chip taking far more current than it should can get hot enough to burn. At once, take the battery off, and touch the chip only after it has cooled. Then check for 0 V
-  as in {{ ref("bench/safe", "Stay safe while you build") }}. With the battery still off, check the chip's direction against the drawing, and the battery's
-  wires. Only then connect the battery again. With the multimeter on DC volts and the black lead on the ground row,
+- **The pulse is far from {{ c.pulse }}.** Between about {{ c.shortest }} and about {{ c.longest }} it is normal, because C1 can be
+  {{ tu.tolerance }} away from its mark. Further off, C1 may be the wrong capacitor, or the wrong way round: its plus leg goes to the row of
+  pins 6 and 7. Change it with the battery off and the capacitors empty, and capture the pulse again.
+- **The trigger does not fire on the pulse.** Check that the trigger is on channel 1 with the rising edge, or, while the channel
+  2 probe is still on pin 2, on channel 2 with the falling edge, with the level at about {{ c.level }}. With the pulse-width trigger, the
+  lower limit must be shorter than your own pulse. The {{ c.pulse_limit }} of step 6 is shorter than the shortest pulse of a
+  sound circuit, {{ c.shortest }}.
+- **The chip gets warm.** A chip taking far more current than it should can get hot enough to burn. At once, disconnect the battery, and touch the chip only after it has cooled. Then check for 0 V
+  as above. With the battery still off, compare the chip with the chip from above in the drawing: the notch, and pin 1 to the
+  left of it. Check the battery's
+  wires too. Only then connect the battery again. With the multimeter on DC volts and the black lead on the ground row,
   check that pin 8 reads the battery's voltage and pin 1 close to 0 V, and lift both leads. If the chip warms again,
-  take the battery off at once, and stop.
+  disconnect the battery at once, and stop.
 
 ::: {.callout .try}
 Start with the scope scrolling, as step 7 of "Measure it" leaves it: the top line reads {{ says("ROLL") }}. Tap the

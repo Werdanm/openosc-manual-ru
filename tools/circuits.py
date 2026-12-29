@@ -15,6 +15,8 @@ be bought. Nothing else is kept by hand:
 
 The drawings are this project's own. No figure of any book is copied: a book is cited by section and page.
 """
+import cmath
+import functools
 import itertools
 import math
 from pathlib import Path
@@ -84,6 +86,11 @@ def texts(circuit, parts):
     found = Texts({reference: parts[name]["text"] for reference, name in circuit["parts"].items()})
     found.polar = frozenset(reference for reference, name in circuit["parts"].items() if parts[name].get("polar"))
     return found
+
+
+# kT/q at 20 °C, in volts: it divided by a transistor's emitter current is the emitter's own small resistance, which stands
+# in series with the resistor in the emitter's lead (practice/amplifier, switching/amplifier).
+THERMAL_VOLTAGE = 1.380649e-23 * 293.15 / 1.602176634e-19
 
 
 def eng(value, unit, digits=3):
@@ -164,11 +171,22 @@ def rc_facts(v):
         return percent(1 / math.sqrt(1 + ratio ** 2))
 
     square_hz = 1 / (20 * tau)  # the rc-lowpass square wave, a twentieth of a period per time constant
-    return {"tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "rise": eng(2.2 * tau, "s", 2),
+    # rc-step's exercise: a larger R1 (`also` in circuits.yml), and the square wave whose half period lasts ten of the
+    # new time constants, as the section's own does with the first R1. rc-lowpass names no such part.
+    larger = v.get("r-10k_value")
+    swap = {} if larger is None else {"try_r": eng(larger, "Ω"), "try_tau": eng(larger * v["C1"], "s"),
+                                      "try_square": eng(1 / (20 * larger * v["C1"]), "Hz", 2)}
+    return {**swap, "tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "rise": eng(2.2 * tau, "s", 2),
             "cutoff": eng(cutoff, "Hz"), "cutoff_hz": cutoff, "square_hz": square_hz,
             "tenth": eng(cutoff / 10, "Hz", 2), "ten_times": eng(cutoff * TEN_TIMES, "Hz", 2),
             "share_tenth": share(0.1), "share_cutoff": share(1), "share_ten_times": share(TEN_TIMES),
             "lag_cutoff": "45°", "bigger_r_cutoff": eng(cutoff / 10, "Hz"),
+            # The sweep's lowest frequency for the ten times larger resistor: the power of ten next below a tenth of its cutoff,
+            # so that the level part of the curve is in the picture. The instrument offers 1, 2 and 5 times a power of ten.
+            "bigger_r_start": eng(10.0 ** math.floor(math.log10(cutoff / 100)), "Hz", 2),
+            # Times per division that show three cycles of the slowest sine, and two of the square wave.
+            "tenth_division": eng(time_per_division(3 / (cutoff / 10) / SCREEN_DIVISIONS), "s", 2),
+            "square_division": eng(time_per_division(2 / square_hz / SCREEN_DIVISIONS), "s", 2), "square_duty": percent(0.5),
             # For the step: the fastest square wave whose half period still lasts five time constants,
             # the one the section uses, and how far the capacitor has got after one and after five.
             "square_max": eng(1 / (10 * tau), "Hz", 2), "square": eng(square_hz, "Hz", 2),
@@ -204,10 +222,11 @@ def highpass_facts(v):
     if not (min(apart, rest) > 5 * tau and apart + 5 * tau <= after * wide and 5 * tau <= after * close and close < wide):
         raise SystemExit("circuits: rc-highpass: the two views no longer show the spikes of these parts at this frequency")
 
-    ten = TEN_TIMES * cutoff  # the try setting's square wave: the try figure takes it, and the droop is worked at it
+    ten = float(f"{TEN_TIMES * cutoff:.2g}")  # the try setting's square wave, as the reader sets it: the try figure takes it, and the droop is worked at it
     return {"tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "cutoff": eng(cutoff, "Hz"), "cutoff_hz": cutoff, "square_hz": square, "ten_times_hz": ten,
             "droop": percent(math.tanh(math.pi * cutoff / (2 * ten))),  # a square at the try frequency, 50 % duty
             "tenth": eng(cutoff / 10, "Hz", 2), "ten_times": eng(ten, "Hz", 2),
+            "try_division": eng(time_per_division(3 / ten / SCREEN_DIVISIONS), "s", 2),  # three cycles of it, as in the figure
             "share_tenth": share(0.1), "share_cutoff": share(1), "share_ten_times": share(TEN_TIMES),
             "lead_cutoff": "45°", "bigger_r_cutoff": eng(cutoff / 10, "Hz"),
             "edges_duty": percent(EDGES_DUTY), "edges_apart": eng(apart, "s", 2), "edges_division": eng(wide, "s", 2),
@@ -217,11 +236,25 @@ def highpass_facts(v):
 PWM_HZ = 1000.0  # the square wave the pwm section sets; on the ZT-703S a square wave is made by PWM from 1 kHz up
 
 
+PWM_DUTY = 0.5  # the duty it is set to first: the ripple is worked at it, and it is largest there
+CLIMB_PRETRIGGER = 0.25  # the capture of the climb: this share of the picture lies before the trigger
+CLIMB_LEVEL = 0.5  # the trigger level of that capture, as a share of the steady level
+
+
 def pwm_facts(v):
-    """Pulses smoothed by a resistor and a capacitor: the average, and the ripple left on it at half on."""
+    """Pulses smoothed by a resistor and a capacitor: the average, and the ripple left on it at half on; the times per
+    division for the ripple (three periods, as the figure shows them) and for the climb from an empty capacitor."""
     tau = v["R1"] * v["C1"]
+    # The climb crosses the trigger level `crossing` after it starts; five time constants of it must fit, that much of them
+    # before the trigger point.
+    crossing = -tau * math.log(1 - CLIMB_LEVEL)
+    climb = time_per_division((5 * tau - crossing) / ((1 - CLIMB_PRETRIGGER) * SCREEN_DIVISIONS))
+    if crossing > CLIMB_PRETRIGGER * SCREEN_DIVISIONS * climb:
+        raise SystemExit("circuits: pwm: the start of the climb no longer lies in the part before the trigger")
     return {"tau": eng(tau, "s"), "five_tau": eng(5 * tau, "s"), "cutoff": eng(1 / (2 * math.pi * tau), "Hz"),
-            "pwm_hz": eng(PWM_HZ, "Hz", 2), "period_pwm": eng(1 / PWM_HZ, "s", 2),
+            "pwm_hz": eng(PWM_HZ, "Hz", 2), "period_pwm": eng(1 / PWM_HZ, "s", 2), "duty": percent(PWM_DUTY),
+            "wobble_division": eng(time_per_division(3 / PWM_HZ / SCREEN_DIVISIONS), "s", 2),
+            "climb_division": eng(climb, "s", 2), "climb_pretrigger": percent(CLIMB_PRETRIGGER),
             "ripple": percent(0.25 / (PWM_HZ * tau)), **drain(v["R1"], v["C1"])}
 
 
@@ -254,28 +287,52 @@ def observed(board, name, value):
         raise SystemExit(f"circuits: {path}: observed.{name}.{value} is missing or is not a figure")
 
 
+@functools.lru_cache(maxsize=None)
+def rectified(height, frequency, r3, c2, r2, r1, c1, forward):
+    """The rectifier in its steady state, stepped through time: a sine `height` volts peak to peak behind R3 and C2, and
+    a diode that drops `forward` while it conducts and passes nothing otherwise. Returns the top and the bottom of the
+    wave at the diode's input and the top of the output. C2 passes no steady current, so the wave's own average only
+    charges it and is left out."""
+    steps = 1000
+    dt = 1 / (frequency * steps)
+    cycles = math.ceil(8 * max(r1 * c1, (r2 + r3) * c2) * frequency) + 1
+    held = output = 0.0
+    top, bottom, peak = -height, height, 0.0
+    for step in range(cycles * steps):
+        behind = height / 2 * math.sin(2 * math.pi * step / steps) - held
+        entry = behind * r2 / (r2 + r3)
+        through = 0.0
+        if entry > output + forward:
+            entry = output + forward
+            through = (behind - entry) / r3 - entry / r2
+        output += dt * (through - output / r1) / c1
+        held += dt * (behind - entry) / r3 / c2
+        if step >= (cycles - 1) * steps:
+            top, bottom, peak = max(top, entry), min(bottom, entry), max(peak, output)
+    return top, bottom, peak
+
+
 def rectifier_facts(v):
     tau = v["R1"] * v["C1"]
     # C2 takes away the steady part of the generator's wave, so the diode's input swings about half the height
-    # each way. It sits a little below the middle: all the current the diode passes comes back through R2, so the
-    # middle drops by R2/R1 of the output. The seen_* figures are computed for the height seen on one ZT-706S
-    # (board data) and belong in that edition only.
+    # each way. It sits a little below the middle: all the current the diode passes comes back through R2, so its
+    # average is R2 / R1 of the output's, below zero. The seen_* figures are computed for the height seen on one
+    # ZT-706S (board data) and belong in that edition only.
     seen = observed("zt706s", "generator_sine", "peak_to_peak")
-    # R3 and R2 divide the wave on its way in: C2 is a short at the signal's frequency (its reactance at 1 kHz is a
-    # few ohms against R2's kilohms), so the diode's input swings R2 / (R2 + R3) of what it would without R3.
-    into = seen / 2 * v["R2"] / (v["R2"] + v["R3"])
-    output = (into - v["D1_forward"]) / (1 + v["R2"] / v["R1"])
-    shift = output * v["R2"] / v["R1"]
+    parts = (v["R3"], v["C2"], v["R2"], v["R1"], v["C1"], v["D1_forward"])
+    top, bottom, output = rectified(seen, FAST_HZ, *parts)
+    slow_top, _, slow_output = rectified(seen, SLOW_HZ, *parts)
+    picofarads = f"{v['C2'] * 1e12:.0f}"
     # Half-wave: the capacitor is filled once a cycle and empties through R1 for the rest of it.
     return {"series_ohms": eng(v["R3"], "Ω"),
             # No data of ours gives the generator's highest level: the bound is per volt of it, over R3.
             "gen_bound_per_volt": eng(1.0 / v["R3"], "A"),
-            "seen_pp": volts(seen, 2), "seen_input_peak": volts(into - shift), "seen_output_peak": volts(output),
-            "seen_shift": volts(shift), "diode_drop": volts(v["D1_forward"]), "schottky_drop": volts(v["d-schottky_forward"]),
-            # Which way C2 goes: the input row sits below zero by the shift (the diode's current comes back through R2),
-            # so C2's R3 side is the more positive one until the generator's average is below minus the shift. On one
-            # ZT-706S that is turn_avg; on any board, the shift is shift_ratio (R2 / R1) times the output.
-            "turn_avg": volts(-shift), "shift_ratio": f"{v['R2'] / v['R1']:g}",
+            "seen_pp": volts(seen, 2), "seen_average": volts(seen / 2),
+            "seen_input_peak": volts(top), "seen_output_peak": volts(output), "seen_shift": volts(-(top + bottom) / 2),
+            "seen_slow_input_peak": volts(slow_top), "seen_slow_output_peak": volts(slow_output),
+            "shift_ratio": f"{v['R2'] / v['R1']:g}",
+            "c2": eng(v["C2"], "F"), "c2_mark": picofarads[:2] + str(len(picofarads) - 2),  # as printed: two digits, then how many zeros
+            "diode_drop": volts(v["D1_forward"]), "schottky_drop": volts(v["d-schottky_forward"]),
             # The variation: a Schottky diode needs less voltage, so the peaks come that much higher.
             "schottky_rise": volts(v["D1_forward"] - v["d-schottky_forward"]),
             "tau": eng(tau, "s"), "decay_tau": percent(math.exp(-1)),
@@ -283,20 +340,24 @@ def rectifier_facts(v):
             "f_slow": eng(SLOW_HZ, "Hz", 2), "period_slow": eng(1 / SLOW_HZ, "s", 2),
             "ripple_fast": percent(1 - math.exp(-1 / (FAST_HZ * tau))),
             "ripple_slow": percent(1 - math.exp(-1 / (SLOW_HZ * tau))),
-            **drain(v["R2"], v["C2"])}  # C2; R1 stays across C1 and empties that one
+            # A second resistor of R3's value from the input row to the ground row empties C2 through itself, R3 and R2;
+            # R1 stays across C1 and empties that one.
+            "drain_r": eng(v["R3"], "Ω"), "drain_wait": drain(v["R2"] + 2 * v["R3"], v["C2"])["drain_wait"]}
 
 
 def astable_facts(v):
     high, low = 0.693 * (v["R1"] + v["R2"]) * v["C1"], 0.693 * v["R2"] * v["C1"]
-    slow = 0.693 * (v["R1"] + 2 * v["R2"]) * 10e-6
-    return {"frequency": eng(1 / (high + low), "Hz"), "period": eng(high + low, "s"), "high": eng(high, "s"),
+    slow = 0.693 * (v["R1"] + 2 * v["R2"]) * v["c-10u_value"]
+    swap = v["r-100k_value"]  # the resistor of the last exercise, in R2's place
+    return {"try_r": eng(swap, "Ω"), "try_high": eng(0.693 * (v["R1"] + swap) * v["C1"], "s"),
+            "frequency": eng(1 / (high + low), "Hz"), "period": eng(high + low, "s"), "high": eng(high, "s"),
             "low": eng(low, "s"), "duty": percent(high / (high + low)), "supply": volts(v["BT1"], 0),
             "third": volts(v["BT1"] / 3, 0),
             "two_thirds": volts(2 * v["BT1"] / 3, 0), "blink": eng(1 / slow, "Hz", 2), "blink_period": eng(slow, "s", 2)}
 
 
 ONESHOT_PRETRIGGER = 0.25   # the capture that triggers on the pulse's first edge: the pulse follows the point
-CAPACITOR_ABOVE = 0.2       # how far above its mark an electrolytic capacitor can be, as the section says
+CAPACITOR_ABOVE = 0.2       # how far from its mark, above or below, an electrolytic capacitor can be, as the section says
 
 
 def oneshot_facts(v):
@@ -307,7 +368,7 @@ def oneshot_facts(v):
     division = time_per_division(longest / ((1 - ONESHOT_PRETRIGGER) * SCREEN_DIVISIONS))
     return {"pulse": eng(pulse, "s", 2), "two_thirds": volts(2 * v["BT1"] / 3, 0),
             "pulse_limit": eng(pulse / 2, "s", 2),  # a pulse-width trigger's "longer than", well inside the pulse
-            "longest": eng(longest, "s", 2), "division": eng(division, "s", 2),
+            "longest": eng(longest, "s", 2), "shortest": eng(pulse * (1 - CAPACITOR_ABOVE), "s", 2), "division": eng(division, "s", 2),
             "level": volts(v["BT1"] / 2),  # for the edge trigger: the button's pin and the output both cross it
             "pretrigger": percent(ONESHOT_PRETRIGGER), "pretrigger_end": percent(1 - ONESHOT_PRETRIGGER)}
 
@@ -321,11 +382,20 @@ BLINK_HZ, SWITCH_SCOPE_HZ = 2.0, 1000.0  # its square wave: slow enough to see t
 
 
 def switch_facts(v):
+    led = (v["BT1"] - v["D1_forward"] - v["Q1_saturation"]) / v["R2"]  # through R2, the LED and the collector
     return {"drive": volts(DRIVE), "base_current": eng((DRIVE - BASE_EMITTER) / v["R1"], "A", 2),
             "drive_dac": volts(DRIVE_DAC), "base_current_dac": eng((DRIVE_DAC - BASE_EMITTER) / v["R1"], "A", 2),
             "base_emitter": volts(BASE_EMITTER, 2),
+            "base_level": volts(BASE_EMITTER / 2, 2),  # the trigger level with channel 1 on the base: halfway up its wave
+            # The try's two swaps, each a larger resistor: R1, with the gain the transistor then needs to stay fully on, and R2.
+            "swap_r1": eng(v["r-100k_value"], "Ω"), "swap_r2": eng(v["r-4k7_value"], "Ω"),
+            "swap_base_current": eng((DRIVE - BASE_EMITTER) / v["r-100k_value"], "A", 2),
+            "swap_base_current_dac": eng((DRIVE_DAC - BASE_EMITTER) / v["r-100k_value"], "A", 2),
+            "swap_gain": f"{round(led * v['r-100k_value'] / (DRIVE - BASE_EMITTER), -1):.0f}",
+            "swap_gain_dac": f"{round(led * v['r-100k_value'] / (DRIVE_DAC - BASE_EMITTER), -1):.0f}",
+            "swap_led_current": eng(led * v["R2"] / v["r-4k7_value"], "A", 2),
             "blink": eng(BLINK_HZ, "Hz", 2), "scope_rate": eng(SWITCH_SCOPE_HZ, "Hz", 2),
-            "led_current": eng((v["BT1"] - v["D1_forward"] - v["Q1_saturation"]) / v["R2"], "A", 2),
+            "led_current": eng(led, "A", 2),
             "collector_on": volts(v["Q1_saturation"]),
             # Off, only the probe draws current, a few microamperes, and the LED still drops some voltage.
             "collector_off": volts(v["BT1"] - v["D1_forward_low"])}
@@ -359,6 +429,9 @@ def sine_test(ch1_target, gain, out_limit, reduction):
             "reduction": f"{reduction:.0f}", "gen_start": volts(ch1_target * reduction)}
 
 
+SETTLED = 1e-3  # volts: what C1's charging may still leave on the point GEN before the signal lead goes on
+
+
 def generator_output(held, charge_r, empty_r, r5, r6, c, emitter=None, reference=None):
     """What C1's charge asks of the generator's output in the two coupled circuits (R5 to the generator, R6 to ground,
     C1 into a bias node held at `held` volts), with the output at rest and its own resistance left out (not
@@ -378,7 +451,14 @@ def generator_output(held, charge_r, empty_r, r5, r6, c, emitter=None, reference
     290 µA here."""
     par = r5 * r6 / (r5 + r6)
     share = r6 / (r5 + r6)
-    out = {"charge_peak": eng(held / (charge_r + par) * share, "A", 2), "charge_five": eng(5 * (charge_r + par) * c, "s", 2),
+    # In the right order C1 charges with the signal lead still off, through `charge_r` and R6 alone. R6's voltage is then on
+    # the point GEN too, since nothing flows in R5: `settle_peak` as the battery goes on, and under SETTLED after `settle_time`,
+    # worked with C1 as far above its mark as an electrolytic can be. `settle_wait` is that time in whole seconds, one at least.
+    first = held * r6 / (charge_r + r6)
+    settle = (charge_r + r6) * c * (1 + CAPACITOR_ABOVE) * math.log(first / SETTLED)
+    out = {"settle_peak": eng(first, "V", 2), "settled": eng(SETTLED, "V"), "settle_time": eng(settle, "s", 2),
+           "settle_wait": eng(max(1, math.ceil(settle)), "s"),
+           "charge_peak": eng(held / (charge_r + par) * share, "A", 2), "charge_five": eng(5 * (charge_r + par) * c, "s", 2),
            "empty_peak": eng(held / (empty_r + par) * share, "A", 2), "empty_tau": eng((empty_r + par) * c, "s", 2),
            "empty_five": eng(5 * (empty_r + par) * c, "s", 2)}
     if emitter is not None:
@@ -398,15 +478,20 @@ def generator_output(held, charge_r, empty_r, r5, r6, c, emitter=None, reference
     return out
 
 
+PROBE_X1 = 1.0e6  # ohms: a probe at X1 with the instrument's input behind it (boards/zt706s.yml, probe: input_resistance)
+
+
 def amplifier_facts(v):
     base = v["BT1"] * v["R2"] / (v["R1"] + v["R2"])
     emitter = base - BASE_EMITTER
     current = emitter / v["R4"]
     collector = v["BT1"] - current * v["R3"]
-    gain = v["R3"] / v["R4"]
+    # The gain: the collector's resistor over all that stands in the emitter's lead, R4 and the emitter's own small resistance.
+    ratio, own = v["R3"] / v["R4"], THERMAL_VOLTAGE / current
+    gain = v["R3"] / (v["R4"] + own)
     # Clipping starts where the collector meets the rising emitter (the transistor fully on) or the supply
     # (the transistor off), whichever comes first; the swing is symmetric until then.
-    fully_on = (collector - emitter - v["Q1_saturation"]) / (1 + 1 / gain)
+    fully_on = (collector - emitter - v["Q1_saturation"]) / (1 + 1 / ratio)
     off = v["BT1"] - collector
     # The band the resistors' 1 % alone gives: each level at its least and its most over all sixteen corners of the four resistors
     # (each at its low or its high end). The collector's two ends are not the two corners that give the base's: the collector
@@ -422,11 +507,30 @@ def amplifier_facts(v):
     for k, name in enumerate(("base", "emitter", "collector")):
         band[f"{name}_low"] = volts(min(c[k] for c in corners), 2)
         band[f"{name}_high"] = volts(max(c[k] for c in corners), 2)
+
+    def gain_at(r1, r2, r3, r4, beta, load):
+        """The gain with a transistor of current gain `beta`, whose base current loads the divider and is missing from the
+        collector's current, and with the channel 2 probe's resistance `load` beside R3."""
+        i_e = (v["BT1"] * r2 / (r1 + r2) - BASE_EMITTER) / (r4 + r1 * r2 / (r1 + r2) / (beta + 1))
+        return beta / (beta + 1) * (r3 * load / (r3 + load)) / (r4 + THERMAL_VOLTAGE / i_e)
+    ends = [tuple(v[k] * (1 + t * s) for k, s in zip(("R1", "R2", "R3", "R4"), signs))
+            for signs in itertools.product((-1, 1), repeat=4)]
+    band["gain_low"] = f"{min(gain_at(*r, v['Q1_gain_1ma'], PROBE_X1) for r in ends):.2f}"
+    band["gain_high"] = f"{max(gain_at(*r, 1e9, 1e12) for r in ends):.2f}"
     return {**sine_test(AMPLIFIER_CH1, gain, 2 * min(fully_on, off), (v["R5"] + v["R6"]) / v["R6"]), **band,
             "base": volts(base), "emitter": volts(emitter), "collector": volts(collector),
-            "current": eng(current, "A", 2), "gain": f"{v['R3'] / v['R4']:.1f}",
+            "current": eng(current, "A", 2), "gain": f"{gain:.1f}", "gain_db": f"{20 * math.log10(gain):.1f} dB",
+            "gain_ratio": f"{ratio:.1f}", "emitter_own": eng(own, "Ω", 2), "probe_x1": eng(PROBE_X1, "Ω"),
             **generator_output(base, v["R1"] * v["R2"] / (v["R1"] + v["R2"]), v["R2"], v["R5"], v["R6"], v["C1"], v["R4"],
                                observed("zt706s", "probe_reference", "peak_to_peak"))}
+
+
+def coupling_charge(held, charge_r, r6, c):
+    """C1 of practice/opamp after the battery goes on, with nothing on GEN: it charges from the bias node (`held` volts
+    behind `charge_r`) through R6 alone, and the current lifts the input row, and with it GEN, to `gen_start_up` at first.
+    `charge_wait` is five time constants with C1 a fifth above its mark, rounded up to whole seconds."""
+    seconds = max(1, math.ceil(5 * (charge_r + r6) * c * (1 + CAPACITOR_ABOVE)))
+    return {"gen_start_up": eng(held * r6 / (charge_r + r6), "V", 2), "charge_wait": f"{seconds} second{'s' if seconds > 1 else ''}"}
 
 
 def opamp_facts(v):
@@ -452,64 +556,119 @@ def opamp_facts(v):
             "low_cutoff": eng(low, "Hz", 2),
             **generator_output(v["BT1"] / 2, v["R3"] * v["R4"] / (v["R3"] + v["R4"]), v["R4"], v["R5"], v["R6"], v["C1"],
                                reference=observed("zt706s", "probe_reference", "peak_to_peak")),
+            **coupling_charge(v["BT1"] / 2, v["R3"] * v["R4"] / (v["R3"] + v["R4"]), v["R6"], v["C1"]),
             **drain(v["R1"], v["C2"])}  # C2: its only other path is through the unpowered chip
 
 
 def relaxation_facts(v):
     supply, top = v["BT1"], v["BT1"] - v["U1_high_drop"]  # an LM358's output does not reach its supply
-    upper, lower = (supply + top) / 3, supply / 3  # three equal resistors: to the supply, to ground, to the output
+    # Nor ground: while it is low, R3 and R4 send it 50 µA to 75 µA, more than it can take near 0 V.
+    bottom = v["U1_low_sinking"]
+    upper, lower = (supply + top) / 3, (supply + bottom) / 3  # three equal resistors: to the supply, to ground, to the output
     rising = v["R4"] * v["C1"] * math.log((top - lower) / (top - upper))
-    falling = v["R4"] * v["C1"] * math.log(upper / lower)
-    return {"frequency": eng(1 / (rising + falling), "Hz", 2), "lower": volts(lower), "upper": volts(upper),
+    falling = v["R4"] * v["C1"] * math.log((upper - bottom) / (lower - bottom))
+    return {"frequency": eng(1 / (rising + falling), "Hz", 2), "bottom": volts(bottom), "lower": volts(lower), "upper": volts(upper),
             "top": volts(top), "ideal": eng(1 / (2 * math.log(2) * v["R4"] * v["C1"]), "Hz", 2)}
 
 
+def tank_after_edge(r1, coil, wire, capacitor, frequency, steps=400):
+    """The voltage on a coil (with its wire's resistance) and a capacitor side by side, fed through r1 by a square wave from
+    0 V to 1 V at 50 % duty that has run for long: (seconds, volts) from a rising edge to the falling edge after it. The
+    exact solution of the circuit's two equations. In the other half of the period it is the steady level less this."""
+    a, b, c, d = -1 / (r1 * capacitor), -1 / capacitor, 1 / coil, -wire / coil  # the capacitor's volts, the coil's amperes
+    damping = -(a + d) / 2
+    swing = cmath.sqrt(damping ** 2 - (a * d - b * c))
+
+    def after(seconds, volts_, amperes):  # what is left of a departure from the steady state
+        even, odd = cmath.cosh(swing * seconds), cmath.sinh(swing * seconds) / swing
+        fade = math.exp(-damping * seconds)
+        return ((fade * (even * volts_ + odd * ((a + damping) * volts_ + b * amperes))).real,
+                (fade * (even * amperes + odd * (c * volts_ + (d + damping) * amperes))).real)
+
+    half = 0.5 / frequency
+    steady = wire / (r1 + wire), 1 / (r1 + wire)
+    # The halves mirror each other: the state at the falling edge is the steady state less the state at the rising edge. With
+    # x the state at the rising edge less the steady state, that is x + after(half, x) = -steady.
+    m11, m21 = after(half, 1.0, 0.0)
+    m12, m22 = after(half, 0.0, 1.0)
+    whole = (1 + m11) * (1 + m22) - m12 * m21
+    start = (-(1 + m22) * steady[0] + m12 * steady[1]) / whole, (m21 * steady[0] - (1 + m11) * steady[1]) / whole
+    return [(half * k / steps, steady[0] + after(half * k / steps, *start)[0]) for k in range(steps + 1)]
+
+
 def tank_facts(v):
-    # The generator is the only source (the project lead's case iii): R1 bounds every current through its output, and
+    # The generator is the only source (the project lead's case iii): R1 limits every current through its output, and
     # the steady part of its wave flows through R1 and the coil's wire. No data gives the generator's levels, so both
-    # are per volt: of its average level, and of its largest.
+    # are per volt: of its average level, and of its highest, for a wave that does not go below zero. The most is a little
+    # over 1 V / R1: the ringing takes the output row below zero while the generator is at its highest.
+    square = float(f"{0.1 / (2 * math.pi * math.sqrt(v['L1'] * v['C1'])):.2g}")  # a tenth of the resonance, as the reader sets it
+    ring = tank_after_edge(v["R1"], v["L1"], v["L1_resistance"], v["C1"], square)
+
+    def most(frequency):  # the largest current at a square wave of this frequency, for 1 V
+        return (1 - min(volts_ for _, volts_ in tank_after_edge(v["R1"], v["L1"], v["L1_resistance"], v["C1"], frequency, 100))) / v["R1"]
+
+    anywhere = max(most(square * 10 ** (step / 50)) for step in range(101))  # from a tenth of the resonance to ten times it
     per_volt = {"dc_current_per_volt": eng(1.0 / (v["R1"] + v["L1_resistance"]), "A"),
-                "gen_bound_per_volt": eng(1.0 / v["R1"], "A")}
+                "ring_current_per_volt": eng(most(square), "A"),
+                "most_current_per_volt": eng(math.ceil(anywhere * 1e4) / 1e4, "A", 2),  # rounded up: it is a limit
+                "small_current_per_volt": eng(1.0 / v["r-100_value"], "A")}  # with the small resistor in R1's place
     resonance = 1 / (2 * math.pi * math.sqrt(v["L1"] * v["C1"]))
     ideal = v["R1"] / (2 * math.pi * resonance * v["L1"])  # a coil without losses
     wire = v["L1_resistance"]
 
-    def share(frequency, r1=v["R1"]):  # channel 2 as a share of channel 1: R1 into C1 beside the coil and its wire
+    # Channel 2 as a share of channel 1: R1 into C1 beside the coil and its wire, and `beside` the two a resistor, if any.
+    def share(frequency, r1=v["R1"], beside=math.inf):
         w = 2j * math.pi * frequency
-        both = 1 / (1 / (wire + w * v["L1"]) + w * v["C1"])
+        both = 1 / (1 / (wire + w * v["L1"]) + w * v["C1"] + 1 / beside)
         return abs(both / (r1 + both))
 
-    def peak_of(r1):
-        return max((resonance * (0.5 + step / 2000) for step in range(2000)), key=lambda f: share(f, r1))  # 0.5 to 1.5 times
+    def peak_of(r1, beside=math.inf):
+        return max((resonance * (0.5 + step / 2000) for step in range(2000)), key=lambda f: share(f, r1, beside))  # 0.5 to 1.5 times
 
-    def width_of(r1):
-        top = peak_of(r1)
+    def ends_of(r1, beside=math.inf):  # the peak's frequency, and the two where the response has fallen to 71 % of it
+        top = peak_of(r1, beside)
 
-        def edge(inside, outside):  # where the response has fallen to 71 % of its peak
+        def edge(inside, outside):
             for _ in range(60):
                 middle = (inside + outside) / 2
-                inside, outside = (middle, outside) if share(middle, r1) > share(top, r1) / math.sqrt(2) else (inside, middle)
+                inside, outside = (middle, outside) if share(middle, r1, beside) > share(top, r1, beside) / math.sqrt(2) else (inside, middle)
             return inside
-        return top, edge(top, top * 4) - edge(top, top / 4)
+        return top, edge(top, top / 4), edge(top, top * 4)
+
+    def decibels(ratio):
+        return f"{20 * math.log10(ratio):.1f}\u00a0dB".replace("-", "\u2212")
 
     def step125(x, up):  # the 1-2-5 step at or beyond x, the way the sweep's ends are set
         k = math.floor(math.log10(x))
         steps = [m * 10 ** e for e in (k - 1, k, k + 1) for m in (1, 2, 5)]
         return min(s for s in steps if s >= x * 0.999) if up else max(s for s in steps if s <= x * 1.001)
 
-    peak, width = width_of(v["R1"])
-    swap = {}
-    for name, ident in (("big", "r-4k7"), ("small", "r-100")):  # the swap: a bigger and a smaller R1 from the pack
-        r1 = v[f"{ident}_value"]
-        top, wide = width_of(r1)
-        swap.update({f"{name}_r1": eng(r1, "Ω"), f"{name}_peak_share": percent(share(top, r1)), f"{name}_q": f"{top / wide:.1f}"})
-    return {**per_volt, **swap, "resonance": eng(resonance, "Hz"), "period": eng(1 / resonance, "s"), "tenth": eng(resonance / 10, "Hz", 2),
+    peak, below, above = ends_of(v["R1"])
+    width = above - below
+    start, stop = step125(0.63 * resonance, False), step125(1.25 * resonance, True)
+    # The exercise: a bigger resistor in R1's place, then R1 again and a small resistor beside the coil and the capacitor. R1
+    # stays where it is for that one, because nothing else limits what the generator's output has to give.
+    big, small = (v["r-4k7_value"], math.inf), (v["R1"], v["r-100_value"])
+    swap = {"r1": eng(v["R1"], "Ω"), "big_r1": eng(big[0], "Ω"), "small_r": eng(small[1], "Ω")}
+    for name, resistors in (("big", big), ("small", small)):
+        top, low, high = ends_of(*resistors)
+        swap.update({f"{name}_peak_share": percent(share(top, *resistors)), f"{name}_peak_db": decibels(share(top, *resistors)),
+                     f"{name}_q": f"{top / (high - low):.1f}", f"{name}_peak_at": eng(top, "Hz", 2)})
+        if name == "big" and not (start < low and high < stop):
+            raise SystemExit("circuits: tank: the sweep of the first measurement no longer holds the peak of the bigger R1")
+    swap.update({"small_start": eng(step125(low, False), "Hz"), "small_stop": eng(step125(high, True), "Hz")})
+    return {**per_volt, **swap, "peak_db": decibels(share(peak)), "ring_time": eng(0.5 / square, "s", 2),
+            "ring_division": eng(time_per_division(0.5 / square / SCREEN_DIVISIONS), "s", 2),  # from one edge to the next across the grid
+            "ring_swings": f"{0.5 / square * resonance:.0f}", "ring_first": percent(max(volts_ for _, volts_ in ring)), "resonance": eng(resonance, "Hz"), "period": eng(1 / resonance, "s"), "tenth": eng(resonance / 10, "Hz", 2),
             "ten_times": eng(resonance * 10, "Hz", 2), "q_ideal": f"{ideal:.0f}",
             "bandwidth_ideal": eng(resonance / ideal, "Hz", 2), "coil_resistance": eng(wire, "Ω", 2),
             "q_real": f"{peak / width:.1f}", "bandwidth_real": eng(width, "Hz", 2), "peak_share": percent(share(peak)),
             "tenth_share": percent(share(resonance / 10)), "ten_times_share": percent(share(resonance * 10)),
-            "sweep_start": eng(step125(0.63 * resonance, False), "Hz"), "sweep_stop": eng(step125(1.25 * resonance, True), "Hz"),
+            "sweep_start": eng(start, "Hz"), "sweep_stop": eng(stop, "Hz"),
             "sweep_wide": eng(step125(3 * resonance, True), "Hz")}
+
+
+PRESS_PRETRIGGER, SMOOTH_PRETRIGGER = 0.25, 0.5  # of the record: for the capture of a press, and of the slow rise
 
 
 def bounce_facts(v):
@@ -518,6 +677,14 @@ def bounce_facts(v):
     return {"pressed_current": eng(v["BT1"] / v["R1"], "A", 2), "half": volts(v["BT1"] / 2), "tau": eng(tau, "s", 2),
             "rise": eng(2.2 * tau, "s", 2),  # from a tenth to nine tenths of the way, with the capacitor
             "low_level": volts(0.1 * v["BT1"]), "high_level": volts(0.9 * v["BT1"]), "rise_limit": eng(tau, "s", 2),
+            # A press triggers on its first touch: the longest bounce of a maker's button of this kind fits after that point.
+            "press_division": eng(time_per_division(v["SW1_bounce"] / ((1 - PRESS_PRETRIGGER) * SCREEN_DIVISIONS)), "s", 2),
+            "press_pretrigger": percent(PRESS_PRETRIGGER),
+            # How long the contacts must stay apart before the node, climbing from 0 V, is halfway up again.
+            "half_gap": eng(math.log(2) * tau, "s", 2),
+            # The rise trigger's point is the rise's end, so the whole rise, of a C1 a fifth above its mark, fits before it.
+            "smooth_division": eng(time_per_division(2.2 * tau * (1 + CAPACITOR_ABOVE) / (SMOOTH_PRETRIGGER * SCREEN_DIVISIONS)), "s", 2),
+            "smooth_pretrigger": percent(SMOOTH_PRETRIGGER),
             **drain(v["R1"], v["C1"])}
 
 
@@ -538,13 +705,26 @@ def glitch_facts(v):
 def slow_rc_facts(v):
     """The same charging as rc-step, slow enough for the multimeter. The meter's own draw is not counted: no
     source gives its input resistance, so the real voltage ends a little lower and gets there a little sooner.
-    R2 keeps the button from shorting a charged C1 directly; while it is held, R1 and R2 divide the battery."""
+    R2 keeps the button from shorting a charged C1 directly; while it is held, R1 and R2 divide the battery.
+    The exercise puts a smaller R1 in (`also` in circuits.yml): the division then leaves more on C1 (try_pressed), and with
+    an R1 no larger than R2 it would leave half the battery's voltage or more, the very level the exercise times."""
     tau = v["R1"] * v["C1"]
+    smaller = v["r-47k_value"]
+
+    def pressed(r1):  # across C1 once the button has been held long enough
+        return v["BT1"] * v["R2"] / (r1 + v["R2"])
+
+    if pressed(smaller) > v["BT1"] / 10:
+        raise SystemExit("circuits: slow-rc: with the exercise's R1 the button no longer empties C1 to a tenth of the battery's voltage")
     return {"tau": eng(tau, "s", 2), "five_tau": eng(5 * tau, "s", 2), "half": volts(v["BT1"] / 2),
             "half_time": eng(math.log(2) * tau, "s", 2), "one_tau_voltage": volts(v["BT1"] * (1 - math.exp(-1))),
             "start_current": eng(v["BT1"] / v["R1"], "A", 2),
             "discharge_current": eng(v["BT1"] / v["R2"], "A", 2), "discharge_tau": eng(v["R2"] * v["C1"], "s", 2),
-            "pressed_voltage": volts(v["BT1"] * v["R2"] / (v["R1"] + v["R2"]), 2),
+            "pressed_voltage": volts(pressed(v["R1"]), 2),
+            "try_r": eng(smaller, "Ω"), "try_tau": eng(smaller * v["C1"], "s", 2),
+            "try_half_time": eng(math.log(2) * smaller * v["C1"], "s", 2), "try_pressed": volts(pressed(smaller), 2),
+            "r2": eng(v["R2"], "Ω"), "equal_pressed": volts(pressed(v["R2"])),  # an R1 as small as R2
+            "roll_division": eng(time_per_division(5 * tau / SCREEN_DIVISIONS), "s", 2),  # five time constants across the grid
             **drain(v["R2"], v["C1"])}  # with SW1 held, once the battery is off
 
 
@@ -597,6 +777,13 @@ REPEAT_EARLY, REPEAT_LATE = 108e-3, 110e-3  # from one frame's start to the next
 
 
 IR_DIVISION, IR_PRETRIGGER = 50e-3, 0.25  # the practice section's time per division and pretrigger
+IR_ADDRESS, IR_COMMAND = 0x0D, 0x18  # an example key of ours, for the figures and the example row: no remote's numbers
+
+
+def ir_example():
+    """The example key's four bytes as a standard frame sends them, and as the decoder's row prints them (table_text.cpp,
+    the elements of an NEC frame): the address, its opposite, the command, its opposite."""
+    return [IR_ADDRESS, IR_ADDRESS ^ 0xFF, IR_COMMAND, IR_COMMAND ^ 0xFF]
 
 
 def infrared_facts(v):
@@ -618,7 +805,10 @@ def infrared_facts(v):
             "division": eng(IR_DIVISION, "s", 2), "pretrigger": percent(IR_PRETRIGGER), "after_trigger": eng(after, "s", 3),
             "supply": volts(BOARD_VOLTS, 0), "carrier": eng(v["U1_carrier"], "Hz", 2),
             "leader_low": eng(LEADER_LOW, "s", 2), "leader_high": eng(LEADER_HIGH, "s", 2),
-            "bit_low": eng(BIT_BURST, "s", 2), "leader_limit": eng(LEADER_LOW - 1e-3, "s", 2)}
+            "bit_low": eng(BIT_BURST, "s", 2), "leader_limit": eng(LEADER_LOW - 1e-3, "s", 2),
+            "example_address": f"{IR_ADDRESS:02X}", "example_command": f"{IR_COMMAND:02X}",
+            "example_opposite": f"{IR_COMMAND ^ 0xFF:02X}", "example_sum": f"{IR_COMMAND + (IR_COMMAND ^ 0xFF):02X}",
+            "example_bytes": " ".join(f"{byte:02X}" for byte in ir_example())}
 
 
 BOARD_CLOCK = 16_000_000  # the ATmega328P board's crystal
@@ -652,7 +842,9 @@ def serial_uart_facts(v):
                          "UART_DIVISION is too short")
     if not any(abs(base - UART_DIVISION) < 1e-12 for base in _firmware_time_bases()):
         raise SystemExit("circuits: serial_uart: UART_DIVISION is not one of the firmware's time bases (timebases.hpp)")
-    return {"uart_burst": f"{burst * 1000:.1f} ms",
+    after = (1 - BURST_PRETRIGGER) * SCREEN_DIVISIONS * UART_DIVISION  # of the record, from the first start bit on
+    letters = int(after * real / 10) - 2  # whole characters that fit there, less the two line-ending bytes
+    return {"uart_burst": f"{burst * 1000:.1f} ms", "uart_after": eng(after, "s", 3), "uart_letters": f"{letters}",
             "uart_high": eng(longest_high, "s", 2), "uart_idle_limit": eng(UART_IDLE_LIMIT, "s", 2),
             "uart_baud": f"{baud}", "uart_real": f"{round(real, -2):.0f}",
             "uart_line": eng(number("serial_uart", "LINE_MS") / 1000, "s", 2),
@@ -718,7 +910,8 @@ FACTS = {"serial-uart": serial_uart_facts, "serial-i2c": serial_i2c_facts, "seri
          "bounce": bounce_facts, "glitch": glitch_facts, "slow-rc": slow_rc_facts, "pot": pot_facts,
          "onewire": onewire_facts, "infrared": infrared_facts,
          "divider": divider_facts, "led": led_facts, "rc-step": rc_facts, "rc-lowpass": rc_facts, "rc-highpass": highpass_facts,
-         "pwm": pwm_facts, "rectifier": rectifier_facts, "timer-astable": astable_facts, "timer-oneshot": oneshot_facts,
+         "pwm": pwm_facts, "rectifier": rectifier_facts, "timer-astable": astable_facts,
+         "timer-astable-slow": lambda v: {"r3": eng(v["R3"], "Ω")}, "timer-oneshot": oneshot_facts,
          "transistor-switch": switch_facts, "amplifier": amplifier_facts, "opamp": opamp_facts,
          "relaxation": relaxation_facts, "tank": tank_facts}
 
@@ -769,11 +962,19 @@ def _elements():
 def tap(d, elm, name, where="right", colour=None, at=None):
     """A place to connect a probe, the generator or a meter lead."""
     colour = colour or {"CH1": CH1, "CH2": CH2, "GEN": GEN}.get(name, INK)
-    dot = elm.Dot(open=True).color(colour).label(name, where, color=LETTERING.get(name, colour))
+    gap = 0.22 if where in ("top", "bottom") else None      # the words stand clear of the open circle
+    dot = elm.Dot(open=True).color(colour).label(name, where, ofst=gap, color=LETTERING.get(name, colour))
     if at is not None:
         dot = dot.at(at)
     d += dot
     return dot
+
+
+def row_name(d, elm, at, name, dx=0.2, dy=0.42, halign="left"):
+    """The name a build's steps give to a breadboard row, grey beside the joint that the row is: the words begin
+    dx to the right of the joint and stand dy above it (halign="right": they end there). The names are words ("plus row",
+    "middle row"), never letters: a breadboard prints letters of its own, with another meaning (bench/breadboard)."""
+    d += elm.Label().at((at[0] + dx, at[1] + dy)).label(name, fontsize=12.5, color=MUTED, halign=halign, valign="center")
 
 
 def label(t, reference):
@@ -852,15 +1053,19 @@ def battery(d, elm, t, at, decoupling=None):
 
 def draw_divider(d, elm, t):
     source = cell(d, elm, t, "up", 6, plus="end")
-    d += elm.Line().right().length(3)
-    d += elm.Resistor().down().label(label(t, "R1"))
+    d += (top := elm.Line().right().length(3))
+    d += elm.Dot()
+    row_name(d, elm, top.end, "plus row", dy=0.0)
+    d += elm.Resistor().at(top.end).down().label(label(t, "R1"))
     d += (middle := elm.Dot())
+    row_name(d, elm, middle.center, "middle row")
     d += elm.Resistor().down().label(label(t, "R2"))
     d += (bottom := elm.Dot())
+    row_name(d, elm, bottom.center, "ground row")
     d += elm.Line().left().tox(source.start)
-    d += elm.Line().at(middle.center).right().length(2)
+    d += elm.Line().at(middle.center).right().length(2.7)
     tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
-    d += elm.Line().at(bottom.center).right().length(2)
+    d += elm.Line().at(bottom.center).right().length(2.7)
     tap(d, elm, "black lead\n(COM jack)", "right")
 
 
@@ -872,14 +1077,22 @@ def _long_leg(d, elm, plus_end, dx, dy):
 def draw_led(d, elm, t):
     source = cell(d, elm, t, "up", 4, plus="end")
     d += elm.Line().right().length(1)
+    d += (plus := elm.Dot())
+    row_name(d, elm, plus.center, "plus row", dx=-1.2)  # above the wire, clear of the zigzag
     d += elm.Resistor().right().label(label(t, "R1"))
-    d += elm.Line().right().length(1.2)
+    d += (joint := elm.Dot())
+    row_name(d, elm, joint.center, "resistor row", dx=-0.1, dy=-0.42)
+    d += elm.Line().right().length(1.9)
     tap(d, elm, "red lead\n(mA jack)", "top", RED)
     d += elm.Gap().right().length(3.4)
     tap(d, elm, "black lead\n(COM jack)", "top")
     d += elm.Line().right().length(1.2)
-    d += (light := elm.LED().down().length(4).label(label(t, "D1"), "bottom"))
+    d += (anode := elm.Dot())
+    row_name(d, elm, anode.center, "anode row", dy=0.0)
+    row_name(d, elm, (anode.center[0], anode.center[1] - 4), "cathode row", dy=0.0)  # the LED below is 4 long
+    d += (light := elm.LED().at(anode.center).down().length(4).label(label(t, "D1"), "bottom"))
     _long_leg(d, elm, light.start, -1.2, -1.3)
+    d += elm.Dot()
     d += elm.Line().left().tox(source.start)
 
 
@@ -889,16 +1102,21 @@ def _source(d, elm):
     d += elm.Line().right().length(1)
     d += (source := elm.Dot())
     d += elm.Line().at(source.center).up().length(1)
-    tap(d, elm, "CH1", "top")
+    d += elm.Dot(open=True).color(CH1).label("CH1", "top", ofst=0.15, color=LETTERING["CH1"])  # the name clear of its circle
     return source
 
 
 def draw_rc(d, elm, t):
     source = _source(d, elm)
+    row_name(d, elm, source.center, "input row", dy=-0.55)
     d += elm.Resistor().at(source.center).right().label(label(t, "R1"))
     d += (out := elm.Dot())
-    d += (capacitor := elm.Capacitor(polar="C1" in t.polar).down().label(label(t, "C1"), "bottom"))
-    d += elm.Ground()
+    row_name(d, elm, out.center, "output row")
+    polar = "C1" in t.polar  # the plus sign of a polarised one needs room beside its name
+    d += (capacitor := elm.Capacitor(polar=polar).at(out.center).down().label(label(t, "C1"), "bottom", **({"ofst": 0.35} if polar else {})))
+    d += elm.Dot()
+    row_name(d, elm, capacitor.end, "ground row", dy=0.15)
+    d += elm.Ground().at(capacitor.end)
     clips(d, elm, capacitor.end, where="left")
     d += elm.Line().at(out.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
@@ -910,9 +1128,13 @@ def draw_cr(d, elm, t):
     d += (out := elm.Dot())
     d += (resistor := elm.Resistor().down().label(label(t, "R1"), "bottom"))
     d += elm.Ground()
+    d += elm.Dot().at(resistor.end)
     clips(d, elm, resistor.end, where="left")
     d += elm.Line().at(out.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
+    row_name(d, elm, source.center, "input row", dx=0, dy=-0.45, halign="center")  # under the wire: C1 has the room above it
+    row_name(d, elm, out.center, "output row")
+    row_name(d, elm, resistor.end, "ground row", dy=0.0)
 
 
 def _shared_ground(d, elm, first, second):
@@ -925,17 +1147,19 @@ def _shared_ground(d, elm, first, second):
 
 def draw_rectifier(d, elm, t):
     tap(d, elm, "GEN", "left")
-    d += elm.Line().right().length(0.6)
+    d += elm.Line().right().length(1)
+    d += (entry := elm.Dot())
     # R3 bounds every current through the generator's output (the project lead's rule (i)): the path C2, D1, C1 to
-    # ground has no other resistor. C2, plus toward the generator, takes away the steady part of its wave; R2 holds
+    # ground has no other resistor. C2 takes away the steady part of its wave; R2 holds
     # the diode's input at ground.
-    d += elm.Resistor().right().label(label(t, "R3"))
-    d += elm.Capacitor(polar=True).right().label(label(t, "C2"))
+    d += elm.Resistor().at(entry.center).right().label(label(t, "R3"))
+    d += (middle := elm.Dot())
+    d += elm.Capacitor(polar="C2" in t.polar).at(middle.center).right().label(label(t, "C2"))
     d += (source := elm.Dot())
     d += elm.Line().at(source.center).up().length(1)
-    tap(d, elm, "CH1", "top")
+    d += elm.Dot(open=True).color(CH1).label("CH1", "top", ofst=0.15, color=LETTERING["CH1"])
     d += (hold := elm.Resistor().at(source.center).down().label(label(t, "R2"), "bottom"))
-    d += elm.Diode().at(source.center).right().length(3.6).label(label(t, "D1"))
+    d += elm.Diode().at(source.center).right().length(4.4).label(label(t, "D1"))
     d += (out := elm.Dot())
     d += (resistor := elm.Resistor().down().label(label(t, "R1"), "bottom"))
     d += elm.Line().at(out.center).right().length(2.6)
@@ -950,6 +1174,12 @@ def draw_rectifier(d, elm, t):
     clips(d, elm, hold.end, where="left")
     d += elm.Line().at(second.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
+    # The rows of the build, under the wire, where no part's name stands.
+    row_name(d, elm, entry.center, "input row", dx=0, dy=-0.45, halign="center")
+    row_name(d, elm, middle.center, "middle row", dx=0, dy=-0.45, halign="center")
+    row_name(d, elm, source.center, "anode row", dy=-0.42)
+    row_name(d, elm, out.center, "output row", dy=-0.42)
+    row_name(d, elm, hold.end, "ground row", dy=0.36)
 
 
 def draw_tank(d, elm, t):
@@ -963,11 +1193,50 @@ def draw_tank(d, elm, t):
     _shared_ground(d, elm, coil.end, capacitor.end)
     d += elm.Line().at(second.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
+    row_name(d, elm, source.center, "input row", dx=0, dy=-0.45, halign="center")
+    row_name(d, elm, out.center, "output row")
+    row_name(d, elm, coil.end, "ground row", dy=0.36)
+
+
+def chip_leads(sheet):
+    """The names of a chip's eight leads, lead 1 first, as its maker's sheet prints them: the `pins` line of
+    course/datasheets.yml ("1 GND, 2 TRIG, ..."). A line that does not number them 1 to 8 stops the build."""
+    line = yaml.safe_load((REPO / "course/datasheets.yml").read_text())["datasheets"][sheet]["figures"]["pins"]["text"]
+    pairs = [item.split(" ", 1) for item in line.split(", ")]
+    if [pair[0] for pair in pairs] != [str(k) for k in range(1, 9)] or any(len(pair) != 2 for pair in pairs):
+        raise SystemExit(f"circuits: course/datasheets.yml: the pins of {sheet} are not the leads 1 to 8 with their names: {line!r}")
+    return [pair[1] for pair in pairs]
+
+
+def battery_and_chip(d, elm, t, sheet, decoupling, spare=False):
+    """The battery under the circuit (battery_below), and to its right the chip U1 as it stands in the breadboard, from
+    above: the notch at the top, lead 1 to the left of it, every lead with its number and the sheet's name for it. The
+    symbol in the circuit arranges the leads by their work, so it cannot show which way round the chip goes; this can.
+    `spare` draws the wiring of an LM358's second op-amp, which no other part of the drawing shows: 7 to 6, 5 to 3."""
+    box = d.get_bbox()
+    battery_below(d, elm, t, decoupling=decoupling)
+    left, top = box.xmin + 8.4, box.ymin - 1.8
+    chip = elm.IcDIP(pins=8, names=chip_leads(sheet), width=3.4, pinw=0.6, spacing=0.34, fontsize=12.5, pfontsize=12.5)
+    height = 4 * 0.6 + 5 * 0.34
+    d += (chip := chip.theta(0).at((left, top - height)).fill("#eef1f5"))
+    middle = left + 1.7
+    d += elm.Label().at((middle, top + 0.32)).label(f"{t['U1']} from above,\nnotch at the top", fontsize=12.5, halign="center", valign="bottom")
+    if spare:
+        d += elm.Line().at(chip.p7).right().length(0.7)
+        d += elm.Line().down().toy(chip.p6)
+        d += elm.Line().left().tox(chip.p6)
+        d += elm.Line().at(chip.p5).right().length(0.7)
+        d += elm.Label().at((chip.p5[0] + 0.85, chip.p5[1])).label("to pin 3", fontsize=12.5, halign="left", valign="center")
 
 
 def _timer(d, elm):
-    """A 555 with its supply, reset and ground connected. Returns the chip and the two joints on the supply."""
-    d += (timer := elm.Ic555())
+    """A 555 with its supply, reset and ground connected. Returns the chip and the two joints on the supply. The symbol is
+    the library's Ic555 with the leads named as the maker's sheet names them, the same as on the chip from above."""
+    names = chip_leads("ne555")
+    pins = [elm.IcPin(name=names[int(pin) - 1], side=side, pin=pin, anchorname=anchor) for pin, side, anchor in
+            (("2", "left", "TRG"), ("6", "left", "THR"), ("7", "left", "DIS"), ("5", "right", "CTL"), ("3", "right", "OUT"),
+             ("4", "top", "RST"), ("8", "top", "Vcc"), ("1", "bot", "GND"))]
+    d += (timer := elm.Ic(pins=pins, edgepadW=0.5, edgepadH=1, pinspacing=1.5, leadlen=1))
     d += elm.Line().at(timer.Vcc).up().length(1.2)
     d += (rail := elm.Dot())
     supply(d, elm, rail.center)
@@ -979,6 +1248,7 @@ def _timer(d, elm):
 
 
 def draw_astable(d, elm, t):
+    """timer-astable, and timer-astable-slow: the same circuit with an electrolytic C1, and R3 and D1 at the output."""
     timer, rail, reset = _timer(d, elm)
     # Timing chain on the left: R1 from the supply to DIS, R2 from DIS to THR and TRG, C1 to ground.
     d += elm.Line().at(reset.center).left().length(4.4)
@@ -991,18 +1261,31 @@ def draw_astable(d, elm, t):
     d += elm.Line().at(threshold.center).down().toy(timer.TRG)
     d += (trigger := elm.Dot())
     d += elm.Line().at(trigger.center).to(timer.TRG)
-    d += (capacitor := elm.Capacitor().at(trigger.center).down().length(2.4).label(label(t, "C1")))
+    d += elm.Capacitor(polar="C1" in t.polar).at(trigger.center).down().length(2.4).label(label(t, "C1"))
     d += elm.Ground()
     d += elm.Line().at(trigger.center).left().length(1.6)
     tap(d, elm, "CH2", "left")
     # Output and the control pin's capacitor.
-    d += elm.Line().at(timer.OUT).right().length(1.6)
-    tap(d, elm, "CH1", "right")
-    d += elm.Capacitor().at(timer.CTL).right().length(1.8).label(label(t, "C2"))
-    d += (corner := elm.Line().down().length(1.2))
-    d += elm.Ground()
-    clips(d, elm, corner.end, generator=False)
-    battery_below(d, elm, t, decoupling="C3")
+    if "D1" in t:
+        d += elm.Line().at(timer.OUT).right().length(2.8)
+        d += (out := elm.Dot())
+        d += elm.Line().right().length(1.0)
+        tap(d, elm, "CH1", "right")
+        d += elm.Resistor().at(out.center).down().length(3.1).label(label(t, "R3"), "bottom")
+        d += (light := elm.LED().down().length(2.2).label(label(t, "D1"), "bottom"))
+        _long_leg(d, elm, light.start, -1.25, -0.4)
+        d += elm.Ground()
+        clips(d, elm, light.end, generator=False)
+        d += elm.Capacitor().at(timer.CTL).down().length(2.4).label(label(t, "C2"), "bottom")
+        d += elm.Ground()
+    else:
+        d += elm.Line().at(timer.OUT).right().length(1.6)
+        tap(d, elm, "CH1", "right")
+        d += elm.Capacitor().at(timer.CTL).right().length(1.8).label(label(t, "C2"))
+        d += (corner := elm.Line().down().length(1.2))
+        d += elm.Ground()
+        clips(d, elm, corner.end, generator=False)
+    battery_and_chip(d, elm, t, "ne555", decoupling="C3")
 
 
 def draw_oneshot(d, elm, t):
@@ -1037,7 +1320,14 @@ def draw_oneshot(d, elm, t):
     _long_leg(d, elm, light.start, -1.25, -0.4)
     d += elm.Ground()
     clips(d, elm, light.end, generator=False)
-    battery_below(d, elm, t, decoupling="C2")
+    battery_and_chip(d, elm, t, "ne555", decoupling="C2")
+
+
+def _legs(d, elm, q):
+    """The numbers of a 2N3904's legs beside its symbol, as its sheet counts them (ds-2n3904, pins)."""
+    for anchor, leg, offset in (("emitter", "1", (-0.28, -0.12)), ("base", "2", (-0.3, 0.28)), ("collector", "3", (-0.28, 0.12))):
+        at = getattr(q, anchor)
+        d += elm.Label().at((at[0] + offset[0], at[1] + offset[1])).label(leg, fontsize=12.5, color=MUTED, valign="center")
 
 
 def draw_switch(d, elm, t):
@@ -1046,11 +1336,17 @@ def draw_switch(d, elm, t):
     d += (q := elm.BjtNpn(circle=True).right().label(label(t, "Q1"), "right", ofst=(0.3, -0.6)))
     d += (leg := elm.Line().at(q.emitter).down().length(1.2))
     d += elm.Ground()
+    row_name(d, elm, leg.end, "ground row", dx=-0.55, dy=0.0, halign="right")
     clips(d, elm, leg.end)
     d += elm.Line().at(q.collector).up().length(0.6)
     d += (collector := elm.Dot())
-    d += (light := elm.LED().up().length(2.4).reverse().label(label(t, "D1")))
+    row_name(d, elm, source.center, "input row", dx=-0.95, dy=-0.58)
+    row_name(d, elm, q.base, "base row", dx=-0.1, dy=-0.58, halign="right")
+    row_name(d, elm, collector.center, "collector row")
+    _legs(d, elm, q)
+    d += (light := elm.LED().at(collector.center).up().length(2.4).reverse().label(label(t, "D1")))
     _long_leg(d, elm, light.end, -0.9, -0.75)
+    row_name(d, elm, light.end, "anode row", dy=0.0)
     d += elm.Resistor().up().length(2.4).label(label(t, "R2"))
     supply(d, elm, d.here)
     d += elm.Line().at(collector.center).right().length(2.6)
@@ -1075,12 +1371,18 @@ def draw_amplifier(d, elm, t):
     d += (base := elm.Dot())
     d += elm.Line().right().length(2.2)
     d += (q := elm.BjtNpn(circle=True).right().label(label(t, "Q1"), "right", ofst=(0.3, -0.6)))
-    d += elm.Resistor().at(q.emitter).down().label(label(t, "R4"), "bottom")
+    _legs(d, elm, q)
+    d += (lower := elm.Resistor().at(q.emitter).down().label(label(t, "R4"), "bottom"))
     d += elm.Ground()
+    row_name(d, elm, q.emitter, "emitter row", dx=-0.2, dy=-0.55, halign="right")
+    row_name(d, elm, lower.end, "ground row", dy=0.0)
     d += elm.Line().at(q.collector).up().length(0.5)
     d += (collector := elm.Dot())
-    d += elm.Resistor().up().label(label(t, "R3"), "bottom")
+    row_name(d, elm, collector.center, "collector row")
+    d += elm.Resistor().at(collector.center).up().label(label(t, "R3"), "bottom")
     d += (rail := elm.Dot())
+    row_name(d, elm, rail.center, "supply row", dx=0.3, dy=0.0)
+    row_name(d, elm, base.center, "base row", dy=-0.5)
     supply(d, elm, rail.center)
     d += elm.Resistor().at(base.center).up().toy(rail.center).label(label(t, "R1"))
     d += elm.Line().to(rail.center)
@@ -1088,8 +1390,9 @@ def draw_amplifier(d, elm, t):
     d += elm.Ground()
     d += elm.Line().at(collector.center).right().length(2.6)
     tap(d, elm, "CH2", "right")
-    d += (coupling := elm.Capacitor(polar=True).at(base.center).left().label(label(t, "C1")))
+    d += (coupling := elm.Capacitor(polar=True).at(base.center).left().label(label(t, "C1"), ofst=0.2))
     _reduced(d, elm, t, coupling.end, "R5", "R6")
+    row_name(d, elm, coupling.end, "input row", dx=-0.15, dy=-0.75, halign="right")
     battery(d, elm, t, (coupling.end[0] - 6.6, rail.center[1]))
 
 
@@ -1124,6 +1427,8 @@ def draw_opamp(d, elm, t):
     d += elm.Ground()
     d += (coupling := elm.Capacitor(polar=True).at(plus.center).left().label(label(t, "C1")))
     _reduced(d, elm, t, coupling.end, "R5", "R6")
+    row_name(d, elm, plus.center, "bias row")
+    row_name(d, elm, coupling.end, "input row", dx=-0.2, dy=-0.5, halign="right")
     # Feedback: R2 from the output to the minus input, R1 and C2 from the minus input to ground.
     d += elm.Line().at(amp.out).right().length(1.2)
     d += (out := elm.Dot())
@@ -1137,7 +1442,7 @@ def draw_opamp(d, elm, t):
     d += elm.Resistor().at(corner.center).down().length(2.4).label(label(t, "R1"))
     d += elm.Capacitor(polar=True).down().length(2.2).label(label(t, "C2"))
     d += elm.Ground()
-    battery_below(d, elm, t, decoupling="C3")
+    battery_and_chip(d, elm, t, "lm358", decoupling="C3", spare=True)
 
 
 def draw_relaxation(d, elm, t):
@@ -1169,11 +1474,12 @@ def draw_relaxation(d, elm, t):
     d += elm.Ground()
     d += elm.Line().at(minus.center).left().length(1.6)
     tap(d, elm, "CH2", "left")
-    battery_below(d, elm, t, decoupling="C2")
+    battery_and_chip(d, elm, t, "lm358", decoupling="C2", spare=True)
 
 
-def _board(d, elm, t, pins, grounds=True, spacing=1.3):
-    """The small computer board with only the pins one drawing needs, powered through its USB socket."""
+def _board(d, elm, t, pins, grounds=2, spacing=1.3):
+    """The small computer board with only the pins one drawing needs, powered through its USB socket. `grounds`: the
+    number of ground clips on the ground row, 0 for a drawing that places its own."""
     made = [elm.IcPin(name=name, side="right", anchorname=anchor) for anchor, name in pins]
     made.append(elm.IcPin(name="USB", side="left", anchorname="usb"))
     d += (board := elm.Ic(pins=made, pinspacing=spacing, edgepadH=0.7, edgepadW=1.7, leadlen=0.8).label(t["A1"], "top", ofst=0.15))
@@ -1182,37 +1488,50 @@ def _board(d, elm, t, pins, grounds=True, spacing=1.3):
     d += elm.Line().down().length(2.6)
     d += elm.Dot(open=True).label("USB power bank", "bottom")
     if grounds:
-        d += elm.Line().at(board.gnd).right().length(2.2)
-        d += elm.Dot(open=True).label("ground clips", "right")
+        ground = pin_row(d, elm, board.gnd, "ground row")
+        d += elm.Line().at(ground).right().length(1.4)
+        d += elm.Dot(open=True).label("ground clip" if grounds == 1 else "ground clips", "right")
     return board
 
 
+def pin_row(d, elm, pin, name, reach=1.5):
+    """The breadboard row that a pin of the board gets, as a joint on the wire from the pin, with the row's name above
+    the wire. Returns the joint's place."""
+    d += elm.Line().at(pin).right().length(reach)
+    d += (joint := elm.Dot())
+    row_name(d, elm, joint.center, name, dx=0.0, dy=0.32, halign="center")
+    return joint.center
+
+
 def draw_serial_uart(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("tx", "TX (D1)")])
-    d += elm.Line().at(board.tx).right().length(2.2)
+    board = _board(d, elm, t, [("gnd", "GND"), ("tx", "TX (D1)")], grounds=1)
+    d += elm.Line().at(pin_row(d, elm, board.tx, "TX row")).right().length(1.4)
     tap(d, elm, "CH1", "right")
 
 
 def draw_serial_spi(d, elm, t):
     board = _board(d, elm, t, [("gnd", "GND"), ("sck", "SCK (D13)"), ("mosi", "MOSI (D11)")])
-    d += elm.Line().at(board.mosi).right().length(2.2)
+    d += elm.Line().at(pin_row(d, elm, board.mosi, "data row")).right().length(1.4)
     tap(d, elm, "CH1", "right")
-    d += elm.Line().at(board.sck).right().length(2.2)
+    d += elm.Line().at(pin_row(d, elm, board.sck, "clock row")).right().length(1.4)
     tap(d, elm, "CH2", "right")
 
 
 def draw_serial_i2c(d, elm, t):
     board = _board(d, elm, t, [("gnd", "GND"), ("scl", "SCL (A5)"), ("sda", "SDA (A4)"), ("five", "5V")])
     # Two resistors hold both lines at 5 V; the board only ever pulls them low.
-    d += elm.Line().at(board.five).right().length(6.0)
+    d += elm.Line().at(board.five).right().length(6.7)
     d += (rail := elm.Dot())
-    d += elm.Line().at(board.sda).right().length(3.4)
+    row_name(d, elm, (board.five[0] + 1.5, rail.center[1]), "supply row", dx=0.0, dy=0.32, halign="center")
+    row_name(d, elm, (board.sda[0] + 1.5, board.sda[1]), "data row", dx=0.0, dy=0.32, halign="center")
+    row_name(d, elm, (board.scl[0] + 1.5, board.scl[1]), "clock row", dx=0.0, dy=0.32, halign="center")
+    d += elm.Line().at(board.sda).right().length(4.0)
     d += (data := elm.Dot())
     d += elm.Resistor().at((data.center[0], rail.center[1])).down().toy(data.center).label(label(t, "R1"))
     d += elm.Dot().at((data.center[0], rail.center[1]))
     d += elm.Line().at(data.center).right().length(1.0)  # ends before R2, so that no wires cross
     tap(d, elm, "CH1", "right")
-    d += elm.Line().at(board.scl).right().length(6.0)
+    d += elm.Line().at(board.scl).right().length(6.7)
     d += (clock := elm.Dot())
     d += elm.Resistor().at(rail.center).down().toy(clock.center).label(label(t, "R2"), "bottom")
     d += elm.Line().at(clock.center).right().length(1.4)
@@ -1231,8 +1550,10 @@ def draw_bounce(d, elm, t):
     supply(d, elm, rail.center)
     d += (resistor := elm.Resistor().at(rail.center).down().label(label(t, "R1")))
     d += (node := elm.Dot())
+    row_name(d, elm, node.center, "node row")
     d += (button := elm.Button().down().length(3).label("SW1"))
     d += elm.Ground()
+    row_name(d, elm, button.end, "ground row", dy=0.0)
     _clip(d, elm, button.end, "left")
     d += elm.Line().at(node.center).right().length(2.6)
     d += (second := elm.Dot())
@@ -1245,31 +1566,39 @@ def draw_bounce(d, elm, t):
 
 
 def draw_glitch(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("d3", "D3"), ("d2", "D2")], grounds=False)
-    _clip(d, elm, board.gnd)
-    d += elm.Line().at(board.d2).right().length(1.2)
+    board = _board(d, elm, t, [("gnd", "GND"), ("d3", "D3"), ("d2", "D2")], grounds=1, spacing=1.7)
+    # Each pin has a row of its own: both are outputs, and only the resistors may join them.
+    first, second = pin_row(d, elm, board.d2, "row of pin D2"), pin_row(d, elm, board.d3, "row of pin D3")
+    d += elm.Line().at(first).right().length(0.6)
     d += (upper := elm.Resistor().right().label(label(t, "R1")))
-    d += elm.Line().at(board.d3).right().length(1.2)
+    d += elm.Line().at(second).right().length(0.6)
     d += (lower := elm.Resistor().right().label(label(t, "R2"), "bottom"))
     d += elm.Line().at(upper.end).toy(lower.end)
     d += (joint := elm.Dot().at(((upper.end[0]), (upper.end[1] + lower.end[1]) / 2)))
-    d += elm.Line().at(joint.center).right().length(1.8)
+    row_name(d, elm, joint.center, "joining row", dx=0.2, dy=0.55)
+    d += elm.Line().at(joint.center).right().length(2.6)
     tap(d, elm, "CH1", "right")
 
 
 def draw_slow_rc(d, elm, t):
     source = cell(d, elm, t, "up", 4, plus="end")
-    d += elm.Line().right().length(1)
-    d += elm.Resistor().right().label(label(t, "R1"))
+    d += (plus := elm.Line().right().length(1))
+    d += elm.Dot()
+    row_name(d, elm, plus.end, "plus row", dx=0.3, halign="right")
+    d += elm.Resistor().at(plus.end).right().label(label(t, "R1"))
     d += (node := elm.Dot())
-    d += elm.Capacitor(polar=True).down().length(4).label(label(t, "C1"), "bottom", ofst=0.35)
+    row_name(d, elm, node.center, "capacitor row")
+    d += elm.Capacitor(polar=True).at(node.center).down().length(4).label(label(t, "C1"), "bottom", ofst=0.35)
     d += (foot := elm.Dot())
-    d += elm.Line().left().tox(source.start)
+    row_name(d, elm, foot.center, "ground row", dy=-0.42)
+    d += elm.Line().at(foot.center).left().tox(source.start)
     # The button across the capacitor empties it, through R2.
     d += elm.Line().at(node.center).right().length(3.2)
     d += (second := elm.Dot())
     d += elm.Resistor().down().length(2).label(label(t, "R2"), "bottom")
-    d += elm.Button().down().toy(foot.center).label("SW1")
+    d += (switched := elm.Dot())
+    row_name(d, elm, switched.center, "button row", dy=0.15)
+    d += elm.Button().at(switched.center).down().toy(foot.center).label("SW1")
     d += elm.Line().left().tox(foot.center)
     d += elm.Line().at(second.center).right().length(2.0)
     tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
@@ -1280,30 +1609,38 @@ def draw_slow_rc(d, elm, t):
 
 def draw_pot(d, elm, t):
     source = cell(d, elm, t, "up", 5, plus="end")
-    d += elm.Line().right().length(0.6)
+    d += elm.Line().right().length(1)
+    d += (plus := elm.Dot())
+    row_name(d, elm, plus.center, "plus row", dx=-1.2)  # above the wire, clear of the zigzag
     d += elm.Resistor().right().label(label(t, "R1"))
+    d += (top := elm.Dot())
+    row_name(d, elm, top.center, "row of the top leg", dy=0.0)
     d += (pot := elm.Potentiometer().down().length(5).label(label(t, "RV1"), "top"))
     d += (foot := elm.Dot())
     d += elm.Line().left().tox(source.start)
-    d += elm.Line().at(pot.tap).right().length(1.6)
-    tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
-    d += elm.Line().at(foot.center).right().length(2.6)
+    d += elm.Line().at(pot.tap).right().length(2.6)
+    red = tap(d, elm, "red lead\n(VΩHz jack)", "right", RED)
+    d += elm.Line().at(foot.center).right().tox(red.center)
     tap(d, elm, "black lead\n(COM jack)", "right")
+    row_name(d, elm, pot.tap, "wiper's row", dx=0.35)
+    row_name(d, elm, foot.center, "ground row")
 
 
 def draw_onewire(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("d2", "D2"), ("five", "5V")], grounds=False)
+    board = _board(d, elm, t, [("gnd", "GND"), ("d2", "D2"), ("five", "5V")], grounds=0)
     pins = [elm.IcPin(name="GND", side="left", anchorname="gnd", pin="1"), elm.IcPin(name="DQ", side="left", anchorname="dq", pin="2"),
             elm.IcPin(name="VDD", side="left", anchorname="vdd", pin="3")]
     d += (sensor := elm.Ic(pins=pins, pinspacing=1.3, edgepadH=0.7, edgepadW=0.9, leadlen=0.8).right()
-          .at((board.d2[0] + 6.4, board.d2[1])).anchor("dq").label(t["U1"], "top", ofst=0.15))
+          .at((board.d2[0] + 7.0, board.d2[1])).anchor("dq").label(t["U1"], "top", ofst=0.15))
     for from_pin, to_pin in (("five", "vdd"), ("d2", "dq"), ("gnd", "gnd")):
         d += elm.Line().at(getattr(board, from_pin)).to(getattr(sensor, to_pin))
+    for pin, name in ((board.five, "supply row"), (board.d2, "data row"), (board.gnd, "ground row")):
+        row_name(d, elm, (pin[0] + 1.1, pin[1]), name, dx=0.0, dy=0.32, halign="center")
     # R1 holds the data wire at 5 V; the board and the sensor only ever pull it low.
-    d += (top := elm.Dot().at((board.five[0] + 2.2, board.five[1])))
+    d += (top := elm.Dot().at((board.five[0] + 3.8, board.five[1])))
     d += elm.Resistor().at(top.center).down().toy(board.d2).label(label(t, "R1"))
     d += elm.Dot()
-    d += (data := elm.Dot().at((board.d2[0] + 4.8, board.d2[1])))
+    d += (data := elm.Dot().at((board.d2[0] + 5.2, board.d2[1])))
     d += elm.Line().at(data.center).up().length(0.55)
     tap(d, elm, "CH1", "right")
     d += (ground := elm.Dot().at((board.gnd[0] + 3.4, board.gnd[1])))
@@ -1312,19 +1649,22 @@ def draw_onewire(d, elm, t):
 
 
 def draw_infrared(d, elm, t):
-    board = _board(d, elm, t, [("gnd", "GND"), ("five", "5V")], grounds=False, spacing=2.6)
+    board = _board(d, elm, t, [("gnd", "GND"), ("five", "5V")], grounds=0, spacing=2.6)
     pins = [elm.IcPin(name="GND", side="left", anchorname="gnd", pin="2"), elm.IcPin(name="OUT", side="left", anchorname="out", pin="1"),
             elm.IcPin(name="VS", side="left", anchorname="vs", pin="3")]
     d += (sensor := elm.Ic(pins=pins, pinspacing=1.3, edgepadH=0.7, edgepadW=0.9, leadlen=0.8).right()
           .at((board.five[0] + 7.0, (board.five[1] + board.gnd[1]) / 2)).anchor("out").label(t["U1"], "top", ofst=0.15))
     d += elm.Line().at(board.five).to(sensor.vs)
     d += elm.Line().at(board.gnd).to(sensor.gnd)
+    row_name(d, elm, (board.five[0] + 4.0, board.five[1]), "supply row", dx=0.0, dy=0.32, halign="center")
+    row_name(d, elm, (board.gnd[0] + 4.0, board.gnd[1]), "ground row", dx=0.0, dy=0.32, halign="center")
     d += (top := elm.Dot().at((board.five[0] + 2.2, board.five[1])))
     d += elm.Capacitor().at(top.center).down().toy(board.gnd).label(label(t, "C1"), "bottom")
     d += elm.Dot()
-    d += elm.Line().at(sensor.out).left().length(2.2)
+    d += elm.Line().at(sensor.out).left().length(1.6)
+    row_name(d, elm, (sensor.out[0] - 0.7, sensor.out[1]), "output row", dx=0.0, dy=0.55, halign="center")
     tap(d, elm, "CH1", "left")
-    d += (ground := elm.Dot().at((board.gnd[0] + 4.6, board.gnd[1])))
+    d += (ground := elm.Dot().at((board.gnd[0] + 5.4, board.gnd[1])))
     d += elm.Line().at(ground.center).down().length(0.9)
     d += elm.Dot(open=True).label("ground clip", "bottom")
 

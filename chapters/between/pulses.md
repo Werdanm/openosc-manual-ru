@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (pwm) and tools/circuits.py (pwm_facts: the PWM frequency and the ripple at half duty, from R1 and C1); course/firmware.yml (offset_pwm_start and offset_pwm_top from src/acquisition/frontend.cpp, gen_pwm_compare, gen_pwm_top and reference_hz from include/openosc/generator/waveform.hpp), worked by tools/course.py duty (duty-offset, duty-reference); this manual: practice/pwm (the build and its checks), generator/waveforms, scope-measure/readouts, dmm-tools/statistics, inside/blocks (the block diagram); book citations are printed by book() from the manual's data !#}
+{#! sources: circuits/circuits.yml (pwm) and tools/circuits.py (pwm_facts: the PWM frequency and the ripple at half duty, from R1 and C1); course/firmware.yml (offset_pwm_start and offset_pwm_top from src/acquisition/frontend.cpp, gen_pwm_compare, gen_pwm_top and reference_hz from include/openosc/generator/waveform.hpp), worked by tools/course.py duty (duty-offset, duty-reference); this manual: practice/pwm (the build and its checks), generator/waveforms, scope-measure/readouts, dmm-tools/statistics (what resets the statistics: the readings taken before stay in the average until they are reset), bench/breadboard (clip leads), dmm-first/battery, inside/blocks (the block diagram); book citations are printed by book() from the manual's data !#}
 {% set c = circuits["pwm"].facts %}
 {% set o = ex("duty-offset") %}
 {% set rf = ex("duty-reference") %}
@@ -29,21 +29,30 @@ duty is {{ rf.duty }}, at {{ fw.reference_hz }}.
 
 ### Measure it
 
-You need the board, the generator, the resistor R1 and the capacitor C1 of the build, the meter and both probes. Build the
-circuit as {{ ref("practice/pwm", "A voltage made from pulses") }} says, with its wiring and its checks. This section adds one
-thing to that build: the readings at two duties.
+You need the breadboard, the generator, the resistor R1 and the capacitor C1 of the build, both probes, the meter's test leads,
+and two clip leads ({{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }}). Build the circuit as
+{{ ref("practice/pwm", "A voltage made from pulses") }} says, with its wiring and its checks, but leave the generator's signal
+lead off until step 2 below. This section adds one thing to that build: the readings at two duties.
 
-1. Set the generator to a square wave at {{ c.pwm_hz }}, with its output on, as {{ ref("generator/waveforms", "Waveform and frequency") }}
-   shows. Check that the output reads {{ says("On") }}.
-2. Set the duty near one end of its range, using the same steps.
-3. Read the high level and the low level on channel 1 with the automatic measurements, and read channel 1's duty, as
-   {{ ref("scope-measure/readouts", "Automatic measurements") }} and {{ ref("scope-measure/readouts", "Choose the readouts") }} explain.
-   Write the three numbers down.
-4. Wait {{ c.five_tau }} for channel 2 to settle. Then read the average on C1 with the meter on DC volts, the leads as step 5 of
-   {{ ref("practice/pwm", "A voltage made from pulses") }} gives them, and the statistics on, as
-   {{ ref("dmm-tools/statistics", "Statistics") }} shows. Read the average once it settles, then lift the meter leads.
-5. Set the duty near the other end of its range, and repeat steps 3 and 4.
-6. Write the two duties, the two averages and the two sets of levels down together.
+1. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts, and check the three things in
+   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Clip the black lead on C1's minus leg, in the ground row, and the red
+   lead on its plus leg, in the output row. They stay there for the whole measurement.
+2. Clip the generator's signal lead on the input row, last of all. Hold {{ key("MODE") }} for the generator. Set a square wave at
+   {{ c.pwm_hz }}, as {{ ref("generator/waveforms", "Waveform and frequency") }} shows, and a duty near one end of its range, but
+   not at the very end. Switch the output on, and check that it reads {{ says("On") }}.
+3. Tap {{ key("MODE") }} for the oscilloscope. Show channel 1 as {{ ref("practice/pwm", "Look at the pulses") }} says, on DC
+   coupling. Read its low level, its high level and its duty with the readouts, as
+   {{ ref("scope-measure/readouts", "Choose the readouts") }} explains, and write the three numbers down.
+4. Press {{ key("MODE") }} for the meter. At least {{ c.five_tau }} must have passed since the last change of the duty, so that C1
+   has settled. This is the steady level of {{ ref("practice/pwm", "Read the steady level") }}, and here the statistics average it.
+   Turn them on, as {{ ref("dmm-tools/statistics", "Statistics") }} shows. With the leads on their clips, choose
+   {{ menu("Measurement", "Statistics", "Reset statistics") }}, so that no reading from before counts. Read the average once it
+   settles, and write it down.
+5. Hold {{ key("MODE") }} for the generator, set the duty near the other end of its range, and repeat steps 3 and 4. Do not leave
+   out the reset: a change of the duty does not clear the statistics, and until you reset them the average still holds the
+   readings of the first duty.
+6. Unclip the generator's signal lead first. Then take the meter's clips off. Write the two duties, the two averages and the two
+   sets of levels down together.
 
 **Check.** Each average is the low level plus the duty times the difference between the high and the low level you read on
 channel 1, to within the ripple, about {{ c.ripple }} of that difference at half duty, and to within the scope's own step as

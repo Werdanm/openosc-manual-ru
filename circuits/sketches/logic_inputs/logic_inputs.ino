@@ -8,7 +8,8 @@
 // Wiring:     D6 to pin 1 (1A) of the 74HC00, D7 to pin 2 (1B), pin 3 (1Y) to the
 //             oscilloscope's channel 2; pin 14 (VCC) to 5V, pin 7 (GND) to GND; the inputs of
 //             the other three gates (pins 4, 5, 9, 10, 12, 13) tied to GND, never left open.
-//             The oscilloscope's channel 1 on pin 2 (1B).
+//             The oscilloscope's channel 1 on pin 2 (1B), and for a second picture on pin 1 (1A).
+//             Everything goes on, moves and comes off while the board has no power.
 // Upload from a computer, then unplug the board and power it from a USB power bank.
 //
 // Each row holds D6 (input A) and D7 (input B) for ROW_MS, in turn: low low, low high,

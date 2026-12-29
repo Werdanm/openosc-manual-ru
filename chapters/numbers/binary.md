@@ -1,4 +1,4 @@
-{#! sources: course/examples.yml (uart-byte: the first byte of the UART sketch's text, by circuits.constant, with its decimal, hexadecimal and bits; uart-bit-set and uart-bit-real: one bit's time at the sketch's rate and at the board's real rate, and the smallest time per division that holds a frame in ten divisions, serial_uart_facts and the timebases of the firmware); circuits/sketches/serial_uart (MESSAGE, BAUD, and the comment on the rate the board really sends); src/platform/control_latch.cpp (the control word: sixteen bits shifted out on one pin, most significant first, clocked on a second, then one pulse on a third pin; an unchanged word is not sent again); the arithmetic of binary and hexadecimal (standard; no figure copied); this manual: practice/serial (the wiring and the sketch), scope-decode/uart (the decoder), inside/blocks (the drawing of the blocks) !#}
+{#! sources: course/examples.yml (uart-byte: the first byte of the UART sketch's text, by circuits.constant, with its decimal, hexadecimal and bits; uart-bit-set and uart-bit-real: one bit's time at the sketch's rate and at the board's real rate, and the smallest time per division at which a whole frame fits on the screen after the trigger point, from the timebases of the firmware and the pretrigger of practice/serial); circuits/sketches/serial_uart (MESSAGE, BAUD, and the comment on the rate the board really sends); src/platform/control_latch.cpp (the control word: sixteen bits shifted out on one pin, most significant first, clocked on a second, then one pulse on a third pin; an unchanged word is not sent again); the arithmetic of binary and hexadecimal (standard; no figure copied); this manual: practice/serial (the wiring and the sketch), scope-decode/uart (the decoder), scope-decode/what-decoding (the views and their keys), scope-measure/cursors, inside/blocks (the drawing of the blocks) !#}
 {% set x = ex("uart-byte") %}
 {% set t = ex("uart-bit-set") %}
 {% set r = ex("uart-bit-real") %}
@@ -13,7 +13,7 @@ The sketch serial_uart sends a line of text once a second ({{ ref("practice/seri
 
 The line does not carry the bits most significant first. A UART sends each byte **least significant bit first**, after one start bit (low) and before one stop bit (high). So the first byte leaves the board as {{ x.sent }}, and the place weights run the other way from how we write them. At the sketch's rate of {{ t.rate }} bits a second, one bit lasts {{ t.bit }}.
 
-The board does not send at that rate exactly. Its divider gives about {{ r.rate }} bits a second, so one bit lasts {{ r.bit }}. The sketch's own comment says so, and the decoder still reads the line.
+The board does not send at that rate exactly. Its divider gives about {{ r.rate }} bits a second, so one bit lasts {{ r.bit }}. The sketch's own comment says so. We expect the decoder to read the line all the same.
 
 ### The same numbers inside the instrument
 
@@ -21,14 +21,16 @@ The board does not send at that rate exactly. Its divider gives about {{ r.rate 
 
 ### Measure it
 
-You need the kit's board with the serial_uart sketch loaded and its wiring from {{ ref("practice/serial", "The serial line") }}: the probe on D1, the ground clip on GND. Set the decoder as {{ ref("scope-decode/uart", "Set up the decoder") }} says.
+You need the kit's board with the serial_uart sketch loaded, built as {{ ref("practice/serial", "The serial line") }} says: the probe on D1, its ground clip on GND, and the power bank last. Set the decoder as {{ ref("scope-decode/uart", "Set up the decoder") }} says, at {{ t.rate }} bits a second. The board's {{ r.rate }} is near enough for it, as we expect. Set its {{ says("View") }} to {{ says("Wave + annotations") }}: on the table the keys for the scale, the trigger and the cursors do not work ({{ ref("scope-decode/what-decoding", "Keys on the table and split views") }}).
 
-1. Set the time per division to {{ t.fit }}, the smallest setting that holds one frame of ten bits, {{ t.byte }}, in ten divisions. Set the trigger and the pretrigger as in steps 2 and 3 of {{ ref("practice/serial", "The serial line") }}, and keep them when you change the time per division. Set the decoder to {{ t.rate }} bits a second. It still decodes at the board's {{ r.rate }}.
-2. Put one cursor on the start bit's falling edge, where the frame begins. Then read the eight data bits in the order they leave the board, by eye against the high and low levels, as the figure draws them: a level at the high is a 1, and at the low is a 0. A cursor gives the time, not the level.
-3. Write the eight readings in a row, the first reading on the right, as a number is written, and work out the value.
+1. Set the trigger and the pretrigger as in steps 2 and 3 of the measurement in {{ ref("practice/serial", "The serial line") }}. Then set the time per division to {{ t.fit }}. The frame starts at the trigger point, and with the pretrigger at {{ c.uart_pretrigger }} the part of the screen after that point is {{ t.after }} long. No smaller setting has room there for the whole frame of ten bits, {{ t.byte }}.
+2. Press {{ key("HOLD") }}, so that one frame stands still. Switch the time cursors on ({{ ref("scope-measure/cursors", "Cursors") }}). Put line A on the start bit's falling edge, where the frame begins. Move line B until {{ says("dT") }} is about {{ t.centre }}: one and a half bits later, which is the middle of the first data bit.
+3. See whether the trace is high or low where line B crosses it, and write 1 or 0. A time cursor marks the moment; the level there you read by eye, against the two flat levels. Move line B on by one bit, about {{ t.bit }}, and read the next, until you have eight.
+4. Write the eight readings in a row, the first reading on the right, as a number is written, and work out the value.
+5. Press {{ key("HOLD") }} again, and set the trigger back to the edge type and Auto. Unplug the power bank, and then take the probe and its ground clip off.
 
 We have not yet read these bits on the instrument for this section. The figure is worked from the sketch's byte.
 
-**Check.** The eight readings, written most significant first, must be {{ x.bits }}, and the value {{ x.dec }}, which is the decoder's {{ x.hex }}. If you have written the readings in the order they left the board, without turning them round, you get {{ x.reversed }} in hexadecimal. That is a reading mistake, and the decoder's {{ x.hex }} is the answer to check against.
+**Check.** The eight readings, written most significant first, must be {{ x.bits }}, and the value {{ x.dec }}, which is the {{ x.hex }} that the decoder writes on the first byte of the wave. If you have written the readings in the order they left the board, without turning them round, you get {{ x.reversed }} in hexadecimal. That is a reading mistake, and the decoder's {{ x.hex }} is the answer to check against.
 
 **Read more.** {{ book() }}.

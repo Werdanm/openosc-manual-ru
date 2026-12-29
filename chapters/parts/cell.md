@@ -1,8 +1,9 @@
-{#! sources: datasheet:Energizer, Product Datasheet Energizer E91, Form No. E91NA0323, March 2023, p1 (nominal voltage 1.5 volts, designation IEC-LR6, nominal IR 150 to 300 milliohms fresh, the capacity chart is for a continuous discharge to 0.8 volts at 21 °C); datasheet:Panasonic, Product Safety Data Sheet, Nickel-metal Hydride Battery, Ref. No. PNH-PSDS-17E1, effective 1 January 2020, p1 (stacked cells may short), p2 (do not mix types, insert correctly), p3 (nominal voltage 1.2 V for the BK-3MCC and its family); datasheet:Panasonic, Specifications for NCR18650BF, file NCR18650BF_Spec_(4.10V)_171106, November 2017, p1 (nominal voltage 3.6 V, rated capacity 3200 mAh, CC-CV charge to 4.20 V, charge 10 to 45 °C, dimensions); datasheet:Panasonic Energy, CR2032 CR Coin-type Lithium Battery, as of February 2026, p1 (nominal voltage 3 V, nominal capacity 225 mAh, 20.0 mm by 3.2 mm); physics: voltage of cells in series adds, and the current of a cell into a path is its voltage over the resistance of the path plus its own; this manual: opening/cell-choice, opening/cell-damaged, opening/cell, safety/battery, electricity/short-open, dmm-first/battery, dmm-tools/statistics, dmm-functions/current (the charge counter); board:inside.cell (marking, size, nominal_marking, rest_v_seen with its state; photographs inside-cell-holder, inside-cell-holder-empty); course/examples.yml (ohm-loop-10k, aa-short-150m, aa-short-300m, block-9v); figure cell-pair !#}
+{#! sources: datasheet:Energizer, Product Datasheet Energizer E91, Form No. E91NA0323, March 2023, p1 (nominal voltage 1.5 volts, designation IEC-LR6, nominal IR 150 to 300 milliohms fresh, the capacity chart is for a continuous discharge to 0.8 volts at 21 °C); datasheet:Panasonic, Product Safety Data Sheet, Nickel-metal Hydride Battery, Ref. No. PNH-PSDS-17E1, effective 1 January 2020, p1 (stacked cells may short), p2 (do not mix types, insert correctly), p3 (nominal voltage 1.2 V for the BK-3MCC and its family); datasheet:Panasonic, Specifications for NCR18650BF, file NCR18650BF_Spec_(4.10V)_171106, November 2017, p1 (nominal voltage 3.6 V, rated capacity 3200 mAh, CC-CV charge to 4.20 V, charge 10 to 45 °C, dimensions); datasheet:Panasonic Energy, CR2032 CR Coin-type Lithium Battery, as of February 2026, p1 (nominal voltage 3 V, nominal capacity 225 mAh, 20.0 mm by 3.2 mm); physics: voltage of cells in series adds, and the current of a cell into a path is its voltage over the resistance of the path plus its own; this manual: bench/supply (how the battery is connected), opening/cell-choice, opening/cell-damaged, opening/cell, safety/battery, electricity/short-open, dmm-first/battery, dmm-tools/statistics, dmm-functions/current (the charge counter); board:inside.cell (marking, size, nominal_marking, rest_v_seen with its state; photographs inside-cell-holder, inside-cell-holder-empty); course/datasheets.yml (energizer_lithium p3 and p16, panasonic_catalog p42, ultralife_er14505 p1); power/charging; course/examples.yml (ohm-loop-10k, aa-short-150m, aa-short-300m, block-9v); figure cell-pair !#}
 {% set load = ex("ohm-loop-10k") %}
 {% set r150 = ex("aa-short-150m") %}
 {% set r300 = ex("aa-short-300m") %}
 {% set blk = ex("block-9v") %}
+{% set el = ex("ds-energizer-lithium") %}{% set pc = ex("ds-panasonic-catalog") %}{% set ul = ex("ds-ultralife-er14505") %}
 ### What it does
 
 A **cell** is one chemical unit that turns stored chemical energy into a voltage between its two ends. A **battery** is several cells joined to give more voltage or more current. The cell's chemistry sets its voltage; its size sets how long it lasts.
@@ -29,6 +30,11 @@ A cell is specified by its chemistry and nominal voltage, its size, and its capa
 | Nickel-metal hydride | yes | 1.2 V | Panasonic PNH-PSDS-17E1, p3 |
 | Lithium-ion (an 18650) | yes | 3.6 V | Panasonic NCR18650BF, p1 |
 | Lithium coin (CR2032) | no | 3 V | Panasonic CR2032, p1 |
+| Lithium, size AA or AAA | no | {{ el.nominal }} | Energizer, lithium handbook, p{{ el.nominal_page }} and p{{ el.charge_page }} |
+| Lithium with a name that begins with ER (ER14505, size AA) | no | {{ pc.er }} | Panasonic catalog, p{{ pc.er_page }}; Ultralife ER14505-X, p{{ ul.kind_page }} |
+
+The word "lithium" alone does not say that a cell can be charged, and a cell that cannot is never put in a charger:
+{{ ref("power/charging", "Which lithium cells are charged, and which never") }} tells the kinds apart.
 
 A lithium iron phosphate cell has a lower voltage than a lithium-ion cell{% if board.inside is defined %} ({{ ref("opening/cell-choice", "Choose a cell, and check the charger") }}){% endif %}. The **nominal voltage** is the voltage the maker names the cell by; the real voltage moves with charge and load.
 
@@ -39,12 +45,12 @@ A replacement needs the same chemistry and nominal voltage, the same size and th
 ### How it fails, and how the instrument shows it
 
 - **Flat.** Its voltage sags under load, and its inner resistance rises. On DC volts a flat cell reads low, and lower again under a load.
-- **Leaking or swollen.** Take the cell out and deal with it as {% if board.inside is defined %}{{ ref("opening/cell-damaged", "A damaged cell") }}{% else %}{{ ref("safety/battery", "Battery and charging") }}{% endif %} says.
+- **Leaking or swollen.** Switch the device off, and leave the cell where it is until you have read how it comes out and what to have ready. A swollen cell can sit tight in its holder, and pulling hard at it or prying it with metal can tear it open. The steps are in {% if board.inside is defined %}{{ ref("opening/cell-damaged", "A damaged cell") }}{% else %}{{ ref("safety/battery", "Battery and charging") }}{% endif %}.
 - **Shorted.** Loose cells jumbled together can short each other, which heats them (Panasonic PNH-PSDS-17E1, p1).
 
 ### Inner resistance
 
-A cell has resistance of its own, which the current into a short passes through ({{ ref("electricity/short-open", "A short circuit and an open circuit") }}). Energizer gives a fresh AA 150 to 300 milliohms (E91, p1). In a dead short that resistance is all there is in the loop, so the current is the cell's own voltage divided by its own resistance: {{ r300.current }} to {{ r150.current }}. The heat, {{ r300.power }} to {{ r150.power }}, is made inside the cell. We worked these out from the sheet's figure; we have not measured them. A lithium-ion cell holds much more energy than an AA, and its sheet limits how it may be charged (p1).
+A cell has resistance of its own, which the current into a short passes through ({{ ref("electricity/short-open", "A short circuit and an open circuit") }}). Energizer gives a fresh AA 150 to 300 milliohms (E91, p1). In a dead short that resistance is most of what is in the loop, so the current is about the cell's own voltage divided by its own resistance. With the nominal {{ r150.volts }} and the sheet's two figures that is {{ r300.current }} to {{ r150.current }}, and the heat, {{ r300.power }} to {{ r150.power }}, is made mostly inside the cell. We worked these out and have not measured them. They show how large such a current is, and they are not its limits: the real one moves with the cell's charge, its temperature and its age, a fresh cell starts above its nominal voltage, and the wire of the short adds a resistance of its own. A lithium-ion cell holds much more energy than an AA, and its sheet limits how it may be charged (p1).
 
 ### Where it sits in the instrument
 
@@ -56,8 +62,10 @@ We read {{ board.inside.cell.rest_v_seen }} across it once, with a second meter:
 
 You need the test leads, the kit's 9 V battery, a 10 kΩ resistor and a breadboard.
 
-1. Read the battery first, as in {{ ref("dmm-first/battery", "Measure a battery") }}: black lead on its minus wire first. Write the reading down, and lift both leads.
-2. Push the battery's two wires and the resistor into the breadboard so that the resistor joins them, and connect the battery last. The load is {{ load.current }} at the battery's voltage. With both leads lifted, select DC volts, check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}, and put the black lead on the minus wire's row first, then the red lead on the plus wire's row. Read it. Lift both leads and disconnect the battery.
+1. With the clip off the block, or with one cell left out of each holder, push the battery's red wire into one row, the plus row, and its black wire into another, the ground row. Then connect the battery: press the clip on, or put the cells back ({{ ref("bench/supply", "Power for a circuit") }}).
+2. With both leads lifted, select DC volts, as in {{ ref("dmm-first/battery", "Measure a battery") }}, and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. Touch the black lead to the ground row first, then the red lead to the plus row. Write the reading down, and lift both leads.
+3. Disconnect the battery, and touch the same two rows again, the black lead first: close to 0 V. Lift both leads. Push the resistor in, one leg in the plus row and the other in the ground row. Then connect the battery again. The load is {{ load.current }} at the battery's voltage.
+4. Touch the black lead to the ground row, then the red lead to the plus row, and read again. Lift both leads and disconnect the battery.
 
 **Check.** A fresh alkaline battery reads a little over its nominal voltage when unloaded. Under the load it reads a little lower, never higher; with this load it may hardly move, which is a result too ({{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}).
 

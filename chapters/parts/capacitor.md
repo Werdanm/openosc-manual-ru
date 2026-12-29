@@ -79,22 +79,27 @@ plug, which the leaflet gives a compensation range of {{ board.probe.compensatio
 
 ### Measure it
 
-You need the test leads, the kit's ceramic capacitor of {{ t104.value }} (marked 104), its electrolytics of
-{{ t1u.value }} and {{ drain.farads }}, and a {{ drain.ohms }} resistor.
+You need the test leads, a breadboard, the kit's ceramic capacitor of {{ t104.value }} (marked 104), its electrolytics of
+{{ t1u.value }} and {{ drain.farads }}, and a {{ drain.ohms }} resistor to empty a capacitor through.
 
 1. Check each capacitor is empty: both leads lifted, DC volts selected as in
    {{ ref("dmm-first/battery#check", "Measure a battery") }}, black lead on its minus leg first (either leg of a ceramic),
-   then red. Close to 0 V. Lift both leads.
+   then red. Close to 0 V. Lift both leads. If one reads more, hold the resistor across its two legs for a second and
+   read again.
 2. Select capacitance as in {{ ref("dmm-functions/capacitance", "Capacitance") }}: the two plates at the top left, a farad
    unit, the hint {{ says("COM+V") }}. Read the ceramic, then the {{ t1u.value }} electrolytic with the black lead on its minus leg. Lift both leads.
-3. Select resistance (the zigzag, an Ω unit, {{ says("COM+V") }}). Put the black lead on the minus leg of the {{ drain.farads }} one, then
-   the red lead on the plus leg, and watch the reading climb towards {{ says("OL") }}. Lift both leads.
-4. With both leads lifted, select DC volts and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. With the
-   capacitor in the breadboard, push the black tip into the row of its minus leg first, then the red tip into the row of its
-   plus leg. It may now read a small voltage: the capacitor holds what the ohms function put on it. Bridge its two rows with
-   the resistor for {{ drain.five_tau }}, and read again. Lift both leads.
+3. Push the {{ drain.farads }} one into the breadboard, its two legs in two different rows. It is the one that was not
+   on capacitance, and step 1 showed it empty. Select resistance (the zigzag, an Ω unit, {{ says("COM+V") }}). Touch the
+   black lead to its minus leg, then the red lead to its plus leg, and watch the reading climb towards {{ says("OL") }}. Lift both leads.
+4. With both leads lifted, select DC volts and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. Touch the
+   black lead to the minus leg first, then the red lead to the plus leg. It may now read a small voltage: the capacitor
+   holds what the ohms function put on it. Lift both leads.
+5. Push the resistor in, one leg in each of the capacitor's two rows, and leave it there for a second, which is more than
+   the {{ drain.five_tau }} it needs. Read again as in step 4, lift both leads, and take the resistor out.
 
-**Check.** The ceramic reads between {{ t104.low }} and {{ t104.high }}, within {{ t104.tolerance }} of its
-{{ t104.value }}, and the {{ t1u.value }} electrolytic between {{ t1u.low }} and {{ t1u.high }}. The emptied capacitor reads close to 0 V.
+**Check.** The ceramic reads near its {{ t104.value }}, and the electrolytic near its {{ t1u.value }}. How near depends on the
+part's tolerance, which the kit's list does not name. A reading a fifth away from the value is common for both kinds. For parts
+with a tolerance of {{ t104.tolerance }}, that is {{ t104.low }} to {{ t104.high }} for the one and {{ t1u.low }} to {{ t1u.high }} for the
+other ({{ ref("parts/capacitor-codes", "Reading a capacitor's value") }}). The emptied capacitor reads close to 0 V.
 
 **Read more.** {{ book() }}.

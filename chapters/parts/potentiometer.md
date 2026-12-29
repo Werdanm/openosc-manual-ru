@@ -36,7 +36,7 @@ You need the kit's {{ k.value }} potentiometer and the meter. The supply must be
 
 1. Lift both leads. Plug the black lead into COM and the red lead into VΩHz. Select resistance, and check the three things: the resistor symbol at the top left, the unit beside the number, and the hint, which reads {{ says("COM+V") }}.
 2. Touch the black lead to one outer leg, then the red lead to the other. Read the number. It should be close to {{ k.value }}, the value marked on the part. Lift both leads.
-3. Touch the black lead to one outer leg first, then the red lead to the middle leg, the wiper. Set the knob at about the middle, and read that resistance. Lift both leads. Then touch the black lead to the other outer leg first, then the red lead to the wiper, and read again. Lift both leads.
-4. Check the two wiper readings. Their sum is the resistance between the outer legs, which you read in step 2. The two readings must add up to that figure within a digit or two of the last place. This is the second way: the same track measured in two ways, with the wiper as the joint between them.
+3. Set the knob at about the middle, and do not turn it again. Touch the black lead to one outer leg first, then the red lead to the middle leg, the wiper, and read that resistance. Lift both leads. Then touch the black lead to the other outer leg first, then the red lead to the wiper, and read again. Lift both leads.
+4. Check the two wiper readings. Their sum should be close to the resistance between the outer legs, which you read in step 2. It can differ by a little: each of the three readings has the meter's own error for its range ({{ ref("reference/specifications", "Reading an accuracy figure") }}), and the wiper's contact adds some resistance to two of them. This is the second way: the same track measured in two ways, with the wiper as the joint between them.
 
 **Read more.** {{ book() }}.
