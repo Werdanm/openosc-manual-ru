@@ -3,7 +3,7 @@ The drawing in {{ ref("inside/blocks", "How the parts work together") }} names t
 
 {{ blocks_table() }}
 
-Table: The processor's leads that the drawing names. The names are the firmware's. The numbers are ST's for the 100-lead package (data sheet DS13196 Rev 7, Table 7): we did not check any of them against our board, and no lead was tied to anything with a meter. The source column names the firmware's files.
+Table: The processor's leads that the drawing names. The names are the firmware's, except PH0 and PH1, which are ST's. The numbers are ST's for the 100-lead package (data sheet DS13196 Rev 7, Table 7): we did not check any of them against our board, and no lead was tied to anything with a meter. The source column names the firmware's files.
 
 ### The control word, bit by bit
 
@@ -19,7 +19,7 @@ The second table gives each bit as the code sets it. It names a bit where the so
 
 Table: The control word, bit by bit, bit 15 first. Each row names the lines of the firmware's source that it rests on.
 
-Bits 0 to 2 (CH1) and 3 to 5 (CH2) hold the channel's range code, three bits, one code for each range of the firmware's table. Bit 6 (CH1) or bit 7 (CH2) is set, while that channel is on, for the ranges marked 1 below.
+Bits 0 to 2 (CH1) and 3 to 5 (CH2) hold the channel's range code. Three bits make eight codes, and the firmware's table has eleven ranges, so the code alone does not name the range: most of the codes in use stand for two. Bit 6 (CH1) or bit 7 (CH2) tells the two apart. It is set, while that channel is on, for the ranges marked 1 below, and the code and this bit together name one range.
 
 {{ blocks_word("codes") }}
 
@@ -30,8 +30,6 @@ Table: The range codes of the control word, for each range of the firmware's tab
 The processor. Its top is blank, so the drawing names it as the firmware is built: an STM32H7B0. The About page prints that name from the build, not from the chip.
 
 The ADC. The firmware speaks of "the ADCs" and the wiki of one dual-channel ADC, and we did not read its marking on the board, so the drawing says neither one nor two: it shows two lanes of eight bits, CH1 and CH2, and two clock lines. The sample clock is the core clock divided by two or four, depending on the performance setting.
-
-The control word. Its bits are in the tables above, with what the source says of each: the front end's range and channel bits, bit 13 (MeterPower), the power hold and the generator's bit 10.
 
 The external flash. The firmware reads the chip's identity when it starts, and you can read it:
 {{ menu("Settings", "Device", "Storage") }}, on the {{ row_page("settings/device/storage") }} page of the Device list, shows it

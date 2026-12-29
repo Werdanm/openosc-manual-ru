@@ -15,7 +15,7 @@ the page, or read the caption.
 
 {{ photo("part-relay", "The cream part printed OMRON G6KU-2F-Y 2.4 VDC, between the VΩHz jack and the cell holder: by its printed maker and type, a relay.") }}
 
-{{ photo("part-banded", "Beside the VΩHz jack: two small tube-shaped parts with coloured bands, and a round green part with two leads. None of them carries a printed marking.") }}
+{{ photo("part-banded", "Beside the VΩHz jack: two small tube-shaped parts with coloured bands, and, cut off by the right edge of the picture, a round green part. It has two leads, soldered on the side that the picture does not show. We saw no printed marking on any of the three.") }}
 
 {{ photo("part-vpt", "At the right edge, beside the cell: the six-lead part printed VPT 85BB-02A and 2545L, its print on its side; to its left an eight-lead part whose print we could not read whole.") }}
 
