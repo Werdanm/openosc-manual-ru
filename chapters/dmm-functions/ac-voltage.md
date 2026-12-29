@@ -1,4 +1,4 @@
-{#! sources: board:observed.ac_volts_leads_open; board:manual.caution_ac; wiki:Multimeter; src:src/measurement/dmm/ranges.cpp; src:src/measurement/dmm/function.cpp; src:include/openosc/measurement/dmm/function.hpp; src:src/ui/components/meter_summary.cpp; release:v0.23.11; src:src/ui/screens/meter_screen.cpp; src:src/measurement/dmm/decoder.cpp; zoyi:specifications (ZT-706S manual, PDF pp35-36; ZT-703S manual, PDF pp35-36); zoyi:voltage; zoyi:measurement; docs/DMM_CURRENT_CLAMP.md; wiki:USB-and-Remote-Mode; screenshots dmm-ac-volts !#}
+{#! sources: board:observed.ac_volts_leads_open; board:manual.caution_ac; wiki:Multimeter; src:src/measurement/dmm/ranges.cpp; src:src/measurement/dmm/function.cpp; src:include/openosc/measurement/dmm/function.hpp; src:src/ui/components/meter_summary.cpp; release:v0.23.11; src:src/ui/screens/meter_screen.cpp; src:src/ui/components/analog_dial.cpp; src:src/measurement/dmm/decoder.cpp; zoyi:specifications (ZT-706S manual, PDF pp35-36; ZT-703S manual, PDF pp35-36); zoyi:voltage; zoyi:measurement; docs/DMM_CURRENT_CLAMP.md; wiki:USB-and-Remote-Mode; screenshots dmm-ac-volts !#}
 **AC voltage** measures a voltage that keeps changing direction, many times every second. The mains supply in a
 house is AC, and so is the output of many transformers and adapters. "AC" is short for alternating current.
 
@@ -43,7 +43,7 @@ with a steady DC part includes that part; whether this meter's AC reading does i
    multimeter.
 2. Plug the black lead into the jack marked **COM**, and the red lead into the **V** jack. The screen shows
    {{ says("COM+V") }} at the top.
-3. Press {{ key("F1") }} until the top left of the screen shows {{ says("AC") }}, the unit beside the number is V, and the hint at the
+3. Press {{ key("F1") }} until the top left of the screen shows {{ says("AC") }}, the unit at the top right is V, and the hint at the
    top reads {{ says("COM+V") }}. AC alone is not enough: the current functions show it too. If the unit is A, mA or kA although the red lead is in the V jack, a current clamp
    scale is set, and no press of a key brings back the volts: set {{ row_path("panel/meter/measurement/meter-current-clamp") }} to {{ says("Off") }}
    ({{ ref("dmm-functions/clamp", "Current with a clamp") }}).
@@ -62,9 +62,9 @@ with a steady DC part includes that part; whether this meter's AC reading does i
 ### The frequency of the signal
 
 With a true RMS reading, the meter also shows the frequency of the AC signal, in Hz or kHz. In the digital view it stands under the digits,
-in the analog view under the jacks at the top right.
+in the analog view in the middle of the dial.
 
-{% if board.observed is defined and board.observed.ac_volts_leads_open is defined %}On one {{ board.label }} running OpenOSC {{ board.observed.on_firmware }}, with both leads in their jacks and their tips touching nothing, the meter showed {{ says(board.observed.ac_volts_leads_open.word_after_ac) }} after AC, {{ says(board.observed.ac_volts_leads_open.frequency_line) }} under the digits, {{ says(board.observed.ac_volts_leads_open.dbm_line) }} at the right, and {{ board.observed.ac_volts_leads_open.reading }} on the {{ says(board.observed.ac_volts_leads_open.range) }} range. That was seen once, and it is not a limit.{% endif +%}
+{% if board.observed is defined and board.observed.ac_volts_leads_open is defined %}The screenshot from our {{ board.label }} above shows it, with {{ says(board.observed.ac_volts_leads_open.word_after_ac) }} after AC. The tips of the leads touched nothing, and yet the reading is {{ board.observed.ac_volts_leads_open.reading }}, not zero. We saw that once, so it is not a limit.{% endif +%}
 
 ### The level in dBm
 
@@ -106,10 +106,10 @@ and AC only (page 23).
   two points you meant. An electronic lamp supply changes far faster than the band given above, so its reading is not to be trusted, and some give
   nothing until their lamp is connected.
 - **The number jumps about.** The source is noisy. Read the average and the minimum and maximum below it.
-- **{{ says("OL") }} on the screen.** The voltage is more than the range you are on can show. On a range you chose by hand, the
-  meter may measure it on a higher range: take the red probe off the circuit first, then the black one, and see
-  {{ ref("dmm-tools/ranges", "When the range is overloaded") }} before you change range. Check the limits in
-  {{ ref("safety/limits", "What the inputs can take") }} before you measure again.
+- **{{ says("OL") }} on the screen.** The voltage is more than the range you are on can show. Take the red probe off the circuit
+  first, then the black one. Check the limits in {{ ref("safety/limits", "What the inputs can take") }} before you measure again.
+  On a range you chose by hand, the meter may measure it on a higher one:
+  {{ ref("dmm-tools/ranges", "When the range is overloaded") }}.
 
 ::: {.callout .try}
 Read the caution above before you start. Unplug the instrument's USB cable first. If the oscilloscope is showing, press

@@ -38,10 +38,9 @@ show which wire is which, do not connect.
    multimeter.
 2. Plug the black lead into the jack marked **COM**, and the red lead into the **V** jack. The screen shows
    {{ says("COM+V") }} at the top.
-3. Press {{ key("F1") }} until the top left of the screen shows {{ says("DC") }}, the unit beside the number is V, and the hint at the top
+3. Press {{ key("F1") }} until the top left of the screen shows {{ says("DC") }}, the unit at the top right is V, and the hint at the top
    reads {{ says("COM+V") }}. DC alone is not enough: the current functions show it too. If any of the three differs, check that
-   the red lead is in the V jack, then press {{ key("F1") }} until all three are right. Each press moves to the next voltage
-   function, so if the screen shows AC, press {{ key("F1") }} again. If the unit is A, mA or kA although the red lead is in the V jack, a current clamp
+   the red lead is in the V jack, then press {{ key("F1") }} until all three are right. If the unit is A, mA or kA although the red lead is in the V jack, a current clamp
    scale is set, and no press of a key brings back the volts: set {{ row_path("panel/meter/measurement/meter-current-clamp") }} to {{ says("Off") }}
    ({{ ref("dmm-functions/clamp", "Current with a clamp") }}).
 4. Is a USB cable plugged into the instrument? Unplug it now, while the leads touch nothing: the USB port is not isolated from the
@@ -80,11 +79,8 @@ voltage. The sign tells you which end of a supply is which, so you can use it on
 {{ shot("dmm-negative", "A negative reading on DC volts: the minus sign sits in front of the digits, -12.345 V.") }}
 
 ::: {.callout .try}
-With DC volts selected, as in step 3 above, measure two DC supplies that you know are different: two batteries, such as a new one and an old one from a drawer, or a
-battery and a DC adapter whose output is labelled. Unplug the instrument's USB cable first, as in step 4. Check that the adapter's case and cable are
-undamaged and that you know it is separated from mains; if you do not know that, use a second battery instead. The black lead
-goes on the output's negative wire, as the drawing on the label shows; if the label does not show which wire is which, do not
-connect. Write down both readings. Then lift both probes, swap their connections on one of them, connect the black probe first, and check that only the minus sign changes.
+With DC volts selected and the USB cable out, as in steps 3 and 4 above, measure two DC supplies that you know are different: two
+batteries, such as a new one and an old one from a drawer, or a battery and an adapter that passes the caution above. Write down both readings. Then lift both probes, swap their connections on one of them, connect the black probe first, and check that only the minus sign changes.
 :::
 
 ### What can go wrong {.checks}
@@ -92,10 +88,10 @@ connect. Write down both readings. Then lift both probes, swap their connections
 - **A minus sign you did not expect.** The probes are the wrong way round. Swap them.
 - **The number jumps about.** The supply is noisy, or the probe is not touching a clean point. Hold the probe
   firmly on the metal, or measure at a different point.
-- **{{ says("OL") }} on the screen.** The voltage is more than the range you are on can show. On a range you chose by hand, the
-  meter may measure it on a higher range: take the red probe off the circuit first, then the black one, and see
-  {{ ref("dmm-tools/ranges", "When the range is overloaded") }} before you change range. Check the limits in
-  {{ ref("safety/limits", "What the inputs can take") }} before you measure again.
+- **{{ says("OL") }} on the screen.** The voltage is more than the range you are on can show. Take the red probe off the circuit
+  first, then the black one. Check the limits in {{ ref("safety/limits", "What the inputs can take") }} before you measure again.
+  On a range you chose by hand, the meter may measure it on a higher one:
+  {{ ref("dmm-tools/ranges", "When the range is overloaded") }}.
 - **0 V where you expected a voltage.** That alone does not prove that there is none: a held reading, a broken lead or an AC voltage
   can show it too. Go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}.
 - **The reading is low even though the battery is new.** A battery that is partly used, or one that is

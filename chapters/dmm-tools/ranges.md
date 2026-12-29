@@ -1,4 +1,4 @@
-{#! sources: wiki:Multimeter; wiki:Controls; src:src/measurement/dmm/ranges.cpp; src:src/application/instruments/meter_keys.cpp; src:src/measurement/dmm/meter_commands.cpp; src:src/instrument/data_access.cpp; src:include/openosc/measurement/dmm/display_prefix.hpp; release:v0.23.10; zoyi:specifications (ZT-706S manual, PDF p36; ZT-703S manual, PDF p36); screenshots dmm-vdc, dmm-ohms, dmm-capacitance, dmm-overload !#}
+{#! sources: wiki:Multimeter; wiki:Controls; src:src/measurement/dmm/ranges.cpp; src:include/openosc/measurement/dmm/function.hpp; src:src/ui/components/meter_summary.cpp; src:src/application/instruments/meter_keys.cpp; src:src/measurement/dmm/meter_commands.cpp; src:src/instrument/data_access.cpp; src:include/openosc/measurement/dmm/display_prefix.hpp; release:v0.23.10; zoyi:specifications (ZT-706S manual, PDF p36; ZT-703S manual, PDF p36); screenshots dmm-vdc, dmm-ohms, dmm-capacitance, dmm-overload !#}
 A **range** is the band of values the meter can show at one setting. Each range has a top value, and the meter
 measures and shows numbers up to that value with a fixed number of digits. A small range shows small changes in
 finer steps. A large range shows the same kind of number, but its steps are bigger.
@@ -84,10 +84,9 @@ range. A higher range changes only what the screen can show. It never raises wha
 
 ### Functions without ranges
 
-Continuity and diode have no ranges to choose. The Range row of the panel then shows {{ says("None") }}, and the range
-label shows {{ says("UNKNOWN") }} on the screen, as in the continuity picture in
-{{ ref("dmm-functions/continuity-diode", "Continuity and diode test") }}. The keys do nothing to the range in these
-two functions.
+Continuity, the diode test and temperature have no ranges to choose. The Range row of the panel then shows {{ says("None") }}, and the
+range keys do nothing. The range label reads {{ says("UNKNOWN") }}, as in the continuity picture in
+{{ ref("dmm-functions/continuity-diode", "Continuity and diode test") }}, or {{ says("Temperature") }} on a temperature.
 
 ### The ranges on this model
 

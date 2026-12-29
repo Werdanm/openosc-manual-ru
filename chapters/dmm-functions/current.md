@@ -4,7 +4,7 @@ milliamps (mA). A thousand milliamps make one amp. To measure current you do not
 as you do for voltage. You put the meter **in series**: the current must go through the meter, the way water in a
 pipe must go through a meter on the pipe.
 
-**You need:** the {{ board.label }}, the red and the black test lead, a 9 V battery, or six AA or AAA cells in series ({{ ref("bench/supply", "Power for a circuit") }}), a 1 kΩ resistor, and an LED. The
+**You need:** the {{ board.label }}, the red and the black test lead, a 9 V battery, or six AA or AAA cells in series ({{ ref("bench/supply", "Power for a circuit") }}), a 1 kΩ resistor, an LED, a breadboard, and two clip leads or two jumper wires to hold the meter in place. The
 circuit is a loop: the battery, the resistor and the LED, joined in one line.
 
 ::: {.callout .safety}
@@ -28,13 +28,14 @@ push; current tells you the flow, and the flow is what drains a battery.
 ### How to measure
 
 1. Switch the instrument on, and press {{ key("MODE") }} once if the screen shows a waveform grid.
-2. Disconnect the battery from the loop, so that no current flows.
+2. Disconnect the battery from the loop, so that no current flows. If a USB cable is plugged into the instrument, unplug it: the
+   USB port is not isolated from the inputs ({{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}).
 3. Open the loop at a different point from the battery, for example by lifting the lead between the resistor and the LED.
    The meter will bridge this gap, so the current has to pass through it.
 4. Plug the black lead into **COM**. Plug the red lead into the jack the screen will name: **10A** for amps. For a small
    loop you may use the **mA** jack. Choose the jack from the largest current the loop could carry, including the surge when it is first connected, not from
    the first value you see. Check that number against the rating marked on the meter's mA jack, as in
-   {{ ref("safety/current-jacks", "The current jacks") }}. With either kind of 9 V battery and a 1 kΩ resistor, the current is at most about 9 mA at nominal values: 9 V across 1 kΩ, with the LED's forward drop left out, which only lowers it. A battery above its nominal voltage, or a resistor below its nominal value, gives a little more, and we have no figure of our own for either. Either way it is far below the mA jack's marking, {{ board.markings.ma_jack }}.
+   {{ ref("safety/current-jacks", "The current jacks") }}. Here it is at most about 9 mA, 9 V divided by 1 kΩ, and a little more with a fresh battery: far below the mA jack's marking, {{ board.markings.ma_jack }}.
 5. Press {{ key("F3") }} until three things are right, before the probes touch anything: the top left reads {{ says("DC") }}, the unit at the
    top right is A, and the hint reads {{ says("COM+10A") }}. DC alone is not enough: the voltage functions show it too. The current
    group at the bottom is highlighted. A further press gives AC amps.

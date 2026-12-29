@@ -11,7 +11,7 @@ something you did not expect to be high.
 ### Set the warning
 
 1. Press {{ key("MENU") }} briefly to open the Measurement list. Go down to {{ menu("Measurement", "Alerts") }}, and press
-   {{ key("MENU") }} briefly to open the Alerts page. Its first row is {{ menu("Measurement", "Alerts", "Voltage warning") }}, the
+   {{ key("MENU") }} briefly to open the Alerts page. {{ menu("Measurement", "Alerts", "Voltage warning") }} is the
    {{ row_number("panel/meter/measurement/voltage-warning-row") }} row of that page. Press {{ key("MENU") }} briefly again. The panel
    {{ says("VOLTAGE WARNING") }} opens. A long press of {{ key("MENU") }} opens Settings instead.
 2. Choose a row, and set it:
@@ -39,14 +39,11 @@ For a V DC or V AC reading, the triangle appears when the reading reaches its th
 falls below {{ constant("voltage_warning.release_percent") }} per cent of the threshold, so that it does not flicker at the limit. The comparison is of the size of the
 reading, not its sign: a steady voltage of either sign is compared by its size.
 
-A worked example, on paper. The figures are the default DC threshold, {{ default("panel/meter/voltage-warning/voltage-warning-dc") }},
-and the manufacturer's DC caution, {{ board.manual.caution_dc }}. The caution is not a rating: it is the level above which the
-manual says the voltage may cause serious harm. The threshold is higher than the caution. Take a steady voltage between the two,
-reached from zero, of either sign: say 48 V, or minus 48 V. The meter compares its size, 48 V, with the threshold, which is
-higher, so the triangle stays off. The triangle being off does not mean the voltage is below the caution, and nobody should
-measure such a voltage to test the warning. The same holds for AC between {{ board.manual.caution_ac }} and
-{{ default("panel/meter/voltage-warning/voltage-warning-ac") }}.
-
+**No triangle does not mean a low voltage.** The default DC threshold is
+{{ default("panel/meter/voltage-warning/voltage-warning-dc") }}, but the manufacturer warns of serious harm to the body above
+{{ board.manual.caution_dc }} DC. At 48 V, or minus 48 V, you are above that caution and the triangle stays off. The same holds
+for AC between {{ board.manual.caution_ac }} and {{ default("panel/meter/voltage-warning/voltage-warning-ac") }}. Do not measure
+such a voltage to test the warning: set a low threshold instead.
 
 {{ shot("dmm-voltage-warning-reading", "A calculated screen, not a measurement: a reading of minus 12.345 V on DC volts, with the DC threshold at its lowest setting. The triangle shows, because the size of the reading reaches the threshold.") }}
 
@@ -54,8 +51,7 @@ The triangle also appears when the meter reports an overload (OL), in V and mV. 
 HOLD or REL is on. These are the HOLD and REL that the meter sets itself, not OpenOSC's: then the meter sends only the
 frozen digits or the difference from a stored value, not the voltage on the probes, so the warning shows the triangle
 without a reading to check against the threshold. The meter's own HOLD shows it in V and mV, and the meter's own REL
-in V only, because the thresholds compare only V DC and V AC readings. So a mV reading shows the triangle in two
-cases: OL and the meter's own HOLD.
+in V only, because the thresholds compare only V DC and V AC readings.
 
 OpenOSC HOLD and REL still use the live, absolute reading for the warning. The triangle follows the voltage on the
 probes, not the digits you have held or the difference from a stored value.
@@ -74,12 +70,8 @@ selected and on the data the meter reports. Before you touch a point of a low-vo
 {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}. Mains wiring is not one of these:
 {{ ref("safety/mains", "Mains electricity") }}.
 
-The thresholds are settings of this meter's firmware. They are not the manufacturer's safety limits, which are in
-{{ ref("safety/mains", "Mains electricity") }}. A reading below a threshold can still be above the manufacturer's caution
-level, so the triangle being off does not show that a reading is within any limit.
-
-Changing a threshold, or switching the warning off, changes only what the screen shows. It does not change any rating of
-the instrument, which is in {{ ref("safety/limits", "What the inputs can take") }}.
+The thresholds are settings of this meter's firmware. Changing one changes only what the screen shows, not what the inputs can
+take: those limits are in {{ ref("safety/limits", "What the inputs can take") }}.
 
 ### Over a computer
 

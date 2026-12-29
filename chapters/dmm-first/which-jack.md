@@ -23,7 +23,7 @@ milliamps rather than millivolts, so press {{ key("F1") }} first to get back to 
 | Capacitance | {{ key("F2") }} until the capacitor symbol shows | V | {{ says("COM+V") }} |
 | DC millivolts | {{ key("F4") }} until the unit reads mV and {{ says("DC") }} shows | V | {{ says("COM+V") }} |
 | AC millivolts | {{ key("F4") }} until the unit reads mV and {{ says("AC") }} shows | V | {{ says("COM+V") }} |
-| Temperature (thermocouple or platinum sensor) | {{ key("F4") }} past AC millivolts, with F4 Temperature on (a thermocouple also needs the junction set) | V | {{ says("COM+V") }} |
+| Temperature (thermocouple or platinum sensor) | {{ key("F4") }} past AC millivolts, until the thermometer symbol shows, with F4 Temperature on | V | {{ says("COM+V") }} |
 | DC current | {{ key("F3") }} until {{ says("DC") }} shows | 10A | {{ says("COM+10A") }} |
 | AC current | {{ key("F3") }} until {{ says("AC") }} shows | 10A | {{ says("COM+10A") }} |
 | DC milliamps | {{ key("F3") }}, then {{ key("F4") }} until {{ says("DC") }} shows with the unit mA | mA | {{ says("COM+mA") }} |
@@ -31,7 +31,7 @@ milliamps rather than millivolts, so press {{ key("F1") }} first to get back to 
 
 The **V** jack is the one for voltage, resistance, continuity, diode, capacitance and temperature; on the case it is
 marked VΩHz (manufacturer's manual, page 24). The current jacks are marked **10A** and **mA**. If a voltage row shows the
-unit A or mA with the hint {{ says("COM+V") }}, a {{ ref("dmm-functions/clamp", "current clamp scale") }} is set: turn it
+unit A, mA or kA with the hint {{ says("COM+V") }}, a {{ ref("dmm-functions/clamp", "current clamp scale") }} is set: turn it
 off, or a voltage reads as a current. On AC volts, frequency is a second readout beside the
 reading, when it is available.
 {% if board.id == "zt706s" %}
@@ -41,8 +41,8 @@ manual describes it for this model only, and it is reached with one more press o
 On the ZT-703S, {{ key("F1") }} goes DC then AC only, as the manufacturer's manual describes it (page 23).
 {% endif %}
 
-A thermocouple needs the junction set: without it, the next press of {{ key("F4") }} from AC millivolts goes back to DC millivolts. With F4 4-20 mA on, one more press of {{ key("F4") }} after mA AC gives the 4-20 mA loop, described in {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}.
-{{ ref("dmm-functions/temperature", "Temperature") }} explains the probe and the junction setting, and
+With F4 4-20 mA on, one more press of {{ key("F4") }} after mA AC gives the 4-20 mA loop, described in {{ ref("dmm-functions/current-loop", "A 4-20 mA current loop") }}.
+{{ ref("dmm-functions/temperature", "Temperature") }} explains the thermocouple and its junction setting, and
 {{ ref("dmm-functions/platinum", "Temperature with a platinum sensor") }} the other kind of probe, which has no junction.
 
 {{ shot("dmm-vdc", "Voltage: the hint at the top reads COM+V, so the red lead goes in the V jack.") }}
