@@ -55,7 +55,8 @@ is not a current.
 ### Measuring current, step by step
 
 1. Switch off the power of the circuit you want to measure.
-2. Take the probes off anything they are touching.
+2. Take the probes off anything they are touching. If a USB cable is plugged into the instrument, unplug it: the USB port is
+   not isolated from the inputs ({{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}).
 3. Plug the black lead into **COM** and the red lead into **10A**, or into **mA** only if the largest current, its surge
    included, is well below the marking there.
 4. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. Then choose the function:
