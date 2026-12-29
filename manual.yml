@@ -879,33 +879,52 @@ parts:
             sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:src/esp32/partitions.csv]
           - id: wireless-first
             title: The module's first start, on its own
-            brief: "After loading and before any wire: how the reader tests the module on its own (GPIO7 to ground starts its Recovery: a network and a web page, then the application), why it shows nothing by itself, the default password and changing it at once (settings/wireless-module, Who can reach it), sleep and waking, and what to do when nothing appears. Prints for both boards."
+            brief: "After loading and before any wire: how the reader tests the module on its own (GPIO7 to ground starts its Recovery: a network and a web page, then the application), why it shows nothing by itself, and what to do when nothing appears. For the ZT-706S, the three readings of the closed instrument that the end of the job is compared with. Prints for both boards."
             sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md]
           - id: wireless-holes
             boards: [zt706s]
             title: The four holes for the module
-            brief: "Where the holes are on our board (a picture of 4167 with marks), the print in two boxes that are not paired, which hole is which (board.inside.measured.ground_hole, else the printed order as print and not checked), what VIN carries (holes_v_on and holes_v_off, else the sources' figures side by side as disagreeing), and how the reader measures their own (opening/live)."
+            brief: "Where the holes are on our board (a picture of 4167 with marks), the print in two boxes that are not paired, which hole is which (board.inside.measured.ground_hole, else the printed order as print and not checked), what VIN carries (holes_v_on and holes_v_off, else the sources' figures side by side as disagreeing), and how the reader measures their own (opening/live): the holes with the instrument on and off, in one numbered run."
             sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:include/openosc/power/battery.hpp]
           - id: wireless-supply
             boards: [zt706s]
             title: What the supply hole carries
-            brief: "What the sources say VIN carries (figures that disagree), how the reader measures it on theirs, the check against the cell's own voltage, and the arithmetic of the ESP32-C3's 3.0 V to 3.6 V range against 3.4 V to 4.2 V."
+            brief: "What the sources say VIN carries (figures that disagree), what the reader's own two readings (mods/wireless-holes) mean, and the check against the cell's own voltage."
             sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, src:include/openosc/power/battery.hpp]
           - id: wireless-route
             boards: [zt706s]
             title: Which way to wire the supply
-            brief: "What follows from a reading of the supply hole, with the arithmetic of the ESP32-C3's 3.0 V to 3.6 V range against the cell's levels, and what to choose: a range the reader holds, the wiki's stated range for a C3 through the series diode, and what to choose meanwhile for an S3, whose range no source gives (R30a)."
-            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:include/openosc/power/battery.hpp]
+            brief: "What follows from a reading of the supply hole. For an S3: VIN to B+ on three conditions, one of them that the reader's own B+ bears what the hole can carry. How the reader finds the range, one maker's figure, what the hole can carry with the charger's tolerance, and, when nobody gives a range, two untried checks of the board itself (the diode to 5V, the charger chip's data sheet)."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:include/openosc/power/battery.hpp, issue:326, issue:674]
+          - id: wireless-route-c3
+            boards: [zt706s]
+            title: The supply of an ESP32-C3
+            brief: "For a C3 only: the route to its pad 5V, with one maker's range and how the reader checks the upper end; why not straight to 3V3, whose 3.0 V to 3.6 V is set against what the hole can carry (mods/wireless-route); the wiki's series diode with its drop."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:include/openosc/power/battery.hpp, issue:326]
           - id: wireless-fit
             boards: [zt706s]
-            title: Solder the module in, and check it
-            brief: "The cell out before the iron is switched on, and why. Try the module in place with the back on before any solder. The four joints for the ESP32-S3 and for the ESP32-C3. A bridge between VIN and GND, checked on ohms before the cell goes in. Insulation. The first switch-on, Power, and what each status means."
-            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, wiki:Hardware-Mods, src:src/esp32/README.md, src:src/application/companion/menu.cpp, locales/en.json]
+            title: Lay the module down, and solder the four wires
+            brief: "The cell out before the iron is switched on, and why. Which way round the module lies (our drawing from the wiki's photograph, wireless('lay')), the place tried with the back on before any solder, the first readings, the four wires soldered into the holes and proved."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, wiki:Hardware-Mods, src:src/esp32/README.md, issue:674, issue:326]
+          - id: wireless-check
+            boards: [zt706s]
+            title: "Fix the module, join it, and check it"
+            brief: "The tape over the joints and over 3V3 and 5V, the module fixed, its four joints, and every check with the cell out: each wire arrives, nothing is bridged, 3V3 is clear, nothing is loose; what a new beep says and does not."
+            sources: [board:inside, wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md, issue:674]
           - id: wireless-switch-on
             boards: [zt706s]
             title: "Switch on with the module fitted"
-            brief: "The first switch-on with the module fitted, what each status of the panel means, what to do when it is hot, and the check that the instrument still measures as before."
+            brief: "What to do when something is hot, before the cell goes in; the first switch-on with the module fitted; what each status of the panel means."
             sources: [board:inside, src:src/application/companion/link.cpp, src:src/application/companion/uart.cpp, src:src/application/companion/menu.cpp, locales/en.json]
+          - id: wireless-closed
+            boards: [zt706s]
+            title: "The case is closed: two checks and the first charge"
+            brief: "With the back on: the module goes off with the instrument, and what a gone network says and does not; the instrument measures as before, against the three readings of mods/wireless-first; the first charge, what it can show and what it cannot."
+            sources: [board:inside, src:src/application/companion/link.cpp, issue:779, locales/en.json]
+          - id: wireless-use
+            title: "The module's web page, its password and its sleep"
+            brief: "The default password and changing it at once (settings/wireless-module, Who can reach it), what the web page offers, Bluetooth LE, and sleep and waking. Prints for both boards."
+            sources: [wiki:Mod-ESP32-C3-Wireless-Module, src:src/esp32/README.md]
           - id: wireless-pins
             title: What the module does with the two leads
             brief: "The two pins as a link (every module) and as a programmer (readout protection level 0 only). The panel's second row as the test (board.inside.measured.wireless_swd_row). The programmer can rewrite the unit's own calibration block, and why that matters. How to get the pads back."

@@ -52,7 +52,8 @@ folder of its own. This is the form for an **ESP32-S3**, on Linux, with your mod
 ```
 python3 -m venv .venv
 .venv/bin/python -m pip install "esptool>=5,<6"
-.venv/bin/python -m esptool --chip esp32s3 --port /dev/ttyACM0 --before no-reset write-flash 0x0 "esp32s3-addon-v{{ version }}.bin"
+.venv/bin/python -m esptool --chip esp32s3 --port /dev/ttyACM0 \
+  --before no-reset write-flash 0x0 "esp32s3-addon-v{{ version }}.bin"
 ```
 
 In the PowerShell of Windows, with your port in place of `COM3`:
@@ -60,11 +61,15 @@ In the PowerShell of Windows, with your port in place of `COM3`:
 ```
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install "esptool>=5,<6"
-.\.venv\Scripts\python.exe -m esptool --chip esp32s3 --port COM3 --before no-reset write-flash 0x0 "esp32s3-addon-v{{ version }}.bin"
+.\.venv\Scripts\python.exe -m esptool --chip esp32s3 --port COM3 `
+  --before no-reset write-flash 0x0 "esp32s3-addon-v{{ version }}.bin"
 ```
 
-For an ESP32-C3, write `esp32c3` in both places of the last command: after `--chip` and in the file's name. Each command is typed as one line, also where this page breaks it. The wiki prints these blocks for the C3, and for the S3
-it says to use `--chip esp32s3` and the S3's file at `0x0`: we put the two together.
+The last command of each block is printed on two lines. The mark at the end of its first line, a backslash on Linux and a
+backtick in PowerShell, says that the command goes on: type it, with nothing after it, or leave it out and type the whole
+command as one line. For an ESP32-C3, write `esp32c3` in both places of that command: after `--chip` and in the file's
+name. The wiki prints these blocks for the C3, and for the S3 it says to use `--chip esp32s3` and the S3's file at `0x0`:
+we put the two together.
 
 **Form 2, the README's**, if you have esptool 4.x already. We put the release file's name in it:
 

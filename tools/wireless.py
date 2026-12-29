@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Our own drawings for the Wireless Module chapter: the link, the tips on the cell, and the four wires.
+"""Our own drawings for the Wireless Module chapter: the link, the tips on the cell, the four wires, and the module on the board.
 
   python3 tools/wireless.py link          # checks every cited line, writes build/wireless-link.svg
   python3 tools/wireless.py tips          # likewise (reads the board file's `inside.cell`)
   python3 tools/wireless.py wires
-  python3 tools/wireless.py all --fit     # all three, and measure every line of words in the page's typeface
+  python3 tools/wireless.py lay
+  python3 tools/wireless.py all --fit     # all four, and measure every line of words in the page's typeface
 
 What these draw, and how far they go (R28). Each drawing says what the section it stands in says, and nothing else:
 
@@ -14,7 +15,11 @@ What these draw, and how far they go (R28). Each drawing says what the section i
   tips   mods/wireless-supply: where the second meter's two tips go on the loose cell, and where neither goes.
          Not drawn: the meter, its jacks and its setting (the steps of opening/cell-choice say them).
   wires  mods/wireless-wires: the four wires, as the project's two tables join them: the module's pins to the
-         pads the wiki names. Not drawn: where the pads are on a board; nothing was wired by us.
+         pads the wiki names, and what each supply pad may be given. Not drawn: where the pads are on a board; nothing
+         was wired by us.
+  lay    mods/wireless-fit: an ESP32-S3 SuperMini on the board of a ZT-706S, drawn from the wiki's photograph and turned
+         as our own photographs of the board lie: which pad lies over which hole, the pads that get no solder, and the
+         wire from VIN to B+. Not drawn: the parts of the board under the module, and the tape between the two.
 
 Every fact of a drawing carries `cite`: the file and the line of the firmware's source, of the module's README
 (under src/esp32 in the firmware's checkout) or of the wiki that states it, and a piece of text that must be on that
@@ -283,7 +288,10 @@ WIRES_CITES = [
     S(README, 17, ("GPIO3", "GPIO12", "SWDIO / PA13", "Companion TX")),
     S(README, 18, ("3V3", "VDD", "Power from the instrument")),
     S(README, 19, ("GND", "Common signal ground")),
+    S(WIKI, 68, "rail must stay within 3.0–3.6 V"),
+    S(WIKI, 76, "within the input range of your board's regulator"),
     S(WIKI, 80, "connect only one power input"),
+    S(WIKI, 97, "confirm it is within the battery input range specified for your SuperMini board"),
     S(WIKI, 84, ("3V3", "or 5V", "VDD", "Add-on power")),
     S(WIKI, 85, ("GPIO4", "SWCLK / TCK (PA14)", "Instrument TX and module wake")),
     S(WIKI, 86, ("GPIO3", "SWDIO / TMS (PA13)", "Module TX")),
@@ -295,17 +303,32 @@ WIRES_CITES = [
 ]
 
 
+def supply(c, x0, x1, top, w):
+    """The supply row of the four wires: one line for each pad that could take it, with what that pad may be given."""
+    rows = [(top + 20, ["S3: B+, never 3V3"], "inside the range of B+", BODY),
+            (top + 62, ["C3: 3V3, for 3.0 V to 3.6 V.", "A cell gives more."], "not straight from a cell", SMALL),
+            (top + 100, ["C3: 5V, only inside the", "range given for your module"], "", SMALL)]
+    trunk = x0 + 18
+    c.path(f"M{x0} {rows[0][0]} L{trunk} {rows[0][0]} L{trunk} {rows[-1][0]}", width=2, dash="5 4")
+    for y, words, over, size in rows:
+        c.path(f"M{trunk} {y} L{x1 - 9} {y}", width=2, dash="5 4")
+        c.add(f'<polygon points="{x1},{y} {x1 - 9},{y - 5} {x1 - 9},{y + 5}" fill="{INK}"/>')
+        c.text(x1 + 12, y - (len(words) - 1) * size * LINE / 2 + size * 0.35, words, size=size, room=w - 20)
+        if over:
+            c.text((trunk + x1) / 2, y - 7, over, size=SMALL, anchor="middle", room=x1 - trunk - 8)
+
+
 def wires():
     left, right, w, top = 10, 410, 220, 12
-    bounds = (64, 116, 168, 234, 274)          # the four rows, and the bottom of the cards
-    c = Canvas(bounds[-1] + 50)
+    bounds = (64, 116, 168, 292, 332)          # the four rows, and the bottom of the cards
+    c = Canvas(bounds[-1] + 64)
     c.card(left, top, w, bounds[-1] - top, "The instrument", "the pads, as the wiki names them")
     c.card(right, top, w, bounds[-1] - top, "The module", "ESP32-S3 or ESP32-C3")
     rows = [  # what the instrument's side says, what the module's side says, what the wire carries, which way
         # in the order of the print on the ZT-706S, from the top: a reader solders by this drawing
         (["TMS (SWDIO)", "lead PA13"], ["S3: GPIO12", "C3: GPIO3"], ["the module sends"], -1),
         (["TCK (SWCLK)", "lead PA14"], ["S3: GPIO13", "C3: GPIO4"], ["the instrument sends,", "and wakes the module"], 1),
-        (["VIN (S3 table)", "VDD (C3 table)"], ["S3: B+, never 3V3", "C3: 3V3 or 5V"], ["power for the module"], 1),
+        (["VIN (S3 table)", "VDD (C3 table)"], None, None, None),       # the supply: drawn below, one line for each pad
         (["GND"], ["S3 and C3: GND"], ["ground"], 0),
     ]
     mid = (left + w + right) / 2
@@ -321,6 +344,9 @@ def wires():
             for x in (left, right):
                 c.path(f"M{x} {a} L{x + w} {a}", stroke=RULE, width=1)
         centred(left + 12, pad, y, BODY, 700)
+        if module is None:
+            supply(c, left + w, right, a, w)
+            continue
         centred(right + 12, module, y, SMALL if len(module) > 2 else BODY)
         if way == 1:
             c.arrow(left + w, y, right)
@@ -329,9 +355,10 @@ def wires():
         else:
             c.path(f"M{left + w} {y} L{right} {y}", width=2)
         c.text(mid, y - 8 - (len(carries) - 1) * SMALL * LINE, carries, size=SMALL, anchor="middle", room=right - left - w - 12)
-    c.text(12, bounds[-1] + 24, "One supply wire only: no other supply pin of the module is wired (the wiki's rule).",
+    c.text(12, bounds[-1] + 24, ["Dashed: wire it only after measuring the hole, and only if the pad bears what the hole carries, charger in or not.",
+                                 "One supply wire only: no other supply pin of the module is wired (the wiki's rule)."],
            size=SMALL, room=WIDTH - 24)
-    c.text(12, bounds[-1] + 24 + SMALL * LINE, "The project's two tables, joined as they give them. We have wired none of it.", size=SMALL,
+    c.text(12, bounds[-1] + 24 + 2 * SMALL * LINE, "The project's two tables, joined as they give them. We have wired none of it.", size=SMALL,
            fill=MUTED, room=WIDTH - 24)
     return c
 
@@ -341,11 +368,134 @@ def wires_alt():
             "First, from the module to the instrument: the module sends, from GPIO12 of an ESP32-S3 or GPIO3 of an ESP32-C3, to the pad "
             "TMS, also called SWDIO, the processor's lead PA13. Second, from the instrument to the module: the instrument sends and wakes "
             "the module, on the pad TCK, also called SWCLK, the lead PA14, to GPIO13 of an S3 or GPIO4 of a C3. Third, "
-            "power for the module, from the pad the wiki's S3 table calls VIN and its C3 table calls VDD, to B+ on the S3, "
-            "never to its 3V3, or to 3V3 or 5V on the C3. Fourth, ground to ground. No second supply pin of the module is wired.")
+            "power for the module, from the pad the wiki's S3 table calls VIN and its C3 table calls VDD. It is drawn dashed, as a wire that is made "
+            "only after the hole has been measured. On the S3 it goes to B+, if the reading is inside the range of that pad, and never to 3V3. "
+            "On the C3 it goes to 3V3 only for 3.0 V to 3.6 V, so never straight from a cell, or to 5V only inside the range the module is given. "
+            "Fourth, ground to ground. No second supply pin of the module is wired.")
 
 
-FIGURES = {"link": (link, link_alt, LINK_CITES), "tips": (tips, tips_alt, []), "wires": (wires, wires_alt, WIRES_CITES)}
+# ---- 4. the module on the board (mods/wireless-fit) ---------------------------------------------------------------------
+
+# Where the module's pads lie was read off the wiki's photograph images/wireless-module/esp32s3-zt706s.png (an ESP32-S3
+# SuperMini on a ZT-706S), turned a quarter so that the oscilloscope sockets are at the top, as in our own photographs of
+# the board. The four holes are the ones our photograph 4167 shows. Nothing of the photograph is in the drawing.
+# The order of the pads, the places of B+ and B-, the turn of the words and the antenna's end were read a second time off the pin
+# picture of one maker, Nologo (www.nologo.tech, ESP32-S3 SuperMini, 2026-12-29), which shows both sides: they agree.
+LAY_CITES = [
+    S(WIKI, 97, ("**B+** pad for a single-cell battery", "connects the instrument's **VIN** directly to **B+**")),
+    S(WIKI, 101, ("B+", "VIN", "Add-on power")),
+    S(WIKI, 102, ("GND", "GND")),
+    S(WIKI, 103, ("GPIO12", "TMS / SWDIO (PA13)")),
+    S(WIKI, 104, ("GPIO13", "TCK / SWCLK (PA14)")),
+    S(WIKI, 106, ("esp32s3-zt706s.png", "ESP32-S3 SuperMini fitted to a ZT706S, with a red wire connecting VIN to the B+ battery input")),
+]
+LAY_HOLES = ["8", "9", "10", "11", "12", "13", "3V3", "GND", "5V"]      # the row over the holes, from the sockets' end
+LAY_OTHER = ["7", "6", "5", "4", "3", "2", "1", "RX", "TX"]             # the opposite row
+BOARD_FILL, TAPE, PAD = "#e4efe7", "#f0c65a", "#ffffff"
+
+
+def lay():
+    xl, xr, y0, pitch = 176, 420, 42, 34                 # the module's two long edges, its top edge, the step from pad to pad
+    first = y0 + 24
+    yb = first + 8 * pitch + 24                          # its lower edge, with the USB socket
+    c = Canvas(yb + 100)
+
+    def row(i):
+        return first + i * pitch
+
+    # the instrument's board under the module, and which way it lies
+    c.rect(xl - 26, 10, xr + 26 - (xl - 26), yb + 34 - 10, fill=BOARD_FILL, stroke=RULE, width=1, rx=0)
+    mid = (xl + xr) / 2
+    c.text(mid, 29, "towards the oscilloscope sockets", size=SMALL, anchor="middle", fill=MUTED, room=240)
+    c.text(mid, yb + 28, "towards the meter jacks", size=SMALL, anchor="middle", fill=MUTED, room=240)
+    # the module, the side with the numbers up; its USB socket is on the other side and looks out at the lower end
+    c.rect(mid - 42, yb - 8, 84, 20, fill=RIM, stroke=INK, width=1.2, rx=3)
+    c.rect(xl, y0, xr - xl, yb - y0, fill=WASH, stroke=INK, width=1.6, rx=3)
+    for y in (row(6.55), row(8.15)):                     # the four slots that hold the USB socket
+        for x in (xr - 70, xl + 64):
+            c.rect(x - 6, y - 9, 12, 18, fill="#ffffff", stroke=RULE, width=1, rx=6)
+    for step in range(8):                                # the small round pads, which stay unused
+        for x in ([xr - 68, xr - 86] if step >= 4 else [xr - 68]) + [xl + 62]:
+            c.circle(x, row(0.75 + step * 0.69), 4, fill="#ffffff", stroke=RULE, width=1)
+    c.rect(xr - 156, row(0.5), 58, row(2.6) - row(0.5), fill="#ffffff", stroke=RULE, width=1, rx=1)
+    px, py = xr - 127, row(1.55)
+    c.add(f'<g transform="rotate(180 {px:.1f} {py:.1f})"><text x="{px:.1f}" y="{py - 4:.1f}" font-size="11" text-anchor="middle" '
+          f'fill="{MUTED}">Super Mini</text><text x="{px:.1f}" y="{py + 12:.1f}" font-size="11" text-anchor="middle" '
+          f'fill="{MUTED}">ESP32-S3</text></g>')
+    used = {4: 1, 5: 2, 6: 3, 7: 4}                      # the pads that lie over a hole, and the hole's number from the top
+    for i in range(9):
+        y = row(i)
+        for x, names, anchor, out in ((xr, LAY_HOLES, "end", -1), (xl, LAY_OTHER, "start", 1)):
+            strong = out == -1 and i in (4, 5, 6, 7, 8)
+            c.rect(min(x, x + out * 25), y - 8, 25, 16, fill=PAD, stroke=INK, width=1.1, rx=3)
+            c.circle(x + out * 14, y, 4, fill="#ffffff", stroke=INK, width=1)
+            c.text(x + out * (36 if strong else 33), y + 4.3, names[i], size=SMALL, anchor=anchor, weight=700 if strong else 400, room=34)
+    # B+ and B-
+    bx, nx, by = xr - 88, xl + 100, row(7.95)
+    for x in (bx, nx):
+        c.rect(x - 12, by - 12, 24, 24, fill=PAD, stroke=INK, width=1.1, rx=5)
+    c.text(bx - 18, by - 9, "B+", size=SMALL, anchor="end", weight=700, room=22)
+    c.text(nx - 18, by - 9, "B\u2212", size=SMALL, anchor="end", weight=700, room=22)
+    # tape over the two pads that take no solder
+    for i in (6, 8):
+        c.rect(xr - 28, row(i) - 11, 33, 22, fill=TAPE, stroke="#a87b10", width=1, rx=1)
+        c.cross(xr - 12, row(i), size=6)
+    # the four holes of the board, under the pads
+    for i in used:
+        c.add(f'<rect x="{xr - 31:.1f}" y="{row(i) - 14:.1f}" width="40" height="28" rx="14" fill="none" stroke="{INK}" '
+              f'stroke-width="1.4" stroke-dasharray="4 3"/>')
+    # the wires: out of the hole, round the edge of the module, onto the pad
+    for i in (4, 5, 7):
+        y = row(i)
+        c.path(f"M{xr + 2} {y + 6} C{xr + 20} {y + 7} {xr + 20} {y - 5} {xr + 2} {y - 3} L{xr - 13} {y}", stroke=INK, width=3)
+        c.circle(xr - 14, y, 4.6, fill=INK, stroke=INK, width=1)
+    lane, y3 = row(5.5), row(6)
+    c.path(f"M{xr + 6} {y3 - 6} C{xr + 19} {y3 - 8} {xr + 19} {lane} {xr + 2} {lane} L{bx + 26} {lane} "
+           f"C{bx + 6} {lane} {bx} {lane + 8} {bx} {lane + 30} L{bx} {by}", stroke="#ffffff", width=8)
+    c.path(f"M{xr + 6} {y3 - 6} C{xr + 19} {y3 - 8} {xr + 19} {lane} {xr + 2} {lane} L{bx + 26} {lane} "
+           f"C{bx + 6} {lane} {bx} {lane + 8} {bx} {lane + 30} L{bx} {by}", stroke=RED, width=5)
+    c.circle(bx, by, 6, fill=INK, stroke=INK, width=1)
+    # what each hole gets, at the right
+    words = {4: ["TMS: wire to pad 12"], 5: ["TCK: wire to pad 13"],
+             6: ["VIN: red wire to B+.", "3V3 lies over this hole:", "tape, no solder"],
+             7: ["GND: wire to pad GND"]}
+    for i, lines in words.items():
+        y = row(i)
+        c.path(f"M{xr + 20} {y} L{xr + 33} {y}", stroke=MUTED, width=1)
+        c.badge(xr + 43, y, used[i])
+        c.text(xr + 63, y + 4.3 - (len(lines) - 1) * SMALL * LINE / 2, lines, size=SMALL, weight=400, room=WIDTH - xr - 67)
+    c.text(xr + 63, row(8) + 4.3, "5V: tape, no solder", size=SMALL, room=WIDTH - xr - 67)
+    c.path(f"M{xr + 7} {row(8)} L{xr + 54} {row(8)}", stroke=MUTED, width=1)
+    # and at the left
+    c.text(8, row(1) - 4, ["The side with the", "numbers faces you.", "The chip is on the", "other side, and the", "antenna too, at this", "upper end."], size=SMALL, room=138)
+    c.text(8, row(6) + 4, ["B\u2212 gets no wire.", "", "The USB socket is", "on the other side", "and stays empty."], size=SMALL, room=138)
+    # the key
+    y = yb + 56
+    c.add(f'<rect x="10" y="{y - 11}" width="26" height="15" rx="7.5" fill="none" stroke="{INK}" stroke-width="1.4" stroke-dasharray="4 3"/>')
+    c.text(44, y, "a hole of the board, under the pad", size=SMALL, room=200)
+    c.circle(266, y - 4, 4.6, fill=INK, stroke=INK, width=1)
+    c.text(278, y, "a joint", size=SMALL, room=50)
+    c.rect(338, y - 13, 26, 18, fill=TAPE, stroke="#a87b10", width=1, rx=1)
+    c.cross(351, y - 4, size=5)
+    c.text(372, y, "a pad under tape: no solder, no wire", size=SMALL, room=220)
+    c.text(10, y + 24, "Not to scale. The numbers 1 to 4 are those of the photograph of the holes. The ways of the wires are ours.",
+           size=SMALL, fill=MUTED, room=WIDTH - 20)
+    return c
+
+
+def lay_alt():
+    return ("A drawing of an ESP32-S3 SuperMini lying on the battery side of the instrument's board, the oscilloscope sockets towards the top "
+            "and the meter jacks towards the bottom. The side with the printed numbers faces you; the chip, the antenna and the USB socket are on the other "
+            "side, the antenna at the upper end, and the socket looks out at the lower end. The row of pads at the right edge reads, from the top: 8, 9, 10, 11, 12, 13, "
+            "3V3, GND, 5V. The row at the left edge reads 7, 6, 5, 4, 3, 2, 1, RX, TX. The printed words ESP32-S3 and Super Mini stand upside "
+            "down. Four holes of the board lie under the pads 12, 13, 3V3 and GND. From the hole 1, TMS, a short wire goes round the edge of the "
+            "module to pad 12; from the hole 2, TCK, one to pad 13; from the hole 4, GND, one to the pad GND. From the hole 3, VIN, a red wire "
+            "goes across the module to the pad B+, near the lower end. The pad 3V3, which lies over the hole VIN, and the pad 5V are covered "
+            "with tape and marked with a cross: they get no solder and no wire. The pad B\u2212 gets no wire.")
+
+
+FIGURES = {"link": (link, link_alt, LINK_CITES), "tips": (tips, tips_alt, []), "wires": (wires, wires_alt, WIRES_CITES),
+           "lay": (lay, lay_alt, LAY_CITES)}
 
 
 # ---- the check, the words, the fit -------------------------------------------------------------------------------------
