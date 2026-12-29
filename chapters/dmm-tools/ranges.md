@@ -58,7 +58,7 @@ off the circuit, step up with {{ key("↑") }} or with a short press of {{ key("
 read. If the meter is already on the top range, leave the probes off and check the limits in
 {{ ref("safety/limits", "What the inputs can take") }} before you measure again.
 
-{{ shot("dmm-overload", "An overload on DC volts: OL in place of the number, with the red OVERLOAD badge at the top left.") }}
+{{ shot("dmm-overload", "An overload on DC volts, with the meter held on one range (MANUAL): OL in place of the number, the red OVERLOAD badge at the top left, and beside DC the yellow triangle of the voltage warning, which is on in a new instrument.") }}
 
 ### Functions without ranges
 

@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_TRIGGERS.md; release:v0.23.5; src:src/acquisition/trigger_record.cpp; src:src/acquisition/trigger_search.cpp; src:src/ui/editors/trigger_editor.cpp; src:src/ui/screens/scope_status.cpp; src:src/ui/scope/markers.cpp; src:src/application/instruments/scope_keys.cpp; src:src/ui/scope/model.cpp; src:src/ui/scope/painter.cpp; locales/en.json; screenshots trig-edge-just-right, trig-panel !#}
+{#! sources: wiki:Oscilloscope; wiki:Controls; docs/SCOPE_TRIGGERS.md; release:v0.23.5; src:src/acquisition/trigger_record.cpp; src:src/acquisition/trigger_search.cpp; src:src/ui/editors/trigger_editor.cpp; src:src/ui/screens/scope_status.cpp; src:src/ui/scope/markers.cpp; src:src/application/instruments/scope_keys.cpp; src:src/ui/scope/model.cpp; src:src/ui/scope/painter.cpp; locales/en.json; screenshots trig-edge-crossing, trig-panel !#}
 The **edge trigger** is the one you will use nearly all the time. It lines the picture up where the
 signal passes one voltage going one way. Use it for any repeating signal: a test square wave, a
 sensor output, a clock line on a circuit board.
@@ -31,10 +31,10 @@ puts a 1 kHz square on the generator's signal terminal, unless {{ ref("settings/
 
 The badge at the top left reads {{ says("TRIG'D") }} and the picture stands still.
 
-{{ shot("trig-edge-just-right", "A level inside the wave: the picture stands still and the badge reads TRIG'D.") }}
+{{ shot("trig-edge-crossing", "A level inside the yellow wave of channel 1. Follow the dashed lines from the triangle at the right edge and from the triangle at the top: they meet where the wave passes the level going up. A made-up signal from the firmware's screen test.") }}
 
-The small triangle at the top edge of the grid marks the moment of the trigger. This simulator picture has it at
-the left edge. On your instrument it starts a quarter of the way across, and you can move it: see
+The small triangle at the top edge of the grid marks the moment of the trigger. On a new instrument it stands a quarter
+of the way across, as in the picture, and you can move it: see
 {{ ref("scope-trigger/pretrigger", "Seeing what happened before") }}.
 
 ::: {.callout .tip}

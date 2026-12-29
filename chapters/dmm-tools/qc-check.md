@@ -52,7 +52,7 @@ around what the reference **reads**, not around what is printed on it: if it is 
 ::: {.shots}
 {{ shot("dmm-qc-panel", "The list of a check, here for 1 kΩ parts at 5 %.") }}
 
-{{ shot("dmm-qc-pass", "A part inside the limits: the digits and the band are green. The firmware's test drew it without the k: the reading is 1.012 kΩ.") }}
+{{ shot("dmm-qc-pass", "A part inside the limits: 1.0120 kΩ lies between 950.0 Ω and 1.050 kΩ, so the digits and the band are green.") }}
 :::
 
 ### The other rows
