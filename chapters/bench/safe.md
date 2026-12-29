@@ -1,4 +1,4 @@
-{#! sources: DECISIONS.md R8, R9, R20, R22; zoyi:the ZT-706S manual, Operating Instructions, the signal generator's Notes (PDF p. 25; the ZT-703S manual, pp. 24-25, does not mention it); datasheet:Vishay TLHG540 (the reverse limit, printed in practice/led); this manual: practice/slow-rc (the reversed electrolytic), dmm-first/battery, settings/device/power/generator-reference, safety/battery, safety/usb-not-isolated, computer/usb-modes. Moved from practice/building (job 9). !#}
+{#! sources: DECISIONS.md R8, R9, R20, R22; zoyi:the ZT-706S manual, Operating Instructions, the signal generator's Notes (PDF p. 25; the ZT-703S manual, pp. 24-25, does not mention it); datasheet:Vishay TLHG540 (the reverse limit, printed in practice/led); this manual: practice/slow-rc (the reversed electrolytic), dmm-first/battery, dmm-functions/capacitance (the resistor and the wait for a capacitor whose circuit names none), settings/device/power/generator-reference, safety/battery, safety/usb-not-isolated, computer/usb-modes. Moved from practice/building (job 9). !#}
 Every circuit in this manual is built and changed the same way. These rules come first, and every circuit refers back to the numbered steps below.
 
 - Use only the 9 V battery, a USB power bank for the small computer board, or the instrument's own generator. No circuit here needs mains, and nothing from a wall socket
@@ -33,8 +33,9 @@ black one first.
    it has one. Then hold them across the supply, if the drawing shows one: the ground row and the plus row or +9 V rail, or
    the small board's GND and 5V pins. Each reading must be close to 0 V.
 3. If a reading is not close to 0 V, wait a minute and measure again. Where a circuit's own steps tell you to hold a
-   resistor across a capacitor, do that, for the time they give, and measure again. If it still does not read close
-   to 0 V, change nothing: check that every supply is really off, and stop if you cannot find why.
+   resistor across a capacitor, do that, for the time they give, and measure again. If its steps name no resistor,
+   {{ ref("dmm-functions/capacitance#discharge", "Discharge a capacitor") }} says which one to take and how long to wait. If
+   it still does not read close to 0 V, change nothing: check that every supply is really off, and stop if you cannot find why.
 4. Lift both meter leads, and take out a resistor that was there only to empty a capacitor. Only now change the part or
    the wire, or select continuity, resistance, diode or capacitance and take that reading, with every supply still off.
 5. When you have finished, lift the meter leads, and put every part, wire, probe and clip back with the supplies still

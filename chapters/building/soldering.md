@@ -56,7 +56,7 @@ joint as well: the solder should run up the lead and out over the pad with hollo
 ### In the instrument
 
 {% if board.id == "zt706s" %}We have not soldered the instrument's board by these steps. The hand steps of a joint on the instrument are
-in {{ ref("mods/wireless-fit", "Solder the module in, and check it") }}, and we do not repeat them here.{% else %}We have not soldered
+in {{ ref("mods/wireless-fit", "Make the joints") }}, and we do not repeat them here.{% else %}We have not soldered
 the ZT-703S board, so we give no hand steps for it.{% endif +%}
 
 **Read more.** {{ book() }}.

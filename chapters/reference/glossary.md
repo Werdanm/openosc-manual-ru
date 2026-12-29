@@ -1318,7 +1318,7 @@ Time constant
 :   The resistance times the capacitance, $\tau = RC$, in seconds. A capacitor charged or emptied through that resistor covers about 63 % of the way in one time constant, and is full or empty for practical purposes after five. {{ ref("parts/capacitor-time", "A capacitor and time") }}
 
 Time delay
-:   A fuse that tolerates a short surge, such as a motor starting, before it opens. Catalogues mark its speed T. {{ ref("parts/fuse", "The fuse") }}
+:   A fuse that stays whole through a short surge, such as a motor starting, and opens only when too much current flows for longer. Catalogues mark its speed T. {{ ref("parts/fuse", "The fuse") }}
 
 Timer
 :   A chip, or a part of a chip, that marks moments in time: from a resistor and a capacitor, as the 555 does, or by counting a clock. {{ ref("time/timer", "The 555 timer") }}{% if board.inside is defined %} In the instrument's processor, a timer is a counter that counts clock steps by itself and can change a pin or raise an interrupt at a set count; TIM1, TIM8 and TIM15 are three of its timers. {{ ref("inside/blocks-leads", "The leads of each block") }}{% endif +%}
