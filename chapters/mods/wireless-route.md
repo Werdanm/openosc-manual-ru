@@ -11,7 +11,7 @@ This follows {{ ref("mods/wireless-supply", "What the supply hole carries") }}: 
 For an ESP32-S3 SuperMini in a ZT-706S take this route: **one wire from the hole VIN to the pad B+. Nothing goes to 3V3, and nothing to 5V.** The wiki's table gives it for this module, and its photograph shows it on a ZT-706S. We have not tried it. Three things must be true before you solder that wire:
 
 1. Your module has a pad printed **B+**. A board without that pad is not the one the wiki shows, and this book has no supply route for it: take one that has it.
-2. The hole reads what the cell reads, with the instrument on. A hole that stays near 3 V whatever the cell reads may be TMS: go back to {{ ref("mods/wireless-holes", "Which hole is which") }}.
+2. The hole reads what the cell reads, or a few tenths of a volt less, with the instrument on. A hole that stays near 3 V whatever the cell reads may be TMS: go back to {{ ref("mods/wireless-holes", "Which hole is which") }}.
 3. The B+ of **your** module may be given everything the hole can carry, from {{ low }} V to at least 4.7 V. The wiki too says to confirm that the hole's voltage lies within the battery input range given for your board. The next heading says how you find out.
 
 A module that fails the first or the third is exchanged for another: nothing is soldered yet.

@@ -29,7 +29,7 @@ Table: The range codes of the control word, for each range of the firmware's tab
 
 The processor. Its top is blank, so the drawing names it as the firmware is built: an STM32H7B0. The About page prints that name from the build, not from the chip.
 
-The ADC. The firmware speaks of "the ADCs" and the wiki of one dual-channel ADC, and we did not read its marking on the board, so the drawing says neither one nor two: it shows two lanes of eight bits, CH1 and CH2, and two clock lines. The sample clock is the core clock divided by two or four, depending on the performance setting.
+The ADC. The firmware speaks of "the ADCs", each with a clock of its own, and the wiki of one ADC with two channels. Both fit one part with two converters in it, and the drawing has one box, with eight data leads and a clock for each channel. We did not read its marking on the board. The sample clock is the core clock divided by two or four, depending on the performance setting.
 
 The external flash. The firmware reads the chip's identity when it starts, and you can read it:
 {{ menu("Settings", "Device", "Storage") }}, on the {{ row_page("settings/device/storage") }} page of the Device list, shows it

@@ -17,6 +17,8 @@ Recovery is a small program in the instrument for installing firmware. It starts
    - {{ says("STORAGE NOT AVAILABLE") }}, or another message about the storage in that place, means Recovery started but could not read the storage, the flash chip that holds the instrument's files.
 3. Switch off again.
 
+If no clear picture appears, one of the next two parts applies: the first when the backlight is on, the second when the screen is dark.
+
 ### The picture is dark or garbled, but the backlight is on
 
 The backlight is the light behind the screen.
@@ -57,7 +59,7 @@ drive on the same computer.
 ### One key does nothing, and the others work
 
 1. Press the dead key again, then a key that you know works.
-2. If every key does nothing, read the top of the screen. If it says {{ says("USB Remote: hold MENU to exit") }}, the computer controls the instrument over USB, and its keys are not read. Remote is that mode. Hold {{ key("MENU") }} to leave it.
+2. If every key does nothing, read the top of the screen. If it says {{ says("USB Remote: hold MENU to exit") }}, the computer controls the instrument over USB, and its keys are not read. Remote is that mode. Hold {{ key("MENU") }} to leave it. If it does not say that, start Recovery, as in the first check, and press {{ key("↑") }} and {{ key("↓") }}. If they move the marker there, the keys work: install the firmware again ({{ ref("install/firmware", "Install the firmware") }}). If Recovery does not start or its marker stays, the keypad or the way from it to the processor is the suspect: {{ ref("faults/order#ends", "Where the checks end") }}.
 3. If only one key does nothing, its contact on the rubber keypad or its place on the board is the suspect. {{ ref("faults/order#ends", "Where the checks end") }} says what to look at inside.
 
 The known-good value is the message text that the firmware shows.
@@ -68,5 +70,5 @@ The settings are kept in the instrument's storage, a flash chip: a memory that k
 
 1. Read the line for External NOR. NOR is one kind of flash memory. On our instrument it reads {{ board.observed.storage_page.external_nor }}. Read the JEDEC line: it is what the chip sends back when it is asked to identify itself, and ours reads {{ board.observed.storage_page.jedec }}.
 2. We read those two figures once, on one instrument, and we have not matched them to a marking on its chip. Read them on your own instrument. The wiki gives 16 MiB for the instrument as it is sold. A larger chip that has been fitted ({{ ref("mods/flash-change", "Change the storage chip") }}) shows its own size. The JEDEC line is the chip's answer to being asked who it is. It is not a test of the chip.
-3. If the storage page is right, the chip answers, its size is the one it reports, the file system mounts ({{ says("FAT: Mounted") }}) and its free space can be counted. That does not show that a write holds or that a file reads back whole, so a right page does not clear the chip. {{ says("Bad settings archived; defaults written") }} means the instrument could not read its settings file and wrote the defaults. {{ says("Bad settings archived; backup copy restored") }} means it put back the copy it keeps.
+3. If the storage page is right, the chip answers, its size is the one it reports, the file system mounts ({{ says("FAT: Mounted") }}) and its free space can be counted. That does not show that a write holds or that a file reads back whole, so a right page does not clear the chip: {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }} has the check of the files. {{ says("Bad settings archived; defaults written") }} means the instrument could not read its settings file and wrote the defaults. {{ says("Bad settings archived; backup copy restored") }} means it put back the copy it keeps.
 4. If the storage page is wrong, or the chip is not found, start Recovery: its main menu shows the same ID and size after {{ says("NOR:") }}. If they are right there, install the firmware again. If they are wrong there too, the chip or the way to it is the suspect. {{ ref("mods/flash-change", "Finding the chip") }} says how to find it on the open board by continuity, and what a new one must match.

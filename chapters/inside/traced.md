@@ -6,7 +6,7 @@ and nothing more. What the firmware's source says about the connections is in
 end of this section.{% else %}The measurements that would confirm the path, from each jack to its fuse, are in work for a
 later edition.{% endif +%}
 
-These joints were {{ board.inside.traced.how }}. A copper area that looks joined may not be joined, and a joint that looks
+These joints were traced by eye on photographs of one board. A copper area that looks joined may not be joined, and a joint that looks
 sound may not carry current: a photograph alone cannot tell.{% if not (board.inside.measured.a_tab_to_fuse_clip is sameas true and board.inside.measured.ma_tab_to_fuse_clip is sameas true) %} No meter reading joins all of them.{% endif %} Left and right are as seen from the back, with the
 oscilloscope sockets at the top and the meter jacks at the bottom. We could follow three joints:
 

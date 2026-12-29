@@ -3,11 +3,13 @@ This is work on the board: read {{ ref("opening/before#when", "When the board is
 
 Every reading on this page is made with the back off, the cell out and the instrument switched off: nothing on the board is powered. A reading on the board while it runs is a different job, with its own rules, in {{ ref("opening/live", "Measure on the open board while it runs") }}: nothing in the jacks or the sockets, no USB cable, one sleeved probe tip, and the cell in last.
 
-**What you need.** A second meter, its black lead in **COM** and its red lead in the jack for volts and ohms, never in a current jack; and the good instrument to compare with. Open the back as
+**What you need.** A second meter, its black lead in **COM** and its red lead in the jack for volts and ohms, never in a current jack; and the good instrument to compare with.
+
+**Open it.** Take every lead off the circuit, switch off, take out the USB cable, and then take the leads out of the instrument:
+{{ ref("opening/before#rule", "the rule every procedure starts with") }}. Open the back as
 {{ ref("opening/back", "Open the back, and close it again") }} says, and take the cell out as
-{{ ref("opening/cell", "Take the cell out") }} says, before anything else. The cell comes out first because a metal
+{{ ref("opening/cell", "Take the cell out") }} says, before you touch the board: a metal
 probe that slips on a board with its cell in short-circuits the cell, and a lithium cell that is shorted can catch fire.
-With the cell out, nothing on the board is powered.
 
 **Before each reading.** Keep the USB cable out, and nothing plugged into any jack or socket. The probe tips touch the
 metal tabs of the jacks inside the case, and the clips and the pads on the board. They do not go into the jacks.
@@ -23,7 +25,3 @@ is still there is the usual reason.
 The current path at the jack end, with its picture and the readings to compare, is in {{ ref("faults/board-path", "The current path at the jack end") }}.
 
 The fuses, and a diode with a reading of ours, are in {{ ref("faults/board-parts", "The fuses and a diode, on the open board") }}.
-
-### What is not measured yet
-
-A row that says "not measured" has no reading on our instrument yet. When a reading is in, it prints in place of those words.
