@@ -7,7 +7,7 @@ the project said of its state on that day, in the project's own words.
 | Modification | What it gives | The project's word on its state | In this manual |
 |---|---|---|---|
 | The Wireless Module: a small add-on board with an ESP32 chip, wired to the instrument | Remote control over Wi-Fi or Bluetooth LE, a file manager for the instrument's files in a web browser, and the time of day from a network | "Both modules support ZT703S and ZT706S" | {{ ref("mods/wireless", "The Wireless Module: what it takes") }} and the sections after it |
-| A GD32H737 processor, soldered in place of the instrument's own | A processor clock of 400 to 600 MHz, with its own builds of Recovery and the firmware | "Experimental. Tested on a ZT706S. ZT703S has PWM output only." | {{ ref("mods/gd32", "Another processor: the GD32H737") }} |
+| A GD32H737 processor, soldered in place of the instrument's own | A processor clock of 400 to 600 MHz, with its own builds of Recovery and the firmware | "Experimental. Tested on a ZT706S. ZT703S has PWM output only." | {{ ref("mods/gd32", "Another processor: the GD32H737") }} and the sections after it |
 | A larger storage chip, in place of the 16 MiB chip that holds the instrument's files | Room for more settings, screenshots, captures and logs | "Testing a 64 MB version" | {{ ref("mods/flash", "A larger storage chip") }} |
 | A charger that stops at 4.2 V, in place of one that stops at 4.35 V | A charge that suits a cell made for 4.20 V | "Work in progress" | {{ ref("mods/charger", "A charger that stops at 4.2 V") }} |
 | An FPGA and a fast converter, on an add-on board | Faster sampling for the oscilloscope | "Early stage" | Not described: there is nothing to work from yet |
