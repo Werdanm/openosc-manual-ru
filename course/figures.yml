@@ -92,8 +92,8 @@ figures:
   opamp-trace: {alt: "Two sines, expected, each on its own scale: the small input above and the output below, in step with it and taller."}
   relaxation-trace: {alt: "Two traces, expected: above, the capacitor rising and falling between two levels; below, the output, high while the capacitor rises and low while it falls."}
   oneshot-trace: {alt: "Two traces after the button, expected: the output high for one pulse, and the capacitor climbing along a curve to two thirds of the supply, then falling to zero as the pulse ends."}
-  tank-response: {alt: "Channel 2 as a share of channel 1 against frequency on a log scale: low far below and far above, rising to a peak at the resonance; a dashed line at 71 % of the peak marks the width."}
-  tank-ring: {alt: "Channel 2 just after a rising edge: a wave that swings at the resonance, each swing smaller, dying away within a few periods to a small steady level, the drop across the coil's wire."}
+  tank-response: {alt: "Channel 2 as a share of channel 1 against frequency on a log scale: low far below and far above, rising to a peak at the resonance; the curve crosses a dashed line at 71 % of the peak in two places, and the width is between them."}
+  tank-ring: {alt: "Channel 2 from a rising edge of the square wave to the next edge: a wave that swings at the resonance, each swing smaller, dying away to a small steady level, the drop across the coil's wire. A dashed line at the right marks the next edge."}
 
   # practice second pass, writer 1: expected traces of the practice sections
   pot-roll-trace: {alt: "Expected trace of a slow turn of the knob out and back: the middle leg's voltage rising in a slow line from zero to the top reading and falling back to zero; a dashed line marks the top reading."}

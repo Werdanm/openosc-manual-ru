@@ -15,6 +15,7 @@ be bought. Nothing else is kept by hand:
 
 The drawings are this project's own. No figure of any book is copied: a book is cited by section and page.
 """
+import cmath
 import itertools
 import math
 from pathlib import Path
@@ -285,6 +286,13 @@ def observed(board, name, value):
         raise SystemExit(f"circuits: {path}: observed.{name}.{value} is missing or is not a figure")
 
 
+# The rectifier section reads the generator's wave before it fits C2, and compares the wave's average with this share of its
+# height ("the limit" in the text, which divides the height by turn_parts): further from zero than that, on either side, the
+# average alone decides C2's plus side. The height is an example of the sum, for a board whose wave nobody has read.
+C2_TURN_SHARE = 1 / 20
+C2_TURN_EXAMPLE = 2.0
+
+
 def rectifier_facts(v):
     tau = v["R1"] * v["C1"]
     # C2 takes away the steady part of the generator's wave, so the diode's input swings about half the height
@@ -297,16 +305,27 @@ def rectifier_facts(v):
     into = seen / 2 * v["R2"] / (v["R2"] + v["R3"])
     output = (into - v["D1_forward"]) / (1 + v["R2"] / v["R1"])
     shift = output * v["R2"] / v["R1"]
+    # C2's voltage, from R3's side to the diode's, is the generator's average and the shift together: no steady current
+    # passes R3. The shift is largest for a diode without a drop and with C1 in, it is smaller with C1 out and nothing with D1
+    # out, and with D1 the wrong way round it has the other sign. So where the average is further from zero than the largest
+    # shift, C2's voltage has the sign of the average in every state of the section's steps; nearer to zero its sign changes from one step
+    # to the next, and no way round is right for a part with a plus side.
+    largest = 0.5 * v["R2"] / (v["R2"] + v["R3"]) / (1 + v["R2"] / v["R1"]) * v["R2"] / v["R1"]  # as a share of the height
+    if largest > C2_TURN_SHARE:
+        raise SystemExit("circuits: rectifier: with these parts the wave's average no longer decides C2's plus side as the section says")
+    picofarads = f"{v['c-330n_value'] * 1e12:.0f}"  # the ceramic capacitor that has no plus side, for the case between
     # Half-wave: the capacitor is filled once a cycle and empties through R1 for the rest of it.
     return {"series_ohms": eng(v["R3"], "Ω"),
             # No data of ours gives the generator's highest level: the bound is per volt of it, over R3.
             "gen_bound_per_volt": eng(1.0 / v["R3"], "A"),
             "seen_pp": volts(seen, 2), "seen_input_peak": volts(into - shift), "seen_output_peak": volts(output),
             "seen_shift": volts(shift), "diode_drop": volts(v["D1_forward"]), "schottky_drop": volts(v["d-schottky_forward"]),
-            # Which way C2 goes: the input row sits below zero by the shift (the diode's current comes back through R2),
-            # so C2's R3 side is the more positive one until the generator's average is below minus the shift. On one
-            # ZT-706S that is turn_avg; on any board, the shift is shift_ratio (R2 / R1) times the output.
-            "turn_avg": volts(-shift), "shift_ratio": f"{v['R2'] / v['R1']:g}",
+            # The height and the average of the wave seen on one ZT-706S, which stands on the zero line, and the share of the
+            # height that its average is compared with. On any board the shift is shift_ratio (R2 / R1) times the output.
+            "turn_seen": volts(seen * C2_TURN_SHARE, 2), "seen_average": volts(seen / 2), "turn_parts": f"{1 / C2_TURN_SHARE:.0f}",
+            "turn_example_height": eng(C2_TURN_EXAMPLE, "V"), "turn_example": volts(C2_TURN_EXAMPLE * C2_TURN_SHARE),
+            "shift_ratio": f"{v['R2'] / v['R1']:g}", "ceramic_c2": eng(v["c-330n_value"], "F"),
+            "ceramic_mark": picofarads[:2] + str(len(picofarads) - 2),  # as it is printed: two digits and a number of zeros
             # The variation: a Schottky diode needs less voltage, so the peaks come that much higher.
             "schottky_rise": volts(v["D1_forward"] - v["d-schottky_forward"]),
             "tau": eng(tau, "s"), "decay_tau": percent(math.exp(-1)),
@@ -541,51 +560,100 @@ def relaxation_facts(v):
             "top": volts(top), "ideal": eng(1 / (2 * math.log(2) * v["R4"] * v["C1"]), "Hz", 2)}
 
 
+def tank_after_edge(r1, coil, wire, capacitor, frequency, steps=400):
+    """The voltage on a coil (with its wire's resistance) and a capacitor side by side, fed through r1 by a square wave from
+    0 V to 1 V at 50 % duty that has run for long: (seconds, volts) from a rising edge to the falling edge after it. The
+    exact solution of the circuit's two equations. In the other half of the period it is the steady level less this."""
+    a, b, c, d = -1 / (r1 * capacitor), -1 / capacitor, 1 / coil, -wire / coil  # the capacitor's volts, the coil's amperes
+    damping = -(a + d) / 2
+    swing = cmath.sqrt(damping ** 2 - (a * d - b * c))
+
+    def after(seconds, volts_, amperes):  # what is left of a departure from the steady state
+        even, odd = cmath.cosh(swing * seconds), cmath.sinh(swing * seconds) / swing
+        fade = math.exp(-damping * seconds)
+        return ((fade * (even * volts_ + odd * ((a + damping) * volts_ + b * amperes))).real,
+                (fade * (even * amperes + odd * (c * volts_ + (d + damping) * amperes))).real)
+
+    half = 0.5 / frequency
+    steady = wire / (r1 + wire), 1 / (r1 + wire)
+    # The halves mirror each other: the state at the falling edge is the steady state less the state at the rising edge. With
+    # x the state at the rising edge less the steady state, that is x + after(half, x) = -steady.
+    m11, m21 = after(half, 1.0, 0.0)
+    m12, m22 = after(half, 0.0, 1.0)
+    whole = (1 + m11) * (1 + m22) - m12 * m21
+    start = (-(1 + m22) * steady[0] + m12 * steady[1]) / whole, (m21 * steady[0] - (1 + m11) * steady[1]) / whole
+    return [(half * k / steps, steady[0] + after(half * k / steps, *start)[0]) for k in range(steps + 1)]
+
+
 def tank_facts(v):
-    # The generator is the only source (the project lead's case iii): R1 bounds every current through its output, and
+    # The generator is the only source (the project lead's case iii): R1 limits every current through its output, and
     # the steady part of its wave flows through R1 and the coil's wire. No data gives the generator's levels, so both
-    # are per volt: of its average level, and of its largest.
+    # are per volt: of its average level, and of its highest, for a wave that does not go below zero. The most is a little
+    # over 1 V / R1: the ringing takes the output row below zero while the generator is at its highest.
+    square = float(f"{0.1 / (2 * math.pi * math.sqrt(v['L1'] * v['C1'])):.2g}")  # a tenth of the resonance, as the reader sets it
+    ring = tank_after_edge(v["R1"], v["L1"], v["L1_resistance"], v["C1"], square)
+
+    def most(frequency):  # the largest current at a square wave of this frequency, for 1 V
+        return (1 - min(volts_ for _, volts_ in tank_after_edge(v["R1"], v["L1"], v["L1_resistance"], v["C1"], frequency, 100))) / v["R1"]
+
+    anywhere = max(most(square * 10 ** (step / 50)) for step in range(101))  # from a tenth of the resonance to ten times it
     per_volt = {"dc_current_per_volt": eng(1.0 / (v["R1"] + v["L1_resistance"]), "A"),
-                "gen_bound_per_volt": eng(1.0 / v["R1"], "A")}
+                "ring_current_per_volt": eng(most(square), "A"),
+                "most_current_per_volt": eng(math.ceil(anywhere * 1e4) / 1e4, "A", 2),  # rounded up: it is a limit
+                "small_current_per_volt": eng(1.0 / v["r-100_value"], "A")}  # with the small resistor in R1's place
     resonance = 1 / (2 * math.pi * math.sqrt(v["L1"] * v["C1"]))
     ideal = v["R1"] / (2 * math.pi * resonance * v["L1"])  # a coil without losses
     wire = v["L1_resistance"]
 
-    def share(frequency, r1=v["R1"]):  # channel 2 as a share of channel 1: R1 into C1 beside the coil and its wire
+    # Channel 2 as a share of channel 1: R1 into C1 beside the coil and its wire, and `beside` the two a resistor, if any.
+    def share(frequency, r1=v["R1"], beside=math.inf):
         w = 2j * math.pi * frequency
-        both = 1 / (1 / (wire + w * v["L1"]) + w * v["C1"])
+        both = 1 / (1 / (wire + w * v["L1"]) + w * v["C1"] + 1 / beside)
         return abs(both / (r1 + both))
 
-    def peak_of(r1):
-        return max((resonance * (0.5 + step / 2000) for step in range(2000)), key=lambda f: share(f, r1))  # 0.5 to 1.5 times
+    def peak_of(r1, beside=math.inf):
+        return max((resonance * (0.5 + step / 2000) for step in range(2000)), key=lambda f: share(f, r1, beside))  # 0.5 to 1.5 times
 
-    def width_of(r1):
-        top = peak_of(r1)
+    def ends_of(r1, beside=math.inf):  # the peak's frequency, and the two where the response has fallen to 71 % of it
+        top = peak_of(r1, beside)
 
-        def edge(inside, outside):  # where the response has fallen to 71 % of its peak
+        def edge(inside, outside):
             for _ in range(60):
                 middle = (inside + outside) / 2
-                inside, outside = (middle, outside) if share(middle, r1) > share(top, r1) / math.sqrt(2) else (inside, middle)
+                inside, outside = (middle, outside) if share(middle, r1, beside) > share(top, r1, beside) / math.sqrt(2) else (inside, middle)
             return inside
-        return top, edge(top, top * 4) - edge(top, top / 4)
+        return top, edge(top, top / 4), edge(top, top * 4)
+
+    def decibels(ratio):
+        return f"{20 * math.log10(ratio):.1f}\u00a0dB".replace("-", "\u2212")
 
     def step125(x, up):  # the 1-2-5 step at or beyond x, the way the sweep's ends are set
         k = math.floor(math.log10(x))
         steps = [m * 10 ** e for e in (k - 1, k, k + 1) for m in (1, 2, 5)]
         return min(s for s in steps if s >= x * 0.999) if up else max(s for s in steps if s <= x * 1.001)
 
-    peak, width = width_of(v["R1"])
-    swap = {}
-    for name, ident in (("big", "r-4k7"), ("small", "r-100")):  # the swap: a bigger and a smaller R1 from the pack
-        r1 = v[f"{ident}_value"]
-        top, wide = width_of(r1)
-        swap.update({f"{name}_r1": eng(r1, "Ω"), f"{name}_peak_share": percent(share(top, r1)), f"{name}_q": f"{top / wide:.1f}"})
-    return {**per_volt, **swap, "resonance": eng(resonance, "Hz"), "period": eng(1 / resonance, "s"), "tenth": eng(resonance / 10, "Hz", 2),
+    peak, below, above = ends_of(v["R1"])
+    width = above - below
+    start, stop = step125(0.63 * resonance, False), step125(1.25 * resonance, True)
+    # The exercise: a bigger resistor in R1's place, then R1 again and a small resistor beside the coil and the capacitor. R1
+    # stays where it is for that one, because nothing else limits what the generator's output has to give.
+    big, small = (v["r-4k7_value"], math.inf), (v["R1"], v["r-100_value"])
+    swap = {"r1": eng(v["R1"], "Ω"), "big_r1": eng(big[0], "Ω"), "small_r": eng(small[1], "Ω")}
+    for name, resistors in (("big", big), ("small", small)):
+        top, low, high = ends_of(*resistors)
+        swap.update({f"{name}_peak_share": percent(share(top, *resistors)), f"{name}_peak_db": decibels(share(top, *resistors)),
+                     f"{name}_q": f"{top / (high - low):.1f}", f"{name}_peak_at": eng(top, "Hz", 2)})
+        if name == "big" and not (start < low and high < stop):
+            raise SystemExit("circuits: tank: the sweep of the first measurement no longer holds the peak of the bigger R1")
+    swap.update({"small_start": eng(step125(low, False), "Hz"), "small_stop": eng(step125(high, True), "Hz")})
+    return {**per_volt, **swap, "peak_db": decibels(share(peak)), "ring_time": eng(0.5 / square, "s", 2),
+            "ring_division": eng(time_per_division(0.5 / square / SCREEN_DIVISIONS), "s", 2),  # from one edge to the next across the grid
+            "ring_swings": f"{0.5 / square * resonance:.0f}", "ring_first": percent(max(volts_ for _, volts_ in ring)), "resonance": eng(resonance, "Hz"), "period": eng(1 / resonance, "s"), "tenth": eng(resonance / 10, "Hz", 2),
             "ten_times": eng(resonance * 10, "Hz", 2), "q_ideal": f"{ideal:.0f}",
             "bandwidth_ideal": eng(resonance / ideal, "Hz", 2), "coil_resistance": eng(wire, "Ω", 2),
             "q_real": f"{peak / width:.1f}", "bandwidth_real": eng(width, "Hz", 2), "peak_share": percent(share(peak)),
             "tenth_share": percent(share(resonance / 10)), "ten_times_share": percent(share(resonance * 10)),
-            "sweep_start": eng(step125(0.63 * resonance, False), "Hz"), "sweep_stop": eng(step125(1.25 * resonance, True), "Hz"),
+            "sweep_start": eng(start, "Hz"), "sweep_stop": eng(stop, "Hz"),
             "sweep_wide": eng(step125(3 * resonance, True), "Hz")}
 
 
@@ -1023,7 +1091,7 @@ def _source(d, elm):
     d += elm.Line().right().length(1)
     d += (source := elm.Dot())
     d += elm.Line().at(source.center).up().length(1)
-    tap(d, elm, "CH1", "top")
+    d += elm.Dot(open=True).color(CH1).label("CH1", "top", ofst=0.15, color=LETTERING["CH1"])  # the name clear of its circle
     return source
 
 
@@ -1068,17 +1136,19 @@ def _shared_ground(d, elm, first, second):
 
 def draw_rectifier(d, elm, t):
     tap(d, elm, "GEN", "left")
-    d += elm.Line().right().length(0.6)
+    d += elm.Line().right().length(1)
+    d += (entry := elm.Dot())
     # R3 bounds every current through the generator's output (the project lead's rule (i)): the path C2, D1, C1 to
     # ground has no other resistor. C2, plus toward the generator, takes away the steady part of its wave; R2 holds
     # the diode's input at ground.
-    d += elm.Resistor().right().label(label(t, "R3"))
-    d += elm.Capacitor(polar=True).right().label(label(t, "C2"))
+    d += elm.Resistor().at(entry.center).right().label(label(t, "R3"))
+    d += (middle := elm.Dot())
+    d += elm.Capacitor(polar=True).at(middle.center).right().label(label(t, "C2"), ofst=0.4)  # clear of the plus sign
     d += (source := elm.Dot())
     d += elm.Line().at(source.center).up().length(1)
-    tap(d, elm, "CH1", "top")
+    d += elm.Dot(open=True).color(CH1).label("CH1", "top", ofst=0.15, color=LETTERING["CH1"])
     d += (hold := elm.Resistor().at(source.center).down().label(label(t, "R2"), "bottom"))
-    d += elm.Diode().at(source.center).right().length(3.6).label(label(t, "D1"))
+    d += elm.Diode().at(source.center).right().length(4.4).label(label(t, "D1"))
     d += (out := elm.Dot())
     d += (resistor := elm.Resistor().down().label(label(t, "R1"), "bottom"))
     d += elm.Line().at(out.center).right().length(2.6)
@@ -1093,6 +1163,12 @@ def draw_rectifier(d, elm, t):
     clips(d, elm, hold.end, where="left")
     d += elm.Line().at(second.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
+    # The rows of the build, under the wire, where no part's name stands.
+    row_name(d, elm, entry.center, "input row", dx=0, dy=-0.45, halign="center")
+    row_name(d, elm, middle.center, "middle row", dx=0, dy=-0.45, halign="center")
+    row_name(d, elm, source.center, "anode row", dy=-0.42)
+    row_name(d, elm, out.center, "output row", dy=-0.42)
+    row_name(d, elm, hold.end, "ground row", dy=0.36)
 
 
 def draw_tank(d, elm, t):
@@ -1106,6 +1182,9 @@ def draw_tank(d, elm, t):
     _shared_ground(d, elm, coil.end, capacitor.end)
     d += elm.Line().at(second.center).right().length(1.5)
     tap(d, elm, "CH2", "right")
+    row_name(d, elm, source.center, "input row", dx=0, dy=-0.45, halign="center")
+    row_name(d, elm, out.center, "output row")
+    row_name(d, elm, coil.end, "ground row", dy=0.36)
 
 
 def chip_leads(sheet):

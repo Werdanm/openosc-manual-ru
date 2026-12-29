@@ -83,20 +83,20 @@ circuits:
     title: A rectifier and its smoothing capacitor
     drawing: rectifier
     generator: true
-    alt: The generator feeds a {R3} resistor and then a {C2} capacitor, plus side toward the resistor and the generator. After it a {R2} resistor goes to ground and a {D1} diode leads on. After the diode a {R1} resistor and a {C1} capacitor both go to ground. Channel 1 looks at the diode's input and channel 2 at the output. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds the input row. A {R3} resistor leads from there to the middle row, and a {C2} capacitor, plus side toward the resistor, from the middle row to the anode row. From the anode row a {R2} resistor goes to the ground row and a {D1} diode leads on to the output row. From the output row a {R1} resistor and a {C1} capacitor both go to the ground row. Channel 1 looks at the anode row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     # C1 is ceramic (no plus side). D1 is a 1N4148 on purpose: a Schottky diode leaks backwards about as much
     # as this load draws, so it is only the variation.
     parts: {R3: r-1k, C2: c-10u, R2: r-10k, D1: d-signal, R1: r-100k, C1: c-100n}
-    also: {d-schottky: 1}
+    also: {d-schottky: 1, c-330n: 1}   # the exercise's diode; C2 where the wave's average gives no plus side
     book: [{section: "1.6.2", title: "Rectification", page: "31"}, {section: "1.6.3", title: "Power-supply filtering", page: "32"}]
     exercises: [generator/waveforms, generator/level-dac, generator/level-module, scope-controls/vertical, scope-measure/readouts, scope-measure/math-fft, dmm-functions/ac-voltage, dmm-functions/dc-voltage]
   tank:
     title: A coil and a capacitor that ring
     drawing: tank
     generator: true
-    alt: The generator feeds a {R1} resistor. After the resistor a {L1} coil and a {C1} capacitor both go to ground. Channel 1 looks at the generator's signal and channel 2 at the coil and the capacitor. Both ground clips and the generator's ground wire are on the ground point.
+    alt: The generator feeds the input row. A {R1} resistor leads from there to the output row, and from the output row a {L1} coil and a {C1} capacitor both go to the ground row. Channel 1 looks at the input row and channel 2 at the output row. Both ground clips and the generator's ground wire are on the ground row.
     parts: {R1: r-1k, L1: l-1m, C1: c-100n}
-    also: {r-4k7: 1, r-100: 1}   # the swap of R1: a bigger and a smaller resistor from the same pack
+    also: {r-4k7: 1, r-100: 1}   # the exercise: a bigger resistor in R1's place, and a small one beside the coil and the capacitor
     book: [{section: "1.7.14", title: "Resonant circuits", page: "52-53"}]
     exercises: [dmm-functions/resistance, generator/waveforms, scope-first/auto-setup, scope-bode/run, scope-measure/readouts, scope-measure/math-fft, scope-measure/cursors, scope-trigger/edge]
   transistor-switch:
