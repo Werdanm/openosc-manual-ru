@@ -30,7 +30,7 @@ Take a photograph of each layer before you lift it out. Ours do not settle the o
 3. Lift the board out of the front half. The display is on the other side of the board, in its frames, and it is joined to the board by a flat cable. This manual does not unplug the flat cable: every step is done with the display still joined to the board, so the display comes out with the board. The cable's end goes into a cream connector on the board, under a dark bar along the connector's top; we saw no solder or glue there.{% if not board.inside.display_cable.released %} We pushed and pulled at the connector and nothing moved, and we did not force it.{% endif %}{% if board.inside.display_cable.how_held is none %} How the cable is held there, we do not know.{% endif %} Hold the board by its edges and keep the display with it: a flat cable that is pulled, or folded sharply, can tear or come out of its connector. If the board does not lift freely, do not pull. Count the screws in the tray, {{ case.board_screws }} black and {{ case.terminal_screws }} terminal screws: one may still be in. Then look whether the insert has caught at the USB socket.
 4. Keep the loose parts together. These parts are loose once the board is out:
 
-{% for part in case.loose_parts %}
+{% for part in case.loose_parts +%}
    - {{ part }}
 {% endfor %}
    - {{ case.slotted_part }}, a flat part with slots, which sits round the socket and the terminals
