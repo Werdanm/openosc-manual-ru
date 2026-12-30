@@ -455,6 +455,28 @@ class RussianBook(build.Book):
                                             "lang": russian["lang"], "toc-title": russian["toc_title"]})
 
 
+def glossary_terms(check_terms, page, board):
+    """The original's check of the glossary, without its alphabet: the Russian one keeps the order of the original's
+    terms, and says so. It must have as many terms as the original, and none of them twice."""
+    names = []
+
+    def numbered(found):
+        names.append(build._text(found.group(2)))
+        return f"{found.group(1)}{len(names):05}{found.group(3)}"
+
+    start = page.find('id="sec-reference-glossary"')
+    if start < 0:
+        return
+    check_terms(page[:start] + re.sub(r"(<dt[^>]*>)(.*?)(</dt>)", numbered, page[start:], flags=re.S), board)
+    twice = sorted({name for name in names if names.count(name) > 1})
+    if twice:
+        build.fail(f"{board}: the glossary has these terms twice: {', '.join(twice)} (chapters_ru/reference/glossary.md)")
+    english, russian = (len(re.findall(r"^:   ", (REPO / folder / "reference/glossary.md").read_text(encoding="utf-8"), re.M))
+                        for folder in ("chapters", "chapters_ru"))
+    if english != russian:
+        build.fail(f"the glossary has {russian} terms in Russian and {english} in the original")
+
+
 def install():
     """Point the original's build at build/ru and at RussianBook."""
     original_run = build.run
@@ -466,6 +488,7 @@ def install():
         return original_run(command, **kwargs)
 
     build.run, build.Book = run, RussianBook
+    build.glossary_terms = functools.partial(glossary_terms, build.glossary_terms)
     build.MANUAL = shots.MANUAL = OVERLAY
     shots.take = functools.partial(russian_screens, shots.take)
 
