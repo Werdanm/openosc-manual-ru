@@ -1,5 +1,8 @@
 # Russian names of screen texts that the firmware's own catalogue (locales/ru.json of OpenOSC) does not settle: a text
 # it does not have, or an English text that stands for several things there. English text: Russian name. These win.
+#
+# An English text that has several Russian names in the firmware: the one that is meant nearly everywhere stands in the
+# list, the others below it, by the path of a menu ("Analyze > Display") or by the section that means another one.
 "Settings": "Настройки"
 "Display": "Экран"
 "Device": "Прибор"
@@ -13,7 +16,6 @@
 "Waveform": "Форма"
 "Parameters": "Параметры"
 "Scope shortcuts": "Быстрые клавиши осциллографа"
-"Left key in menus": "Клавиша ← в меню"
 "More": "Далее"
 "Back": "Назад"
 "Main": "Главный"
@@ -25,3 +27,47 @@
 "Run Sweep": "Запуск свипа"
 "Exit Bode": "Выход из Боде"
 "Scope readings use approximate defaults": "Показания осциллографа приблизительные"
+"Current": "Ток"
+"MATH": "MATH"
+"Scale MATH": "Шкала MATH"
+"QC check: Resistance": "Контроль качества: Сопротивление"
+"QC off. Log saved:": "QC выключен. Журнал:"
+"Saved:": "Сохранено:"
+
+# The same on the Russian screen: badges, the short names of the measurements, the decoder's table and Recovery.
+"STOP": "STOP"
+"SINGLE": "SINGLE"
+"RUN": "RUN"
+"ROLL": "ROLL"
+"DELAY": "DELAY"
+"Avg": "Avg"
+"ok": "ok"
+"CANCEL": "CANCEL"
+"KEEP": "KEEP"
+"POWER OFF": "POWER OFF"
+"STORAGE ERROR": "STORAGE ERROR"
+
+"Analyze > Display": "Отображение"
+"Measurement > Display": "Отображение"
+
+"calibration/match": {"Measure": "Измерить"}
+"dmm-tools/qc-check": {"PASS": "НОРМА", "Display": "Отображение"}
+"generator/sweep-burst": {"Log": "Лог."}
+"plugins/examples": {"Full": "Полный"}
+"reference/menu-map": {"Display": "Отображение"}
+"scope-controls/trace": {"Average": "Усреднение", "Colors": "Цветная"}
+"recorder/record": {"Duty": "Duty"}
+"scope-decode/debug-ports": {"OK": "OK"}
+"scope-decode/others": {"Bit rate": "Скорость"}
+"scope-first/run-stop": {"AUTO": "AUTO"}
+"scope-measure/current-probe-read": {"AUTO": "AUTO"}
+"scope-measure/math-fft": {"Display": "Отображение", "Duty": "Duty"}
+"scope-measure/math-functions": {"Display": "Отображение"}
+"scope-measure/readouts": {"Duty": "Duty"}
+"scope-measure/waterfall": {"Display": "Отображение"}
+"scope-measure/waveform-clone": {"AUTO": "AUTO"}
+"scope-measure/xy-reference": {"Display": "Отображение"}
+"scope-trigger/edge": {"AUTO": "AUTO"}
+"scope-trigger/modes": {"AUTO": "AUTO"}
+"settings/display/appearance/scope-colors": {"Current": "Текущая"}
+"settings/wireless-module": {"Space": "Пробел"}

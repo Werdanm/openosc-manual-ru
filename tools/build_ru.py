@@ -262,7 +262,7 @@ class Labels:
     """Screen texts as "Русский (English)", from the firmware's catalogues and locale_ru/labels.yml."""
 
     def __init__(self):
-        self.exact, self.folded = {}, {}
+        self.exact, self.folded, self.templates = {}, {}, []
         folder = openosc.root() / "locales"
         english, russian = (json.loads((folder / f"{code}.json").read_text(encoding="utf-8"))["strings"]
                             for code in ("en", "ru"))
@@ -273,8 +273,31 @@ class Labels:
                 translated = found.get(form) or found.get("full") or found.get("")
                 if translated:
                     self.add(words, translated, first=form == "short")
+                    if "\n" in words:  # A notice of two lines is often named by its first.
+                        self.add(words.split("\n")[0], translated.split("\n")[0], first=True)
+                    if len(re.sub(r"\{\w+\}|[^A-Za-z]", "", words)) > 2 and "{" in words:
+                        self.templates.append((words, translated))
+        self.templates.sort(key=lambda entry: -len(re.sub(r"\{\w+\}", "", entry[0])))
+        # In labels.yml a path of a menu ("Analyze > Display") and a section with texts of its own come beside the texts.
+        self.paths, self.sections = {}, {}
         for words, translated in read_yaml(REPO / "locale_ru/labels.yml").items():
-            self.add(words, translated)
+            if isinstance(translated, dict):
+                self.sections[words] = translated
+                self.used_in(words, translated)
+            elif " > " in words:
+                self.paths[words] = translated
+            elif words == translated:  # not translated on the screen, whatever a text of other capitals says
+                self.exact[words] = words
+            else:
+                self.add(words, translated)
+
+    @staticmethod
+    def used_in(section, texts):
+        file = REPO / f"chapters_ru/{section}.md"
+        source = file.read_text(encoding="utf-8") if file.is_file() else ""
+        unused = [text for text in texts if f'"{text}"' not in source]
+        if unused:
+            build.fail(f"locale_ru/labels.yml: {section} does not use {', '.join(unused)}")
 
     @staticmethod
     def forms(entry):
@@ -292,11 +315,21 @@ class Labels:
 
     def russian(self, text):
         """The Russian for a screen text, or None when it has none or is the same."""
-        found = self.exact.get(text.strip()) or self.folded.get(text.strip().lower())
+        found = self.exact.get(text.strip()) or self.folded.get(text.strip().lower()) or self.filled(text.strip())
         return found if found and found.lower() != text.strip().lower() else None
 
-    def both(self, text):
-        found = self.russian(text)
+    def filled(self, text):
+        """The Russian for a text that the firmware fills in: "CH1 is off" from "CH{channel} is off"."""
+        for words, translated in self.templates:
+            pattern = re.sub(r"\\\{(\w+)\\\}", r"(?P<\1>.+?)", re.escape(words))
+            if found := re.fullmatch(pattern, text):
+                values = {name: self.exact.get(value, value) for name, value in found.groupdict().items()}
+                return re.sub(r"\{(\w+)\}", lambda place: values.get(place.group(1), place.group(0)), translated)
+        return None
+
+    def both(self, text, section=None, path=()):
+        """`section` and `path` (the menu's items down to this one): where the text stands, for one with several names."""
+        found = self.sections.get(section, {}).get(text.strip()) or self.paths.get(" > ".join(path)) or self.russian(text)
         if not found:
             return text
         # A few texts of the catalogue hold the English already ("Язык / Language").
@@ -366,12 +399,15 @@ class RussianBook(build.Book):
     # What the templates call.
     def menu(self, *path):
         # A line may break after an arrow and before the English name, nowhere else.
-        items = [self.labels.both(item) for item in path]
+        items = [self.labels.both(item, self.section(), path[:place + 1]) for place, item in enumerate(path)]
         items = [re.sub(r" (?!\([^()]*\)$)", NO_BREAK, item) for item in items]
         return "[" + f"{NO_BREAK}› ".join(items) + "]{.menu}"
 
     def says(self, text):
-        return super().says(self.labels.both(text))
+        return super().says(self.labels.both(text, self.section()))
+
+    def section(self):
+        return re.sub(r"^chapters/|\.md$", "", self.current_file or "")
 
     def ref(self, target, text):
         section = target.partition("#")[0]
