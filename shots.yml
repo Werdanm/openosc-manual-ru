@@ -20,31 +20,111 @@ shots:
     alt: The multimeter screen measuring resistance in kilohms.
   dmm-overload:
     keys: "o"
-    alt: The multimeter screen showing OL because the input is beyond the range.
+    alt: "The multimeter screen on DC volts showing OL because the input is beyond the range. The badge at the top left reads OVERLOAD in red, a yellow triangle with a lightning bolt stands beside DC, and MANUAL with the top of the range stands at the top right."
   dmm-large:
     keys: "b,a"
     alt: The multimeter screen with the bar graph and statistics off, so the reading fills the screen.
   scope-first-look:
     keys: "m"
-    alt: The oscilloscope screen with a yellow sine wave on channel 1 and a blue square wave on channel 2.
+    alt: The oscilloscope screen with a yellow sine wave on channel 1 and a blue square wave on channel 2. Above the grid, the measurement boxes read f -- and Vpp -- for each channel.
   trig-edge-just-right:
     keys: "m,Down,Down,Down,Down,Down,Down"
-    alt: The oscilloscope screen with a steady yellow sine wave on channel 1 and a blue square wave on channel 2, both standing still. The status badge at the top left reads TRIG'D. A small yellow triangle on the right edge marks the trigger level, and a small yellow triangle above the grid marks the trigger point.
+    alt: The oscilloscope screen with a steady yellow sine wave on channel 1 and a blue square wave on channel 2, both standing still. The status badge at the top left reads TRIG'D. A small yellow triangle on the right edge marks the trigger level, and a small white triangle at the top left corner of the grid marks the trigger point.
+  trig-edge-crossing:
+    tool: screens
+    screen: scope-edge
+    alt: "The oscilloscope screen with a yellow sine wave on channel 1 and a blue square wave on channel 2, below it. The badge at the top left reads TRIG'D, and beside the memory label stand a rising edge, a 1 and 1.52V. A small yellow triangle on the right edge marks the trigger level and a small white one at the top edge the trigger point, a quarter of the way across. A dashed line runs from each, and they cross on the yellow wave where it rises. The boxes above the grid read f 1kHz and Vpp 3V for channel 1, f 2.01kHz and Vpp 3V for channel 2."
   safety-current-a:
     keys: "3"
-    alt: The multimeter screen set to DC current on the large jack. The line above the reading, next to DC, names the jacks to use, COM and 10A.
+    alt: The multimeter screen on DC current, with the large jack. The line above the reading, next to DC, names the jacks to use, COM+10A. Under the reading are MIN, MAX and AVG, and a bar with a scale from 0 to 6.6 A.
   trig-panel:
     tool: screens
     screen: scope-trigger
-    alt: The TRIGGER panel, page 1 of 2, with the rows Type set to Edge, Source CH1, Edge Rising, Level 0V and Mode Auto, and More at the bottom. Its only soft key shown is Back.
+    alt: The TRIGGER panel, page 1 of 3, with the rows Source CH1, Type Edge, Edge Rising, Level 0V and Trigger 50%, and More at the bottom. Its soft keys read Measure, Level 50%, Settings and Back.
+  trig-holdoff:
+    tool: screens
+    screen: scope-trigger-holdoff
+    alt: The TRIGGER panel, page 2 of 3, with the rows Mode Auto, Noise reject switched off, Holdoff 1.2ms (selected), Pretrigger 25.0% and Center trigger, and More at the bottom. The badge at the top left reads TRIG'D. The soft keys read Measure, Level 50%, Settings and Back.
   meas-fft:
     tool: screens
-    screen: scope-fft-gen
-    alt: The FFT view, stopped. Thin spikes stand along the bottom, the tallest near the left. A line near the top reads FFT CH1 DC Hann N2048, with 0Hz at the left and 384kHz at the right, and a level scale from 0 to -80. The boxes above read Pk 8kHz and 38.4kHz/div. Two dashed level lines are marked a and b, and the reading dL -40dB is at the bottom left.
+    screen: scope-fft-square
+    alt: "The FFT view, stopped. Eight tall thin spikes stand at equal distances from left to right, each a little lower than the one before; three much lower ones stand among the last. A line near the top reads FFT CH1 DC Hann N2048, with 0Hz at the left and 15.36kHz at the right, and a level scale from 0 to -80. The boxes above read Pk 1kHz -8.6dBFS and 1.54kHz/div. The card under F1 reads Scale CH1, 1V 5ms."
+  meas-math-panel:
+    tool: screens
+    screen: display-math-average-1
+    alt: The MATH page. MATH is set to Average, Input to CH1, Points to 16 and MATH coupling to DC.
+  meas-math-lowpass:
+    tool: screens
+    screen: scope-math-lowpass
+    alt: A stopped Y-T view with a noisy yellow sine on CH1, a second blue sine on CH2, and a smooth green sine a little behind the yellow one. The card under F1 reads Scale MATH.
+  filter-menu:
+    tool: screens
+    screen: channel-filter-2
+    alt: "The CHANNEL panel, page 2 of 3. The rows are Scale / div 500mV, Analog zero 80/160, Invert off, Filter Low-pass and Cutoff 12.5kHz. The keys below read Measure, Probe, Settings and Back."
+  filter-keypad:
+    tool: screens
+    screen: channel-filter-keypad
+    alt: "The keypad titled CH1 cutoff frequency. The field reads 12.5 kHz, with the range 10Hz .. 50MHz beside it. Keys 0 to 9, a point and a delete key stand in three columns, with Hz, kHz, MHz and Enter at the right. The keys under the screen read Unit kHz, Delete, Enter and Back."
+  filter-lowpass:
+    tool: screens
+    screen: scope-channel-filter
+    alt: A stopped Y-T view. The yellow sine on CH1 is smooth, and a second, blue sine is on CH2. At the bottom left a tag in yellow letters reads CH1 Low-pass 5kHz.
+  filter-refused:
+    tool: screens
+    screen: scope-channel-filter-cutoff
+    alt: "A stopped Y-T view. The yellow sine on CH1 is covered in noise. At the bottom left a tag on a yellow background reads CH1 unfiltered: sample rate too low."
+  meas-fft-dbv-cursors:
+    tool: screens
+    screen: scope-fft-dbv-cursors
+    alt: "A stopped spectrum on the dBV scale with two level cursors, a and b. The right box above the grid reads a -20.9dBV and b -60.9dBV, and the foot of the plot reads dL -40dB."
+  meas-current-channel:
+    tool: screens
+    screen: scope-channel-current
+    alt: The CHANNEL panel, page 1 of 2, with the rows Channel CH1, Enabled on, Coupling DC, Type Current and Probe 100mV/A, the last one framed, and More at the foot. Its soft keys read Measure, Probe, Settings and Back.
+  meas-current:
+    tool: screens
+    screen: scope-current
+    alt: A triggered Y-T view with a yellow sine on CH1 and a blue square wave on CH2 below it. The card under F1 reads Scale CH1, 5A and 200us, and the card under F2 reads Position CH1 DC A. The readout boxes above the grid show dashes.
+  meas-fft-dbv:
+    tool: screens
+    screen: scope-fft-dbv
+    alt: A stopped spectrum on the dBV scale. A box above the grid reads Pk 8kHz -11.0dBV. The top line of the grid is labelled -0.9dBV and the bottom -80.9.
+  meas-fft-thdn:
+    tool: screens
+    screen: scope-fft-thdn-clear
+    alt: "A stopped spectrum with five spikes above low noise. A box above the grid reads Pk 2.5kHz -4.9dBV, and the foot of the plot reads THD+N 2.41% 40Hz-15.3kHz. Small white triangles stand above the spikes at two, three, four and five times the frequency of the first and tallest spike. Two dashed lines, a and b, stand 40 dB apart."
+  meas-clone:
+    tool: screens
+    screen: waveform-clone-1
+    alt: The Waveform clone panel. The first row gives the points, the repeat frequency and the sample rate. Source is CH1 and Part is One period. A preview of the wave is drawn at the foot.
+  meas-clone-no-period:
+    tool: screens
+    screen: waveform-clone-no-period-1
+    alt: The Waveform clone panel with the message No whole period, lengthen the time/div, in its first row, and No AWG waveform loaded where the preview belongs.
   meas-ytfft:
     tool: screens
-    screen: scope-ytfft-gen
-    alt: The Y-T plus FFT view, stopped. A yellow sine wave and a blue square wave fill the grid, and a green spectrum with spikes lies along the bottom of the same grid, scaled from 0Hz to 384kHz.
+    screen: scope-ytfft-sine
+    alt: "The Y-T plus FFT view, stopped. A yellow sine wave crosses the grid twenty times over, and a green spectrum lies along the bottom of the same grid, scaled from 0Hz to 76.79kHz, with one tall spike near the left edge and low noise elsewhere. The readout boxes above read f 2kHz, Vpp 3V, RMS 1.84V and Duty 50%."
+  meas-eye:
+    tool: screens
+    screen: scope-eye
+    alt: An eye diagram. Two flat lines at the top and bottom of the grid cross in an X near the left and near the right, coloured from blue through green and yellow to red. In the open middle stands a red six-sided outline, and a green box at the top left reads PASS. The readings above are H 2.77V, W 0.98UI, J 400ps and Q 39.2. The strip below reads 10Mb/s, 28 Sa/UI, 14k UI and 20ns/div.
+  meas-eye-uart:
+    tool: screens
+    screen: scope-eye-uart-page2
+    alt: An eye diagram of a serial line with wide green crossings. The readings above are tr and tf, both with a less-than sign, X 48% and Baud +1.50%. A line of text over the grid reads Edges faster than the sampling, shorten the time/div. The strip below reads 1Mb/s, 50 Sa/UI, 4.12k UI and 200ns/div.
+  meas-eye-clock:
+    tool: screens
+    screen: scope-eye-clock
+    alt: An eye diagram in green and yellow with a clock trace in blue behind it and an upright dashed line in the middle. The readings above are H, W, tsu 29.7ns and th 89.8ns.
+  meas-eye-panel:
+    tool: screens
+    screen: display-eye-1
+    alt: The panel Eye diagram, page 1 of 2, with the rows Data input CH1, Clock CH2 falling, Bit rate Auto, Threshold Auto and Window 2 UI. The only soft key shown is Back.
+  scope-waterfall:
+    tool: screens
+    screen: scope-waterfall
+    alt: The Waterfall view with a steady test signal. Coloured marks stand in a band at the top of the grid, one short row for each record, with a white line under them where the next row goes. The strip under the grid reads 0Hz at the left and 384kHz at the right, with CH1 DC Hann N2048 between them. A box above the grid reads Pk 8kHz -10.1dBFS. The badge at the top left reads TRIG'D.
   scope-first-hold:
     keys: "m,h"
     alt: The oscilloscope screen stopped with HOLD. The status word at the top left reads STOP and the two traces stay still.
@@ -84,27 +164,115 @@ shots:
     alt: "The multimeter screen on DC volts with a negative reading of -12.345 V, with the minus sign in front of the digits."
   dmm-statistics:
     keys: "a,d"
-    alt: The multimeter screen with the statistics view.
+    alt: "The multimeter screen on DC volts with MIN, MAX and AVG under the reading, on the main screen."
   dmm-tc-manual:
     tool: screens
-    screen: dmm-thermocouple-manual
-    alt: "The Measurement panel on its fifth page, with Junction source set to Manual, Manual junction at -10.0 °C, and Temp units set to °C."
+    screen: dmm-temperature-manual
+    alt: "The Temperature page with Manual junction selected, reading 25.0 °C. Above it are Sensor Thermocouple, Thermocouple type K and Junction source Manual."
   dmm-tc-mcu:
     tool: screens
-    screen: dmm-thermocouple-mcu
-    alt: "The Measurement panel with Junction source set to Live, showing the processor's live junction temperature of -10.0 °C and the range B 0..100."
+    screen: dmm-temperature-live
+    alt: "The Temperature page with Junction source selected, reading Live 31.4 °C. The row below it, Manual junction, reads 25.0 °C."
   dmm-tc-menu:
     tool: screens
-    screen: dmm-thermocouple
-    alt: "The Measurement panel on its fourth page, with Reset statistics, CSV logging off, Session log, Thermocouple type set to B, and a More arrow at the bottom."
+    screen: dmm-temperature-type
+    alt: "The Temperature page, first of two screens: Sensor Thermocouple, Thermocouple type K selected, Junction source Manual, Manual junction 25.0 °C, and More at the foot. The line under the title reads Temperature: 23.4 °C."
   dmm-tc-warning:
     tool: screens
-    screen: dmm-thermocouple-warning
-    alt: "The Measurement panel with a note at its foot that reads Type B: junction 0..100 °C."
+    screen: dmm-temperature-window
+    alt: "The Temperature page with Thermocouple type B, Junction source Manual, and Manual junction selected, reading -10.0 °C, B 0..100. A note at its foot reads Type B: junction 0..100 °C. The badge at the top left reads NO VALUE."
+  dmm-rtd-sensor:
+    tool: screens
+    screen: dmm-rtd-sensor
+    alt: "The Temperature page with Sensor selected and set to Pt1000, then Lead resistance 0.35 Ω, Temp offset 0.0 °C and Temp units °C. The line under the title reads Resistance."
+  dmm-rtd-lead:
+    tool: screens
+    screen: dmm-rtd-lead
+    alt: "The same Temperature page with Lead resistance selected, reading 0.35 Ω."
+  dmm-dbm-reference:
+    tool: screens
+    screen: dmm-dbm-reference
+    alt: "The multimeter measuring AC millivolts: 0.100 mV, 999.99 Hz, and at the right -90.00 dBm @9999Ω."
+  dmm-dbm-reference-analog:
+    tool: screens
+    screen: dmm-dbm-reference-analog
+    alt: "The dial display on AC millivolts, with 999.99 Hz and -90.00 dBm @9999Ω under the dial's unit and 0.100 mV below."
+  dmm-dbm-reference-row:
+    tool: screens
+    screen: dmm-dbm-reference-row
+    alt: "The Measurement list, third screen, with dBm reference selected and reading 9999 Ω; above it 4-20 mA loop and Current clamp, below it Custom dBm ref. 9999 Ω."
+  dmm-dbm-reference-choices:
+    tool: screens
+    screen: dmm-dbm-reference-choices
+    alt: "The open list of dBm reference choices, scrolled to its end: 110 Ω, 150 Ω, 300 Ω, 600 Ω and Custom."
+  dmm-dbm-custom-row:
+    tool: screens
+    screen: dmm-dbm-custom-row
+    alt: "The Measurement list with Custom dBm ref. selected, reading 9999 Ω."
+  dmm-current-loop:
+    tool: screens
+    screen: dmm-current-loop
+    alt: "The meter on the 4-20 mA loop: 12.000 mA in the large digits, 50.0% below, with the 4-20 mA sign on the function row, the COM+mA hint, and a bar graph from 0 to 100 %."
+  dmm-current-loop-panel:
+    tool: screens
+    screen: dmm-current-loop-panel
+    alt: "The 4-20 mA LOOP page, page 1 of 3: Preset Custom, 4 mA value -40.0, 20 mA value 100.0 and Unit Auto, with More at the foot."
+  dmm-current-loop-namur:
+    tool: screens
+    screen: dmm-current-loop-namur
+    alt: "The meter reading 21.500 mA on the 4-20 mA span with NAMUR NE43 on: FAULT HI shows under the reading at 109.4%."
+  dmm-current-loop-scaled:
+    tool: screens
+    screen: dmm-current-loop-scaled
+    alt: "The 4-20 mA loop with Large digits set to Scaled: 122.0 °F in the large digits, and 12.000 mA with 50.0% below."
+  dmm-measurement-1:
+    tool: screens
+    screen: dmm-measurement-1
+    alt: "The MEASUREMENT list, page 1 of 4: Range Auto, Hold Manual, Relative off, Display Primary and More at the foot. The soft keys read Log, Digits, Settings and Back."
+  dmm-qc-panel:
+    tool: screens
+    screen: qc-menu-statistics-1
+    alt: "The list titled QC check: Resistance, page 1 of 2: Method Nominal ± tolerance, Nominal 1.000 kΩ, Tolerance 5.0 %, further rows with Display PASS / FAIL among them, and More at the foot."
+  dmm-qc-pass:
+    tool: screens
+    screen: dmm-qc-pass-kohm
+    alt: "A resistance check: the tag QC ±5% beside LIVE, the reading 1.0120 with the unit kΩ in green, MIN, MAX and AVG below it, and under them a green band that reads PASS, with the limits 950.0 Ω to 1.050 kΩ and the counts PASS 12, FAIL 3."
+  dmm-qc-statistics:
+    tool: screens
+    screen: qc-statistics
+    alt: "The Statistics page of a QC check: Parts 50, PASS 49 (98.0 %), FAIL 1; Mean 1.012 kΩ, σ 8.988 Ω; Min 999.0 Ω, Max 1.052 kΩ; the line Narrow and centred: very good; a histogram with one red bar beyond the upper limit; Last 50 parts. The cards read Parts 50, Cp 1.85, Cpk 1.39 and Back."
+  dmm-current-clamp:
+    tool: screens
+    screen: dmm-current-clamp
+    alt: "The multimeter with a current clamp scale: DC at the top left, then 100 mV/A COM+V, AUTO with a range in amperes, the unit A, the reading 12.345, MIN, MAX and AVG below it and a bar graph in amperes."
+  dmm-nixie-plus:
+    tool: screens
+    screen: dmm-nixie-plus
+    alt: "The multimeter with the Nixie digits: DC, COM+V and V above a reading of plus 12.345 in thin glowing amber numerals."
+  dmm-function-keys-1:
+    tool: screens
+    screen: dmm-function-keys-1
+    alt: "The FUNCTION KEYS page: Remember function off, F2 priority Default, F4 Temperature on and F4 4-20 mA on."
+  dmm-logging-1:
+    tool: screens
+    screen: dmm-logging-1
+    alt: "The LOGGING page: Session log, Saved sessions and DMM CSV logs, each with an arrow to the next page."
+  dmm-appearance-1:
+    tool: screens
+    screen: dmm-appearance-1
+    alt: "The APPEARANCE page, page 1 of 2: Base colors Dark, Base digits IBM, Customize with an arrow, and Reading digits size Large."
+  dmm-appearance-2:
+    tool: screens
+    screen: dmm-appearance-2
+    alt: "The APPEARANCE page, page 2 of 2: Layout with an arrow, Bar graph on and Bar scale unit on."
+  dmm-statistics-menu-1:
+    tool: screens
+    screen: dmm-statistics-menu-1
+    alt: "The STATISTICS page: Show statistics on and Reset statistics below it."
   dmm-voltage-warning-row:
     tool: screens
     screen: dmm-voltage-warning-row
-    alt: "The Measurement panel on its third page, with Voltage warning selected and set to On, below Bar scale unit, Relative and Hold."
+    alt: "The Alerts page with its one row, Voltage warning, selected and set to On. The line under the title reads Resistance, because the picture was made with a resistance reading."
   dmm-voltage-warning:
     tool: screens
     screen: dmm-voltage-warning
@@ -125,7 +293,92 @@ shots:
     tool: screens
     screen: generator
     boards: [zt703s]
-    alt: The generator screen with the output off. The top left reads Off. Below it are SET FREQUENCY, the frequency 1.00000 kHz, and a line that reads Applied 1kHz. A sine wave is drawn in the middle, with the line DAC 600-3600, factory label 2.5V under it. The four cards along the bottom read Wave (Sine), Frequency (1kHz), Params (Dedicated) and Output (Off). The Wave card is the one highlighted, because this picture was made on a computer with Wave selected.
+    alt: The generator screen with the output off. The top left reads Off. Below it are SET FREQUENCY, the frequency 1.00000 kHz, and a line that reads Applied 1kHz. Four small boxes read Wave Sine, Level Dedicated, Amplitude 1.86 V and Offset 1.30 V. Under them is the preview line, DAC 0.37-2.23 V, with a sine wave drawn below it. The four cards along the bottom read Wave (Sine), Frequency (1kHz), Params (Dedicated) and Output (Off). The Wave card is the one highlighted, because this picture was made on a computer with Wave selected.
+  generator-params-703:
+    tool: screens
+    screen: generator-parameters
+    boards: [zt703s]
+    alt: The PARAMETERS panel of the generator on the ZT-703S, page 1 of 3. The rows are Level (Dedicated), Amplitude (1.86 V) and Offset (1.30 V), with More at the bottom. A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1kHz), Params (Dedicated) and Back (Main).
+  generator-params-706:
+    tool: screens
+    screen: generator-parameters
+    boards: [zt706s]
+    alt: The PARAMETERS panel of the generator on the ZT-706S, page 1 of 2. The rows are Amplitude (3.0 V (max 5.0) nom.), Duty (Not available) and Preset (1kHz), with More at the bottom. A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1kHz), Params (3.0 V) and Back (Main).
+  generator-level-703:
+    tool: screens
+    screen: generator-choice-level
+    boards: [zt703s]
+    alt: The Level list on the PARAMETERS panel of the ZT-703S, with the four choices Dedicated, Low, High and Custom. Dedicated is marked with a small arrow, <, as the value in force. A sine wave is drawn to the right of the list.
+  generator-program-703:
+    tool: screens
+    screen: generator-program
+    boards: [zt703s]
+    alt: The PARAMETERS panel of the ZT-703S, page 3 of 4. Preset reads 1kHz, Square out reads DAC, and Sweep / Burst reads Sweep Linear. More is at the bottom.
+  generator-sweep-703:
+    tool: screens
+    screen: generator-sweep
+    boards: [zt703s]
+    alt: The Sweep / Burst page of the ZT-703S, page 1 of 2. Sweep is set to Linear, Burst is off, Sweep start reads 100Hz and Sweep stop reads 10kHz, with More at the bottom. A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1kHz), Params (Dedicated) and Back (Params).
+  generator-burst-703:
+    tool: screens
+    screen: generator-burst
+    boards: [zt703s]
+    alt: The Sweep / Burst page of the ZT-703S with Burst switched on. Sweep is Off, Burst shows its switch on, Burst cycles reads 3 and Burst idle reads 4. Below the rows, a sine wave shows three cycles of wave followed by a flat pause.
+  generator-choice-drive-703:
+    tool: screens
+    screen: generator-choice-drive
+    boards: [zt703s]
+    alt: 'The Square out list on the PARAMETERS panel of the ZT-703S, with the choices "Factory: DAC <1kHz", marked with a small arrow as the value in force, and PWM always. A square wave is drawn to the right of the list.'
+  generator-fullscale-703:
+    tool: screens
+    screen: generator-calibration
+    boards: [zt703s]
+    alt: The last page of the PARAMETERS panel of the ZT-703S, page 4 of 4. Its one row, Full scale, reads 2.54 V, and Layout is below it with an arrow.
+  generator-browser-703:
+    tool: screens
+    screen: generator-browser
+    boards: [zt703s]
+    alt: 'The AWG FILES list on the ZT-703S, page 1 of 3, under the folder /openosc/AWG/Signals. Three files are listed with their sizes: a file whose name begins Sweep_8.192kSps at 5 KiB, Square.csv at 124 B and Bad.csv at 32 B. The first is highlighted, and a box to its right draws its curve, with 20 pts under it.'
+  themes-1:
+    tool: screens
+    screen: themes-1
+    alt: 'The list THEME, page 1 of 2. Built-in is framed, then come the themes Solarized dark, Nord, marked Active, Tokyo Night and Broken, marked Not a theme, with a line saying More below.'
+  themes-2:
+    tool: screens
+    screen: themes-2
+    alt: 'Page 2 of the list THEME. The theme My theme 1 is framed, and below a line stands the row Reload theme JSON.'
+  scope-colors-2:
+    tool: screens
+    screen: scope-colors-2
+    alt: 'Page 2 of the COLORS panel. Its one row reads Save colors as new theme.'
+  recorder-ready:
+    tool: screens
+    screen: recorder-ready
+    alt: The Recorder screen before anything is recorded. The LIVE badge at the top left sits beside the title Recorder, and the graph shows the Vpp of CH1 with its highest and lowest labels. Under the graph the line reads MENU CSV at the left and Cursor HOLD at the right, and the keys read Source CH1, Field Vpp, Run F3 1 s and Back Scope. The battery in the top line reads a question mark and two dashes.
+  recorder-source-held:
+    tool: screens
+    screen: recorder-source-held
+    alt: The Recorder with HOLD still held on the instrument. A notice in the middle of the screen reads F4, then release HOLD. The keys read Source CH1, Field Vpp, Run F3 1 s and Back Scope; the first three are greyed.
+  recorder-recording:
+    tool: screens
+    screen: recorder-recording
+    alt: The Recorder while it records. The REC badge is red at the top left, the file REC00001.CSV is named at the bottom left, and the key under F3 reads Stop F3.
+  recorder-frozen-low-battery:
+    tool: screens
+    screen: recorder-frozen-cell
+    alt: "The Recorder with its graph frozen while it records. The badges REC and HOLD stand at the top left, then 4572 and 25:24, and a red battery with 7% at the top right. A green line falls slowly, drops for a while in the middle and comes back. A dashed cursor stands in the drop, and the value there, 3.776V of the DMM, is large."
+  recorder-held:
+    tool: screens
+    screen: recorder-held
+    alt: The Recorder with HOLD on, looking back at a finished recording. A dashed cursor line stands in the middle of the graph at 0:30.0, and the value there, 3.141V, is large at the top right. Under the graph are x1 and Cursor with two arrows. The keys read Zoom -, greyed, Zoom +, Live HOLD and Back Scope.
+  recorder-files:
+    tool: screens
+    screen: recorder-files
+    alt: The Recorder file list, under the folder /openosc/LOGS. It lists REC00001.CSV and REC00002.TMP, with the second one highlighted. The keys read Open MENU, Delete All, Delete and Back LIVE.
+  recorder-delete-all:
+    tool: screens
+    screen: recorder-delete-all
+    alt: The question Delete all in the Recorder, with the words "2 files" and REC#####.CSV / .TMP under it. The key under F1 reads Delete All, and the key under F4 reads Cancel.
   generator-screen-706:
     tool: screens
     screen: generator
@@ -135,22 +388,22 @@ shots:
     tool: screens
     screen: generator-wave-arbitrary
     boards: [zt706s]
-    alt: The Wave panel of the generator on the ZT-706S, page 1 of 2, with Arbitrary chosen and no file loaded. The top left reads Off. The rows are Wave (Arbitrary), Duty (Not available) and Amplitude (Codes 0-4095 as 8-bit), with a More arrow below. The four cards along the bottom are Wave (AWG), Sample rate (1.024MS/s), Params (Codes 8-bit) and Back (Main), under F1 to F4. Back is the key that returns to the generator screen, where F4 is Output.
+    alt: 'The WAVEFORM panel of the generator on the ZT-706S, with Arbitrary chosen and no file loaded. The rows are Wave (Arbitrary), Sample rate (1.024MS/s) and AWG file (None: MENU to load), and the words No AWG waveform loaded sit in the middle. The four cards along the bottom are Wave (AWG), Sample rate (1.024MS/s), Params (Codes 8-bit) and Back (Main).'
   generator-wave-arbitrary-703:
     tool: screens
     screen: generator-wave-arbitrary
     boards: [zt703s]
-    alt: The Wave panel of the generator on the ZT-703S, page 1 of 2, with Arbitrary chosen and no file loaded. The top left reads Off. The rows are Wave (Arbitrary), Duty (Not available) and Level (DAC codes 0-4095), with a More arrow below. The four cards along the bottom are Wave (AWG), Sample rate (1.024MS/s), Params (DAC codes) and Back (Main), under F1 to F4. Back is the key that returns to the generator screen, where F4 is Output.
+    alt: 'The WAVEFORM panel of the generator on the ZT-703S, with Arbitrary chosen and no file loaded. The rows are Wave (Arbitrary), Sample rate (1.024MS/s) and AWG file (None: MENU to load), and the words No AWG waveform loaded sit in the middle. The four cards along the bottom are Wave (AWG), Sample rate (1.024MS/s), Params (DAC codes) and Back (Main).'
   generator-wave-703:
     tool: screens
     screen: generator-wave
     boards: [zt703s]
-    alt: The Wave panel of the generator on the ZT-703S, page 1 of 2. The top left reads Off. The rows are Wave (Sine), Duty (Not available) and Level (Dedicated). A More arrow shows there is another page. A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1 kHz), Params (Dedicated) and Back (Main), under F1 to F4. Back is the key that returns to the generator screen, where F4 is Output.
+    alt: 'The WAVEFORM panel of the generator on the ZT-703S, page 1 of 1. The rows are Wave (Sine), Frequency (1kHz (max 344kHz)) and AWG file (None: MENU to load). A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1kHz), Params (Dedicated) and Back (Main).'
   generator-wave-706:
     tool: screens
     screen: generator-wave
     boards: [zt706s]
-    alt: The Wave panel of the generator on the ZT-706S, page 1 of 2. The top left reads Off. The rows are Wave (Sine), Duty (Not available) and Amplitude (3.0 V (max 5.0) nom.). A More arrow shows there is another page. A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1 kHz), Params (3.0 V) and Back (Main), under F1 to F4. Back is the key that returns to the generator screen, where F4 is Output.
+    alt: 'The WAVEFORM panel of the generator on the ZT-706S, page 1 of 1. The rows are Wave (Sine), Frequency (1kHz (max 10MHz)) and AWG file (None: MENU to load). A sine wave is drawn below the rows. The four cards along the bottom are Wave (Sine), Frequency (1kHz), Params (3.0 V) and Back (Main).'
   # A finished Bode sweep to compare one's own with (patches/0007): an ideal RC low-pass, 1 kΩ and 100 nF,
   # calculated, not measured. The markers and results are the firmware's own analysis of those points. The
   # values are those of practice/rc-lowpass (circuits.yml: r-1k, c-100n): if that circuit changes, change the
@@ -182,11 +435,23 @@ shots:
   decode-panel:
     tool: screens
     screen: decoder-panel
-    alt: The DECODER panel, page 1 of 2. A line says Decoder off, the Scope as it is. The rows are Protocol set to Off, View Decoder only, Update Complete and Hysteresis Auto, 10 % of swing, with More at the bottom.
+    alt: The DECODER panel, page 1 of 1. A line says Decoder off, the Scope as it is. The rows are Protocol set to Off, View Decoder only, Update Complete and Thresholds with an arrow.
   decode-table:
     tool: screens
-    screen: decoder
-    alt: The oscilloscope screen split in two. The waveforms are at the top. Below is a table headed t0,us with the words DONE 8 ev, and rows each giving a time, a pair of dashes, a number and ok. One row is highlighted and marked with an arrow. The four soft keys at the bottom read Protocol, View, Jump HOLD only and Scope.
+    screen: decoder-trace
+    alt: "The oscilloscope screen split in two. At the top, a yellow line rests high and dips in three short bursts. Below is a table headed t,us with the words cov100% and 3ev, and three rows, each giving a time, a pair of dashes, a byte (55, 0F, 41) and ok. The first row is highlighted and marked with an arrow. The four soft keys at the bottom read Protocol UART (TTL), View Split, Jump HOLD only and Off Decoder."
+  decode-uart-settings:
+    tool: screens
+    screen: decoder-uart-options-1
+    alt: The UART (TTL) page, 1 of 3. The rows are RX line set to CH1, Baud 115200 bd, Detect baud and Data bits 8, with More at the bottom.
+  decode-swd-settings:
+    tool: screens
+    screen: decoder-swd-options-1
+    alt: The SWD page, 1 of 1. The rows are SWCLK line set to CH2, Turnaround cycles 1 and WAIT/FAULT data Off.
+  decode-i3c-settings:
+    tool: screens
+    screen: decoder-i3c-options-1
+    alt: The I3C page, 1 of 1, with one row, SDA / SCL, set to SDA CH2, SCL CH1.
   bode-plot:
     tool: screens
     screen: bode
@@ -204,24 +469,24 @@ shots:
   scope-sine:
     tool: screens
     screen: scope-sine
-    alt: The oscilloscope screen with channel 1 alone, a yellow sine wave, four periods across the grid, centred on the channel's zero line and about one and a half divisions high. The scale card reads 500mV 200us; the readouts at the top show dashes.
+    alt: The oscilloscope screen with channel 1 alone, a yellow sine wave, four periods across the grid, centred on the channel's zero line and about one and a half divisions high. The scale card reads 500mV 200us. The boxes above the grid give channel 1's settings, CH1 DC x1 500mV, and read CH2 Off.
   scope-square:
     tool: screens
     screen: scope-square
-    alt: The oscilloscope screen with channel 1 alone, a yellow square wave, four periods across the grid, jumping between a level above the zero line and one below it and staying on each for half of each period. The readouts at the top show dashes.
+    alt: The oscilloscope screen with channel 1 alone, a yellow square wave, four periods across the grid, jumping between a level above the zero line and one below it and staying on each for half of each period. The boxes above the grid give channel 1's settings, CH1 DC x1 500mV, and read CH2 Off.
   scope-triangle:
     tool: screens
     screen: scope-triangle
-    alt: The oscilloscope screen with channel 1 alone, a yellow triangle wave, four periods across the grid, rising and falling in straight lines about the zero line. The readouts at the top show dashes.
+    alt: The oscilloscope screen with channel 1 alone, a yellow triangle wave, four periods across the grid, rising and falling in straight lines about the zero line. The boxes above the grid give channel 1's settings, CH1 DC x1 500mV, and read CH2 Off.
   scope-pulses:
     tool: screens
     screen: scope-pulses
-    alt: The oscilloscope screen with channel 1 alone, a train of four short yellow pulses across the grid, each high for a quarter of its period and low for the rest. The readouts at the top show dashes.
+    alt: The oscilloscope screen with channel 1 alone, a train of four short yellow pulses across the grid, each high for a quarter of its period and low for the rest. The boxes above the grid give channel 1's settings, CH1 DC x1 500mV, and read CH2 Off.
   scope-noise:
     tool: screens
     screen: scope-noise
-    alt: The oscilloscope screen with channel 1 alone, a thick ragged yellow band along the zero line, about a third of a division high, with no shape that repeats. The readouts at the top show dashes.
+    alt: The oscilloscope screen with channel 1 alone, a thick ragged yellow band along the zero line, a little over half a division high, with no shape that repeats. The boxes above the grid give channel 1's settings, CH1 DC x1 500mV, and read CH2 Off.
   scope-step:
     tool: screens
     screen: scope-step
-    alt: The oscilloscope screen with channel 1 alone, four periods of a wave that rises along a curve towards a level above the zero line, flattens, then falls along a curve towards a level below it and flattens again, as a capacitor charges and empties through a resistor. The readouts at the top show dashes.
+    alt: The oscilloscope screen with channel 1 alone, four periods of a wave that rises along a curve towards a level above the zero line, flattens, then falls along a curve towards a level below it and flattens again, as a capacitor charges and empties through a resistor. The boxes at the top read CH1 DC x1 500mV and CH2 Off.

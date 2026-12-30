@@ -31,12 +31,12 @@ The default is {% if board.id == "zt706s" %}Auto{% else %}Off{% endif %}.
   10 or 25 ns/div in the 280/140 run mode (the Run mode row reads `280 MHz`). Auto waits during Roll and during
   internal captures. The generator never makes it wait on this model.
 {% else %}It
-  interleaves channel 1 alone at 10 or 25 ns/div in the 200/100 and 280/140 run modes. Auto waits during Roll,
+  interleaves channel 1 alone at 10 or 25 ns/div in the 200/100, 250/125 and 280/140 run modes. Auto waits during Roll,
   during internal captures and while the generator output is on with a wave made by its converter, not by PWM.
 {% endif +%}
 
-The fastest rates are 200 MS/s in 200/100, 280 MS/s in 280/140 and 180 MS/s in 360/90. At slower times
-per division the rates are slower, as usual.
+While interleave runs, the fastest rates are 200 MS/s in 200/100, 250 MS/s in 250/125, 280 MS/s in 280/140 and 180 MS/s in 360/90. At
+slower times per division the rates are slower, as usual.
 
 The row shows what is in force, and it starts with the mode: `On` or `Auto`. It reads `On, active` when
 {% if board.id == "zt706s" %}
@@ -49,7 +49,7 @@ On one ZT-706S running OpenOSC {{ board.observed.on_firmware }}, with the Run mo
 {{ says(board.observed.interleave_auto.row) }}.
 {% endif %}
 
-{{ photo("instrument-performance-auto-active", "The Performance page, page 1 of 2, as one ZT-706S running OpenOSC " ~ board.observed.on_firmware ~ " showed it: a screenshot the instrument saved itself. Interleave CH1 reads " ~ board.observed.interleave_auto.row ~ ", with Run mode " ~ board.observed.interleave_auto.run_mode ~ ".") }}
+{{ photo("instrument-performance-auto-active", "The Performance page, page 1 of 2, as one ZT-706S running OpenOSC " ~ board.observed.on_firmware ~ " showed it: a screenshot the instrument saved itself. Interleave CH1 reads " ~ board.observed.interleave_auto.row ~ ", with Run mode " ~ board.observed.interleave_auto.run_mode ~ ". Ignore the line USB data only at 200 MHz above the rows: in OpenOSC " ~ version ~ " USB data works in every profile.") }}
 {% else %}
 interleave runs with a measured offset for the running profile. It reads `On, active uncal.` when interleave runs
 and that offset has not been measured yet. When a condition is missing, it reads `On, waits:` and names it, for

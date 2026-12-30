@@ -1,4 +1,4 @@
-{#! sources: datasheet:Texas Instruments, "NE555 and family" (NA555, NE555, SA555, SE555), SLFS022K, revised March 2026, p1 (the two levels, about two thirds and about one third of the supply), p3 (the pin functions: TRIG, THRES, RESET, CONT, OUT and DISCH), p4 (the supply and the output current), p10 (the functional block diagram), p11 (monostable operation: the pulse width), p12 (astable operation: equations 1 to 6), printed through ex("ds-ne555") from course/datasheets.yml; circuits/parts.yml (u-timer: the NE555, and the CMOS kinds named as fitting its pins); circuits/circuits.yml (timer-astable, timer-oneshot) through tools/circuits.py (astable_facts, oneshot_facts); course/examples.yml (timer-spread, the spread of the astable's timing from the parts' tolerances); this manual: practice/timer-astable and practice/timer-oneshot (the circuits), chips/pins (the lead numbers), scope-measure/readouts (the frequency and duty readouts) !#}
+{#! sources: datasheet:Texas Instruments, "NE555 and family" (NA555, NE555, SA555, SE555), SLFS022K, revised March 2026, p1 (the two levels, about two thirds and about one third of the supply), p3 (the pin functions: TRIG, THRES, RESET, CONT, OUT and DISCH), p4 (the supply and the output current), p10 (the functional block diagram), p11 (monostable operation: the pulse width; the trigger must be high again before the interval ends, and p10, that the trigger can override the threshold), p12 (astable operation: equations 1 to 6), printed through ex("ds-ne555") from course/datasheets.yml; circuits/parts.yml (u-timer: the NE555, and the CMOS kinds named as fitting its pins); circuits/circuits.yml (timer-astable, timer-oneshot) through tools/circuits.py (astable_facts, oneshot_facts); course/examples.yml (timer-spread, the spread of the astable's timing from the parts' tolerances); this manual: practice/timer-astable and practice/timer-oneshot (the circuits), chips/pins (the lead numbers), scope-measure/readouts (the frequency and duty readouts) !#}
 {% set n = ex("ds-ne555") %}
 {% set s = ex("timer-spread") %}
 {% set a = circuits["timer-astable"].facts %}
@@ -9,7 +9,7 @@ it. Two comparators inside it watch the capacitor's voltage, against two levels.
 
 ### What it does
 
-The timer times, from the outside. The capacitor charges or discharges through the resistors. When its voltage crosses
+The parts outside the chip set its times. The capacitor charges or discharges through the resistors. When its voltage crosses
 one of the two levels, the chip changes its output. The chip also has a transistor that can pull the capacitor's pin to
 ground, which empties the capacitor. Between those moments the output stays where it is.
 
@@ -20,7 +20,7 @@ the lead numbers counted as in {{ ref("chips/pins", "How the leads of a chip are
 
 ### Its symbol
 
-The block drawing below stands for the chip: it shows the parts inside, and its pins are drawn at its edge. The sheet's own
+The block drawing below stands for the chip: it shows the parts inside, and names the pins they are joined to. The sheet's own
 block diagram, on page {{ n.block_page }}, names these groups: {{ n.block }}. Our drawing is drawn from that description,
 not copied from the sheet's figure.
 
@@ -46,7 +46,8 @@ oscilloscope we expect that as a flat line, at the supply or at 0 V. We have not
 
 The trigger comparator sets a latch when the trigger goes below {{ n.trig_share }}. That drives the output high, and it
 turns the discharge transistor off, so that the capacitor can charge. The threshold comparator resets the latch when the
-threshold goes above {{ n.thres_share }}. That drives the output low, and it turns the discharge transistor on: the
+threshold goes above {{ n.thres_share }}, but only if the trigger is no longer low: by the sheet, {{ n.override }} (page
+{{ n.override_page }}). A latch that is reset drives the output low, and turns the discharge transistor on: the
 transistor conducts, and it pulls the discharge pin to the ground, as the pin functions say (page {{ n.pins_page }}). The
 reset pin overrides both: it drives the output low while it is held low. The output stage supplies the current the load
 needs. The discharge transistor is the part that empties the timing capacitor between cycles.
@@ -75,6 +76,10 @@ time the timing resistor and capacitor set. The sheet gives it as {{ n.monostabl
 RA is our R2 and its C is our C1. The {{ ref("practice/timer-oneshot", "One pulse from a push button") }} section builds it,
 and its pulse comes out at {{ o.pulse }}.
 
+That time holds only when the trigger is let go before it is over. The sheet says that {{ n.monostable }} (page
+{{ n.monostable_page }}). While the trigger is held low, the output stays high, however long that is, so a button that is
+held down longer than the pulse makes the pulse longer.
+
 ### Measure it
 
 You need the astable of {{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}, the oscilloscope and both probes.
@@ -88,9 +93,9 @@ Build it as that section says, and read its output on channel 1.
    (page {{ n.thres_5v_range_page }}) and {{ n.thres_15v_range }} at 15 V (page {{ n.thres_15v_range_page }}), and the
    trigger is {{ n.trig_5v_range }} at 5 V (page {{ n.trig_5v_range_page }}). Our supply is {{ a.supply }}, from the battery,
    which is not one of those. If the reading lies outside the parts' spread, the level ranges can account for it.
-3. Put channel 2 on the capacitor, with the probe at X10 and the channel's probe row at 10:1, as
-   {{ ref("switching/transistor-switch", "Switching a coil") }} step 5 does, and its ground clip on the common point. At X10
-   the probe loads the timing node least. The wave should run between about {{ a.third }} and about
+3. Channel 2's probe is on the capacitor, where the build put it. Turn on channel 2, and see that its probe's switch is at
+   X10 and its Probe row at {{ says("10:1") }}, as {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }} says. At
+   X10 the probe loads the timing node least. The wave should run between about {{ a.third }} and about
    {{ a.two_thirds }}. The output on channel 1 changes state as the capacitor reaches each level.
 
 **Check.** The output changes state each time the capacitor reaches about {{ a.third }} or about {{ a.two_thirds }},

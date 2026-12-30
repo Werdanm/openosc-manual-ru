@@ -14,7 +14,9 @@ against a clock instead, and what this firmware does with each.
 ### Counting edges in a gate
 
 A gate is a fixed time, and the count is the edges inside it. The frequency is the count divided by the gate's time, so
-one edge changes the reading by one edge divided by the gate's time. {{ figure("gate-count", "The edges of a signal inside a gate, counted between the gate's start and its end.") }}
+one edge changes the reading by one edge divided by the gate's time.
+
+{{ figure("gate-count", "The edges of a signal inside a gate, counted between the gate's start and its end.") }}
 
 The hardware counter times its gates against a microsecond reference. A window lasts at least {{ g.minimum }}, and it
 ends at about {{ g.maximum }} at the most, or sooner once both channels have {{ g.target }} edges. A clean reading is
@@ -30,7 +32,7 @@ The result is only as exact as one tick at each end of the span, so a longer spa
 moves to the clock itself.
 
 The timer clock is the processor's clock, and the run mode sets it. The default run mode gives {{ rec.clock }} (run mode
-0). The other two run modes give {{ f.run_mode_1 }} and {{ f.run_mode_2 }}, as
+0). The other three run modes give {{ f.run_mode_3 }}, {{ f.run_mode_1 }} and {{ f.run_mode_2 }}, as
 {{ ref("settings/device/performance/run-mode", "Run mode") }} says, and the example below is worked for the default. A
 timed window ends once two edges are at least {{ rec.window }} apart. A {{ rec.signal }} signal gives about
 {{ rec.periods }} periods over about {{ rec.ticks }} ticks, and one tick is {{ rec.tick }}, so one tick at an end is
@@ -67,15 +69,24 @@ sample rate, and the crossings are interpolated between samples. We give it no n
 ### Measure it: the 555
 
 Build the 555 of {{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}. From its parts it should run at
-{{ astable.frequency }}. Read it in four ways, in this order: the readout {{ says("f") }} on the scope; the hardware
-counter with CH1 in {{ says("Gate") }}; the hardware counter with CH1 in {{ says("Timed edges") }}, as
-{{ ref("scope-measure/counter", "Show the counter on the waveform") }} shows; and the meter's frequency reading, in AC
-volts, as {{ ref("dmm-functions/ac-voltage", "The frequency of the signal") }} describes.
+{{ astable.frequency }}. You also need the meter's two test leads. Read the frequency in four ways, and write each one down.
+
+1. With the oscilloscope showing and channel 1 on the output, read the readout {{ says("f") }}, as
+   {{ ref("scope-measure/readouts", "Choose the readouts") }} explains.
+2. Show the hardware counter, as {{ ref("scope-measure/counter", "Show the counter on the waveform") }} shows, with CH1 in
+   {{ says("Gate") }}, and read it.
+3. Set CH1 to {{ says("Timed edges") }}, and read it again. Then set CH1 back to {{ says("Gate") }}, the starting setting.
+4. Press {{ key("MODE") }} for the meter. With both leads lifted, see that the red lead is in VΩHz and the black one in COM,
+   and select AC volts, as {{ ref("dmm-functions/ac-voltage", "How to measure") }} says. Touch the black lead to the ground
+   row, and then the red lead to the row of pin 3. Read the small line that gives the frequency, as
+   {{ ref("dmm-functions/ac-voltage", "The frequency of the signal") }} describes, and not the volts: the maker states the
+   AC volts for a band that ends below this frequency. Lift both leads, and disconnect the battery.
 
 **Check.** The counter gives the same frequency in Gate and in Timed edges, within its resolutions: one edge in the
 gate's {{ g.step }} for Gate, and one tick at an end of the span, {{ rec.tick_share }}, for Timed edges. The readout
 should agree with the counter to the digits both show. The meter's frequency line is read the same way, but we have no
-figure for its accuracy, so a difference in its last digit is not by itself a fault. The 555's formula gives a band from
+figure for its accuracy, so a difference in its last digits is not by itself a fault. The battery and the parts drift a little between two
+readings, and all four readings move with them. The 555's formula gives a band from
 its parts' tolerances alone, and a reading outside it is not by itself a fault: {{ ref("time/timer", "The 555 timer") }}
 says why a good chip can lie outside it. What the meter chip does inside stays unsaid: we say what its reading is, and
 nothing about how it is made.

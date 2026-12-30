@@ -42,7 +42,7 @@ A short through the instrument and the computer can damage both. The instrument'
 
 1. Load `clock_toggle` as {{ ref("practice/sketches", "Load a sketch") }} says, with no probe on the board. Then unplug the board from the computer.
 2. With the board unplugged from the computer and from the power bank, plug the channel 1 probe tip onto pin {{ k.pin }}, and clip its ground clip to the GND pin. Check both. Then connect the USB power bank, last.
-3. Press {{ key("MODE") }} for the oscilloscope if the meter is showing, and let {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }} find the picture.
+3. Press {{ key("MODE") }} for the oscilloscope if the meter is showing, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}.
 4. Show the counter on channel 1, as in {{ ref("scope-measure/counter", "Show the counter on the waveform") }}. Leave {{ says("Clock correction") }} at zero. Wait until no {{ says("?") }} follows the number.
 5. Read the counter, and write down every digit it shows with its unit. Read the {{ says("f") }} readout beside it, as in {{ ref("scope-measure/readouts", "Automatic measurements") }}, and write that down too.
 6. Read the counter again every minute, until the reading stops moving in one direction. Write down the lowest and the highest reading.
@@ -51,6 +51,7 @@ A short through the instrument and the computer can damage both. The instrument'
    $$\frac{f - {{ k.set | tex }}}{ {{ k.set | tex }} } \times 10^6$$
 
    At {{ k.set }}, 1 ppm is {{ k.one }}, 100 ppm is {{ k.hundred }} and 1000 ppm is {{ k.thousand }}.
+8. Unplug the board from the power bank first. Then take the probe and its ground clip off.
 
 **Check.** The counter and the {{ says("f") }} readout agree as far as the readout's digits go. The difference you found is the two clocks together, the board's and the instrument's, and neither has been checked against a standard. A small difference does not show that both clocks are exact, because their errors can cancel. On a genuine Uno R3 the clock of this pin is the ceramic resonator, and a difference of thousands of parts per million is within what a sheet allows for that kind: ECS's sheet, for another maker's resonator, gives {{ rs.tolerance }} ({{ rs.tolerance_condition }}, page {{ rs.tolerance_page }}), which on 16 MHz is {{ rp.ppm }} parts per million, {{ rp.off }} either way. A difference far beyond the crystal's tolerance ({{ ref("time/crystal", "The crystal and the ceramic resonator") }}) does not come from that tolerance alone. The part you looked at is the evidence for which clock the board has: the number only agrees with it, or does not.
 

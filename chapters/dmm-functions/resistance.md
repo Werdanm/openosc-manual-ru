@@ -7,10 +7,10 @@ multimeter measures it with its own small signal, so the part must not be connec
 a kit.
 
 ::: {.callout .safety}
-Before you measure resistance, do the steps in {{ ref("bench/safe", "Stay safe while you build") }}: disconnect every power
-source from the part, including the generator, and unclip its signal lead first, because switching the output off is not enough.
-Check with DC volts that the points you will touch read close to 0 V, and discharge every capacitor first. It is strictly
-prohibited to apply voltage in this range.
+Before you measure resistance, do the steps in {{ ref("bench/safe", "Stay safe while you build") }}: unclip the generator's
+signal lead first, because switching its output off is not enough, and disconnect every power source from the part, the
+generator included. Then discharge every capacitor ({{ ref("dmm-functions/capacitance#discharge", "Discharge a capacitor") }}), and
+last go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }} on the points you will touch. It is strictly prohibited to apply voltage in this range.
 :::
 
 ### When you would use it
@@ -24,20 +24,21 @@ use continuity instead: {{ ref("dmm-functions/continuity-diode", "Continuity and
 1. Switch the instrument on, and press {{ key("MODE") }} once if the screen shows a waveform grid.
 2. Plug the black lead into **COM** and the red lead into the jack for voltage and resistance. The screen shows
    {{ says("COM+V") }} at the top.
-3. Press {{ key("F2") }} once, and check the three things before the probes touch the part: the top left shows the zigzag resistor
-   symbol, the unit beside the number is Ω, kΩ or MΩ, and the hint at the top reads {{ says("COM+V") }}. The resistance group at the
-   bottom is highlighted.
-4. Connect the black probe to one end of the part first, then touch the red probe to the other end. The order does not matter.
+3. Press {{ key("F2") }} until three things are right: the top left shows the zigzag resistor
+   symbol, the hint at the top reads {{ says("COM+V") }}, and the highlighted group at the bottom shows Ω, kΩ or MΩ. While the tips touch
+   nothing, the screen shows {{ says("OL") }} and the unit stands only there. From voltage that is the first press, unless
+   {{ ref("dmm-tools/function-keys", "What F2 and F4 offer") }} is set to start on another function.
+4. Touch one probe to each end of the part, both at the same time. For a resistor, a wire or a switch, either way round gives the same number.
 5. Read the number. Its unit is at the top right. Then lift both probes off the part.
 
-{{ shot("dmm-ohms", "Resistance in kilohms: 10.602 kΩ on this picture.") }}
+{{ shot("dmm-ohms", "Resistance in kilohms: 10.602 kΩ in this picture.") }}
 
 ### The units
 
 The meter puts the number in the unit that keeps it between one and a thousand. A reading in ohms changes to kΩ
 (thousands of ohms) and then to MΩ (millions of ohms) as it grows, so you read the value without converting it.
 
-{{ shot("dmm-ohms-mega", "Resistance in megohms: about 2.8 MΩ on this picture.") }}
+{{ shot("dmm-ohms-mega", "Resistance in megohms: about 2.8 MΩ in this picture.") }}
 
 The meter chooses the range for you. The label beside {{ says("AUTO") }} shows the largest value that range can show. On the
 {{ board.label }} the resistance ranges are:
@@ -54,14 +55,17 @@ Every lead and probe adds a little resistance of its own. For most jobs it does 
 does. The {{ key("REL") }} key takes a reading as the reference and shows the difference from it afterwards. The steps are in
 {{ ref("dmm-tools/relative", "Relative measurement") }}. In short: with resistance selected, as in step 3 above, touch the probe
 tips together, press {{ key("REL") }}, and the reading goes to zero. From then on the meter shows the part's resistance without the leads.
-The status word at the top then ends with {{ says("REL") }}.
+The status word at the top then ends with {{ says("REL") }}. Press {{ key("REL") }} briefly again when you have finished: until then every
+reading is a difference, and a zero on the screen is not a resistance of zero.
 
 If there is no valid reading to take as the reference, the meter refuses and says so.
 
+**Wake on measurement.** When the display has dimmed or switched off, the Wake on measurement setting wakes it as soon as the probes make contact in this function, if that setting is on. A brief overload flicker in the same range does not wake it. The setting is {{ menu("Settings", "Device", "Power", "Wake on measurement") }}.
+
 ### What can go wrong
 
-- **A reading that is too low.** Something else is connected to the part, or the part is not out of its circuit. See
-  {{ ref("dmm-first/resistor", "Measure a resistor") }}.
+- **A reading that is too low.** Something else is connected to the part, or the part is not out of its circuit: see
+  {{ ref("dmm-first/resistor", "Measure a resistor") }}. Or a relative reading is still on: the status word ends with {{ says("REL") }}.
 - **A reading that changes when you touch the part.** Your fingers are in the path. Hold the probes by their handles, with your fingers behind the protective collars, and touch only the tips to the part.
 - **{{ says("OL") }} on the screen.** The part is open, the probes touch nothing, or the value is larger than the meter
   can show in the range it is on. A broken wire usually shows this.

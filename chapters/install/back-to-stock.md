@@ -1,4 +1,4 @@
-{#! sources: README.md (Going back to the stock firmware, factory block backup); wiki:Recovery; wiki:Installation; src:src/recovery/backup.cpp; web:ZOYI UK, Official ZOYI UK Stores, https://zoyi.co.uk/content/9-official-stores; web:ZOYI, Product Downloads, https://zotektools.com/?support/ !#}
+{#! sources: wiki:Recovery; wiki:Installation (Going back to the stock firmware; the boot block); src:src/recovery/backup.cpp; web:ZOYI UK, Official ZOYI UK Stores, https://zoyi.co.uk/content/9-official-stores; web:ZOYI, Product Downloads, https://zotektools.com/?support/ !#}
 The OpenOSC documentation says you can return to the manufacturer's firmware at any time, because OpenOSC
 replaces only the program part of the instrument. It never changes the factory bootloader, which runs
 before OpenOSC every time you switch on and still takes the manufacturer's updates.
@@ -8,6 +8,8 @@ We found no report of anyone going back on a {{ board.label }}.
 
 ### Go back
 
+If you want the optional backup described below, make it first: step 4 removes Recovery, which makes it.
+
 1. Get the manufacturer's firmware file (`.ZTK`) for your model, best before you install OpenOSC, so that
    you have it. It comes from the manufacturer's own website: its page *{{ board.factory.downloads_title }}*,
    <{{ board.factory.downloads }}>, in the row **{{ board.factory.row }}**. The site may change.
@@ -16,12 +18,13 @@ We found no report of anyone going back on a {{ board.label }}.
 {% else %}
    We saw that row but did not open it, so we cannot say whether the file is there.
 {% endif %}
-2. Switch the instrument off. Hold {{ key("F1") }} while switching it on, and release it when the
+2. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Switch the
+   instrument off. Hold {{ key("F1") }} while switching it on, and release it when the
    screen shows {{ says("USB: Disk Driver") }}, as in
    {{ ref("install/recovery", "Step 1: install Recovery") }}.
-3. Connect it to your computer. First copy off the drive anything you want to keep. If a file you cannot
+3. Connect the instrument to your computer. First copy off the drive anything you want to keep. If a file you cannot
    replace will not copy, stop and ask in the project's [Discussions](https://github.com/bve/OpenOSC/discussions).
-   Then copy the file into the `firmware` folder on the drive.
+   Then copy the file into the `firmware` folder on the drive. If it does not fit, delete files that you have copied.
 4. Wait. The factory bootloader replaces both OpenOSC Recovery and OpenOSC with the factory firmware.
 
 Your calibration and the factory settings are stored in the factory block, which OpenOSC never writes,
@@ -37,14 +40,17 @@ delete them, once you have copied what you want to keep, such as screenshots and
 
 ### Optional: back up the factory block
 
-You do not need this to go back. It is a safety copy for the unlikely case that the factory block is
+Recovery makes this backup, so make it while Recovery is installed, before you go back. You do not need it to go
+back. It is a safety copy for the unlikely case that the factory block is
 ever damaged, for example by a hardware fault. OpenOSC cannot write to it.
 
-1. Start Recovery (hold {{ key("F2") }} while the instrument starts) and connect the USB cable.
+1. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Start Recovery
+   (hold {{ key("F2") }} while the instrument starts) and connect the USB cable.
 2. The backup writes to the drive. Copy off it anything you cannot replace, then eject it, as in
    {{ ref("install/empty-drive#save", "Save your files first") }}. The cable may stay plugged in.
 3. Choose {{ says("BACKUP FACTORY BOOT") }} and press {{ key("MENU") }}. If it asks
-   {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }}.
+   {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press {{ key("F2") }}, eject it, and choose the
+   item again.
 4. At {{ says("CREATE FACTORY BACKUP?") }}, press {{ key("F3") }}.
 5. Wait for {{ says("BACKUP COMPLETE") }}, then press {{ key("MENU") }}. The drive appears on the
    computer again.

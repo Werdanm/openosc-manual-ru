@@ -1,0 +1,37 @@
+Emulator: the voltage warning of a new instrument, and an overload on a range held by hand.
+
+The emulator drew the meter without the warning triangle that the settings of a new instrument show (on, 60 V DC,
+30 V AC, and any overload on volts: dmm::VoltageWarning), so its picture of an overload on DC volts lacked the sign
+the manual describes. It now asks the firmware's own VoltageWarningState for each reading. The same picture read AUTO
+beside a middle range, where the meter would have moved up: an OL asked for with the key `o` now reads MANUAL. Not yet
+proposed to OpenOSC.
+
+diff --git a/tools/emulator/main.cpp b/tools/emulator/main.cpp
+--- a/tools/emulator/main.cpp
++++ b/tools/emulator/main.cpp
+@@ -161,6 +161,7 @@ struct Emulator {
+     ApplicationState state;
+     dmm::Statistics statistics;
+     dmm::History history;
++    dmm::VoltageWarningState voltageWarning; // Of the settings a new instrument has.
+     unsigned mode = VDc, display = 0, language = 0, shots = 0;
+     double value[ModeCount];
+     bool overload = false, held = false, jitter = true, dirty = true;
+@@ -254,6 +255,8 @@ struct Emulator {
+         double si = value[mode];
+         if (jitter && !held) si *= 1 + std::uniform_real_distribution<double>(-2e-4, 2e-4)(random);
+         if (!held || !shown.sequence) shown = reading(Modes[mode], si, overload);
++        // An OL asked for with `o` stays on its range only when that is held by hand: AUTO moves up from it.
++        if (overload && shown.range == dmm::RangeMode::Auto) shown.range = dmm::RangeMode::Manual;
+         if (!held) {
+             if (shown.primary.status == DataStatus::Overload) history.overload(now);
+             else { statistics.push(shown.primary); history.push(si, now); }
+@@ -266,6 +269,8 @@ struct Emulator {
+         context.showBar = bar;
+         context.showStatistics = stats;
+         context.nowUs = now;
++        context.voltageWarning = voltageWarning.update({}, shown);
++        context.warningColor = MeterPreferences::DefaultWarningColor;
+         view.multimeter(shown, held, DataStatus::Ok, context);
+         view.multimeterStatus(shown, held, DataStatus::Ok);
+     }

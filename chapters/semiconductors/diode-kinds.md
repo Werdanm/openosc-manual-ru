@@ -1,4 +1,4 @@
-{#! sources: datasheet:Vishay Semiconductors, Small Signal Fast Switching Diodes, 1N4148, document 81857, Rev. 1.6, 07-Nov-2024, p1 (applications: extreme fast switches), p2 (forward voltage); datasheet:onsemi, Axial-Lead Glass Passivated Standard Recovery Rectifiers, 1N4001 to 1N4007, 1N4001/D, Rev. 18, June 2024, p1 (general-purpose low-power rectifiers, case 59-10, cathode band), p2 (maximum ratings, forward voltage); datasheet:onsemi, Axial Lead Rectifiers, Schottky Barrier Rectifiers, 1N5817, 1N5818, 1N5819, 1N5817/D, Rev. 11, August 2021, p1 (applications, cathode band), p2 (maximum ratings, forward voltage); datasheet:onsemi, Zener Diodes 1N4728A to 1N4758A, 1N4736AT/D, Rev. 10, August 2021, p1 (power, case), p2 (electrical characteristics, 1N4733A row); circuits/parts.yml (d-signal, d-schottky: typical forward voltages); course/examples.yml (diode-1n4148, diode-1n5817, ds-1n4148, ds-1n4001, ds-1n5817, ds-1n4733a); physics: a Zener diode holds a steady voltage in reverse breakdown; this manual: semiconductors/diode !#}
+{#! sources: datasheet:Vishay Semiconductors, Small Signal Fast Switching Diodes, 1N4148, document 81857, Rev. 1.6, 07-Nov-2024, p1 (applications: extreme fast switches), p2 (forward voltage); datasheet:onsemi, Axial-Lead Glass Passivated Standard Recovery Rectifiers, 1N4001 to 1N4007, 1N4001/D, Rev. 18, June 2024, p1 (general-purpose low-power rectifiers, case 59-10, cathode band), p2 (maximum ratings, forward voltage); datasheet:onsemi, Axial Lead Rectifiers, Schottky Barrier Rectifiers, 1N5817, 1N5818, 1N5819, 1N5817/D, Rev. 11, August 2021, p1 (a metal-to-silicon junction, applications, cathode band), p2 (maximum ratings, forward voltage); datasheet:onsemi, Zener Diodes 1N4728A to 1N4758A, 1N4736AT/D, Rev. 10, August 2021, p1 (power, case), p2 (electrical characteristics, 1N4733A row); circuits/parts.yml (d-signal, d-schottky: typical forward voltages); course/examples.yml (diode-1n4148, diode-1n5817, ds-1n4148, ds-1n4001, ds-1n5817, ds-1n4733a); physics: a Zener diode holds a steady voltage in reverse breakdown; this manual: semiconductors/diode !#}
 {% set d = ex("ds-1n4148") %}
 {% set r = ex("ds-1n4001") %}
 {% set s = ex("ds-1n5817") %}
@@ -20,7 +20,7 @@ Diodes come in kinds, and each kind is chosen for a different figure: the forwar
 
 The page numbers are in the makers' sheets: {{ d.document }}; {{ r.document }}; {{ s.document }}; and, for the Zener, {{ z.document }}.
 
-The kit's 1N4148 is a signal diode, and the 1N5817 is a Schottky; both are in the kit's diode pack. The Schottky's forward voltage is {{ s.vf_1 }}, {{ s.vf_1_condition }}, and the rectifier's is {{ r.vf }}, {{ r.vf_condition }} (p. {{ r.vf_page }}). The LED is in {{ ref("semiconductors/led", "The light-emitting diode") }}, and the photodiode is in {{ ref("semiconductors/light-sensing", "Diodes that answer to light") }}.
+The kit's 1N4148 is a signal diode, and the 1N5817 is a Schottky; both are in the kit's diode pack. Both are made of silicon. In the 1N4148 p-type silicon meets n-type; in a Schottky diode the junction is {{ s.junction }} (p. {{ s.junction_page }}), and that is what gives it a lower forward voltage at the same current. The Schottky's forward voltage is {{ s.vf_1 }}, {{ s.vf_1_condition }}, and the rectifier's is {{ r.vf }}, {{ r.vf_condition }} (p. {{ r.vf_page }}). The LED is in {{ ref("semiconductors/led", "The light-emitting diode") }}, and the photodiode is in {{ ref("semiconductors/light-sensing", "Diodes that answer to light") }}.
 
 A suppressor diode is built to clamp a short, large voltage spike on a line; the kit does not have one, and no figure for one is given here.
 
@@ -33,7 +33,7 @@ You need the test leads, the kit's 1N4148 and 1N5817, and the diode test, as in 
 3. Turn the 1N4148 round, and read it again the other way. Write that reading down. Lift both leads.
 4. Repeat steps 2 and 3 with the 1N5817.
 
-**Check.** The 1N5817 reads lower than the 1N4148 in the forward direction, as the kit's typical figures say: {{ k5.forward }} for the 1N5817 and {{ k4.forward }} for the 1N4148. The makers' figures in the table are maximums at different currents, so they are not compared here. Each diode reads {{ says("OL") }} the other way round, which is the pattern of a working diode.
+**Check.** The 1N5817 should read lower than the 1N4148 in the forward direction, as the kit's typical figures say: {{ k5.forward }} for the 1N5817 and {{ k4.forward }} for the 1N4148, both at {{ k4.forward_current }}. The makers' figures in the table are maximums at different currents, so they are not compared here. Each diode should read {{ says("OL") }} the other way round, which is the pattern of a working diode.
 
 ### In the instrument
 

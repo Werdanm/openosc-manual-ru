@@ -1,4 +1,4 @@
-{#! sources: datasheet:Texas Instruments, NE555 and family, SLFS022K, revised March 2026 (the pin functions, page 3; the functional block diagram, page 10), read through course/datasheets.yml (ds-ne555: reset_low, trig_low, thres_high); the block drawing ne555-block (tools/figures.py, from the sheet's block diagram, page 10); this manual: practice/timer-oneshot (the chip's build), practice/timer-astable (the control capacitor), practice/bounce (what a push button does), chips/inputs-outputs (what a pin does), numbers/levels (the input limits), dmm-functions/dc-voltage, scope-controls/horizontal, scope-measure/readouts, inside/blocks (the block diagram); book citations are printed by book() from the manual's data !#}
+{#! sources: datasheet:Texas Instruments, NE555 and family, SLFS022K, revised March 2026 (the pin functions, page 3; the functional block diagram, page 10), read through course/datasheets.yml (ds-ne555: pins, reset_low, trig_low, thres_high); the block drawing ne555-block (tools/figures.py, from the sheet's block diagram, page 10); this manual: practice/timer-oneshot (the chip's build), practice/timer-astable (the control capacitor), practice/bounce (what a push button does), parts/switch (the pairs of a four-pin button, from Omron, B3F Tactile Switch, Cat. No. A070-E1-08, page 4, and the test of the reader's own), chips/inputs-outputs (what a pin does), numbers/levels (the input limits), dmm-functions/dc-voltage, scope-controls/horizontal, scope-controls/roll, chips/pins (the notch and the count), bench/supply, inside/blocks (the block diagram); book citations are printed by book() from the manual's data !#}
 {% set n = ex("ds-ne555") %}
 A bit is one of two states. A latch is a circuit that holds one: set it, and it stays set; reset it, and it stays reset.
 It changes only when an input tells it to. Memory is many such bits, and some memory keeps its bits with the power off.
@@ -27,42 +27,58 @@ override the trigger (page 10).
 
 ### Measure it
 
-You need the NE555 on the breadboard, a 9 V battery, two push buttons, two resistors of the value R1 has in
+You need the NE555, a breadboard, jumper wires, a 9 V battery, two push buttons, two resistors of the value R1 has in
 {{ ref("practice/timer-oneshot", "One pulse from a push button") }}, a capacitor of the value C2 has on the control pin in
-{{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}, the clip leads, the meter and the probe. We do not
-use the timing parts of the one-shot, or its LED.
+{{ ref("practice/timer-astable", "A 555 timer that runs by itself") }}, the meter and the probe. We do not use the timing parts
+of the one-shot, or its LED. The steps say what the sheet leads us to expect.
 
-1. Push the NE555 across the centre gap of the breadboard, with pin 1 in the ground row, as
-   {{ ref("practice/timer-oneshot", "Build it") }} does for the chip.
-2. Connect pin 8 to the supply row.
-3. The reset: a resistor from pin 4 to the supply row, and a push button from pin 4 to the ground row.
-4. The set: a resistor from pin 2 to the supply row, and a push button from pin 2 to the ground row.
-5. Pin 6 to the ground row. The capacitor from pin 5 to the ground row. Pin 7 is left open.
-6. The output, pin 3, to the meter's red lead and to channel 1's probe. The black lead and the probe's ground clip go to the
-   ground row.
-7. Check every wire against these steps. Then connect the battery, last: its plus to the supply row, and its minus to the
-   ground row. Check its polarity against the chip's pins before its leads touch anything.
+Build with the battery open. The two long rails at the breadboard's edge are the **+9 V rail**, for the battery's red wire, and
+the **ground rail**, for its black wire. A rail has holes enough for the many joints to ground.
 
-8. Read the supply first: select DC volts, and check the three things in
-   {{ ref("dmm-first/battery", "Measure a battery") }} with the black lead on the ground row and the red on the supply row.
-9. Set channel 1 to DC coupling, at a volts per division that holds the battery's voltage on the screen (the zero can move
-   down, as {{ ref("scope-controls/vertical", "Vertical") }} explains), and the time per division to one second, as
-   {{ ref("scope-controls/horizontal", "Horizontal") }} shows.
-10. Press the set button and hold it. The output goes high. Let it go: the output stays high. Read it on the meter, as
-   {{ ref("dmm-functions/dc-voltage", "DC voltage") }} shows, and on channel 1, with
-   {{ ref("scope-measure/readouts", "Automatic measurements") }}.
-11. Press the reset button and let it go. The output goes low, and stays low.
-12. Press both buttons at once. The output goes low. Let go of the set button first, then the reset button: the output stays
-   low through both. If you let go of the reset first, the set button is still pressed, and the output goes high.
-13. Repeat the set and the reset a few times, pressing the buttons slowly, and read the output each time.
+Test both buttons first, while the breadboard is still empty, as "Measure it" in {{ ref("parts/switch", "Switches and push buttons") }}
+says. In Omron's sheet for its own buttons of this size, the two pins that face each other across the gap are joined inside, and two pins at
+opposite corners are joined only while the button is pressed, whichever way it is turned.
+
+1. Turn the NE555 so that its notch is at the end away from you, and push it across the centre gap. Pin 1 is now to the left of
+   the notch, pins 2 to 4 follow it down the left side, and pins 5 to 8 go up the right side
+   ({{ ref("chips/pins", "How the leads of a chip are counted") }}). The sheet's pins are {{ n.pins }} (page {{ n.pins_page }}).
+2. Join pin 8 to the +9 V rail and pin 1 to the ground rail.
+3. The reset: a resistor from pin 4 to the +9 V rail. Then push one button across the centre gap, two pins on each side, in four rows
+   that nothing else uses. Join one of its pins to pin 4 of the chip, and the pin at the opposite corner to the ground rail. Nothing goes in the
+   rows of its other two pins.
+4. The set: a resistor from pin 2 to the +9 V rail, and the other button in four rows of its own, joined in the same way: one pin to pin 2
+   of the chip, and the pin at the opposite corner to the ground rail.
+5. Join pin 6 to the ground rail. Put the capacitor between pin 5 and the ground rail. Nothing goes on pin 7.
+6. Put channel 1's probe on pin 3, the output, and its ground clip on the ground rail.
+7. Check every wire against these steps, and the chip's notch and pin numbers against step 1. See that the battery's red wire is
+   in the +9 V rail and its black wire in the ground rail. Then connect the battery, last, as
+   {{ ref("bench/supply", "Power for a circuit") }} says.
+8. Read the supply first, with the meter. If the oscilloscope is showing, press {{ key("MODE") }}. With both leads lifted, select
+   DC volts, and check the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to the
+   ground rail, then the red lead to the +9 V rail. If the reading is far below the battery's voltage, disconnect the battery at once and
+   look for a wire in the wrong place.
+9. Press the set button and let it go. Touch the black lead to the ground rail and the red lead to pin 3: the output reads high,
+   with no button pressed. Lift both leads. Press the reset button and let it go, and read pin 3 again in the same way: it reads low.
+   Lift both leads.
+10. Press {{ key("MODE") }} for the oscilloscope. Set channel 1 to DC coupling, and choose the volts per division so that the
+   battery's voltage fits on the screen (the zero can move down, as {{ ref("scope-controls/vertical", "Vertical") }} explains). Set the
+   trigger to the edge type and Auto, and the time per division to one second, as
+   {{ ref("scope-controls/horizontal", "Horizontal") }} shows. The picture rolls
+   ({{ ref("scope-controls/roll", "Slow signals and Roll mode") }}).
+11. Press the set button and hold it. The trace goes high. Let it go: the trace stays high.
+12. Press the reset button and let it go. The trace goes low, and stays low.
+13. Press both buttons at once. The trace is low. Let go of the set button first, then the reset button: the trace stays
+   low through both. If you let go of the reset first, the set button is still pressed, and the trace goes high.
+14. Repeat the set and the reset a few times, pressing the buttons slowly, and read the trace each time. Then disconnect the
+   battery, and take the probe and its ground clip off.
 
 A push button bounces, as {{ ref("practice/bounce", "A push button and its bounce") }} shows. This section does not measure
 the bounce of these buttons.
 
 **Check.** The output stays where the last button put it: after the set button it reads high and stays high once the button is
 let go; after the reset button it reads low and stays low. Press both, let go of the set button first, then the reset button,
-and the output stays low through both. The meter and channel 1 show the same state. The check is about the state. This section
-does not quote a level for the output.
+and the output stays low through both. The meter, in step 9, and channel 1, in steps 11 and 12, show the same two states. The
+check is about the state. This section does not quote a level for the output.
 
 ### In the instrument
 

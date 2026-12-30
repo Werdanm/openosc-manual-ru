@@ -1,4 +1,4 @@
-{#! sources: README.md; wiki:Installation; wiki:Supported-Devices; wiki:Releases-and-Versioning; src:locales/languages.json; release:v0.23.8; release:v0.23.10; web:ZOYI UK, Official ZOYI UK Stores, https://zoyi.co.uk/content/9-official-stores; web:ZOYI, Product Downloads, https://zotektools.com/?support/ !#}
+{#! sources: README.md; wiki:Installation; wiki:Supported-Devices; wiki:Releases-and-Versioning; src:locales/languages.json; release:v0.23.8; release:v0.23.10; release:v0.24.3; web:ZOYI UK, Official ZOYI UK Stores, https://zoyi.co.uk/content/9-official-stores; web:ZOYI, Product Downloads, https://zotektools.com/?support/ !#}
 {% set files = namespace() %}
 {% for name in release_files %}
 {% if board.name in name and name.endswith(".ZTK") %}{% set files.recovery = name %}{% endif %}
@@ -18,17 +18,19 @@ is the one it came with.
 
 ::: {.callout .safety}
 OpenOSC is in active development. If you need the factory firmware's established behaviour, keep it.
-The author takes no responsibility for bricked or damaged devices: you install OpenOSC entirely at
-your own risk.
+The project says it plainly: you install the firmware at your own risk.
 :::
 
 **Test status of the {{ board.label }}.** {{ board.status }}
+For this release, {{ version }}, the author writes that the firmware was tried on a ZT-703S, and that the ZT-706S firmware and
+both Recovery files were checked without an instrument.
 
 ### Check which model you have
 
 Look at the label on your instrument. This manual is for the **{{ board.name }}**. Each model has its
-own files, and Recovery refuses a file made for the other one. A clone takes the files of the model
-it is based on.
+own files, and Recovery refuses a file made for the other one. A case or a screen that looks alike does not show that a clone
+has the same board inside: if you are not sure which model yours is, ask in the project's
+[Discussions](https://github.com/bve/OpenOSC/discussions) before you install anything.
 
 ### What you need
 
@@ -39,7 +41,7 @@ it is based on.
    <https://github.com/bve/OpenOSC/releases/tag/v{{ version }}>:
 
    - `{{ files.recovery }}`, for step 1;
-   - `{{ files.firmware }}`, for step 2.
+   - `{{ files.firmware }}`, for step 2. It is English only: for another language, see below.
 
 5. **The manufacturer's firmware file** (`.ZTK`) for your model, from the manufacturer's own website: its
    page *{{ board.factory.downloads_title }}*, <{{ board.factory.downloads }}>, in the row
@@ -59,7 +61,7 @@ A release that the releases page marks as *Pre-release* is a test build.
 The one it marks as *Latest* may be older than this manual.
 
 For a language other than English, download `{{ files.localized }}` as well,
-and take the `.OSC` for your model and language out of it. The plain `.OSC` is English only. The other
+and take the `.OSC` for your model and language out of it. That one is then your file for step 2. The other
 languages are {% for language in others %}{{ language.english }}{% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} and {% endif %}{% endfor %}.
 
 The files on the releases page with `ESP32` in their names are for the optional

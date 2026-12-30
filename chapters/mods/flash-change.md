@@ -7,11 +7,10 @@ We have not changed the storage chip of an instrument. The steps below are the p
 ### Finding the chip
 
 {% if board.inside is defined %}
-We have not identified the storage chip on our board. Our photographs do not show it, and we do not name a part that we
-have not found. What the firmware does say is this. It drives the chip over its SPI4 bus (`src/storage/spi_bus.cpp`).
+We have not identified the storage chip on our board: our photographs do not show it. What the firmware does say is this. It drives the chip over its SPI4 bus (`src/storage/spi_bus.cpp`).
 That bus uses four of the processor's leads, and their numbers in ST's table for the 100-lead package are these:
 
-{% for pin in board.inside.pins if pin.name in ["PE2", "PE4", "PE5", "PE6"] +%}
+{% for pin in board.inside.pins if pin.name in ["PE2", "PE4", "PE5", "PE6"] %}
 - {{ pin.name }}, lead {{ pin.lead }}: {{ pin.used_for }}.
 {% endfor +%}
 
@@ -24,12 +23,12 @@ the processor's leads are found by the marks in {{ ref("inside/lead1", "Find lea
 {{ package("Our drawing of the processor's package. Leads 1, 3, 4 and 5, drawn in red, are the four the firmware uses for the SPI4 bus to the storage chip. The chip itself is not identified on our board.", [1, 3, 4, 5]) }}
 
 
-A reader can find the chip by continuity, with the cell out and the instrument switched off. Set the second meter to
-ohms, and check the continuity from each of those four leads to each lead of a part on the board. A part
-whose leads join those four processor leads is the chip, or the candidate for it. That is the method. We have not done
-it, and we have not measured any of these connections. Check the meter and its leads first on a pair you know is joined: the two clips of an intact fuse, as
-{{ ref("faults/board-parts", "The fuses and a diode, on the open board") }} describes. A reading of next to nothing there shows that the meter, its
-leads and your way of holding them work; no reading there means the fault is in the meter or the leads, not the board.
+A reader can find the chip with a second meter, the cell out and the instrument switched off. Put its black lead in **COM** and its
+red lead in the jack for volts and ohms. Go through {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}, then set it to
+ohms and read from each of those four leads to each lead of a part on the board. A part with a lead joined to each of the
+four, by next to nothing or by some tens of ohms where a small resistor sits in the line, is the chip, or the candidate for
+it: its print must then name a flash memory. We have not done this, and have measured none of these connections. First touch the meter's
+two tips together: next to nothing there shows that the meter and its leads work.
 {% else %}
 We have not opened a ZT-703S, so we do not say where its storage chip sits, nor how to find it on the board. The steps
 below, from the project's page, do not depend on the board.
@@ -38,45 +37,51 @@ below, from the project's page, do not depend on the board.
 So a replacement is specified like this. It is a SPI NOR flash chip, larger than 16 MiB and no larger than 256 MiB. It
 has the 4 KiB sector erase, and its maker's code is in the list. Its supply voltage must match the old chip's. The
 sources do not give that voltage, so read it from the old chip's marking and from the maker's data sheet for that
-marking. It must have the same package as the old chip, so that it fits the same place on the board (our reading: a
-chip is replaced by one that fits the same pads).
+marking. It must have the same package as the old chip, so that it fits the same pads.
 
-If the firmware refuses the new chip, put the old one back. The old chip is the one you know works. Keep it until the
-new chip has been formatted and has held a full set of your files with no error. If the new chip is still refused, the
-project's page asks for a report: name the chip and its JEDEC ID (`wiki:Mod-Larger-NOR-Flash`, the last line).
+The same package is not enough. Lay the two chips' data sheets side by side and compare them lead by lead: supply, ground, select,
+clock, data in and data out must be on the same numbers, and so must the leads that the board holds high or low (often named WP, HOLD
+or RESET). Two chips can fit the same pads with a supply where the other has a signal. Then find lead 1: a dot or a notch
+on the old chip, and the mark on the board beside it. Photograph both before the iron is on, because the new chip must lie the same way round.
+
+If the firmware refuses the new chip, put the old one back: it is the one you know works. The project's page then asks for a
+report: name the chip and its JEDEC ID (`wiki:Mod-Larger-NOR-Flash`, the last line). Keep the old chip until the new one has
+been formatted and has held a full set of your files with no error. After that it is electronic waste: take it to the place
+where your area accepts that, and do not put it in the household bin.
 
 ### Before you change the chip
 
-{% if board.inside is defined %}The chip is soldered to the board, and a soldering iron needs the instrument open. So the
-cell comes out first, as {{ ref("opening/cell", "Take the cell out") }} says, and the USB cable is out and the instrument
-switched off.{% else %}The chip is soldered to the board, and a soldering iron needs the instrument open. So the cell
-comes out first, as {{ ref("safety/battery", "Replacing the battery") }} says, and the USB cable is out and the instrument
-switched off.{% endif %} With the cell in, a bridge of solder across two pads can short the cell's supply, and a
-shorted lithium cell can catch fire.
-
-Copy the whole `/openosc` folder off the chip, with everything in it: your settings, your calibration files, and whatever
+First, while the instrument still runs, take every lead off the circuit before the USB cable goes in ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Then copy the whole `/openosc` folder off the chip, with everything in it: your settings, your calibration files, and whatever
 else the instrument has written there (`wiki:Mod-Larger-NOR-Flash`, "Before you replace the chip"). Copy it the way
 {{ ref("files/screenshots", "Copying them to a computer") }} describes for the screenshots folder. Check the copy on the
-computer before you change anything. The files are lost because the chip is changed, not because of the format: they stay
-on the old chip, which goes out with them, and the new chip starts empty.
+computer before you change anything. The files stay on the old chip, and the new one
+starts empty.
 
-### After the replacement
+Only then open it. Take every lead off the circuit, switch off, take out the USB cable, and then take the leads out of the instrument.
+The chip is soldered to the board, so the cell comes out before the iron is on, as
+{% if board.inside is defined %}{{ ref("opening/cell", "Take the cell out") }}{% else %}{{ ref("safety/battery", "Replacing the battery") }}{% endif %} says. With the cell in, a bridge of solder across two pads can short the cell's supply, and a
+shorted lithium cell can catch fire.
+
+For the replacement itself the method is that of {{ ref("mods/gd32-change", "Take the old chip off") }} and the heading after it, with far fewer
+leads: flux, heat on all the leads at once, the chip lifted straight up, the pads cleaned, and the new chip set with its lead 1 at the
+mark. We have not changed a storage chip. Before the cell goes back in, look at the joints under a magnifier and read in ohms from the new chip's supply lead to its
+ground lead: a figure close to what the meter's tips show when they touch points to a bridge of solder. What follows starts
+with that done, the cell back in and the instrument closed.
+
+### After the replacement {.checks}
 
 1. Hold **F2** while you switch the instrument on. That opens Recovery (`src/main.cpp`, line 24; `wiki:Recovery`).
 2. Select **FORMAT EXTERNAL DISK** and confirm. The screen asks "FORMAT EXTERNAL DISK?", warns that all files will be
    lost, and says that the factory, Recovery and application are kept. It also says to keep the power on until the
-   format is complete (`src/recovery/fat_screens.cpp`, lines 36 to 40). Keep the power on until the screen says it is
+   format is complete (`src/recovery/fat_screens.cpp`, lines 38 to 42). Keep the power on until the screen says it is
    done.
-3. Copy your files back over USB, to the same folders.
-4. Open {{ menu("Settings", "Device", "Storage") }}. It shows the new size (`wiki:Mod-Larger-NOR-Flash`, step 4). Check that figure
+3. With nothing in the jacks and sockets, put the USB cable in and copy your files back to the same folders.
+4. When the copying has finished, eject the drive, wait until the computer says that you can remove it, and take the cable out.
+5. Choose {{ says("START APPLICATION") }} and press {{ key("MENU") }}, then {{ key("F3") }} at {{ says("START APPLICATION?") }}.
+   The firmware starts.
+6. Open {{ menu("Settings", "Device", "Storage") }}. It shows the new size (`wiki:Mod-Larger-NOR-Flash`, step 4). Check that figure
    against the chip's own data sheet, for its marking. The firmware takes the size from the chip's SFDP table or from its
    JEDEC ID (`src/storage/nor_probe.cpp`), so a figure that differs from the data sheet means the chip's ID says something
    other than the data sheet does. Do not take the instrument's figure as right until you know which is wrong.
 
 The format creates a new file system that uses the whole chip (`wiki:Mod-Larger-NOR-Flash`).
-
-### When the chip is no longer wanted
-
-The old chip is electronic waste. Take it to the place where your area accepts electronic waste, and do not put it in
-the household bin. Our sources name no collection point, so the place is yours to find.
-

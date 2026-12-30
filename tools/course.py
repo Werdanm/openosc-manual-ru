@@ -7,6 +7,7 @@ Each example names parts of circuits/parts.yml and a kind; the kind's function b
 parts' values, and a section prints them: {% set x = ex("ohm-loop") %} ... {{ x.current }}. Nothing a section prints
 from here is typed: change a part, and the question and its answer change together.
 """
+import itertools
 import math
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ import sys
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from circuits import eng, percent  # noqa: E402
+from circuits import AMPLIFIER_CH1, BASE_EMITTER, THERMAL_VOLTAGE, eng, percent  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -175,6 +176,22 @@ def wave(v, entry):
     return out
 
 
+def hum_view(v, entry):
+    """signals/noise: how much of a mains cycle a grid shows at two times per division (`fast`, `slow`, both steps of
+    timebases.hpp), for each mains frequency: the grid's whole time is the time per division times its columns."""
+    times = [n * 1e-9 for n in _firmware_table("include/openosc/acquisition/timebases.hpp", "Values")]
+    out = {}
+    for key in ("fast", "slow"):
+        _in_table(entry[key], times, f"hum_view: the time per division {key}")
+        out[key] = eng(entry[key], "s")
+        out[f"{key}_span"] = eng(entry[key] * entry["columns"], "s")
+    for mains in entry["mains"]:
+        out[f"mains_{mains}"] = eng(mains, "Hz")
+        out[f"period_{mains}"] = eng(1 / mains, "s")
+        out[f"cycles_{mains}"] = f"{entry['slow'] * entry['columns'] * mains:g}"
+    return out
+
+
 def wave_seen(v, entry):
     """A sine as one instrument gave it, from boards/<board>.yml (observed: <name>): its peak to peak and its lowest
     point, both read as volts from the figure's first number. A sine's middle is its lowest point plus its peak; the
@@ -213,9 +230,13 @@ def superposition_node(v, entry):
     that source's own resistance, which is small beside the resistors and not established); both together are the
     sum. `pin` is the pin's nominal voltage and `pin_low` the lowest it may be (both given); the pin's currents
     are the most this circuit asks of it: the pin's own resistance and rating are not established, so none is
-    counted. N stays below the pin while the battery is under pin * (1 + R1 / R3): `battery_limit` is that, at the
-    pin's lowest, and the kind refuses a design whose limit is under twice the battery's nominal voltage; the same for a module
-    set to `module_least` or more, at its output's tolerance `module_tolerance` below the setting."""
+    counted. N stays below the pin while the battery is under pin * (1 + R1 / R3), and the kind refuses a design whose
+    limit, at the pin's lowest, is under twice the battery's nominal voltage; the same for a module set to `module_least`
+    or more, at its output's tolerance `module_tolerance` below the setting. What is printed is the limit with R1 and R3
+    at the ends of their `tolerance` that lower it most, cut down to whole volts: `battery_limit` for the pin,
+    `module_limit` for the module. `pin_turns` is the same bound the other way round: the pin's voltage at which the
+    kit's battery would make the current turn, rounded up to a tenth of a volt. `pin_dead` is what the battery pushes
+    into the pin of a board without power, taken at 0 V: N is then where the battery alone puts it."""
     r1, r2, r3, vb, vp = v["R1"], v["R2"], v["R3"], v["V"], entry["pin"]
     par = lambda a, b: a * b / (a + b)
     battery = vb * par(r2, r3) / (r1 + par(r2, r3))
@@ -229,22 +250,42 @@ def superposition_node(v, entry):
     module = entry["module_least"] * (1 - entry["module_tolerance"]) * (1 + r1 / r3)
     assert module >= 2 * vb, "a fresh battery could lift N above the module's output: current would run into it"
     vm = entry["module_least"]
+    worst = 1 + r1 * (1 - entry["tolerance"]) / (r3 * (1 + entry["tolerance"]))
+    module_low = entry["module_least"] * (1 - entry["module_tolerance"])
     module_alone = vm * par(r1, r3) / (r2 + par(r1, r3))
     module_both = (vb / r1 + vm / r2) / (1 / r1 + 1 / r2 + 1 / r3)
     return {"volts": eng(vb, "V"), "pin_volts": eng(vp, "V"), "r1": eng(r1, "Ω"), "ohms": eng(r2, "Ω"),
             "battery_alone": eng(battery, "V"), "pin_alone": eng(pin, "V"), "both": eng(both, "V"),
             "pin_out_alone": eng((vp - pin) / r2, "A"), "pin_out_both": eng((vp - both) / r2, "A"),
             "highest": eng(max(battery, pin, both), "V"), "pin_low": eng(entry["pin_low"], "V"),
-            "battery_limit": eng(limit, "V", 2), "module_least": eng(entry["module_least"], "V", 2),
-            "module_limit": eng(module, "V", 2), "module_alone": eng(module_alone, "V"),
+            "battery_limit": eng(math.floor(entry["pin_low"] * worst), "V"),
+            "pin_turns": eng(math.ceil(10 * vb / worst) / 10, "V"), "pin_dead": eng(battery / r2, "A"),
+            "module_least": eng(entry["module_least"], "V", 2),
+            "module_limit": eng(math.floor(module_low * worst), "V"), "module_alone": eng(module_alone, "V"),
             "module_both": eng(module_both, "V")}
 
 
 def sketch_time(v, entry):
-    """A time a sketch sets, read out of its file by name (circuits.constant), in milliseconds there."""
+    """A time a sketch sets, read out of its file by name (circuits.constant), in milliseconds there. With `shown`, also the
+    smallest time per division at which that many such times stand whole on the screen, wherever it is stopped: one more
+    must fit, because the screen may begin inside one (numbers/levels)."""
     from circuits import constant
     ms = float(constant(entry["sketch"], entry["name"]))
-    return {"time": eng(ms / 1000, "s")}
+    out = {"time": eng(ms / 1000, "s")}
+    if "shown" in entry:
+        from circuits import _firmware_time_bases
+        out["division"] = eng(min(base for base in _firmware_time_bases()
+                                  if base * entry["columns"] >= (entry["shown"] + 1) * ms / 1000 * (1 - 1e-9)), "s", 3)
+    return out
+
+
+def hand_turn(v, entry):
+    """numbers/logic: a knob turned by hand from end to end in `turn` seconds (an illustration), and the smallest time per
+    division at which the whole turn takes no more than half the screen, so that its start and its end are both on it."""
+    from circuits import _firmware_time_bases
+    return {"turn": eng(entry["turn"], "s"),
+            "division": eng(min(base for base in _firmware_time_bases()
+                                if base * entry["columns"] >= 2 * entry["turn"] * (1 - 1e-9)), "s", 3)}
 
 
 def datasheet(v, entry):
@@ -301,13 +342,16 @@ def fet_switch(v, entry):
 
 def regulator_loop(v, entry):
     """The 78L05 from the 9 V battery, with a light and a heavy load resistor on its output. vo is the sheet's typical
-    output, iq its typical bias current to ground and rthja its junction-to-ambient figure (ds-mc78l05a). All the
-    energy that does not reach the load is heat in the part: (input − output) × load current, plus input × its own
-    current. The rise is above the room's temperature."""
+    output, iq its typical bias current to ground, iq_max the most that current can be and rthja its junction-to-ambient
+    figure (ds-mc78l05a). All the energy that does not reach the load is heat in the part: (input − output) × load
+    current, plus input × its own current. The rise is above the room's temperature."""
     vo, i_l, i_h = entry["vo"], entry["vo"] / v["L"], entry["vo"] / v["H"]
     drop_heat, bias_heat = (v["V"] - vo) * i_h, v["V"] * entry["iq"]
     heat = drop_heat + bias_heat
-    return {"volts": eng(v["V"], "V"), "vo": eng(vo, "V"), "light_ohms": eng(v["L"], "Ω"), "heavy_ohms": eng(v["H"], "Ω"),
+    bias_max = v["V"] * entry["iq_max"]
+    return {"iq_max": eng(entry["iq_max"], "A"), "bias_heat_max": eng(bias_max, "W"), "reg_heat_max": eng(drop_heat + bias_max, "W"),
+            "reg_rise_max": f"{entry['rthja'] * (drop_heat + bias_max):.0f} °C",
+            "volts": eng(v["V"], "V"), "vo": eng(vo, "V"), "light_ohms": eng(v["L"], "Ω"), "heavy_ohms": eng(v["H"], "Ω"),
             "light_current": eng(i_l, "A"), "heavy_current": eng(i_h, "A"), "heavy_power": eng(vo * i_h, "W"),
             "iq": eng(entry["iq"], "A"), "drop_heat": eng(drop_heat, "W"), "bias_heat": eng(bias_heat, "W"),
             "reg_heat": eng(heat, "W"), "reg_rise": f"{entry['rthja'] * heat:.0f} °C"}
@@ -323,18 +367,22 @@ def coil_switch(v, entry):
     """switching/transistor-switch: the 2N7000, driven by the 555 of practice/timer-astable, switching the battery
     through R and the kit's coil, the 1N5817 across the coil. rds_on is the 2N7000's maximum at 10 V on the gate,
     vf the 1N5817's maximum at 0.1 A (the bound for the diode's drop), rating the resistor's quarter watt. The 555's
-    duty and low time come from its timing parts A, B, C (the astable's own formulas)."""
+    duty and low time come from its timing parts A, B, C (the astable's own formulas).
+    After turn-off the coil's current obeys L di/dt = -(rc i + drop). With no drop it falls as exp(-t rc / L), so
+    left_five is the most that is left after five time constants. With the drop at vf all the way it reaches zero after
+    (L / rc) ln(1 + i rc / vf), so fall_least is the soonest the current can end; a real drop is lower than vf at every
+    current of this circuit, and the end lies between the two."""
     vs, r, l, rc = v["V"], v["R"], v["L"], v["L_resistance"]
     on = vs / (r + rc + entry["rds_on"])
     duty = (v["A"] + v["B"]) / (v["A"] + 2 * v["B"])
     off_time = 0.693 * v["B"] * v["C"]
     tau_off = l / rc
-    return {"r_series": eng(r, "Ω"), "coil_l": eng(l, "H"), "coil_r": eng(rc, "Ω"), "on_current": eng(on, "A"),
+    return {"volts": eng(vs, "V"), "r_series": eng(r, "Ω"), "coil_l": eng(l, "H"), "coil_r": eng(rc, "Ω"), "on_current": eng(on, "A"),
             "duty": f"{100 * duty:.1f} %", "heat": eng(on * on * r * duty, "W"), "heat_rating": eng(entry["rating"], "W"),
             "drain_on": eng(on * entry["rds_on"], "V"), "tau_on": eng(l / (r + rc), "s"), "tau_off": eng(tau_off, "s"),
             "five_tau_off": eng(5 * tau_off, "s"), "off_time": eng(off_time, "s"), "on_time": eng(0.693 * (v["A"] + v["B"]) * v["C"], "s"),
-            "margin": f"{off_time / (5 * tau_off):.1f}",
-            "min_coil_r": eng(5 * l / off_time, "Ω"), "no_resistor_current": eng(vs / rc, "A"),
+            "left_five": percent(math.exp(-5)), "fall_least": eng(tau_off * math.log(1 + on * rc / entry["vf"]), "s", 2),
+            "fall_least_value": tau_off * math.log(1 + on * rc / entry["vf"]), "clamp_value": vs + entry["vf"], "no_resistor_current": eng(vs / rc, "A"),
             "clamp": eng(vs + entry["vf"], "V"), "reversed_current": eng(vs / r, "A"),
             "average_low": eng((1 - duty) * vs, "V"), "average_high": eng((1 - duty) * (vs + entry["vf"]), "V")}
 
@@ -342,56 +390,82 @@ def coil_switch(v, entry):
 def comparator_levels(v, entry):
     """switching/comparator on a 5 V supply: the pot P with a series resistor S above it sets one input; a divider T
     over U ∥ W sets the reference, and F feeds the output back to it. The levels follow V = (Vref·F + Vout·Rth) /
-    (Rth + F), with the output's high and low bounded by the sheet's swing rows at 5 V (vout_high_max, vout_low_max)."""
+    (Rth + F). The output's high is bounded by the sheet's swing row at 5 V (vout_high_max). While it is low, F sends a
+    current into it, (V - Vout) / F, and the output takes at least sink_min once it stands at 200 mV or more (sink_low; the
+    sheet's curve rises all the way), so it stops where the two are equal: Vout = Vref - sink_min (Rth + F)."""
     vs = entry["supply"]
     bottom = v["U"] * v["W"] / (v["U"] + v["W"])
     ref, rth = vs * bottom / (v["T"] + bottom), v["T"] * bottom / (v["T"] + bottom)
     level = lambda vout: (ref * v["F"] + vout * rth) / (rth + v["F"])
-    vh_lo, vh_hi, vl_lo, vl_hi = level(vs - entry["drop_max"]), level(vs), level(0.0), level(entry["vol_max"])
+    low_most = ref - entry["sink_min"] * (rth + v["F"])
+    assert low_most >= 0.2, "sink_low is stated with the output at 200 mV"
+    vh_lo, vh_hi, vl_lo, vl_hi = level(vs - entry["drop_max"]), level(vs), level(0.0), level(low_most)
     return {"supply": eng(vs, "V"), "r_top": eng(v["S"], "Ω"), "r_fb": eng(v["F"], "Ω"), "r_th": eng(rth, "Ω"),
             "span_lo": eng(0.0, "V"), "span_hi": eng(vs * v["P"] / (v["S"] + v["P"]), "V"), "vcm_hi": eng(vs - entry["vcm_drop"], "V"),
             "ref": eng(ref, "V"), "vh": f"{vh_lo:.2f} V to {vh_hi:.2f} V", "vl": eng(vl_hi, "V") if abs(vl_hi - vl_lo) < 0.005 else f"{vl_lo:.2f} V to {vl_hi:.2f} V",
-            "gap": f"{vh_lo - vl_hi:.2f} V to {vh_hi - vl_lo:.2f} V"}
+            "gap": f"{vh_lo - vl_hi:.2f} V to {vh_hi - vl_lo:.2f} V",
+            "high_least": eng(vs - entry["drop_max"], "V"), "high_least_value": vs - entry["drop_max"],
+            "low_most": eng(low_most, "V", 2), "low_most_value": low_most, "low_typical_value": entry["low_typical"],
+            "sink": eng((level(entry["low_typical"]) - entry["low_typical"]) / v["F"], "A", 2)}
 
 
 def gain_ratio(v, entry):
-    """A gain set by two resistors, as a ratio and in decibels, with the band their tolerance allows."""
+    """The one-transistor amplifier's gain. `gain` is the ratio of the collector's resistor A to the emitter's B, with the
+    band their tolerance allows. `gain_worked` counts the emitter's own resistance too: THERMAL_VOLTAGE over the emitter
+    current, in series with B; the current follows from the base divider, T over U across V, less BASE_EMITTER. Its band
+    takes every corner of the four resistors. The low end also has the transistor's least current gain (hfe_min: its base
+    current loads the divider and is missing from the collector's current) and the channel 2 probe at X1 (probe_x1)
+    beside A; the high end has neither."""
     g, tol = v["A"] / v["B"], entry["tolerance"]
     low, high = g * (1 - tol) / (1 + tol), g * (1 + tol) / (1 - tol)
+
+    def own(b, t, u, loss):  # the emitter's own resistance; loss: 1 over the current gain plus 1
+        return THERMAL_VOLTAGE / ((v["V"] * u / (t + u) - BASE_EMITTER) / (b + t * u / (t + u) * loss))
+
+    def worked(a, b, t, u, loss, probe):
+        return (1 - loss) / (1 / a + probe) / (b + own(b, t, u, loss))
+    ends = [[v[k] * (1 + tol * s) for k, s in zip("ABTU", signs)] for signs in itertools.product((-1, 1), repeat=4)]
+    loss, probe = 1 / (entry["hfe_min"] + 1), 1 / entry["probe_x1"]
+    centre = worked(v["A"], v["B"], v["T"], v["U"], 0, 0)
     return {"gain": f"{g:.1f}", "gain_db": f"{20 * math.log10(g):.1f} dB", "gain_low": f"{low:.2f}", "gain_high": f"{high:.2f}",
-            "tolerance": f"{100 * tol:g} %"}
+            "tolerance": f"{100 * tol:g} %", "thermal": eng(THERMAL_VOLTAGE, "V", 2), "emitter_own": eng(own(v["B"], v["T"], v["U"], 0), "Ω", 2),
+            "gain_worked": f"{centre:.1f}", "gain_worked_value": centre, "gain_worked_db": f"{20 * math.log10(centre):.1f} dB",
+            "gain_worked_low": f"{min(worked(*e, loss, probe) for e in ends):.2f}",
+            "gain_worked_high": f"{max(worked(*e, 0, 0) for e in ends):.2f}",
+            "out_worked": eng(AMPLIFIER_CH1 * centre, "V", 2), "probe_x1": eng(entry["probe_x1"], "Ω")}
 
 
 def coil_step(v, entry):
     """power/switching: the 555's own output switching the coil and R in series to the common, the 1N5817 a catch
-    diode from the common to the output. The output's high level sits below the supply by a drop the NE555 sheet gives
-    only at 100 mA (voh_5v and voh_15v: 1.7 V typical at both); a 555's output is not a resistance, so at the loop's few
-    milliamperes the drop is somewhere between none and that: every level is a range. The coil's resistance is
-    parts.yml's typical; the duty is the astable's own."""
+    diode from the common to the output. The output's high level sits below the supply by a drop that the NE555 sheet's
+    curve gives at the loop's few milliamperes (voh_drop, typical and read by eye): the levels are worked with it, to two
+    digits. `top_...` is the same with no drop at all, which no chip can pass. The coil's resistance is parts.yml's
+    typical; the duty is the astable's own."""
     r = v["R"] + v["L_resistance"]
-    hi, lo = v["V"] / r, (v["V"] - entry["drop"]) / r
+    hi, now = v["V"] / r, (v["V"] - entry["drop"]) / r
     duty = (v["A"] + v["B"]) / (v["A"] + 2 * v["B"])
-    rng = lambda a, b, unit: f"{eng(a, unit)} to {eng(b, unit)}"
     return {"volts": eng(v["V"], "V"), "coil_l": eng(v["L"], "H"), "coil_ohms": eng(v["L_resistance"], "Ω"),
             "series_ohms": eng(v["R"], "Ω"), "drop": eng(entry["drop"], "V"), "tau": eng(v["L"] / r, "s"),
-            "end_current": rng(lo, hi, "A"), "end_voltage": rng(lo * v["R"], hi * v["R"], "V"),
-            "level_63": rng(0.632 * lo * v["R"], 0.632 * hi * v["R"], "V"),
+            "end_current": eng(now, "A", 2), "end_voltage": eng(now * v["R"], "V", 2), "level_63": eng(0.632 * now * v["R"], "V", 2),
+            "top_current": eng(hi, "A", 2), "high_level": eng(v["V"] - entry["drop"], "V", 2),
             "duty": f"{100 * duty:.1f} %", "r_heat_avg": eng(hi * hi * v["R"] * duty, "W"), "r_rating": eng(entry["rating"], "W"),
-            "average": rng(duty * lo * v["R"], duty * hi * v["R"], "V")}
+            "average": eng(duty * now * v["R"], "V", 2)}
 
 
 def feedback(v, entry):
     """switching/opamp: a non-inverting stage, gain 1 + B/A. The op-amp's own least gain (aol_min) sets the error;
-    the resistors' tolerance sets the band; the gain-bandwidth figures (parts.yml's two, typical) set the corner and
-    the gain at f_high; the slew rate (typical) the largest output there. ch1_pp is practice/opamp's input height."""
+    the resistors' tolerance sets the band; the gain-bandwidth figures (parts.yml's two, typical) set the corner, where the
+    gain is down by the square root of two (gain_corner), and the gain at f_high: g over the square root of one plus the square
+    of f_high over the corner, the op-amp's own gain falling in step with the frequency. The slew rate (typical) sets the
+    largest output there. ch1_pp is practice/opamp's input height."""
     a, b, tol = v["A"], v["B"], entry["tol"]
     g = 1 + b / a
     lo, hi = 1 + b * (1 - tol) / (a * (1 + tol)), 1 + b * (1 + tol) / (a * (1 - tol))
     f = entry["f_high"]
     slew = entry["sr"] / (2 * math.pi * f)
-    ghf, ghf_b = entry["gbw"] / f, entry["gbw_b"] / f
+    ghf, ghf_b = (g / math.sqrt(1 + (f * g / gbw) ** 2) for gbw in (entry["gbw"], entry["gbw_b"]))
     return {"r1": eng(a, "Ω"), "r2": eng(b, "Ω"), "gain": f"{g:g}", "error_min": f"{100 * g / entry['aol_min']:.3f} %", "gain_low": f"{lo:.1f}", "gain_high": f"{hi:.1f}",
-            "corner": eng(entry["gbw"] / g, "Hz"), "corner_b": eng(entry["gbw_b"] / g, "Hz"), "f_high": eng(f, "Hz"),
+            "corner": eng(entry["gbw"] / g, "Hz"), "corner_b": eng(entry["gbw_b"] / g, "Hz"), "gain_corner": f"{g / math.sqrt(2):.1f}", "f_high": eng(f, "Hz"),
             "slew_peak": eng(slew, "V"), "slew_pp": eng(2 * slew, "V"), "gain_hi_freq": f"{ghf:.1f}", "gain_hi_freq_b": f"{ghf_b:.1f}",
             "out_high": eng(ghf * entry["ch1_pp"], "V"), "out_high_b": eng(ghf_b * entry["ch1_pp"], "V"), "ch1_pp": eng(entry["ch1_pp"], "V")}
 
@@ -426,14 +500,14 @@ def astable_spread(v, entry):
 
 def rc_clock(v, entry):
     """time/rc-clock: practice/relaxation's oscillator. R1, R2, R3 set the two levels (to the supply, to the common,
-    to the output); R4 and C1 the timing. The output's high level stops short of the supply (parts.yml high_drop,
-    typical). The band tries every corner of the four resistors at tol_r and C1 at tol_c."""
-    vs, top = v["BT1"], v["BT1"] - v["U1_high_drop"]
+    to the output); R4 and C1 the timing. The output's high level stops short of the supply and its low level short of
+    the common (parts.yml high_drop and low_sinking, typical). The band tries every corner of the four resistors at tol_r and C1 at tol_c."""
+    vs, top, bottom = v["BT1"], v["BT1"] - v["U1_high_drop"], v["U1_low_sinking"]
     def run(r1, r2, r3, r4, c1):
         g = 1 / r1 + 1 / r2 + 1 / r3
-        upper, lower = (vs / r1 + top / r3) / g, (vs / r1) / g
+        upper, lower = (vs / r1 + top / r3) / g, (vs / r1 + bottom / r3) / g
         rise = r4 * c1 * math.log((top - lower) / (top - upper))
-        fall = r4 * c1 * math.log(upper / lower)
+        fall = r4 * c1 * math.log((upper - bottom) / (lower - bottom))
         return rise, fall
     nom = run(v["R1"], v["R2"], v["R3"], v["R4"], v["C1"])
     tr, tc = entry["tol_r"], entry["tol_c"]
@@ -531,14 +605,15 @@ def sample_plan(v, entry):
     times = [n * 1e-9 for n in _firmware_table("include/openosc/acquisition/timebases.hpp", "Values")]
     for key in ("fast", "slow"):
         _in_table(entry[key], times, f"sample_plan: the time per division {key}")
-    rates = [entry[f"clock_{i}"] / entry[f"divider_{i}"] for i in range(3)]
+    modes = range(sum(key.startswith("clock_") for key in entry))  # every run mode the entry names, by its number
+    rates = [entry[f"clock_{i}"] / entry[f"divider_{i}"] for i in modes]
     points, columns = entry["points"], entry["columns"]
     rate_fast, cap = _plan(entry, entry["fast"])
     rate_slow, _ = _plan(entry, entry["slow"])
     if not (rate_fast == cap and rate_slow < cap):
         raise SystemExit("course: sample_plan: the fast time per division must run at the cap and the slow one below it")
     cross = (points - 1) / (columns * cap)
-    out = {f"{name}_{i}": text for i in range(3) for name, text in
+    out = {f"{name}_{i}": text for i in modes for name, text in
            (("clock", eng(entry[f"clock_{i}"], "Hz")), ("divider", f"{entry[f'divider_{i}']:g}"), ("rate", eng(rates[i], "S/s")))}
     out.update({"points": f"{points:g}", "columns": f"{columns:g}", "fast": eng(entry["fast"], "s"), "slow": eng(entry["slow"], "s"),
                 "rate_fast": eng(rate_fast, "S/s"), "rate_slow": eng(rate_slow, "S/s"), "cap": eng(cap, "S/s"),
@@ -714,7 +789,12 @@ _FIRMWARE = None
 
 def _firmware_number(key):
     spec, groups = firmware_values()[key]
-    return groups[spec.get("group", 1) - 1] * spec.get("scale", 1)
+    value = groups[spec.get("group", 1) - 1]
+    if "divide" in spec:  # a whole-number share of what the firmware writes ("AhbBytes / 2"): it stays a whole number
+        value, rest = divmod(value, spec["divide"])
+        if rest:
+            raise SystemExit(f"course: firmware: {key}: the value does not divide by {spec['divide']}")
+    return value * spec.get("scale", 1)
 
 
 def firmware(v, entry):
@@ -785,7 +865,10 @@ def sketch_byte(v, entry):
 def bit_time(v, entry):
     """numbers/buses and numbers/binary: the time of one bit at a rate, and of a ten-bit byte (a start bit, eight data bits
     and a stop bit). The rate is a sketch's constant (circuits.number), the board's real rate (`real`: the Uno's UART
-    divider as serial_uart_facts works it), or a firmware number ({fw: ...} arrives here as a number)."""
+    divider as serial_uart_facts works it), or a firmware number ({fw: ...} arrives here as a number). `fit` is the smallest
+    time per division at which the whole byte fits after the trigger point, with the pretrigger that practice/serial sets
+    (circuits.BURST_PRETRIGGER); `after` is the time on the screen after that point, `centre` the middle of the first data
+    bit, one and a half bits after the start edge."""
     import circuits
     if entry.get("real"):
         rate = float(circuits.serial_uart_facts(None)["uart_real"])
@@ -795,9 +878,10 @@ def bit_time(v, entry):
             rate = circuits.number(rate["sketch"], rate["name"])
     rate = float(rate)
     bit = 1.0 / rate
-    from circuits import _firmware_time_bases  # the scope's settings: the smallest that holds the frame in ten divisions
-    fit = min(base for base in _firmware_time_bases() if base >= bit * (1 - 1e-9))
-    out = {"rate": f"{rate:g}", "bit": eng(bit, "s", 3), "four": eng(4 * bit, "s", 3), "byte": eng(10 * bit, "s", 3),
+    from circuits import _firmware_time_bases  # the scope's settings
+    shown = entry["columns"] * (1 - circuits.BURST_PRETRIGGER)  # the divisions to the right of the trigger point
+    fit = min(base for base in _firmware_time_bases() if base * shown >= 10 * bit * (1 - 1e-9))
+    out = {"after": eng(fit * shown, "s", 3), "centre": eng(1.5 * bit, "s", 3), "rate": f"{rate:g}", "bit": eng(bit, "s", 3), "four": eng(4 * bit, "s", 3), "byte": eng(10 * bit, "s", 3),
            "fit": eng(fit, "s", 3), "pixel": eng(fit * entry["columns"] / entry["plot"], "s", 2)}  # one pixel: the plot over the divisions
     if entry.get("real"):  # how far the board's real rate is above the sketch's rate
         out["fast"] = percent(rate / circuits.number("serial_uart", "BAUD") - 1)
@@ -806,12 +890,15 @@ def bit_time(v, entry):
 
 def sketch_number(v, entry):
     """numbers/program: an integer constant a sketch sets (circuits.constant), in decimal, in hexadecimal bytes, and in
-    bits as the program holds it in `bits` places (a 16-bit number is written as two bytes, the high one first)."""
+    bits as the program holds it in `bits` places (a 16-bit number is written as two bytes, the high one first). `first` and
+    `last` are the bytes in the order the board's memory holds them, the low one at the lower address: avr-gcc's order, seen in
+    the data section of an int of ours, 1000, compiled with the avr-gcc 7.3.0 of Arduino AVR Boards 1.8.8."""
     from circuits import constant
     value = int(str(constant(entry["sketch"], entry["name"])).rstrip("UuLl"))
     width = int(entry.get("bits", 16))
     bits, hexes = format(value, f"0{width}b"), format(value, f"0{width // 4}X")
     return {"dec": f"{value}", "hex": " ".join(hexes[i:i + 2] for i in range(0, len(hexes), 2)),
+            "first": hexes[-2:], "last": hexes[:2],
             "bits": " ".join(bits[i:i + 8] for i in range(0, width, 8))}
 
 
@@ -822,12 +909,14 @@ def sketch_period(v, entry):
     from circuits import constant
     half = int(str(constant(entry["sketch"], entry["name"])).rstrip("UuLl"))
     period, after = 2 * half * 1e-6, 2 * int(entry["to"]) * 1e-6
-    from circuits import _firmware_time_bases  # the scope's own settings, as timebases.hpp gives them
+    from circuits import BURST_PRETRIGGER, _firmware_time_bases, percent  # the scope's own settings, as timebases.hpp gives them
     division = max(base for base in _firmware_time_bases() if base <= period / 4 * (1 + 1e-9))  # four divisions a period
+    if after > division * entry["columns"] * (1 - BURST_PRETRIGGER):  # a whole period of either must follow the trigger point
+        raise SystemExit("course: sketch_period: the longer period does not fit after the trigger point")
     return {"half": eng(half * 1e-6, "s", 3), "period": eng(period, "s", 3), "freq": eng(1 / period, "Hz", 3),
             "to": eng(int(entry["to"]) * 1e-6, "s", 3), "after": eng(after, "s", 3), "moved": eng(after - period, "s", 3),
             "division": eng(division, "s", 3), "pixel": eng(division * entry["columns"] / entry["plot"], "s", 2),
-            "to_us": f"{int(entry['to'])}"}  # one pixel: the plot over the divisions
+            "pretrigger": percent(BURST_PRETRIGGER), "to_us": f"{int(entry['to'])}"}  # one pixel: the plot over the divisions
 
 
 def module_steps(v, entry):
@@ -863,22 +952,22 @@ def module_steps(v, entry):
 
 def dac_points(v, entry):
     """between/to-voltage, the ZT-703S: the count of points a period holds at `hz`, the one dacPoints picks
-    (src/generator/waveform.cpp). The fastest update at the clock is the clock over minimumDivider (waveform.hpp): 32
-    ticks on the 200 MHz run mode (slow_ticks), else the ceiling of the clock over the update ceiling (top), at least
-    least_ticks. The count from the rate over the frequency is at most `most` (even for a triangle); from there down, the
+    (src/generator/waveform.cpp). The fastest update at the clock is the clock over minimumDivider (waveform.hpp): the
+    ceiling of the clock over the update ceiling, which is the slow rate (slow) at a clock of slow_clock or less and the top
+    rate (top) above it, and at least least_ticks. The count from the rate over the frequency is at most `most` (even for a triangle); from there down, the
     first count whose divider is a whole number of ticks with no error is taken, else the one of least error; the divider
     stays between the minimum and 65536. The point limits are DacCapabilities' MinimumPoints (least) and MaximumPoints
     (most).
 
     The firmware chooses only this count. TimerPlan::calculate then sets the timer from frequency x count, so the divider
-    and the rate printed here are the firmware's only where the chosen count's error is zero, as it is at 10 kHz on both
-    run modes. Anywhere else the build stops, naming the frequency, rather than print a rate the firmware may not use."""
+    and the rate printed here are the firmware's only where the chosen count's error is zero, as it is at 10 kHz on every
+    run mode. Anywhere else the build stops, naming the frequency, rather than print a rate the firmware may not use."""
     from circuits import _firmware_time_bases
-    clock, hz, ref = float(entry["clock"]), float(entry["hz"]), float(entry["run_mode0"])
-    slow, least_ticks, top = int(entry["slow_ticks"]), int(entry["least_ticks"]), float(entry["top"])
+    clock, hz, least_ticks = float(entry["clock"]), float(entry["hz"]), int(entry["least_ticks"])
+    ceiling = int(entry["slow"] if clock <= entry["slow_clock"] else entry["top"])
     least, most = int(entry["least"]), int(entry["most"])
     triangle = entry.get("shape") == "triangle"
-    minimum = slow if clock == ref else max(-(-int(clock) // int(top)), least_ticks)
+    minimum = max(-(-int(clock) // ceiling), least_ticks)
     rate = clock / minimum
     upper = most if hz <= rate / most else int(rate / hz)
     if triangle:
@@ -922,7 +1011,7 @@ def loader_wait(v, entry):
     external one and the watchdog's, is followed by the start-up delay of the fuses (`delay`, Table 9-4): so the wait from
     the release is two delays, the flashes and the watchdog's time-out. Nothing here is typed: each figure is the sheet's."""
     import re
-    from circuits import _firmware_time_bases
+    from circuits import BURST_PRETRIGGER, _firmware_time_bases, percent
     sheets = yaml.safe_load((REPO / "course/datasheets.yml").read_text())["datasheets"]
     boot = sheets[entry["boot"]]["figures"]
     chip = sheets[entry["chip"]]["figures"]
@@ -943,17 +1032,19 @@ def loader_wait(v, entry):
     delay = 14 / f_cpu + float(re.search(r"\+\s*([0-9.]+)\s*ms", delay_text).group(1)) / 1000
     total = delay + start + watchdog + delay
     span = min(base for base in _firmware_time_bases() if 10 * base >= 1.5 * total * (1 - 1e-9))
+    if 10 * span * (1 - BURST_PRETRIGGER) < 1.2 * total:  # the wait, and room for the sheet's typical figures, after the trigger
+        raise SystemExit("course: loader_wait: the wait does not fit after the trigger point")
     return {"ticks": f"{ticks}", "toggles": f"{toggles}", "flashes": f"{flashes}", "prescaler": prescaler_text,
             "flash": eng(flash, "s", 3), "start": eng(start, "s", 3), "delay": eng(delay, "s", 3),
-            "watchdog": eng(watchdog, "s", 2), "total": eng(total, "s", 4), "span": eng(span, "s", 3),
+            "watchdog": eng(watchdog, "s", 2), "total": eng(total, "s", 4), "span": eng(span, "s", 3), "pretrigger": percent(BURST_PRETRIGGER),
             "flashes_end": eng(delay + start, "s", 3), "reset_at": eng(delay + start + watchdog, "s", 4),
             "raw_delay": f"{delay:.6f}", "raw_flash": f"{flash:.6f}", "raw_start": f"{start:.6f}",
             "raw_watchdog": f"{watchdog:.6f}", "raw_total": f"{total:.6f}"}
 
 
-KINDS = {"loader_wait": loader_wait, "dma_plan": dma_plan, "module_steps": module_steps, "dac_points": dac_points, "sketch_byte": sketch_byte, "bit_time": bit_time, "sketch_number": sketch_number, "sketch_period": sketch_period,"firmware": firmware, "meter_step": meter_step, "duty": duty,"ohm": ohm, "ratio": ratio, "rc": rc, "tolerance": tolerance, "colour_code": colour_code, "code3": code3,
+KINDS = {"hand_turn": hand_turn, "loader_wait": loader_wait, "dma_plan": dma_plan, "module_steps": module_steps, "dac_points": dac_points, "sketch_byte": sketch_byte, "bit_time": bit_time, "sketch_number": sketch_number, "sketch_period": sketch_period,"firmware": firmware, "meter_step": meter_step, "duty": duty,"ohm": ohm, "ratio": ratio, "rc": rc, "tolerance": tolerance, "colour_code": colour_code, "code3": code3,
          "divider_pot": divider_pot, "resistor_power": resistor_power, "cells": cells, "ppm": ppm, "part": part, "code4": code4, "series2": series2,
-         "parallel2": parallel2, "joint3": joint3, "loaded_divider": loaded_divider, "source_load": source_load, "wave": wave, "wave_seen": wave_seen,
+         "parallel2": parallel2, "joint3": joint3, "loaded_divider": loaded_divider, "source_load": source_load, "wave": wave, "wave_seen": wave_seen, "hum_view": hum_view,
          "ladder2": ladder2, "superposition_node": superposition_node,
          "sketch_time": sketch_time, "datasheet": datasheet,
          "base_current": base_current, "logic_level": logic_level, "pullup_current": pullup_current, "bjt_switch": bjt_switch, "fet_switch": fet_switch, "regulator_loop": regulator_loop, "led_loop": led_loop, "coil_switch": coil_switch, "comparator_levels": comparator_levels, "gain_ratio": gain_ratio, "coil_step": coil_step, "feedback": feedback, "divider_out": divider_out, "probe_split": probe_split, "astable_spread": astable_spread, "rc_clock": rc_clock, "gate_count": gate_count, "reciprocal": reciprocal, "ppm_scale": ppm_scale, "ir_drop": ir_drop, "sample_plan": sample_plan, "converter_codes": converter_codes, "alias": alias}
@@ -972,7 +1063,7 @@ def load(parts):
                 raise SystemExit(f"course: {ident}: {letter} is {name!r}, which is not in circuits/parts.yml")
             if "value" in parts[name]:
                 values[letter] = parts[name]["value"]
-            for extra in ("resistance", "forward", "forward_low", "saturation", "forward_current", "name", "high_drop"):
+            for extra in ("resistance", "forward", "forward_low", "saturation", "forward_current", "name", "high_drop", "low_sinking"):
                 if extra in parts[name]:
                     values[f"{letter}_{extra}"] = parts[name][extra]
         entry = {k: (_firmware_number(x["fw"]) if isinstance(x, dict) and set(x) == {"fw"} else x) for k, x in entry.items()}

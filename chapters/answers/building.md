@@ -18,9 +18,9 @@ The questions are in {{ ref("building/try", "Things to try and to work out") }}.
 This is what the circuit's figures lead us to expect, not a reading of ours.
 
 5. **Nearly the whole battery, {{ c.battery }}, across the diode, and nearly none across the resistor.** Turned round,
-   the diode passes no current, so the resistor drops almost nothing and the supply stands across the part that does
-   not conduct. That is the reading the chapter gives for a part that should conduct and does not: here it is the
-   wrong way round. The diode may take it: its sheet allows {{ sd.vr }} in reverse ({{ sd.vr_condition }}, page
-   {{ sd.vr_page }}), far above the battery. The LED would not: its sheet allows {{ led.vr_max }} in reverse
-   ({{ led.vr_max_condition }}, page {{ led.vr_max_page }}), below the battery, which is why the question puts the diode in
-   its place. The meter's own small current keeps the reading a little below the battery.
+   the diode passes almost no current. So the resistor shows almost nothing, though it is sound, and the supply stands across
+   the part that does not conduct. A diode that is open, or one with a leg that is not joined, gives the same two readings. To
+   tell them apart, disconnect the battery and turn the diode the right way round: a sound one then shows its small forward drop.
+
+   The 1N4148 can take the battery in reverse: its sheet allows {{ sd.vr }} (page {{ sd.vr_page }}). An LED cannot: one maker's
+   sheet allows {{ led.vr_max }} (page {{ led.vr_max_page }}).

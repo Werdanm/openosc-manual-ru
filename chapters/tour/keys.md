@@ -1,4 +1,4 @@
-{#! sources: wiki:Controls; zoyi:Panel Function Keys (PDF p. 11); src:include/openosc/platform/input.hpp; src:include/openosc/input/gestures.hpp; src:src/application/settings_actions.cpp; src:include/openosc/input/scope_scale_repeat.hpp; release:v0.23.9 !#}
+{#! sources: wiki:Controls; zoyi:Panel Function Keys (PDF p. 11); src:include/openosc/platform/input.hpp; src:include/openosc/input/gestures.hpp; src:src/application/settings_actions.cpp; src:src/application/instruments/meter_keys.cpp; src:src/application/instruments/meter_qc.cpp; src:src/application/instruments/recorder.cpp; src:src/ui/settings/key_guide.cpp; src:include/openosc/input/scope_scale_repeat.hpp; docs/RECORDER.md; release:v0.24.4; src:include/openosc/platform/idle_policy.hpp; src:include/openosc/ui/components/footer_pages.hpp; release:v0.24.6 !#}
 The {{ board.label }} has nine keys and four arrow keys. Both models have the same keys. Most keys do
 more than one thing, so this page lists them all. Other pages point back here.
 
@@ -13,20 +13,24 @@ The case prints two of the names in full: **HOLD / SAVE** and **AUTO / RANGE**. 
 | {{ key("MODE") }} | Switches between the oscilloscope and the multimeter. From the generator, returns to the oscilloscope. Closes an open panel. | Hold for 1 s to open the generator from the oscilloscope or the multimeter. From the generator, opens the multimeter. |
 | {{ key("MENU") }} | Opens the panel of the current screen. Inside a panel or menu, takes the selected row. | Hold for 1 s to open Settings. |
 | {{ key("HOLD") }} | Oscilloscope: starts or stops the trace (Run/Stop). Multimeter: holds the reading. Generator: turns the output on or off. | Hold for 1 s to save a screenshot of the screen. |
-| {{ key("AUTO") }} | Oscilloscope: {{ ref("scope-first/auto-setup", "Auto Setup") }}, or cancels it (the Quick setting, the default). With the Classic setting, resets the pan. Multimeter: turns on manual range, then steps to the next range with each press. | Oscilloscope: hold for 2 s to open {{ ref("scope-controls/zoom-pan", "Zoom & Pan") }} (the Quick setting) or to start Auto Setup (the Classic setting). Multimeter: hold for 2 s to return to automatic range. You choose between the two in {{ ref("settings/display/scope-shortcuts/auto-key", "the AUTO key row of Settings") }}. |
-| {{ key("REL") }} / {{ key("POWER") }} | Oscilloscope: changes the measurements page. Multimeter: {{ ref("dmm-tools/relative", "relative measurement") }}, {{ key("REL") }}. | Hold to switch the instrument off. See below. |
+| {{ key("AUTO") }} | Oscilloscope: {{ ref("scope-first/auto-setup", "Auto Setup") }}, or cancels it (the Quick setting, the default). With the Classic setting, resets the pan. Multimeter: turns on manual range, then steps to the next range with each press. | Oscilloscope: hold for 2 s to open {{ ref("scope-controls/zoom-pan", "Zoom & Pan") }} (the Quick setting) or to start Auto Setup (the Classic setting). Multimeter: hold for 2 s to return to automatic range. You choose between the two in {{ ref("settings/keys-and-tips/scope-shortcuts/auto-key", "the AUTO key row of Settings") }}. |
+| {{ key("REL") }} / {{ key("POWER") }} | Oscilloscope: turns to the next page of values, in the two boxes above the grid. Multimeter: {{ ref("dmm-tools/relative", "relative measurement") }}, {{ key("REL") }}. | Hold to switch the instrument off. See below. |
 | {{ key("F1") }} to {{ key("F4") }} | Depends on the screen. See below. | Depends on the screen. See below. |
 | {{ key("←") }} {{ key("→") }} {{ key("↑") }} {{ key("↓") }} | Change the selected value. In menus, move between rows. | Repeat. See below. |
 
+**Two keys together.** On the oscilloscope or the multimeter, press {{ key("HOLD") }} and {{ key("MODE") }} together to open
+the {{ ref("recorder", "Recorder") }}. Either key may go down first. On the oscilloscope one key can open it too, if you set the hold
+of {{ key("F1") }} to {{ key("F4") }} to {{ says("Recorder") }}. Inside the Recorder, holding {{ key("F3") }} starts a
+recording, a tap on {{ key("F3") }} stops it, and a tap on {{ key("HOLD") }} freezes the graph.
+
 ### The red key: REL and power
 
-A short press on the red key is {{ key("REL") }} in the multimeter. On the oscilloscope it changes
-the measurements page.
+A short press on the red key is {{ key("REL") }} in the multimeter. On the oscilloscope it turns the
+two boxes above the grid to their next page: the readings, the scales of the channels and, while cursor lines are on, the
+values at the cursors. While the multimeter is writing a logging file or a session, a short press stops it and finishes
+its files.
 
-To switch off, hold the key. After half a second the screen shows {{ says("Hold to power off") }}
-with a bar that fills. Keep holding until the bar is full, and the instrument switches off and saves
-its settings. The time is set in {{ menu("Settings", "Device", "Power", "Power-off hold") }}: 1 s,
-1.5 s or 2 s, and 2 s is the default. Let go before the bar is full and the instrument stays on.
+To switch off, hold the key until the bar on the screen is full: {{ ref("tour/power", "Switching off") }} has the steps.
 
 ::: {.callout .jargon}
 {{ key("REL") }} is short for *relative*. The reading on the screen becomes the zero point, and the multimeter then
@@ -40,8 +44,15 @@ screen to screen. The label above each key always says what that key does **righ
 tells you to press {{ key("F2") }}, look at the label above {{ key("F2") }} on your screen first.
 
 Holding a function key often does a second thing. On the oscilloscope, for example, holding
-{{ key("F2") }} resets the view. The oscilloscope chapter explains each one when you reach it:
-{{ ref("scope-first", "Your first waveform") }}.
+{{ key("F2") }} resets the view. In {{ menu("Settings", "Keys & tips", "Scope shortcuts") }} you can give each of these four
+holds another job, such as {{ says("Decoder") }}, which opens the protocol decoder. The oscilloscope chapter explains each one when you reach it:
+{{ ref("scope-first", "Your first waveform") }}. On the multimeter, holding the key of the function in use for one second
+starts a {{ ref("dmm-tools/qc-check", "QC check") }}, in the functions that have one, and opens its settings. When you have
+closed those with {{ key("F4") }}, the same hold, or a tap on any of the four, ends the check. To see what each key does when it is tapped and held, on the screen
+Settings was opened from, open {{ menu("Settings", "Keys & tips", "Key guide") }}.
+
+While a menu is open, the same labels are the quickest way about:
+{{ ref("tour/panels", "The labels under the screen in a menu") }} lists them.
 
 ### Short press and hold
 
@@ -49,6 +60,18 @@ A **short press** is a quick tap. A **hold** is pressing a key and keeping it do
 the table has passed. A hold does its own action. It does not also give the short press.
 
 A key that is held down when the instrument starts must be let go before the instrument will use it.
+
+### A dimmed or dark screen
+
+You can have the screen dim or go dark after a time without a key.
+{{ ref("settings/device/power/backlight-timeout", "Backlight timeout") }} sets the time (it is Off until you set one), and
+{{ ref("settings/device/power/idle-backlight", "Idle backlight") }} how much light is left. What the first press then does
+depends on what you see.
+
+- **The screen is dimmed but you can still see it.** {{ key("MENU") }} only wakes it. No menu opens, and holding it does
+  not open Settings: let go and press again. Every other key wakes the screen and does its job at once.
+- **The screen is dark.** The first press of any key only wakes it. Press again. Holding the red key still switches the
+  instrument off.
 
 ### The arrow keys
 

@@ -11,10 +11,10 @@ channel 1 on a 10:1 probe: after the confirmation, Offset, In force and Saved al
 your own instrument's.
 
 **Before you start.** The measurement runs only when the setup is right, and the
-{{ ref("settings/device/performance/interleave-ch1", "Interleave CH1") }} row must read {{ says("Auto, active") }} (or
-{{ says("On, active") }}, if you chose On).
+{{ ref("settings/device/performance/interleave-ch1", "Interleave CH1") }} row must read **Auto, active** (or
+**On, active**, if you chose On).
 
-1. Disconnect channel 1 from any circuit, and clip the probe tip to its own ground clip.
+1. Take the channel 1 probe off any circuit, the tip first, and clip its tip to its own ground clip.
 2. Hold {{ key("MENU") }} to open Settings. Set {{ menu("Device", "Performance", "Run mode") }} to **280/140**:
    in the list choose `CPU 280 MHz  ADC 140`, and the row then reads `280 MHz`. This model measures the offset only
    there. See {{ ref("settings/device/performance/run-mode", "Run mode") }}.
@@ -41,9 +41,6 @@ your own instrument's.
 
 To stop a measurement early, press {{ key("MENU") }} on the row again. The screen says
 {{ says("Interleave offset cancelled") }}, and the previous value stays in force.
-
-Afterwards, set the run mode back to 200/100 if you use the instrument with a computer: USB data does not work
-at 280/140.
 
 **What can go wrong.** In each case the value from before stays in force.
 

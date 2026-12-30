@@ -1,0 +1,342 @@
+Screen test: pictures of the manual whose signal, reading and words belong together.
+
+The fixtures of the screen test gate the layout: their values are the longest ones, not ones that go together. An
+outside reviewer of the manual found where that misleads a reader who compares a picture with its caption. These
+screens are drawn after all the others, which stay as they are:
+
+- scope-edge: a wave that passes the trigger level at the trigger point, with the readouts of that trace;
+- scope-fft-square: the spectrum of a 1 kHz square at 5 ms per division, its odd multiples far enough apart to count;
+  scope-ytfft-sine: a 2 kHz sine and its spectrum;
+- scope-fft-thdn-clear: THD+N with the top of the tallest line clear of the 0Hz label;
+- decoder-trace: a serial line with 55, 0F and 41 on it, and the rows the firmware's UART decoder makes of it;
+- dmm-qc-pass-kohm: 1.0120 kOhm, with its unit, inside 950 Ohm to 1.050 kOhm;
+- dmm-temperature-type, -manual, -live: the Temperature page over a temperature, type K, a junction inside its window;
+  -window: type B with a junction outside it;
+- recorder-frozen-cell: a frozen graph under a recording whose count and time stand apart.
+Not yet proposed to OpenOSC.
+
+diff --git a/test/ui_screens/main.cpp b/test/ui_screens/main.cpp
+--- a/test/ui_screens/main.cpp
++++ b/test/ui_screens/main.cpp
+@@ -13,8 +13,10 @@
+ #include "openosc/ui/editors/meter_qc_properties.hpp"
+ #include "openosc/ui/format/qc_statistics_view.hpp"
+ #include "openosc/decode/protocols/types.hpp"
++#include "openosc/decode/protocols/uart.hpp"
+ #include "openosc/decode/result.hpp"
+ #include "openosc/decode/table_history.hpp"
++#include "openosc/decode/table_text.hpp"
+ #include "openosc/generator/capabilities.hpp"
+ #include "openosc/generator/waveform.hpp"
+ #include "openosc/i18n/text.hpp"
+@@ -39,6 +41,7 @@
+ #include "openosc/ui/editors/cutoff_keypad.hpp"
+ #include "openosc/ui/screens/meter_screen.hpp"
+ #include "openosc/ui/scope/controls.hpp"
++#include "openosc/ui/scope/screen_readouts.hpp"
+ #include "openosc/ui/scope/display_properties.hpp"
+ #include <random>
+ #include "src/display/lv_display_private.h" // The display's invalidated areas (the waterfall's repaint).
+@@ -2858,6 +2861,302 @@
+         shot(display);
+         view.service(lv_tick_get() + 10000);
+ 
++        // Pictures of the manual that must agree with the words beside them: signals and readings that belong together.
++        const auto unchanged = view.waveform().options();
++        {
++            // An edge trigger: a 1 kHz sine from 0 to 3 V on channel 1 passes 1.52 V going up a quarter of the way across,
++            // where a new instrument puts the trigger; a 2 kHz square from 0 to 3 V on channel 2. The readouts are the
++            // firmware's own, read from the trace.
++            static uint16_t edge[Samples];
++            auto m = metadata;
++            constexpr unsigned At = Samples / 4;
++            constexpr int LevelCode = 38;
++            for (unsigned i = 0; i < Samples; ++i) {
++                const double turn = (double(i) - At) * 1000 / m.samplesPerSecond.value();
++                const auto one = uint8_t(std::lround(37.5 + 37.5 * std::sin(2 * 3.141592653589793 * turn)));
++                const auto two = uint8_t(2 * turn + 8 - std::floor(2 * turn + 8) < .5 ? 75 : 0);
++                edge[i] = uint16_t(one | uint16_t(two) << 8);
++            }
++            m.sequence += 100;
++            m.triggerIndex = m.pretrigger = At;
++            m.triggerEdge = {LevelCode, scope::Channel::Ch1, true, true};
++            for (auto &c : m.channels) { c.voltsPerCode = .04; c.millivoltsPerDivision = 1000; }
++            m.channels[0].analogPosition = 70; m.channels[1].analogPosition = 150;
++            auto running = state;
++            running.scope.millivoltsPerDivision[0] = running.scope.millivoltsPerDivision[1] = 1000;
++            scope::TriggerSettings trigger;
++            trigger.level = LevelCode;
++            const uint16_t *edgeBanks[] = {edge, nullptr, nullptr, nullptr};
++            fresh();
++            begin("scope-edge");
++            view.waveform().configure(plot::Options{});
++            view.measurement(running);
++            view.scopeContext(0, plot::Focus::Scale);
++            view.scopeSettings(m, 0);
++            view.capture(scope::FrameView(m, edgeBanks, Samples), false, 0, DataStatus::Ok);
++            view.waveform().trigger(scope::Channel::Ch1, LevelCode);
++            view.scopeTrigger(trigger, m.channels[0]);
++            view.scopeReadouts(plot::ScreenReadouts::calculate(view.waveform().model().screen(), m, scope::ReadoutSelection{}, 0), {});
++            shot(display);
++        }
++        {
++            // The spectrum of a 1 kHz square from 0 to 3 V, high for half of each cycle: at 5 ms per division its odd multiples
++            // stand far enough apart to be counted. Then a wave and its spectrum together, a 2 kHz sine at 1 ms per
++            // division. The rates are those of a record of 8192 points over ten divisions. The square is the sum of
++            // its harmonics below half the sample rate; the small lines between the last ones are what the firmware's
++            // own decimation lets fold back, as on an instrument.
++            constexpr unsigned Points = 8192;
++            static uint16_t wave[Points];
++            const uint16_t *waveBanks[] = {wave, nullptr, nullptr, nullptr};
++            const double pi = 3.14159265358979323846;
++            auto m = metadata;
++            m.samples = m.ring = Points;
++            for (auto &c : m.channels) { c.voltsPerCode = .04; c.millivoltsPerDivision = 1000; }
++            m.channels[1].enabled = false;
++            m.channels[0].analogPosition = 110;
++            auto running = state;
++            running.scope.millivoltsPerDivision[0] = 1000;
++            for (const auto mode : {plot::Mode::Spectrum, plot::Mode::SpectrumOverlay}) {
++                const bool square = mode == plot::Mode::Spectrum;
++                m.timebaseNs = running.scope.timebaseNs = square ? 5000000 : 1000000;
++                m.samplesPerSecond = {uint32_t((Points - 1) * uint64_t(100000000) / m.timebaseNs), 1};
++                ++m.sequence;
++                const double cycles = (square ? 1000 : 2000) / m.samplesPerSecond.value(); // A point.
++                for (unsigned i = 0; i < Points; ++i) {
++                    double volts = 1.5 + (square ? 0 : 1.5 * std::sin(2 * pi * cycles * i));
++                    for (unsigned k = 1; square && k * cycles < .5; k += 2) volts += 6 / pi / k * std::sin(2 * pi * k * cycles * i);
++                    wave[i] = uint8_t(std::lround(volts / .04));
++                }
++                fresh();
++                begin(square ? "scope-fft-square" : "scope-ytfft-sine");
++                view.measurement(running);
++                view.scopeContext(0, plot::Focus::Scale);
++                view.scopeSettings(m, 0);
++                auto shown = plot::Options{};
++                shown.mode = mode;
++                view.waveform().configure(shown);
++                view.capture(scope::FrameView(m, waveBanks, Points), true, 0, DataStatus::Ok);
++                view.waveform().trigger(scope::Channel::Ch1, 38);
++                if (!square)
++                    view.scopeReadouts(plot::ScreenReadouts::calculate(view.waveform().model().screen(), m, scope::ReadoutSelection{}, 0), {});
++                for (unsigned i = 0; i < view.scopeFooter().pages().count() && view.scopeFooter().pages().kind() !=
++                     (square ? ui::FooterPages::Kind::Spectrum : ui::FooterPages::Kind::Readouts); ++i) view.scopeFooterPage();
++                shot(display);
++            }
++        }
++        {
++            // THD+N as in scope-fft-thdn, of a 2.5 kHz tone at 5 ms per division: there the top of the tallest line stands behind
++            // the 0Hz label, and the second harmonic looks taller beside it than it is.
++            static uint16_t tone[Samples];
++            auto m = metadata;
++            m.timebaseNs = 5000000;
++            m.samplesPerSecond = {uint32_t((Samples - 1) * uint64_t(100000000) / m.timebaseNs), 1};
++            m.sequence += 200;
++            for (unsigned i = 0; i < Samples; ++i) {
++                const double phase = i * 2 * 3.141592653589793 * 2500 / m.samplesPerSecond.value();
++                tone[i] = uint8_t(std::lround(80 * std::sin(phase) + 1.8 * std::sin(2 * phase) + .5 * std::sin(3 * phase) +
++                                                   .34 * std::sin(4 * phase) + .25 * std::sin(5 * phase)));
++            }
++            const uint16_t *toneBanks[] = {tone, nullptr, nullptr, nullptr};
++            auto running = state;
++            running.scope.timebaseNs = m.timebaseNs;
++            fresh();
++            begin("scope-fft-thdn-clear");
++            view.measurement(running);
++            view.scopeContext(0, plot::Focus::Scale);
++            view.scopeSettings(m, 0);
++            auto shown = plot::Options{};
++            shown.mode = plot::Mode::Spectrum;
++            shown.cursors.voltage = true;
++            shown.spectrum.scale = scope::SpectrumScale::Dbv;
++            shown.spectrum.thd = true;
++            shown.spectrum.distortion = uint8_t(scope::SpectrumDistortion::ThdN);
++            view.waveform().configure(shown);
++            view.capture(scope::FrameView(m, toneBanks, Samples), true, 0, DataStatus::Ok);
++            for (unsigned i = 0; i < view.scopeFooter().pages().count() &&
++                 view.scopeFooter().pages().kind() != ui::FooterPages::Kind::Spectrum; ++i) view.scopeFooterPage();
++            shot(display);
++        }
++        {
++            // A serial line and the bytes that are on it: 55, 0F and 41 at 9600 baud, 8N1, each a row of its own because the line
++            // rests longer than 20 bits between them. The table is what the firmware's UART decoder makes of the trace.
++            static uint16_t line[Samples];
++            auto m = metadata;
++            m.timebaseNs = 1000000;
++            m.samplesPerSecond = {409600, 1};
++            m.sequence += 300;
++            const double bit = m.samplesPerSecond.value() / 9600;
++            std::vector<uint8_t> bits(18, 1); // The line rests high.
++            for (const unsigned byte : {0x55U, 0x0fU, 0x41U}) {
++                bits.push_back(0);
++                for (unsigned b = 0; b < 8; ++b) bits.push_back(uint8_t(byte >> b & 1));
++                bits.insert(bits.end(), 1 + 22, 1); // The stop bit, then rest.
++            }
++            const auto level = [&](unsigned i) { const auto at = size_t(i / bit); return at >= bits.size() || bits[at]; };
++            std::vector<decoding::Transition> transitions;
++            for (unsigned i = 0; i < Samples; ++i) {
++                line[i] = uint8_t(level(i) ? 82 : 0); // 0 and 3.3 V.
++                if (i && level(i) != level(i - 1)) transitions.push_back({i, uint8_t(level(i)), 0});
++            }
++            for (auto &c : m.channels) { c.voltsPerCode = .04; c.millivoltsPerDivision = 1000; }
++            m.channels[1].enabled = false;
++            m.channels[0].analogPosition = 120;
++            m.triggerIndex = m.pretrigger = transitions.front().index;
++            m.triggerEdge = {40, scope::Channel::Ch1, false, true};
++            auto running = state;
++            running.scope.timebaseNs = m.timebaseNs;
++            running.scope.millivoltsPerDivision[0] = 1000;
++            decoding::Settings uart;
++            uart.protocol = decoding::Protocol::Uart;
++            uart.uart.baud = 9600;
++            uart.enabled = true;
++            static decoding::ResultSets decoded; // Off the stack.
++            auto &set = decoded.building();
++            set.reset({}, 1, decoding::Protocol::Uart);
++            set.samplesPerSecond = m.samplesPerSecond;
++            set.samples = set.processed = Samples;
++            set.triggered = true; set.triggerIndex = m.triggerIndex;
++            decoding::protocols::UartOptions options;
++            options.baud = uart.uart.baud;
++            static decoding::protocols::UartDecoder decoder;
++            decoder.configure(options, m.samplesPerSecond);
++            decoder.start(set, 1);
++            decoder.feed(transitions.data(), unsigned(transitions.size()), set);
++            decoder.finish(Samples, set);
++            set.status = decoding::DecodeStatus::Done;
++            decoded.publish();
++            if (decoded.published()->count() != 3) {
++                std::printf("%s FAILED: the UART decoder made %u rows of three bytes\n", language.c_str(), decoded.published()->count());
++                return 1;
++            }
++            decoding::TableText::Line info;
++            decoding::TableText::info(uart, decoded.published(), nullptr, {}, info);
++            const uint16_t *lineBanks[] = {line, nullptr, nullptr, nullptr};
++            const scope::FrameView lineFrame(m, lineBanks, Samples);
++            fresh();
++            begin("decoder-trace");
++            view.waveform().configure(plot::Options{});
++            view.measurement(running);
++            view.scopeContext(0, plot::Focus::Scale);
++            view.scopeSettings(m, 0);
++            view.capture(lineFrame, false, 0, DataStatus::Ok);
++            view.decoder(true, decoding::View::Split);
++            view.capture(lineFrame, false, 0, DataStatus::Ok); // Drawn in the split's plot.
++            view.waveform().trigger(scope::Channel::Ch1, 40);
++            ui::DecodeTable::Content rows;
++            rows.set = decoded.published(); rows.sets = &decoded; rows.revision = decoded.revision(); rows.settings = &uart;
++            view.decoderResults(rows, info, view.traceDrawn() ? decoded.published() : nullptr);
++            decoderKeys(TextId::DecodeViewSplit, false);
++            shot(display);
++            view.decoder(false, decoding::View::Split);
++            screenKeys();
++        }
++        view.waveform().configure(unchanged);
++        {
++            // The multimeter: a 1 kOhm part inside a check's limits, with its unit; and the Temperature page over a live
++            // temperature, with a type K probe and a cold junction inside its window, then a type B one outside it.
++            auto bench = state;
++            bench.mode = MeasurementMode::Multimeter;
++            fresh();
++            view.measurement(bench);
++            dmm::Result part;
++            part.sequence = 1;
++            part.kind = dmm::Kind::Resistance; part.range = dmm::RangeMode::Auto;
++            part.primary = {1012, Quantity::Resistance, DataStatus::Ok};
++            unsigned count = 0;
++            const auto &range = dmm::Ranges::list(dmm::Function::Resistance, count)[1]; // The kOhm range it is read in.
++            std::snprintf(part.mainText, sizeof part.mainText, "%.*f", int(range.decimals), 1.012);
++            part.rawMagnitude = uint32_t(std::lround(1.012 * std::pow(10, range.decimals)));
++            part.decimals = range.decimals;
++            std::strcpy(part.unit, range.unit); std::strcpy(part.rawUnit, range.unit);
++            dmm::Statistics ohms;
++            for (const double si : {1011.0, 1014.0, 1058.3, 1009.0, 1013.0, 1016.0, 1071.4, 1008.0, 1012.0, 1010.0, 1062.1, 1015.0,
++                                    1011.0, 1013.0, 1012.0}) // The twelve that passed and the three that did not.
++                ohms.push({si, Quantity::Resistance, DataStatus::Ok});
++            char counts[64];
++            std::snprintf(counts, sizeof counts, "%s 12  %s 3", tr(TextId::QcPass), tr(TextId::QcFail));
++            ui::MeterContext check;
++            check.statistics = &ohms;
++            check.qcActive = true;
++            check.qcVerdict = dmm::QcVerdict::Pass;
++            check.qcLimits = "950.0 \xCE\xA9 .. 1.050 k\xCE\xA9";
++            check.qcCounts = counts;
++            check.qcTag = "QC \xC2\xB1" "5%";
++            begin("dmm-qc-pass-kohm");
++            view.multimeter(part, false, DataStatus::Ok, check);
++            view.multimeterStatus(part, false, DataStatus::Ok);
++            shot(display);
++
++            dmm::Result warm;
++            warm.sequence = 1;
++            warm.primary = {23.4, Quantity::Temperature, DataStatus::Ok};
++            std::strcpy(warm.mainText, "23.4"); std::strcpy(warm.unit, "C"); warm.rawMagnitude = 234; warm.decimals = 1;
++            ui::MeterProperties probe(warm);
++            dmm::TemperatureSettings settings;
++            settings.type = dmm::ThermocoupleType::K;
++            settings.source = dmm::JunctionSource::Manual;
++            settings.junctionDeciC = 250;
++            probe.temperature(settings);
++            ui::MeterMenu menu(probe);
++            menu.page(ui::MeterMenu::Page::Temperature);
++            rowKeys();
++            view.multimeter(warm, false, DataStatus::Ok);
++            view.multimeterStatus(warm, false, DataStatus::Ok);
++            begin("dmm-temperature-type");
++            view.properties(menu, menu.row(ui::MeterProperties::ThermocoupleType));
++            shot(display);
++            begin("dmm-temperature-manual");
++            view.properties(menu, menu.row(ui::MeterProperties::ColdJunction));
++            shot(display);
++            settings.source = dmm::JunctionSource::McuLive;
++            probe.temperature(settings).mcuJunction(314);
++            begin("dmm-temperature-live");
++            view.properties(menu, menu.row(ui::MeterProperties::JunctionSource));
++            shot(display);
++            settings.type = dmm::ThermocoupleType::B;
++            settings.source = dmm::JunctionSource::Manual;
++            settings.junctionDeciC = -100;
++            warm.primary = {0, Quantity::Temperature, DataStatus::NoReading}; // Nothing is converted outside the window.
++            std::strcpy(warm.mainText, "--"); warm.rawMagnitude = 0;
++            view.multimeter(warm, false, DataStatus::Ok);
++            probe.temperature(settings).reading(warm, DataStatus::Ok, 0);
++            begin("dmm-temperature-window");
++            view.properties(menu, menu.row(ui::MeterProperties::ColdJunction));
++            const auto window = dmm::Thermocouple::junctionWindow(settings.type);
++            char outside[96];
++            i18n::format<TextId::MsgTypeJunction>(outside, sizeof outside, dmm::Thermocouple::letter(settings.type),
++                                                  i18n::Integer(long(window.from)), i18n::Integer(long(window.to)));
++            view.notify(Tooltip::Usage, outside, lv_tick_get());
++            shot(display);
++            view.service(lv_tick_get() + 10000);
++            screenKeys();
++        }
++        {
++            // A frozen graph while a recording goes on: a cell under load, 25 minutes into its recording, three readings a second.
++            ui::RecorderView recorder;
++            TrendGraph graph;
++            graph.begin(0, 60000000);
++            for (unsigned i = 0; i < 180; ++i) {
++                const uint64_t from = i * uint64_t(60000000) / 180;
++                graph.hold(from, from + 60000000 / 180, 3.842 - .0002 * (i / 3) - (i >= 75 && i < 126 ? .06 : 0), dmm::LogStatus::Ok);
++            }
++            ui::RecorderFrame f;
++            f.graph = &graph;
++            f.phase = ui::RecorderFrame::Phase::Recording;
++            f.meter = f.returnToMeter = f.frozen = true;
++            f.input = "DMM"; f.field = "DC"; f.unit = "V"; f.file = "REC00001.CSV";
++            f.status = dmm::LogStatus::Ok;
++            f.cursor = 128; f.cursorTime = graph.columnStart(128);
++            f.low = f.high = double(graph.column(128).minimum);
++            f.count = 4572;
++            f.elapsed = uint64_t(25 * 60 + 24) * 1000000;
++            f.battery.valid = f.battery.measured = f.battery.low = true;
++            f.battery.percent = 7; f.battery.bars = 1;
++            recorder.create(theme);
++            begin("recorder-frozen-cell"); recorder.show(f); shot(display);
++            recorder.destroy();
++        }
++
+         unsigned critical = 0;
+         for (unsigned i = 0; i < ui::TextDiagnostics::count(); ++i) {
+             const auto &r = ui::TextDiagnostics::at(i);

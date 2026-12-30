@@ -36,6 +36,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocks  # noqa: E402
+import breaks  # noqa: E402
 import package  # noqa: E402
 import circuits  # noqa: E402
 import collisions  # noqa: E402
@@ -180,6 +181,7 @@ _LONE_TAG = re.compile(r"^\s*\{%.*?%\}\s*$")
 _LEAD_TAGS = re.compile(r"^((?:\s*\{%.*?%\})*)(.*)$", re.S)
 _ALWAYS_A_BLOCK = re.compile(r"(#{1,6} |::: *\{|\*\*Read more)")
 _MARK = re.compile("\u27e6(\\d+)\u27e7")
+_ITEM = re.compile(r"- ")
 
 
 def mark_blocks(text):
@@ -204,6 +206,10 @@ def lost_blank_lines(rendered, starts):
     glued = []
     for found in _MARK.finditer(rendered):
         before = rendered[:found.start()].rstrip(" \t")
+        # The items of a list that a loop writes stand one under another without a blank line: that is a list, not a fault.
+        above = _MARK.sub("", before.rstrip("\n").rsplit("\n", 1)[-1])
+        if before.endswith("\n") and _ITEM.match(rendered[found.end():]) and _ITEM.match(above.lstrip()):
+            continue
         if before and not re.search(r"\n[ \t]*\n[ \t]*$", before) and not _MARK.fullmatch(before.strip() or "x"):
             glued.append(int(found.group(1)))
     return _MARK.sub("", rendered), glued
@@ -215,7 +221,7 @@ TREE_WIDTH, TREE_NAME = 100, 30  # a line of a `wide` code block; where the dots
 def tree_offers(row):
     """What a row of a panel offers, in the notation of the menu map: [a | b] are choices."""
     if row.get("offers"):
-        return row["offers"]  # put together from the variants of the panel (Book.panel)
+        return row["offers"]  # put together from the variants of the panel (Book.page_lines)
     options = row.get("options") or []
     if row["kind"] == "choice" and len(options) > 8:
         return f"[{len(options)} choices: {options[0]} … {options[-1]}]"
@@ -223,8 +229,9 @@ def tree_offers(row):
             "page": "→", "information": "shown, not set"}[row["kind"]]
 
 
-def tree_rows(rows, indent, closes):
-    """The rows of one panel or page as lines of a tree; `closes`: the last row ends the branch."""
+def tree_rows(rows, indent, closes, inner=None):
+    """The rows of one panel or page as lines of a tree; `closes`: the last row ends the branch. `inner(row, indent)`
+    gives the lines of the page that a row opens, to print under it."""
     out = []
     for index, row in enumerate(rows):
         prefix = indent + ("└── " if index == len(rows) - 1 and closes else "├── ")
@@ -237,6 +244,8 @@ def tree_rows(rows, indent, closes):
                 current = below + " " * (len(head) - len(below))
             current += word + " "
         out.append(current.rstrip())
+        if inner:
+            out += inner(row, below)
     return out
 
 
@@ -253,6 +262,7 @@ class Book:
         self.out = REPO / "build" / board
         self.catalog = shots.load_catalog(board)
         self.used_shots, self.stubs, self.stale = set(), [], []
+        self.broken = []  # sections that do not render against this firmware (a draft build goes on past them)
         self.used_photos = set()
         self.open_notes = []  # what a section could not establish: `open:` in manual.yml, {#! open: ... !#} in a file
         self.outside = []  # per page size: what tools/pdf.py found beyond the page
@@ -321,6 +331,7 @@ class Book:
             "constant": self.constant, "panels_elsewhere": self.panels_elsewhere,
             # Where a row stands in its list, counted in the firmware's own list.
             "row_number": self.row_number, "row_after": self.row_after, "row_page": self.row_page,
+            "row_path": self.row_path,
         }
 
     # ---- what a section can call ----------------------------------------------------------------
@@ -412,7 +423,7 @@ class Book:
         file. Only for a board whose front was read off an instrument: {% if board.front_panel is defined %}."""
         drawing = described(front.svg(self.board), front.alt(self.board))
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def blocks(self, caption):
         """Our own block diagram of how the firmware connects the processor to the other blocks (tools/blocks.py).
@@ -427,7 +438,7 @@ class Book:
             fail("blocks(): a caption names the kind of source in words, never its files; the files belong in the "
                  "section's sources line")
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def package(self, caption, leads=()):
         """Our own drawing of the processor's package, to find lead 1 and count the leads (tools/package.py), from
@@ -436,7 +447,7 @@ class Book:
         and names them in the legend, for a section about them: package("caption", [1, 3, 4, 5])."""
         drawing = described(package.svg(self.board, leads), package.alt(self.board, leads))
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def scpi_table(self, group):
         """The table of one group of SCPI commands for this board (tools/scpi.py): "system", "scope", "meter-generator" or
@@ -449,7 +460,7 @@ class Book:
         return "\n\n" + scpi.table(self._scpi, group, self.board["id"]) + "\n\n"
 
     def wireless(self, name, caption):
-        """One of our own drawings for the Wireless Module chapter (tools/wireless.py): "link", "tips" or "wires". Each
+        """One of our own drawings for the Wireless Module chapter (tools/wireless.py): "link", "tips", "wires" or "lay". Each
         fact of it carries the line of the firmware's source, the module's README or the wiki that states it, and the
         build stops when that line no longer says so. A caption names the kind of source in words and never its files
         (the project lead's rule): "{files}" in a caption stops the build. "tips" draws our own cell and is for a board whose `inside.cell` was read, so only a section for that board uses it."""
@@ -459,7 +470,7 @@ class Book:
             fail(f"wireless({name!r}): a caption names the kind of source in words, never its files; the files belong in "
                  "the section's sources line")
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def blocks_table(self):
         """The table under the block diagram: how the firmware connects the processor to each block, with the pins
@@ -473,7 +484,7 @@ class Book:
         ZT-706S: {% if board.inside is defined %}."""
         drawing = described(blocks.path_svg(self.board), blocks.path_alt(self.board))
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def blocks_word(self, which):
         """One of the three tables of the control word, bit by bit (tools/blocks.py): "words" (what the firmware writes), "bits"
@@ -497,7 +508,7 @@ class Book:
         entry = self._circuit(name)
         drawing = described(circuits.svg(entry, self.parts), entry["alt"])
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def bom(self, name):
         """The parts list of a circuit: every part by its name in the drawing, and the pack it comes in."""
@@ -576,7 +587,7 @@ class Book:
             self.unfinished_figures.add(ident)
         drawing = described(drawing, self.figures[ident]["alt"])
         return (f'\n\n```{{=html}}\n<figure class="circuit">\n{drawing}\n'
-                f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n</figure>\n```\n\n')
+                f'<figcaption>{_caption(caption)}</figcaption>\n</figure>\n```\n\n')
 
     def sketch(self, name):
         """A sketch for the small computer board, printed from its file circuits/sketches/<name>/<name>.ino,
@@ -601,8 +612,14 @@ class Book:
         rows = self.inventory()["rows"]
         if ident not in rows:
             fail(f"{ident!r} is not a row of the firmware on {self.board['id']}: the ids are in "
-                 f"build/{self.board['id']}/inventory.json under \"rows\"")
+                 f"build/{self.board['id']}/inventory.json under \"rows\"" + self.row_moved(ident))
         return rows[ident]
+
+    def row_moved(self, ident):
+        """For an id that is no row: the rows of other panels with the same last part, where the row may be now."""
+        name = ident.rsplit("/", 1)[-1]
+        same = [other for other in self.inventory()["rows"] if other.rsplit("/", 1)[-1] == name]
+        return f". Of that name there are: {', '.join(same)}" if same else ""
 
     def choices(self, ident):
         """What a row lets you choose, as the screen names it: choices("settings/display/adjustment-popups")
@@ -647,11 +664,19 @@ class Book:
             page = [feature for feature in features if feature["id"].rsplit("/", 1)[0] == ident.rsplit("/", 1)[0]]
             index = [feature["id"] for feature in page].index(ident)
             values = {index if what == "index" else (page[index - 1]["label"] if index else None)}
+        elif ident in rows and "shown" in rows[ident]:
+            # A row of a menu: its place is its place on the page that shows it, not in the flat list behind the
+            # menu. A page as some choice leaves it counts only for a row that no page starts with.
+            shown = rows[ident]["shown"]
+            if not shown:
+                fail(f"{self.current_file}: {asked}({ident!r}): no page of the instrument's menus shows this row (the "
+                     "firmware keeps it for its remote control)" + self.row_moved(ident))
+            values = {place[what] for place in [place for place in shown if "when" not in place] or shown}
         elif ident in rows:
             values = {place[what] for place in rows[ident].get("places", [])}
         else:
             fail(f"{asked}({ident!r}): the inventory has no such row. Row ids: tools/inventory.py --board "
-                 f"{self.board['id']} --print")
+                 f"{self.board['id']} --print" + self.row_moved(ident))
         if len(values) != 1:
             fail(f"{self.current_file}: {asked}({ident!r}): the row has {len(values)} different answers, by the choice made "
                  f"in another row ({', '.join(sorted(map(str, values)))}). Say where it is in words that hold for the case "
@@ -659,8 +684,9 @@ class Book:
         return next(iter(values))
 
     def row_number(self, ident):
-        """Which row of its list a row is, as a word: {{ row_number("panel/meter/measurement/meter-session-log") }}
-        prints "fifteenth". Counted in the firmware's own list, so a release that moves the row moves the word."""
+        """Which row of its page a row is, as a word: {{ row_number("panel/meter/measurement/meter-statistics") }}
+        prints "sixth". Counted on the page that shows it, so a release that moves the row moves the word. The page
+        may be one that another row opens: say with row_path() how the reader gets there."""
         index = self._row_places(ident, "row_number", "index")
         if index >= len(self.ORDINALS):
             fail(f"row_number({ident!r}): row {index + 1} is further down than the build has words for")
@@ -673,11 +699,27 @@ class Book:
             fail(f"{self.current_file}: row_after({ident!r}): it is the first row of its list")
         return after
 
+    def row_path(self, ident):
+        """The way to a row of a menu, as menu() prints it: {{ row_path("panel/scope/decoder/decoder-baud") }} prints
+        Analyze › Protocol decoder › Protocol settings › Baud. The shortest way from the menu of a key; the build
+        stops when two are equally short."""
+        self.row(ident)
+        paths = [entry["path"] for entry in self.inventory()["menu_paths"]
+                 if entry["row"] == ident and entry["path"][0] in inventory.MENU_ROOTS]
+        paths = [path for path in paths if len(path) == min(map(len, paths))]
+        if len(paths) != 1:
+            fail(f"{self.current_file}: row_path({ident!r}): " + ("no menu of the instrument shows this row" if not paths
+                 else "several ways are equally short: " + "; ".join(" › ".join(path) for path in paths)
+                 + ". Write the one you mean with menu()"))
+        return self.menu(*paths[0])
+
     def row_page(self, ident):
         """Which page of a Settings list a row is on, as a word. Only for rows of Settings: a page there always
         shows the same number of rows (read from the firmware). A panel shows three, four or five rows by what
         stands above them, so for a panel's row use row_number() and row_after()."""
         if not any(feature["id"] == ident for feature in self.inventory()["features"]):
+            if ident not in self.inventory()["rows"]:
+                fail(f"{self.current_file}: row_page({ident!r}): the inventory has no such row" + self.row_moved(ident))
             fail(f"{self.current_file}: row_page({ident!r}): a panel's page has no fixed number of rows; use "
                  "row_number() and row_after()")
         index = self._row_places(ident, "row_page", "index")
@@ -711,49 +753,115 @@ class Book:
         return "\n".join(lines)
 
     def panel(self, ident):
-        """A panel of the instrument as a tree, read from the firmware: every row with what it offers. Rows
-        that only some variants of the panel have (a trigger type, a protocol, a wave shape) follow under
-        the variant. For the menu map, where a typed tree would go out of date with the next release."""
-        panels = [panel for panel in self.inventory()["panels"] if panel["id"] == ident]
-        if not panels:
+        """A menu of the instrument as a tree, read from the firmware: every row with what it offers, as the keys
+        show it, and under a row that opens a page of the same menu that page. Rows that only some variants of a
+        page have (a trigger type, a protocol, a wave shape) follow under the variant, and rows that a choice brings
+        under the choice. For the menu map, where a typed tree would go out of date with the next release."""
+        pages = self.inventory()["pages"]
+        if not any(page["id"] == ident for page in pages):
             fail(f"panel({ident!r}): the firmware has no such panel on {self.board['id']}; it has "
-                 + ", ".join(sorted({panel["id"] for panel in self.inventory()["panels"]})))
-        first = panels[0]
-        text = [first["title"]]
-        variants = [panel for panel in panels if panel["variant"]]
-        # A panel that is a list of pages (Display) comes first without a variant, then once per page.
-        pages = not first["variant"] and len(variants) >= 2
-        if len(variants) < 2:
-            text += tree_rows(first["rows"], "", True)
-        else:
-            names = [[row["name"] for row in panel["rows"]] for panel in variants]
-            common = [dict(row) for row in variants[0]["rows"] if all(row["name"] in listed for listed in names)]
-            shared = {row["name"] for row in common}
-            # A row every variant has may still offer something else in one of them: the generator's Duty is
-            # a number with Square and only shown with every other shape. The row then says which is which,
-            # the smaller groups by name and the largest as "otherwise".
-            for row in common:
-                groups = {}
-                for panel in variants:
-                    same = next(found for found in panel["rows"] if found["name"] == row["name"])
-                    groups.setdefault(tree_offers(same), []).append(panel["variant"])
-                if len(groups) > 1:
-                    ordered = sorted(groups.items(), key=lambda item: len(item[1]))
-                    row["offers"] = "; ".join([f"with {', '.join(names)}: {offer}" for offer, names in ordered[:-1]]
-                                              + [f"otherwise {ordered[-1][0]}"])
-            own = [(panel["variant"], [row for row in panel["rows"] if row["name"] not in shared]) for panel in variants]
-            own = [(variant, rows) for variant, rows in own if rows]
-            # Variants with the same rows of their own share one branch: "with Sine, Square, Triangle:".
-            merged = {}
-            for variant, rows in own:
-                merged.setdefault(tuple((row["name"], tree_offers(row)) for row in rows), ([], rows))[0].append(variant)
-            own = [(", ".join(names), rows) for names, rows in merged.values()]
-            text += tree_rows(common, "", not own)
-            for index, (variant, rows) in enumerate(own):
-                final = index == len(own) - 1
-                text.append(("└── " if final else "├── ") + (f"{variant} →" if pages else f"with {variant}:"))
-                text += tree_rows(rows, "    " if final else "│   ", True)
-        return "\n\n```{.wide}\n" + "\n".join(text) + "\n```\n\n"
+                 + ", ".join(sorted({page["panel"] for page in pages})))
+        title = next(page["title"] for page in pages if page["id"] == ident)
+        return "\n\n```{.wide}\n" + "\n".join([title, *self.page_lines(ident, "")]) + "\n```\n\n"
+
+    def page_opens(self, ident, row):
+        """What stands behind a row that opens something: (the note printed on its line, whether its page is printed
+        under it). A page is printed in the tree of its own menu; one that no page of its own menu opens (the
+        frequency counter), where it is opened."""
+        if "elsewhere" in row:
+            return f"→ ({row['elsewhere']})", False
+        pages = {}
+        for page in self.inventory()["pages"]:
+            pages.setdefault(page["id"], page)
+        opened, here = pages[row["opens"]], pages[ident]["panel"]
+        if opened["id"] == opened["panel"]:
+            return f"→ (the {opened['title']} tree)", False
+        openers = {page["panel"] for page in self.inventory()["pages"] for other in page["rows"]
+                   if other.get("opens") == opened["id"]}
+        if opened["panel"] == here or opened["panel"] not in openers:
+            return "→", True
+        return f"→ (in the {pages[opened['panel']]['title']} tree)", False
+
+    def page_lines(self, ident, indent, scope=()):
+        """The rows of one page of a menu, and of the pages below it, as lines of a tree. `scope`: the variants of
+        the page above that the tree has come to ("with Runt:"); a page with the same variants is shown for those."""
+        shown = [page for page in self.inventory()["pages"] if page["id"] == ident]
+        shown = [page for page in shown if page["variant"] in scope] or shown
+        panels = [dict(page, rows=[dict(row) for row in page["rows"]]) for page in shown]
+        for page in panels:
+            for row in page["rows"]:
+                if "opens" in row or "elsewhere" in row:
+                    note, row["below"] = self.page_opens(ident, row)
+                    row["offers"] = f"action {note}" if row["kind"] == "action" else note
+        variants = [page for page in panels if "when" not in page]
+        # A row that some choice takes away says so. A choice of many that do is told in short.
+        for start in variants:
+            for row in start["rows"]:
+                lost = {}
+                for page in panels:
+                    if "when" in page and page["variant"] == start["variant"] \
+                            and all(other["name"] != row["name"] for other in page["rows"]):
+                        lost.setdefault(page["when"]["row"], []).extend(page["when"]["options"])
+                if lost:
+                    row["offers"] = tree_offers(row) + " (not with " + ", ".join(
+                        f"{choice}: {' or '.join(options)}" if len(options) <= 4 else f"every {choice}"
+                        for choice, options in lost.items()) + ")"
+
+        def inside(having):
+            return lambda row, below: self.page_lines(row["opens"], below, having) if row.get("below") else []
+
+        def named(having):
+            """The variants of a branch in words: all but the few that lack it, when those are fewer."""
+            lacking = [panel["variant"] for panel in variants if panel["variant"] not in having]
+            return f"all but {', '.join(lacking)}" if len(lacking) <= 2 and len(having) > 3 else ", ".join(having)
+
+        names = [[row["name"] for row in panel["rows"]] for panel in variants]
+        common = [row for row in variants[0]["rows"] if all(row["name"] in listed for listed in names)]
+        shared = {row["name"] for row in common}
+        # A row every variant has may still offer something else in one of them: the generator's Duty is
+        # a number with Square and only shown with every other shape. The row then says which is which,
+        # the smaller groups by name and the largest as "otherwise".
+        for row in common:
+            groups = {}
+            for panel in variants:
+                same = next(found for found in panel["rows"] if found["name"] == row["name"])
+                groups.setdefault(tree_offers(same), []).append(panel["variant"])
+            if len(groups) > 1:
+                ordered = sorted(groups.items(), key=lambda item: len(item[1]))
+                row["offers"] = "; ".join([f"with {', '.join(names)}: {offer}" for offer, names in ordered[:-1]]
+                                          + [f"otherwise {ordered[-1][0]}"])
+        # Branches with the same rows of their own share one: "with Sine, Square, Triangle:". What a choice
+        # brings is told once for all the variants in which it brings the same.
+        merged = {}
+        for panel in variants:
+            rows = [row for row in panel["rows"] if row["name"] not in shared]
+            if rows:
+                key = ("", tuple((row["name"], tree_offers(row)) for row in rows))
+                merged.setdefault(key, ([], rows))[0].append(panel["variant"])
+        gained = {}
+        for panel in panels:
+            if "when" not in panel:
+                continue
+            start = next(page for page in variants if page["variant"] == panel["variant"])
+            had = {row["name"] for row in start["rows"]}
+            rows = [row for row in panel["rows"] if row["name"] not in had]
+            # The choices of one row that bring the same rows are one branch.
+            key = (panel["variant"], panel["when"]["row"], tuple((row["name"], tree_offers(row)) for row in rows))
+            if rows:
+                gained.setdefault(key, ([], rows))[0].extend(panel["when"]["options"])
+        for (variant, chosen, same), (options, rows) in gained.items():
+            merged.setdefault((f"{chosen}: {' or '.join(options)}", same), ([], rows))[0].append(variant)
+        branches = []
+        for (choice, _), (having, rows) in merged.items():
+            everywhere = len(having) == len(variants)
+            words = [] if choice and everywhere else [named(having)]
+            branches.append((" and ".join([*words, *([choice] if choice else [])]), rows, having))
+        text = tree_rows(common, indent, not branches, inside([panel["variant"] for panel in variants]))
+        for index, (words, rows, having) in enumerate(branches):
+            final = index == len(branches) - 1
+            text.append(f"{indent}{'└── ' if final else '├── '}with {words}:")
+            text += tree_rows(rows, indent + ("    " if final else "│   "), True, inside(having))
+        return text
 
     def settings_tree(self):
         """The whole Settings menu as a tree, page inside page, every row with what it offers."""
@@ -942,8 +1050,18 @@ class Book:
                 try:
                     marked, starts = mark_blocks((MANUAL / "chapters" / template).read_text())
                     body = self.env.from_string(marked).render(self.context)
-                except jinja2.TemplateError as error:
-                    fail(f"chapters/{template}: {error}")
+                except (jinja2.TemplateError, SystemExit) as error:
+                    # After a firmware release a section can name a row, a text or a section that is no longer
+                    # there, and a tool a section calls can find the source changed under it (each stops with a
+                    # message). A release build stops at the first; a draft build lists them all in the work list
+                    # and prints a marked stub in the section's place, so that one build shows the whole of the work.
+                    message = f"manual: chapters/{template}: {error}" if isinstance(error, jinja2.TemplateError) else str(error)
+                    if self.release or not message.strip() or message.strip().isdigit():
+                        raise BuildError(message) from None
+                    self.broken.append({"file": f"chapters/{template}", "error": message.removeprefix("manual: ")})
+                    marked, starts = "", []
+                    body = ("::: {.callout .stub}\nThis section does not build against OpenOSC "
+                            f"{self.version} yet.\n:::\n")
                 body, glued = lost_blank_lines(body, starts)
                 self.glued += [f"chapters/{template}:{line}" for line in glued]
                 body = self.anchor_subsections(body)
@@ -971,7 +1089,12 @@ class Book:
         import json
         (self.out / "worklist.json").write_text(json.dumps(
             {"board": self.board["id"], "version": self.version, "missing": self.stubs, "stale": self.stale,
-             "open": self.open_notes}, indent=1, ensure_ascii=False) + "\n")
+             "broken": self.broken, "open": self.open_notes}, indent=1, ensure_ascii=False) + "\n")
+        if self.broken:
+            print(f"manual: {self.board['id']}: {len(self.broken)} section(s) do not build against this firmware "
+                  f"({self.out / 'worklist.json'}, \"broken\"):")
+            for entry in self.broken:
+                print(f"  {entry['error']}")
         if self.unfinished_figures:
             print(f"manual: {self.board['id']}: {len(self.unfinished_figures)} drawing(s) still to be made: "
                   + ", ".join(sorted(self.unfinished_figures)))
@@ -1052,10 +1175,11 @@ class Book:
         run(command, cwd=self.out)
         path = self.out / output
         page, formulas = maths.set_formulas(path.read_text())
+        page = _TWO_MARKS.sub(r"\1", page)
         glossary_terms(page, self.board["id"])
         page_checks(page, self.board["id"], self.release)
         if print_variant:
-            page = number_continued_lists(page)
+            page = breaks.set_breaks(number_continued_lists(page))
         else:
             print(f"manual: {self.board['id']}: {formulas} formula(s) set")
         path.write_text(page)
@@ -1081,9 +1205,10 @@ class Book:
         # of @page in assets/manual.css. tools/pdf.py still fails the build if anything reaches beyond a page.
         tallest = PAGE_HEIGHT_MM[page] - PAGE_MARGINS_MM - DRAWING_ROOM_MM
         rules = f"@page {{ size: {size}; }}\nfigure.circuit svg {{ max-height: {tallest:.0f}mm; width: auto; }}\n"
-        if page != "a4":  # The cover block is sized to the page.
-            height = {"letter": "11in"}[page]
-            rules += f".cover {{ height: {height}; }}\n"
+        # The cover block is as high as the page. Its height stands here only: to WeasyPrint this file is a user's
+        # style sheet, and a rule for the same property in assets/manual.css would win over it (on Letter the cover
+        # was 297 mm high and the edition line stood 0.4 mm from the edge of the paper).
+        rules += f".cover {{ height: {PAGE_HEIGHT_MM[page]}mm; }}\n"
         (self.out / f"page-{page}.css").write_text(rules)
         target = f"{self.name}-{label}.pdf"
         # tools/pdf.py renders with WeasyPrint as a library and then looks at every page for text or
@@ -1125,7 +1250,8 @@ def number_continued_lists(text):
 def glossary_terms(page, board):
     """Stops the build when the glossary has a definition without a term of its own. A term line that follows a
     definition with no blank line between prints as the tail of that definition, and its own definition then stands
-    under the term before it (52 terms of the ZT-706S edition did, until an outside review counted them)."""
+    under the term before it (52 terms of the ZT-706S edition did, until an outside review counted them). Also when
+    the terms are not in alphabetical order, which the page promises, or when one stands twice."""
     start = page.find('id="sec-reference-glossary"')
     if start < 0:
         return
@@ -1137,11 +1263,31 @@ def glossary_terms(page, board):
     if terms != definitions:
         fail(f"{board}: the glossary has {terms} terms for {definitions} definitions: a term line needs a blank line "
              "above it (chapters/reference/glossary.md), also where a tag line stands between")
+    names = [_text(name) for name in re.findall(r"<dt[^>]*>(.*?)</dt>", part, flags=re.S)]
+    for one, next_one in zip(names, names[1:]):
+        if one.casefold() > next_one.casefold():
+            fail(f"{board}: the glossary is not in alphabetical order: \"{one}\" stands before \"{next_one}\" "
+                 "(chapters/reference/glossary.md; capitals and small letters count alike)")
+        if one.casefold() == next_one.casefold():
+            fail(f"{board}: the glossary has the term \"{one}\" twice")
 
 
 _NOT_TEXT = re.compile(r"<(script|style|pre|code|svg)\b.*?</\1>", re.S)
 _LEFTOVER = re.compile(r":::|\{\{|\}\}|\{%|%\}|\{#|#\}|\*\*\w|(?:^|(?<=>))\s*#{2,6} \w")
+_UNSET = re.compile(r"\$[^$\s][^$]{0,80}\$")   # a formula between dollar signs that nothing set
+# A sentence's full stop after words that end in their own mark: the screen's text ("RESTART DEVICE?", "... ARE
+# KEPT.") or a section's title that is a question. The quoted words are exact, so the second mark is the one to go.
+_TWO_MARKS = re.compile(r'(<span class="screen-text[^"]*">[^<]*[.?!]</span>|<a [^>]*class="xref"[^>]*>[^<]*[?!]</a>)\.(?![.\w])')
+
+
+def _caption(text):
+    """A caption as HTML. A caption does not pass through Pandoc, so a formula between dollar signs is handed on
+    here in the form Pandoc gives one, and tools/maths.py sets it with the others."""
+    return re.sub(r"\$([^$\s][^$]*)\$", lambda found: f'<span class="math inline">\\({found.group(1)}\\)</span>',
+                  html.escape(text, quote=False))
 _GLUED = re.compile(r"[a-z)]\.(?:\d{1,2}\. |[-*] )[A-Z]")
+# A list with no blank line above it is not a list to Pandoc: its steps run on in the paragraph.
+_RUN_ON = re.compile(r"[a-z)][.:] 1[.)] [A-Z]")
 
 
 def _text(fragment):
@@ -1157,7 +1303,8 @@ def page_checks(page, board, release):
     found = []
     for node in re.findall(r">([^<>]+)<", prose):
         node = html.unescape(node)
-        for rule, what in ((_LEFTOVER, "markup printed as text"), (_GLUED, "a list item glued to a sentence")):
+        for rule, what in ((_LEFTOVER, "markup printed as text"), (_GLUED, "a list item glued to a sentence"),
+                           (_UNSET, "a formula printed as text")):
             hit = rule.search(node)
             if hit:
                 found.append(f"{what}: ...{' '.join(node[max(0, hit.start() - 50):hit.end() + 40].split())}...")
@@ -1173,9 +1320,13 @@ def page_checks(page, board, release):
         closed = re.search(r"</(h\d|figcaption|div|p|table|section|figure|pre)>\s*$", page[max(0, match.start() - 40):match.start()])
         if (first and first[0].islower()) or (before and before[-1] not in ".:;!?\u201d\")" and not closed):
             suspects.append(f"after ...{before[-60:]} | first item: {first[:60]}")
+    for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p>", prose, flags=re.S):
+        hit = _RUN_ON.search(_text(paragraph))
+        if hit:
+            suspects.append(f"steps in one paragraph (no blank line above step 1?): {_text(paragraph)[max(0, hit.start() - 50):hit.end() + 40]}")
     if suspects:
         text = (f"{board}: {len(suspects)} numbered list(s) look like running text that the converter took for a "
-                "list:\n  " + "\n  ".join(suspects[:12]))
+                "list, or a list that it took for running text:\n  " + "\n  ".join(suspects[:12]))
         if release:
             fail(text)
         print("manual: " + text)

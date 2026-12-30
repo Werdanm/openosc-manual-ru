@@ -26,7 +26,7 @@ The counts would give {{ m.step_counts_4 }}, but the display's last digit steps 
 
 ### Measure it
 
-You need the {{ board.label }}, the test leads, a battery and the meter. A new battery is above the top of the
+You need the {{ board.label }}, its test leads and the kit's 9 V battery. A new one is above the top of the
 {{ m.range_1 }} range, so we measure it on the next two ranges, {{ m.range_2 }} and {{ m.range_3 }}.
 
 1. Check the battery first, as {{ ref("dmm-first/battery", "Measure a battery") }} says: the leads in the right jacks,

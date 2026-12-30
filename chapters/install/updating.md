@@ -1,4 +1,4 @@
-{#! sources: wiki:Updating; wiki:Releases-and-Versioning; wiki:FAQ; README.md (Step 2); src:src/recovery/screens.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.20 !#}
+{#! sources: wiki:Updating; wiki:Releases-and-Versioning; wiki:FAQ; src:src/recovery/screens.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.20; release:v0.23.32; release:v0.24.0; release:v0.24.5; src:src/recovery/fat_actions.cpp !#}
 {% set files = namespace() %}
 {% for name in release_files %}
 {% if "Localized" in name %}{% set files.localized = name %}{% endif %}
@@ -10,8 +10,10 @@ A new version of OpenOSC is installed through Recovery. You do not need to insta
 1. On the releases page, read the release notes. They say what is new, whether Recovery needs updating
    too, and the SHA-256 checksum of every file.
 2. Download the `.OSC` file for **{{ board.name }}** and check its checksum, as in
-   {{ ref("install/before", "Before you start") }}.
-3. Start Recovery: hold {{ key("F2") }} while the instrument starts. Or, from OpenOSC, choose
+   {{ ref("install/before", "Before you start") }}. It is English only: for another language, take the file that
+   *Other languages*, below, names.
+3. Take every lead off the circuit ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Then start
+   Recovery: hold {{ key("F2") }} while the instrument starts. Or, from OpenOSC, choose
    {{ menu("Settings", "Files & USB", "Recovery / USB files") }} and press {{ key("MENU") }}. At
    {{ says("OPEN RECOVERY?") }}, press {{ key("↓") }} to reach {{ says("Open Recovery") }} and press
    {{ key("MENU") }}.
@@ -24,6 +26,11 @@ A new version of OpenOSC is installed through Recovery. You do not need to insta
    the computer says you can remove it.
 6. Carry on with steps 6 to 10 of {{ ref("install/firmware", "Step 2: install the firmware") }}: choose
    {{ says("UPDATE FIRMWARE") }}, pick your file and confirm.
+
+The first start after an update can take noticeably longer than you are used to: the instrument checks its whole drive, and on a
+drive that Recovery's {{ says("FORMAT EXTERNAL DISK") }} made it also saves copies of the most important files. Leave the power on
+until the screen you know is there. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }} says what
+the copies are for.
 
 Your settings, themes and calibration files are on the storage, and an update keeps them. A new
 option starts at its default. A file the new version cannot read is renamed to `.bad` and replaced
@@ -41,19 +48,27 @@ through the factory update mode, exactly as in
 {{ ref("install/recovery", "Step 1: install Recovery") }}. Copying the `.ZTK` writes to the drive too, so copy off
 what you want to keep before you put the file on it. Then install the `.OSC` as above.
 
+If the drive is damaged, first run the check with the Recovery you have, and update only when its result asks for it:
+{{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }} gives the order, also for a drive that
+takes no file.
+
 The Recovery of OpenOSC {{ version }} ends a copy to the drive cleanly when the storage reports an error partway
-through it, and tells the computer that the copy failed. Updating the firmware alone leaves your Recovery as it was:
-you get this Recovery only by installing the matching `.ZTK`.
+through it, and tells the computer that the copy failed. It also checks the drive's file system before it writes to it, and
+asks you to disconnect only when the computer still has the drive or a copy is not finished. When the drive is damaged
+beyond its own repair, it can let a computer try ({{ ref("troubleshooting/repair-on-computer", "Repair the drive on a computer") }}). Updating the firmware alone
+leaves your Recovery as it was: you get this Recovery only by installing the matching `.ZTK`. If yours is older, do that
+once with this update.
 
 ### Other languages
 
 For a language other than English, take the matching `.OSC` for your model and language from
 `{{ files.localized }}`. Each of these holds English and one other language,
 with the font pack that language needs, and Recovery installs the fonts with the firmware.
+To switch between the two, open Settings and press {{ key("F3") }} on its first page.
 {{ ref("settings/language", "Language") }} names the languages.
 
-- Install a Recovery of the **same release** first, if yours is older. Some older ones reject the file,
-  with {{ says("INVALID OPENOSC IMAGE HEADER") }} or {{ says("FONT PACK IS INVALID") }}, and leaves the
+- Install a Recovery of the **same release** first, if yours is older. An older one may reject the file,
+  with {{ says("INVALID OPENOSC IMAGE HEADER") }} or {{ says("FONT PACK IS INVALID") }}, and leave the
   installed firmware as it is.
 - The fonts need about 220 KiB of free space. If Recovery says
   {{ says("DISK TOO FRAGMENTED FOR FONTS") }}, copy files to your computer, delete them from the drive and try
@@ -64,7 +79,7 @@ with the font pack that language needs, and Recovery installs the fonts with the
 ### Going to an older version
 
 Before you install a version earlier than 0.22.0 while the USB controller is set to **Auto**: choose
-{{ menu("Settings", "Files & USB", "USB controller") }} and set it to **Enabled** or **Disabled**,
+{{ menu("Settings", "Files & USB", "USB", "USB controller") }} and set it to **Enabled** or **Disabled**,
 then {{ menu("Settings", "Device", "Performance", "Restart device") }} to save it.
 
 ::: {.callout .try}

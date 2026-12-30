@@ -16,8 +16,9 @@ The reasons:
 ::: {.callout .jargon}
 **Ground** is the point that voltages in a circuit are measured from. On this instrument it is the
 ground clip of each probe; the two clips are joined inside. It is not the same as **earth**, the
-protective wire of a building's mains wiring. A **live** point is one that has a voltage on it,
-measured from ground.
+protective wire of a building's mains wiring, which is joined to the soil. A **live** point is one that has a voltage
+on it measured from earth, because that is what you stand on. In equipment that is not separated from mains, the
+circuit's own ground can be live: two of its points can read 0 V between them, and each can still give you a shock.
 :::
 
 ### The ground clip and a live point
@@ -39,7 +40,8 @@ manual or in OpenOSC says that it is safe.
 
 The multimeter can also show a warning triangle when a voltage reaches a threshold you set, as in
 {{ ref("dmm-tools/voltage-warning", "Voltage warning") }}. The triangle is an aid, not a test. No triangle does not mean
-that a point is free of voltage: check that with a suitable method before you touch it.
+that a point is free of voltage: in a low-voltage circuit, go through
+{{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }} before you touch it.
 
 ### What to practise on instead
 
@@ -60,15 +62,16 @@ These give you real signals and real readings, with no mains wiring in reach:
 
 ::: {.callout .safety}
 Before you probe the output of an adapter or any other powered circuit, unplug the instrument's USB
-cable and run on battery. Put every ground clip on one point: the output's negative wire, as the drawing on the label
-shows. If the label does not show which wire is which, or you do not know that the output is separated from mains,
-do not connect. Running on battery takes the computer out of the path, nothing more: it does not make the circuit
-safe.
+cable and run on battery. Put every ground clip on one point, the circuit's common. On an adapter with a single DC
+output that is the negative wire, as the drawing on the label shows. A supply that gives a plus and a minus voltage has
+a third wire, its 0 V: that one is the common, not the minus. If you do not know which point is the common, or
+do not know that the output is separated from mains, do not connect. Running on battery takes the computer out of the
+path, nothing more: it does not make the circuit safe.
 :::
 
 ### Cautions for any voltage above {{ board.manual.caution_ac }} AC or {{ board.manual.caution_dc }} DC
 
-Keep your fingers behind the protective collar of the probe, and do not touch the metal tip. When you
+{{ place("above") }}Keep your fingers behind the protective collar of the probe, and do not touch the metal tip. When you
 use an oscilloscope probe, make sure the cover of the USB port is firmly closed, so that you cannot
 touch its bare metal.
 

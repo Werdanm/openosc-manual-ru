@@ -1,12 +1,17 @@
-{#! sources: wiki:Oscilloscope; zoyi:safety instructions (PDF p6); src:src/application/plot_actions.cpp; src:src/ui/scope/trace_move.cpp; src:src/ui/scope/control_groups.cpp; locales/en.json !#}
-Three views that are not about one waveform at one moment.
+{#! sources: wiki:Oscilloscope; zoyi:safety instructions (PDF p6); src:src/application/plot_actions.cpp; src:src/ui/scope/trace_move.cpp; src:src/ui/scope/control_groups.cpp; src:src/ui/scope/control_properties.cpp (Persistence, 0 ms); src:include/openosc/ui/scope/options.hpp (persistenceMs starts at 0); src:src/application/instruments/scope_keys.cpp (F4 and MENU while cursors are on); the figures of two sines, worked out here; locales/en.json !#}
+Three views that are not about one waveform at one moment. The steps open {{ says("ANALYZE") }} with {{ key("F4") }}. If
+{{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("F4") }} selects the {{ says("Cursor") }} card instead: press
+{{ key("MENU") }} then.
 
 ### XY mode
 
 **For:** plotting one channel against the other instead of against time. Channel 1 moves the dot
-left and right, channel 2 up and down. Two sine waves of the same frequency draw a circle, a line or
-an ellipse, depending on how far apart in time they are. Used to compare two signals or to plot a
-component's behaviour.
+left and right, channel 2 up and down. Used to compare two signals or to plot a component's behaviour.
+
+Two sine waves of the same frequency draw a figure that shows how far apart in time they are: a line that climbs to the
+right when they rise and fall together (one that drops to the right when one rises as the other falls), a slanted ellipse when one comes a little later, and at a quarter of a cycle an ellipse without a
+slant. That one is a circle only when it is as wide as it is tall on the screen. The width follows channel 1's volts per
+division, and the height channel 2's. So a flattened ellipse without a slant still means a quarter of a cycle.
 
 Both probes' ground clips go on the circuit's ground, one identified common point, never on two different points. If
 you do not know which point is the common, stop: see
@@ -42,7 +47,7 @@ between the normal grid and the square grid clears references too.
 like the glow of an old screen.
 
 1. Press {{ key("F4") }}, choose {{ says("Display") }}, then {{ says("History") }}.
-2. Set {{ says("Persistence") }}: from 250 ms up to 10 000 ms, or {{ says("Infinite") }}.
+2. Set {{ says("Persistence") }}: from 250 ms up to 10 000 ms, or {{ says("Infinite") }}. {{ says("0 ms") }}, where it starts, is off.
 3. Close the panel.
 
 Earlier pictures fade in three steps of brightness and disappear after the chosen time, in normal and

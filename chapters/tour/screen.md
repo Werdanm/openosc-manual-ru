@@ -1,4 +1,4 @@
-{#! sources: wiki:Controls (Status bar); wiki:Oscilloscope (memory label); wiki:Multimeter; zoyi:Oscilloscope Mode Main Interface (PDF pp. 8-10); src:src/ui/screens/scope_status.cpp; src:src/ui/application_view.cpp; src:include/openosc/companion/wireless_glyph.hpp; src:src/application/instruments/scope_adjustments.cpp; release:v0.23.11; release:v0.23.16; release:v0.23.20; screenshot dmm-vdc; screenshot scope-first-look !#}
+{#! sources: wiki:Controls (Status bar); wiki:Oscilloscope (memory label); wiki:Multimeter; zoyi:Oscilloscope Mode Main Interface (PDF pp. 8-10); src:src/ui/screens/scope_status.cpp; src:src/ui/application_view.cpp; src:include/openosc/companion/wireless_glyph.hpp; src:src/application/instruments/scope_adjustments.cpp; src:src/ui/components/battery_indicator.cpp; src:src/application/instruments/meter_qc.cpp; src:src/ui/screens/screen_host.cpp; release:v0.23.11; release:v0.23.16; release:v0.23.20; release:v0.24.3; release:v0.24.4; screenshot dmm-vdc; screenshot scope-first-look !#}
 The top line of the screen is the **status bar**. It tells you what the instrument is doing right now:
 whether it is live or frozen, whether the oscilloscope is waiting for a trigger, and what the battery
 is doing. Read it before you read the numbers. This page covers the multimeter and oscilloscope screens.
@@ -10,13 +10,16 @@ Their items differ, so each has its own part below.
 
 - **{{ says("LIVE") }}** at the top left. The reading follows the probes. Press {{ key("HOLD") }} and
   the badge changes to {{ says("HOLD") }}, and the reading stays still. Press {{ key("HOLD") }} again
-  to return to live readings.
+  to return to live readings. {{ says("REL") }} behind the word means that the number is the difference from a
+  {{ ref("dmm-tools/relative", "reference") }}, not the value itself.
 - **{{ says("REC") }}** appears while the multimeter is writing a log file to the storage. See
   {{ ref("dmm-tools/logging", "Logging to a file") }}.
+- A tag such as *QC ±5%* or *QC Min-Max* stands after the badge while a
+  {{ ref("dmm-tools/qc-check", "QC check") }} is running. Its colour follows the latest result.
 - On the second line, at the right, **{{ says("AUTO") }}** and the top of the range show the range. The
   unit follows the function you have chosen, such as V, A or Ω. The range is chosen for you.
   {{ ref("dmm-tools/ranges", "Auto and manual range") }} explains the choice.
-- The **battery** icon sits in the top right corner. {{ ref("settings/display/battery", "Battery") }}
+- The **battery** icon sits in the top right corner. {{ ref("settings/display/status-bar/battery", "Battery") }}
   changes it to show volts or a percentage instead.
 - A small **wireless** icon appears near the battery once a Wireless Module has been fitted and has answered.
   See {{ ref("settings/wireless-module", "Wireless Module") }}.
@@ -45,10 +48,10 @@ Their items differ, so each has its own part below.
   record the picture uses. The bar shows which part of the record is on the screen. A label such as
   {{ says("<512K") }} means the record used fewer points than its budget.
 - **The counter** shows frames per second, or the sample rate, or nothing at all. Which one is set in
-  {{ ref("settings/display/top-bar-counter", "Top bar counter") }}.
-- **A letter**, {{ says("L") }}, {{ says("M") }} or {{ says("H") }}, shows the speed profile the
-  oscilloscope is using: 200, 280 or 360 MHz. It only appears when
-  {{ ref("settings/display/clock-indicator", "Clock indicator") }} is On.
+  {{ ref("settings/display/status-bar/top-bar-counter", "Top bar counter") }}.
+- **A letter**, {{ says("L") }}, {{ says("B") }}, {{ says("M") }} or {{ says("H") }}, shows the speed profile the
+  oscilloscope is using: 200, 250, 280 or 360 MHz. It only appears when
+  {{ ref("settings/display/status-bar/clock-indicator", "Clock indicator") }} is On.
 - **Small icons** show the state of the rest of the instrument. A USB icon shows that a computer is
   connected. A generator icon shows that the signal generator's output is on. A wireless icon appears once a
   {{ ref("settings/wireless-module", "Wireless Module") }} has been fitted and has answered, on the oscilloscope, the multimeter
@@ -57,13 +60,15 @@ Their items differ, so each has its own part below.
   to join or a join has failed. It has faint arcs while it joins or scans for a network. It is in the accent colour when it is connected, or when
   the module runs its own network.
 - **The battery** is at the top right, as on the multimeter. While the battery charges, the icon shows a
-  plus sign, and the text modes show {{ says("CHG") }}.
+  plus sign, and the text modes show {{ says("CHG") }} until the charger reports the battery full. The colour of
+  the number is set in {{ menu("Settings", "Display", "Status bar", "Battery color") }}.
 
 ### Pop-ups over the picture
 
 When a key changes a setting, a short pop-up can appear over the picture with the new value. The multimeter and the
-oscilloscope each have their own choice, under {{ menu("Settings", "Display", "Adjustment pop-ups") }}. The choice is
-Off by default. {{ ref("settings/display/adjustment-popups", "Adjustment pop-ups") }} lists the choices.
+oscilloscope each have their own choice, under {{ menu("Settings", "Keys & tips", "Adjustment pop-ups") }}. The choice is
+Off by default. With Off, changing the coupling of a channel with its shortcut still shows a short message, such as
+CH1 DC. {{ ref("settings/keys-and-tips/adjustment-popups", "Adjustment pop-ups") }} lists the choices.
 
 ### When the word changes
 

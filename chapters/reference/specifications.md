@@ -1,4 +1,5 @@
-{#! sources: zoyi:specifications (ZT-703S manual, PDF p35-39; ZT-706S manual, PDF p35-39), overview and run modes (both manuals, PDF p5, p23), signal generator output (ZT-703S manual, PDF p25); wiki:Supported-Devices; wiki:Oscilloscope; wiki:Performance-Profiles; wiki:Signal-Generator; wiki:Multimeter; wiki:FAQ; src:include/openosc/generator/capabilities.hpp; src:src/measurement/dmm/ranges.cpp; src:src/measurement/dmm/record_codec.cpp; README.md (Recovery); src:include/openosc/storage/block_journal.hpp !#}
+{#! sources: src:src/measurement/dmm/ranges.cpp; src:include/openosc/acquisition/record_depths.hpp; zoyi:specifications (ZT-703S manual, PDF p35-39; ZT-706S manual, PDF p35-39), overview and run modes (both manuals, PDF p5, p23), signal generator output (ZT-703S manual, PDF p25); wiki:Supported-Devices; wiki:Oscilloscope; wiki:Performance-Profiles; wiki:Signal-Generator; wiki:Multimeter; wiki:FAQ; src:include/openosc/generator/capabilities.hpp; src:src/measurement/dmm/ranges.cpp; src:src/measurement/dmm/record_codec.cpp; README.md (Recovery); src:include/openosc/storage/block_journal.hpp !#}
+{#! open: the figures of an instrument whose processor was replaced by a GD32H737: only the record length is given here, from the firmware's source; we have not checked one. !#}
 Look here when you want to know what the instrument can do, or whether a difference between two
 readings is bigger than the instrument's own uncertainty.
 
@@ -65,6 +66,8 @@ From the manufacturer's manual, page 31.
 
 AC voltage and AC current are specified from 40 Hz to 1 kHz.
 
+The 4-20 mA loop reading is taken on the milliamps ranges above. We have not found a separate accuracy figure for the loop.
+
 From the manufacturer's manual, page 32 (voltage) and page 33 (current).
 
 | Function | Range | Step | Accuracy |
@@ -111,6 +114,8 @@ From the manufacturer's manual, page 33 (resistance) and page 34 (capacitance).
 
 AC voltage and AC current are specified from 40 Hz to 1 kHz.
 
+The 4-20 mA loop reading is taken on the milliamps ranges above. We have not found a separate accuracy figure for the loop.
+
 From the manufacturer's manual, page 32 (voltage) and page 33 (current).
 
 | Function | Range | Step | Accuracy |
@@ -133,14 +138,14 @@ From the manufacturer's manual, page 32 (voltage) and page 33 (current).
 
 From the manufacturer's manual, page 33 (resistance) and page 34 (capacitance).
 
-OpenOSC's table of ranges is the same, except that it lists the 25 MΩ range with three decimals, as
-25.000 MΩ.
+OpenOSC's table of ranges is the same.
 {% endif %}
 
 Continuity and diode test are also listed. The manufacturer also lists a frequency function (9.999 Hz
 to 99.99 kHz, ±(2.0%+2) on the lowest range and ±(0.1%+2) above it). OpenOSC has no frequency function
-of its own: it shows a frequency beside a true RMS AC reading. It adds thermocouple temperature, for
-which no accuracy is stated.
+of its own: it shows a frequency beside a true RMS AC reading. It adds temperature with a thermocouple or a
+platinum sensor, for which no accuracy is stated. What the resistance figures above mean for a platinum sensor is worked
+out in {{ ref("dmm-functions/temperature-offset", "How close is it?") }}.
 
 The list of continuity, diode test and frequency is from the manufacturer's manual, page 34.
 
@@ -173,11 +178,15 @@ The largest voltage the inputs may take is in
 | Channels | 2 |
 | Vertical | 20 mV/div to 10 V/div |
 | Time per division | 10 ns/div to 20 s/div |
-| Sample rate, per channel | 100 MS/s (200/100 profile), 140 MS/s (280/140), 90 MS/s (360/90) |
-| CH1 interleave, CH1 alone | {{ board.scope.interleave }}; up to 200, 280 or 180 MS/s |
+| Highest sample rate, per channel | 100 MS/s (200/100 profile), 125 MS/s (250/125), 140 MS/s (280/140), 90 MS/s (360/90) |
+| CH1 interleave, CH1 alone | {{ board.scope.interleave }}; up to 200, 250, 280 or 180 MS/s |
 | Record | Up to 512K points, shared by the channels that are on |
 
-As OpenOSC sets it.
+As OpenOSC sets it. These rates are the highest, not the rate of every record. At 100 MS/s, 512K points of one channel
+last about 5 ms, so with more time per division the instrument takes fewer samples each second: see
+{{ ref("scope-controls/horizontal", "Time per division") }}.
+
+An instrument whose processor has been replaced by a GD32H737 ({{ ref("mods/gd32", "Another processor: the GD32H737") }}) holds up to 256K points, says the firmware's source.
 
 The profiles are explained in {{ ref("scope-controls/performance", "Performance profiles") }}. The
 360/90 profile runs the processor beyond its rated clock: use it at your own risk.
@@ -200,8 +209,8 @@ the output. OpenOSC's limits are:
 | Positive sine | 2 MHz |
 | Sawtooth | 200 kHz |
 
-An external generator module makes the signal. The amplitude is set in volts in steps of 0.1 V, and
-the duty cycle of the square wave from 1 % to 100 %. The amplitude is nominal, not calibrated. The highest frequency of
+A generator module inside the case, a circuit apart from the processor, makes the signal. The amplitude, from the lowest
+point of the wave to its highest, is set in volts in steps of 0.1 V, and the duty cycle of the square wave from 1 % to 100 %. The amplitude is nominal, not calibrated. The highest frequency of
 each shape is in {{ ref("generator/waveforms#highest", "How high the frequency can go") }}, and the sine's highest frequency
 falls as the amplitude rises, as {{ ref("generator/level-module", "Output level") }} explains.
 
@@ -214,7 +223,7 @@ As OpenOSC sets it.
 | Positive sine | 294 kHz |
 | Sawtooth | 100 kHz |
 
-The built-in DAC makes the signal. In the 200/100 profile the sine and positive sine stop at 223.2 kHz.
+The built-in DAC makes the signal. In the 200/100 and 250/125 profiles the sine and positive sine stop at 223.2 kHz.
 The level is set as DAC codes and is not calibrated in volts. While the generator streams from the DAC,
 the oscilloscope's largest sample rate is halved.
 

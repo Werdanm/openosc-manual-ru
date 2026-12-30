@@ -18,7 +18,7 @@ The data sheets of the two kit chips print their leads in this order. The NE555'
 ### Our board
 
 {% if board.inside is defined %}{% set p = onboard("processor") %}
-The processor is a square part with leads on all four sides: {{ p.leads }}. Its top is blank, so the mark of lead 1 is found on the corner, not on a printed number. The marks we could see at that corner are: {% for m in p.lead1_marks %}{{ m }}{% if not loop.last %}; {% endif %}{% endfor %}. Lead 1 is {{ p.lead1_where }}. The count runs {{ p.lead1_count }}. The mark at the opposite corner, {{ p.lead1_not }}, is not lead 1.
+The processor is a square part. Its leads are {{ p.leads }}. Its top is blank, so the mark of lead 1 is found on the corner, not on a printed number. The marks we could see at that corner are: {% for m in p.lead1_marks %}{{ m }}{% if not loop.last %}; {% endif %}{% endfor %}. Lead 1 is {{ p.lead1_where }}. The count runs {{ p.lead1_count }}. The mark at the opposite corner, {{ p.lead1_not }}, is not lead 1.
 
 One thing agrees with the count: {{ p.lead1_agrees }}. That is a place that fits it, not a lead we followed. {% if not p.lead1_measured %}No lead was tied to a pad or a hole with a meter, so we have not measured it.{% endif +%}
 
@@ -29,7 +29,7 @@ The ZT-703S edition does not give the processor's leads. The counting above is t
 
 ### Measure it
 
-You need the NE555 and the LM358 from the kit and a breadboard. Both chips are eight-lead DIPs, placed across the middle channel of the breadboard as {{ ref("bench/breadboard", "The breadboard") }} describes.
+You need the NE555 and the LM358 from the kit and a breadboard with no battery and no cable on it. Both chips are eight-lead DIPs, placed across the middle channel of the breadboard as {{ ref("bench/breadboard", "The breadboard") }} describes.
 
 1. Place the NE555 with its notch at the end away from you. Point at each lead in turn, without touching it, and say its number, counting from lead 1 as above.
 2. Check: lead 8 sits across the notch from lead 1, and lead 4 is across from lead 5.

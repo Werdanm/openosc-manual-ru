@@ -1,4 +1,4 @@
-{#! sources: wiki:Protocol-Decoders; docs/DECODER_RS485_DMX512.md; src:include/openosc/decode/protocols/spi.hpp; src:src/application/instruments/editor_keys.cpp; src:include/openosc/decode/settings.hpp; src:src/ui/editors/decoder_properties.cpp; src:src/decode/table_text.cpp; locales/en.json !#}
+{#! sources: wiki:Protocol-Decoders; docs/DECODER_RS485_DMX512.md; src:include/openosc/decode/protocols/spi.hpp; src:src/decode/protocols/i2c.cpp (when NAK is set); src:src/application/instruments/editor_keys.cpp; src:include/openosc/decode/settings.hpp; src:src/ui/editors/decoder_properties.cpp; src:src/decode/table_text.cpp; locales/en.json !#}
 **I2C** and **SPI** use a clock wire, so a decoder needs two probes: channel 1 on one wire and
 channel 2 on the other. Read {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}
 first.
@@ -13,34 +13,36 @@ inside the instrument. Clip both to the board's ground, at the same point.
 I2C has a clock line, SCL, and a data line, SDA. The controller names a device by its address and says
 whether it reads or writes.
 
-1. Probe SDA with channel 1 and SCL with channel 2, grounds to the board's ground. This is the
+1. With both ground clips on the board's ground, probe SDA with channel 1 and SCL with channel 2. This is the
    starting arrangement.
 2. Switch on both channels and get the traffic on screen. See
    {{ ref("scope-trigger/edge", "The edge trigger") }}.
-3. Press {{ key("F4") }}, choose {{ says("Decoder") }}, then {{ says("Protocol") }} and pick
-   {{ says("I2C") }}.
-4. If your wires are the other way round, change {{ says("SDA / SCL") }}.
-5. Press {{ key("F4") }} twice: once back to {{ says("ANALYZE") }}, once to the table. A third press
-   would switch the decoder off.
+3. Open the decoder ({{ ref("scope-decode/what-decoding", "Open the decoder") }}), choose {{ says("Protocol") }} and pick
+   {{ says("I2C") }}. If your device speaks SMBus, choose {{ ref("scope-decode/smbus", "SMBus") }} instead.
+4. If your wires are the other way round, open {{ says("Protocol settings") }} and change {{ says("SDA / SCL") }}.
+5. Press {{ key("F4") }} until the table shows, and no further: one more press switches the decoder off.
 
 Each row of the table is one transaction. The identifier column shows the address in hex followed by
 {{ says("R") }} for read or {{ says("W") }} for write, for example {{ says("68W") }}. The data column
-holds the bytes. A status of {{ says("NAK") }} means a byte was not acknowledged.
+holds the bytes. A status of {{ says("NAK") }} means that the address, or a byte written to the device, was not acknowledged.
 
-Open the details with {{ key("MENU") }} to see the address, whether it was acknowledged and whether
-the transaction ended with a stop.
+Open the details with {{ key("MENU") }} to see which. `addr NACK` means that no device answered at that address:
+check the address, the device's power and the wiring. A busy device can also stay silent for a moment. `addr ACK` on a
+write with {{ says("NAK") }} means that the device answered and then refused a byte. At the end of a read the controller
+itself leaves the last byte unacknowledged, to tell the device to stop. That is normal, so the row reads {{ says("ok") }},
+although the details count one NACK. The details also say whether the transaction ended with a stop.
 
 ### Worked example 2: an SPI display
 
 SPI has a clock (SCLK) and one or two data lines. The decoder reads **one** data line. It does not use
 the chip-select wire, so the panel says {{ says("SPI without CS: words from pauses or a manual start") }}.
 
-1. Probe SCLK with channel 2 and the data wire with channel 1. This is the starting arrangement; it
-   can be changed.
+1. With both ground clips on the board's ground, probe SCLK with channel 2 and the data wire with channel 1. This is the
+   starting arrangement; it can be changed.
 2. Get the traffic on screen.
 3. Choose {{ says("SPI") }} as the protocol.
-4. Check these rows against your device's documentation. The first, {{ says("SCLK / data") }}, is the {{ row_number("panel/scope/decoder/decoder-sclk-data") }} row of the
-   decoder panel, and the others follow it: press {{ key("↓") }} to reach them (More ↓ at the foot of a page means more rows below).
+4. Open {{ says("Protocol settings") }} and check these rows against your device's documentation. {{ says("SCLK / data") }} is
+   the first, and the others follow it: press {{ key("↓") }} to reach them.
 
 | Row | Starting value | What it is |
 |---|---|---|

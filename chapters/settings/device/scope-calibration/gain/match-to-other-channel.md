@@ -9,20 +9,19 @@ an absolute gain, use {{ menu("Device", "Scope calibration", "Gain", "Start meas
 voltage.
 
 **What it changes.** The gain of the chosen channel, for the V/div both channels are set to on the oscilloscope,
-saved in `scope_gain.json` when you save the match. The V/div row of this page is not used.
+saved in `scope_gain.json` when you save the match. The V/div row of this page is not used. To match another range, set
+both channels to it, use a square wave whose height fits it, and match again.
 
 **Before you start.**
 
 - Select the oscilloscope as the instrument. Otherwise the screen says {{ says("Select Scope first") }}.
 - Enable RUN, and finish any other operation first. Otherwise the screen says
   {{ says("Enable RUN and finish other operations") }}.
-- Connect both probe tips to the same stable square wave, and both ground clips to its ground, one and the same
-  point. With a source of your own, you must know which point that is and that the source is separated from mains,
-  or leave it unconnected: see {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
-- While the oscilloscope is in use and the generator output is off, the instrument puts a 1 kHz square on the
-  generator's signal terminal, unless {{ ref("settings/device/power/generator-reference", "1 kHz reference") }} is
-  switched off.
+- Put both probes on one steady square wave, as {{ ref("calibration/match", "Match the two channels") }} says: which source
+  will do, how high its wave must be, what you must know of it before you connect, and the order of the clips and tips.
 - Set the same probe ratio on both channels.
+- Set Type to Voltage on both, in each channel's panel. With a current probe on either one, the screen says
+  {{ says("Not for a current probe: set Type to Voltage") }}.
 - Turn both channels on, set DC coupling and the same V/div on both. The match is refused in Roll, and when
   the channels use different ranges or AC coupling. There is no Roll at a time per division faster than
   {{ constant("roll.from_ms_per_div") }} ms.
@@ -32,10 +31,12 @@ saved in `scope_gain.json` when you save the match. The V/div row of this page i
    {{ key("MENU") }}. The match page opens with the title {{ says("MATCH CHANNEL GAIN") }}.
 3. Follow the rows on the match page. It measures the signal, and then shows the new correction and how
    far the two channels differ near their edges. If it says {{ says("Under 60 codes: lower V/div") }} or
-   {{ says("Input at the ADC limit: raise V/div") }}, change V/div on both channels and measure again. With equal
-   probe ratios, use {{ says("Swap probes") }} too, as in {{ ref("calibration/how#match", "Running the calibrations") }}.
-4. Save the correction if the result is right. Choose Cancel to leave it as it was.
+   {{ says("Input at the ADC limit: raise V/div") }}, the wave does not fit this range. Change its height and measure again.
+   Another V/div would correct another range. With equal probe ratios, use {{ says("Swap probes") }} too: you exchange the
+   two probes' plugs at the inputs, as in {{ ref("calibration/match", "Match the two channels") }}.
+4. Save the correction if the result is right. Choose Cancel to leave it as it was. Then take both tips off the signal, and
+   the ground clips last.
 
 **How to undo it.** Choose {{ menu("Device", "Scope calibration", "Gain", "Use factory gain") }}. It switches
-off the gain corrections, both channels. For the full procedure, see
-{{ ref("calibration/how#match", "Running the calibrations") }}.
+off every gain correction, on both channels and every range, not only this one. For the full procedure, see
+{{ ref("calibration/match", "Match the two channels") }}.

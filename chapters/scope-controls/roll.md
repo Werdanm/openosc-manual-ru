@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/request.hpp; docs/SCOPE_TRIGGERS.md; locales/en.json !#}
+{#! sources: wiki:Oscilloscope; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/request.hpp; docs/SCOPE_TRIGGERS.md; src:src/application/instruments/scope_keys.cpp; locales/en.json !#}
 Most of the time the instrument waits for a trigger, then draws the whole picture at once. When the time per
 division is very slow, waiting for a trigger makes the screen wait for seconds, too. **Roll** mode works
 differently. The picture scrolls from right to left, like a chart that is being written as the readings
@@ -7,7 +7,7 @@ arrive. You see each new reading appear at the right edge.
 **What it is for.** Watching a slow change as it happens, such as a voltage that rises or falls over several
 seconds.
 
-**When would I use it.** The time per division is so long that a normal picture would sit still for a long time
+**When would I use it?** The time per division is so long that a normal picture would sit still for a long time
 before it updated. You want to see the change as it happens.
 
 ::: {.callout .jargon}
@@ -21,7 +21,8 @@ trigger mode is {{ says("Auto") }}, the trigger type is {{ says("Edge") }}, and 
 
 ### Switch Roll on
 
-1. Press {{ key("F4") }} to open the ANALYZE panel.
+1. Press {{ key("F4") }} to open the ANALYZE panel. If the cursors are on, {{ key("F4") }} selects them instead: press
+   {{ key("MENU") }} then, and the panel opens.
 2. Choose {{ says("Acquisition") }}, and press {{ key("MENU") }}.
 3. Look at the {{ says("Rolling") }} row. It is a switch. It reads {{ says("Auto") }} by default. If it reads {{ says("Off") }},
    press {{ key("MENU") }} once to switch it to Auto.
@@ -59,6 +60,6 @@ Roll has its own controls, so some of the usual ones are not there. The instrume
   a trigger, as explained in {{ ref("scope-trigger", "Trigger") }}.
 
 ::: {.callout .try}
-Before you turn Roll on, check the conditions above: the top line does not read STOP, Rolling reads Auto, the trigger mode and type are Auto and Edge, and the scope is at {{ constant("roll.from_ms_per_div") }} milliseconds per division or slower. Then, if the F1 card is not lit, press {{ key("F1") }} once. Then press {{ key("←") }} to make the time per
+Switch Roll on as above. If the F1 card is not lit, press {{ key("F1") }} once. Then press {{ key("←") }} to make the time per
 division faster, one step at a time. Watch the picture until it stops scrolling. Then press {{ key("→") }} to make it slow again.
 :::

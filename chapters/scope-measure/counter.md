@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/counter_text.hpp; src:src/ui/components/scope_footer.cpp; src:include/openosc/acquisition/measurements.hpp; src:src/ui/scope/controls.cpp; locales/en.json !#}
+{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/counter_text.hpp; src:src/ui/components/scope_footer.cpp; src:include/openosc/acquisition/measurements.hpp; src:src/ui/scope/controls.cpp; src:src/application/instruments/scope_keys.cpp (F4 and MENU while cursors are on); locales/en.json !#}
 Your oscilloscope has two ways to find a frequency.
 
 - The **readout** {{ says("f") }} works it out from the picture it captured.
@@ -9,8 +9,9 @@ crystal-driven clock. It keeps counting even while the screen is stopped with {{
 
 ### Show the counter on the waveform
 
-1. Press {{ key("F4") }} to open {{ says("ANALYZE") }}.
-2. Choose {{ says("Display") }}, then {{ says("Frequency counter") }}.
+1. Press {{ key("F4") }} to open {{ says("ANALYZE") }}. If {{ ref("scope-measure/cursors", "cursors") }} are on, {{ key("F4") }} selects
+   the {{ says("Cursor") }} card instead; then press {{ key("MENU") }}.
+2. Choose {{ says("Measurements") }}, then {{ says("Frequency counter") }}.
 3. Set {{ says("Counter") }} to {{ says("CH1") }} or {{ says("CH2") }}.
 4. Press {{ key("F4") }} until you are back on the waveform.
 

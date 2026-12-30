@@ -11,6 +11,9 @@
 // At each start (power on or the reset button) the sketch reads the count from EEPROM address 0,
 // adds one, and writes it back. A fresh EEPROM reads 0xFF, which counts as zero. Then it blinks the
 // LED once for each count and stops. Nothing is printed.
+//
+// It writes over the byte at address 0 at its first start, on the computer too. If another sketch
+// keeps a value there, read it first (File, Examples, EEPROM, eeprom_read) and write it down.
 
 #include <EEPROM.h>
 
@@ -21,7 +24,7 @@ void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   byte count = EEPROM.read(COUNT_ADDRESS);
   if (count == 0xFF) count = 0;       // a fresh EEPROM reads 0xFF
-  count = count + 1;                  // wraps to 0 after 255 starts
+  count = count + 1;                  // a stored 255 is 0xFF too: the start after it counts as 1
   EEPROM.write(COUNT_ADDRESS, count);
   for (byte i = 0; i < count; i++) {
     digitalWrite(LED_BUILTIN, HIGH);

@@ -22,10 +22,10 @@ Use {{ key("REL") }} when a small amount is in the way of the number you want. T
 
 1. Select the function you want, and check its three things before the probes touch anything: for voltage, as in
    {{ ref("dmm-first/battery#check", "Measure a battery") }}; for resistance, as in {{ ref("dmm-functions/resistance", "How to measure") }}.
-   Then connect the black probe to the thing that will be the reference first, touch the red probe to it, and wait until the reading
-   is steady.
+   On a voltage, connect the black probe first, then touch the red one. On a loose part, touch both ends at the same time. Wait until
+   the reading of this first thing, the reference, is steady.
 2. Press {{ key("REL") }}. The reading now shows zero, because the value on the screen is measured from the reference.
-3. Lift both probes, then move them to the next thing you want to compare, connecting the black probe first. The screen shows the difference from the reference, with a
+3. Lift both probes, then put them on the next thing you want to compare, in the same way. The screen shows the difference from the reference, with a
    sign: a minus sign means the new value is lower.
 4. Give {{ key("REL") }} a short press again to clear the reference. The reading returns to the plain value. Hold the key
    for longer and the instrument switches off instead, so keep the press short.
@@ -39,6 +39,9 @@ The reference's own value is shown on the screen as well, so you can see what th
 records a run of readings on the instrument, keeps the live readings without the offset from {{ key("REL") }}, as
 {{ ref("dmm-tools/logging", "Logging to a file") }} explains.
 
+While {{ says("REC") }} shows on the screen, a tap of {{ key("REL") }}/POWER does not change the reference. It stops the
+recordings and saves their files instead, so the reference stays as it was. Outside a recording, the tap toggles REL as above.
+
 Setting a reference restarts the statistics, so the MIN, MAX and AVG values begin again from the new reference. The
 statistics are described in {{ ref("dmm-tools/statistics", "Statistics and the trend chart") }}.
 
@@ -48,9 +51,13 @@ statistics are described in {{ ref("dmm-tools/statistics", "Statistics and the t
   reference, so it refuses. Wait for a number on the screen, then press {{ key("REL") }} again.
 - **The difference moves when you expect it to stay still.** The reference was taken on a reading that was still
   changing. Clear the reference with {{ key("REL") }}, wait for the reading to settle, and set the reference again.
+- **The screen reads zero, but a voltage is there.** Under {{ says("REL") }} zero means "the same as the reference". Clear the
+  reference before you judge whether a point has a voltage on it, and before you touch it go through
+  {{ ref("dmm-first/resistor#no-voltage", "Check that no voltage is left") }}.
 - **The number is negative.** The new value is lower than the reference. That is the meaning of the minus sign, not a
   fault.
-- **The reference disappears.** Changing the function clears it. Set the reference again after you change the function.
+- **The reference disappears.** Changing the function clears it. On a temperature, so does a change of a setting it uses on
+  the Temperature page, such as the sensor, the junction, the unit or the {{ says("Temp offset") }}. Set the reference again afterwards.
 
 ::: {.callout .try}
 On resistance, as in {{ ref("dmm-functions/resistance", "How to measure") }}, touch the probe tips together and press {{ key("REL") }}. The screen should show zero. Then hold a

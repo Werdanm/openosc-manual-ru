@@ -1,5 +1,6 @@
-{#! sources: physics: power is voltage times current (P = V × I), the watt is one joule each second; with Ohm's law (V = I × R) a resistor's power is I² × R or V² ÷ R; the heat in a resistor is its power; circuits/parts.yml (the kit's resistors and their quarter-watt rating); parts/resistor (power rating); electricity/resistance (Ohm's law; "The voltage across one part"); electricity/current (the loop and the mA meter in series); course/examples.yml (heat-1k, heat-100, ohm-loop); figure power-curve; board:inside.cell.marking (the cell's printed energy, one ZT-706S, board V2.7); board:inside.cell.capacity_measured (not measured) !#}
+{#! sources: physics: power is voltage times current (P = V × I), the watt is one joule each second; with Ohm's law (V = I × R) a resistor's power is I² × R or V² ÷ R; the heat in a resistor is its power; circuits/parts.yml (the kit's resistors and their quarter-watt rating); parts/resistor (power rating); electricity/resistance (Ohm's law; "The voltage across one part"); electricity/current (the loop and the mA meter in series); course/examples.yml (heat-1k, heat-1k-8v, heat-100, ohm-loop); figure power-curve; board:inside.cell.marking (the cell's printed energy, one ZT-706S, board V2.7); board:inside.cell.capacity_measured (not measured) !#}
 {% set heat = ex("heat-1k") %}
+{% set low = ex("heat-1k-8v") %}
 {% set hot = ex("heat-100") %}
 {% set ohm = ex("ohm-loop") %}
 **Power** is how fast energy is used, or turned into another form. Its unit is the **watt**, written W: one watt is one joule of energy each second. A joule is written J.
@@ -12,7 +13,7 @@ A resistor turns electrical power into heat. Its power is the voltage across it 
 
 $$\frac{V^2}{R}$$
 
-The figure draws the first form for one resistor, so the heat rises faster than the current does.
+The figure draws $I^2 R$ for one resistor, so the heat rises faster than the current does.
 
 ### Worked with the kit
 
@@ -34,12 +35,12 @@ You need the loop of {{ ref("electricity/current", "Charge and current") }} with
 
 Take the two readings that the steps of {{ ref("electricity/resistance", "Resistance and Ohm's law") }} take: the voltage across the resistor, and the current through it, with a jumper wire in the gap while the voltage is taken. Multiply the voltage by the current.
 
-The check: the product should agree with {{ heat.power }}, within the accuracy of the meter. If it is far out, one of the two readings was taken with the meter in the wrong place, or with the wrong function selected. Check the jacks, the function and the three things again, and take both readings a second time.
+The check: work the power out a second way, from the voltage you read and the resistor's own reading in ohms, with $P = \frac{V^2}{R}$. The two answers should come close to each other. The first may come out a little smaller, because the current was read with the meter's own small resistance in the loop. Neither has to be {{ heat.power }}: that figure is for a battery at exactly {{ heat.volts }}. A used battery that gives {{ low.volts }} makes {{ low.power }} in the same resistor. If your two answers are far apart, one of the readings was taken with the meter in the wrong place, or with the wrong function selected. Check the jacks, the function and the three things again, and take both readings a second time.
 
 {% if board.inside is defined %}
 ### In the instrument
 
-The sleeve of the cell prints {{ board.inside.cell.marking }}. Watt-hours are power times time: the energy a cell stores is its nominal voltage times its capacity in ampere-hours, as the print gives it. We have not measured the capacity of this cell, so the watt-hours are the maker's print and not our reading. {{ ref("opening/cell-choice", "Choose a cell, and check the charger") }} says what a replacement must match.
+The sleeve of the cell is printed {{ board.inside.cell.marking }}. Watt-hours are power times time: the energy a cell stores is its nominal voltage times its capacity in ampere-hours, as the print gives it. We have not measured the capacity of this cell, so the watt-hours are the maker's print and not our reading. {{ ref("opening/cell-choice", "Choose a cell, and check the charger") }} says what a replacement must match.
 {% endif +%}
 
 **Read more.** {{ book() }}.

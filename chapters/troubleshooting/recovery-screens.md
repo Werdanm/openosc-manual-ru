@@ -1,4 +1,4 @@
-{#! sources: wiki:Recovery; src:src/recovery/catalog.cpp; src:src/recovery/screens.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/recovery/volume.cpp; src:src/recovery/backup.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/fat_screens.cpp; src:src/recovery/format.cpp; src:src/recovery/disconnect.cpp; src:src/update/image.cpp; src:include/openosc/recovery/action.hpp; README.md (Recovery); src:include/openosc/storage/block_journal.hpp; src:src/storage/block_journal.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.16; release:v0.23.20 !#}
+{#! sources: wiki:Recovery; src:src/recovery/catalog.cpp; src:src/recovery/screens.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/recovery/volume.cpp; src:src/recovery/backup.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/fat_screens.cpp; src:src/recovery/format.cpp; src:src/recovery/disconnect.cpp; src:src/update/image.cpp; src:include/openosc/recovery/action.hpp; README.md (Storage journal); src:include/openosc/storage/block_journal.hpp; src:src/storage/block_journal.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.16; release:v0.23.20; release:v0.23.32; release:v0.24.0; src:src/usb/device.cpp; src:include/openosc/usb/host_probe.hpp; release:v0.24.4; src:src/storage/fat/directories.cpp; release:v0.24.5 !#}
 Recovery installs firmware, shows you the drive and repairs the storage. It opens by itself when no firmware
 is installed, or when you hold {{ key("F2") }} while the instrument starts. For how to install with it, see
 {{ ref("install/recovery", "Step 1: install Recovery") }}.
@@ -27,23 +27,27 @@ then eject it.
 | {{ says("CHECK / REPAIR FAT") }} | Reads the file system and reports what it finds. The check only reads. A repair is made only when you confirm it. | See {{ ref("troubleshooting/recovery-screens#check", "Checking and repairing the storage") }}. |
 | {{ says("START APPLICATION") }} | Starts the installed firmware. The screen asks {{ says("START APPLICATION?") }} with {{ says("CANCEL") }} highlighted. | Press {{ key("F3") }} to start. If it shows {{ says("CANNOT START APPLICATION") }}, {{ ref("install/empty-drive#save", "Save your files first") }}, then install the firmware again. |
 | {{ says("POWER OFF") }} | Switches the instrument off. | Nothing else. |
-| {{ says("FORMAT EXTERNAL DISK") }} | Makes an empty file system. Every file on the drive is lost. | Last resort; see {{ ref("troubleshooting/recovery-screens#format", "Formatting") }}. |
+| {{ says("FORMAT EXTERNAL DISK") }} | Makes an empty file system. Every file on the drive is lost. It stands apart at the bottom, in red. | Last resort; see {{ ref("troubleshooting/recovery-screens#format", "Formatting") }}. |
 
-The status line says {{ says("USB DISK AVAILABLE") }} when the drive is shown to the computer, and
-{{ says("USB DISK START FAILED") }} when it is not. It says {{ says("STORAGE NOT AVAILABLE") }}, or the storage's
+The status line says {{ says("USB DISK AVAILABLE") }} when the drive is shown to the computer,
+{{ says("USB READ ONLY. CHECK FAT") }} when it is shown but cannot be written
+({{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}),
+{{ says("USB WRITABLE FOR REPAIR ON PC") }} after you have allowed a computer to repair it, and
+{{ says("USB DISK START FAILED") }} when it is not shown. It says {{ says("STORAGE NOT AVAILABLE") }}, or the storage's
 own message, when the storage cannot be read. The red line {{ says("UPDATE FOLDER ERROR. RUN CHECK / REPAIR FAT.") }}
 means `/openosc/UPDATE/` is not ready.
-{{ ref("install/empty-drive#save", "Save your files first") }} before you let it repair anything.
 
 Above the status line the menu shows {{ says("NOR:") }} with the storage chip's ID in hex, and its size in {{ says("MIB") }}. They are the two figures that {{ menu("Settings", "Device", "Storage") }} shows.
 
 ### Firmware messages
 
 | Message | What it means | What to do |
-|----------------|--------------------|------------|
+|-------------|----------------|---------------|
 | {{ says("NO .OSC/.BIN FILES. COPY FROM PC.") }} | No file Recovery can use is in `/openosc/UPDATE/`. | First {{ ref("install/empty-drive#save", "Save your files first") }}. Then copy the file there, eject the drive and choose {{ says("UPDATE FIRMWARE") }} again. |
 | {{ says("IMAGE REJECTED") }}, with a reason | Refused before anything was erased. The reason names the fault, for example {{ says("INVALID OPENOSC IMAGE HEADER") }} (not an OpenOSC file), {{ says("IMAGE IS FOR A DIFFERENT BOARD") }}, {{ says("FULL FILE CRC FAILED") }} or {{ says("IMAGE FILE IS INCOMPLETE") }} (damaged or cut short), or {{ says("PACKAGE NEEDS A NEWER RECOVERY") }}. | Check the model in the file name and the checksum on the release page. For a newer Recovery, see {{ ref("install/updating", "Updating later") }}. Otherwise {{ ref("install/empty-drive#save", "Save your files first") }}, then copy the file again. |
 | {{ says("UPDATE FAILED") }}, with a reason | An install step failed. {{ says("IMAGE CHANGED. SELECT IT AGAIN.") }} means the file changed during the install. {{ says("USB HOST STILL OWNS THE DISK") }} means the computer still has the drive. | {{ ref("install/empty-drive#save", "Save your files first") }}. Copy the file again if it changed, eject the drive, and start the update again. |
+| {{ says("DISK READ ONLY") }}, {{ says("RUN CHECK FAT") }} | The item would write to the drive, and the file system does not check out. | {{ ref("install/empty-drive#save", "Save your files first") }}. Then run {{ says("CHECK / REPAIR FAT") }}. {{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }} says more. |
+| {{ says("STORAGE ERROR") }}, {{ says("CANNOT FINISH DISK OPERATIONS") }} | The drive could not be closed before the application was started. | Eject the drive on the computer and choose the item again. |
 | {{ says("CANNOT START APPLICATION") }}, with a reason | The installed firmware cannot be started. | {{ ref("install/empty-drive#save", "Save your files first") }}, then install the firmware again, as in {{ ref("install/firmware", "Step 2: install the firmware") }}. |
 | {{ says("CANNOT DELETE UPDATE FILE") }}, in red, on the {{ says("UPDATE COMPLETE. START APPLICATION?") }} screen | The firmware is installed, but the file is still on the drive. | Press {{ key("MENU") }} to start the application anyway, or {{ key("F2") }} for the menu. Delete the file on the computer later. |
 | {{ says("FAT ERROR") }}, {{ says("CANNOT READ /openosc/UPDATE") }} or {{ says("CANNOT READ IMAGE DIRECTORY") }} | Recovery cannot read the folder of firmware files. | {{ ref("install/empty-drive#save", "Save your files first") }}. Then run {{ says("CHECK / REPAIR FAT") }}, and try again. |
@@ -65,16 +69,17 @@ file system: {{ says("CLEAN") }}, {{ says("REPAIR AVAILABLE") }}, {{ says("REPAI
 {{ says("FAT COPY RESTORE AVAILABLE") }}. Press {{ key("MENU") }} to see the repair options, when there are any,
 or to return.
 
-Confirming {{ says("REPAIR FAT?") }} changes the file system's records and frees unlinked data.
+Confirming {{ says("REPAIR FAT?") }} changes the file system's records and frees unlinked data. After a power cut during
+a write, the question can also show {{ says("FILES CUT TO RECORDED SIZE:") }}: those files are cut back to the size the drive
+recorded for them ({{ ref("troubleshooting/read-only", "The drive is read-only, or files are gone") }}).
 {{ says("RESTORE FAT COPY?") }} rewrites damaged sectors from the intact copy. **Both write to the drive.** Before
 you confirm either, your files must be on the computer: {{ ref("install/empty-drive#save", "Save your files first") }}. If they are not, leave the report
 with {{ key("F4") }}, copy them, eject the drive and run the check again. Both confirmations say
 {{ says("KEEP POWER ON UNTIL COMPLETE.") }}
 
-If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself. Copy what you can
-still read to a computer, and format only as a last resort: see
-{{ ref("troubleshooting/recovery-screens#format", "Formatting") }} and
-{{ ref("install/empty-drive", "If the drive looks empty") }}.
+If the report says {{ says("REPAIR ON PC REQUIRED") }}, Recovery cannot repair the drive itself, but a computer can try.
+With your files on the computer, press {{ key("MENU") }}. Steps 3 and 4 of
+{{ ref("troubleshooting/read-only", "What to do") }} say how it goes on, also when your Recovery is an older one.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
@@ -86,34 +91,42 @@ still read to a computer, and format only as a last resort: see
 ### Formatting
 
 {{ place("format") }}A format erases every file on the drive, with your settings, your calibration files and the fonts of
-another language. It is the last thing to try.
+another language. It is the last thing to try. An older Recovery may make a drive without the saved copies that
+{{ ref("troubleshooting/read-only", "What protects your files") }} describes, so update it first if the drive takes its file.
 
 1. Copy every file you can still read to your computer. If one you cannot replace will not copy, stop:
    {{ ref("install/empty-drive#save", "Save your files first") }}.
 2. Close the files, eject the drive, and wait until the computer says you can remove it.
 3. Choose {{ says("FORMAT EXTERNAL DISK") }} and press {{ key("MENU") }}. If it asks
-   {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }}.
+   {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press {{ key("F2") }}, eject it, and choose the item
+   again.
 4. At {{ says("FORMAT EXTERNAL DISK?") }} the screen says {{ says("ALL FILES AND USER ZERO WILL BE LOST") }} and
    {{ says("FACTORY / RECOVERY / APPLICATION ARE KEPT.") }}. Press {{ key("F3") }} to format, or {{ key("F2") }} to
    cancel.
 5. Wait for {{ says("FORMAT COMPLETE") }} and press {{ key("MENU") }}. The drive comes back with the
    `/openosc/UPDATE/` folder already made.
 
-A {{ says("FORMAT FAILED") }} line gives the reason. A cut-off format may leave
-{{ says("FORMAT INTERRUPTED. FORMAT DISK AGAIN") }} in the menu's status line: format again. The new drive has a
+Under {{ says("FORMAT COMPLETE") }} you may read {{ says("NEW FAT READY. NO POWER-LOSS PROTECTION.") }} The drive is made
+and works, but Recovery could not set up the journal on the memory chip. A power cut during a write can then damage the
+drive, so keep the battery charged, eject before you pull the cable, and keep copies of your files on a computer.
+
+A {{ says("FORMAT FAILED") }} line gives the reason, and {{ says("CANNOT VERIFY NEW FAT") }} that the new file system did
+not check out: format again. A cut-off format may leave
+{{ says("FORMAT INTERRUPTED. FORMAT DISK AGAIN") }} in the menu's status line: format again. The new drive normally has a
 journal, described under {{ ref("settings/device/storage", "Storage") }}: format it here, not on your computer.
 
 ### The USB drive
 
-You **eject** on the computer; the instrument **disconnects**.
+Take every lead off the circuit before the cable goes in: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}.
+You **eject** on the computer; the instrument **disconnects**. Eject before you use Recovery to change files: a computer that
+has put its USB port to sleep can look to the instrument like an unplugged cable.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
-| {{ says("DISCONNECT USB DISK?") }} | The computer still has the drive, and Recovery must release it first. | Copy what you want to keep, close the files, eject the drive and wait until the computer says you can remove it. Then press {{ key("F3") }}; {{ key("F2") }} cancels. The drive reconnects when you return to the menu. |
+| {{ says("DISCONNECT USB DISK?") }} | The computer still has the drive, or a copy is not finished, and Recovery must release it first. After you have ejected the drive it does not ask. | Press {{ key("F2") }}. Copy what you want to keep, close the files, eject the drive, wait until the computer says you can remove it, and choose the item again. If it still asks then, press {{ key("F3") }}. The drive reconnects when you return to the menu. |
 | {{ says("USB DISCONNECT FAILED") }}, {{ says("FINISH COPYING FILES AND RETRY.") }} | The drive could not be released. | Finish copying, eject the drive on the computer, then try again. |
 | {{ says("USB ERROR") }}, {{ says("CANNOT RELEASE THE DISK") }} | As above. | Eject the drive on the computer, then try again. |
 
 **The computer says that a copy to the drive failed.** Do not install or use the file you were copying. First
-{{ ref("install/empty-drive#save", "Save your files first") }}, then run {{ says("CHECK / REPAIR FAT") }}, whose check
-only reads. The Recovery of OpenOSC {{ version }} ends such a write cleanly and reports the failure when the storage
+{{ ref("install/empty-drive#save", "Save your files first") }}, then run {{ says("CHECK / REPAIR FAT") }}. The Recovery of OpenOSC {{ version }} ends such a write cleanly and reports the failure when the storage
 returns an error partway; an older Recovery does not, until you install the matching `.ZTK`: {{ ref("install/updating", "Updating later") }}.

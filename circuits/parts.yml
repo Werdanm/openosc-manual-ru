@@ -4,7 +4,7 @@
 # The parts are deliberately the most common ones there are: any assortment of the kind named has them.
 # Other numbers of a part, all typical values from data sheets, not promises: an LED's voltage at a few
 # milliamperes (`forward`) and at a few microamperes (`forward_low`), a transistor's voltage when fully on
-# (`saturation`), a diode's voltage (also `forward`) at the current `forward_current`, how far below its supply an LM358's output stays (`high_drop`), the carrier an infrared receiver listens for, in hertz
+# (`saturation`), a diode's voltage (also `forward`) at the current `forward_current`, how far below its supply an LM358's output stays (`high_drop`), how far above ground it stays while some tens of microamperes flow into it (`low_sinking`), the carrier an infrared receiver listens for, in hertz
 # (`carrier`), the resistance of a coil's wire, in ohms (`resistance`: small coils of an assortment have about
 # 10 to 30 Ω). `polar: true` marks a capacitor with a plus side.
 parts:
@@ -26,18 +26,18 @@ parts:
   d-signal: {kind: diode, forward: 0.5, forward_current: 1.0e-4, text: "1N4148", name: "Small signal diode 1N4148", buy: diodes}
   d-schottky: {kind: diode, forward: 0.2, forward_current: 1.0e-4, text: "1N5817", name: "Schottky diode 1N5817 (1N5818 or 1N5819 will do)", buy: diodes}
   led-red: {kind: led, forward: 1.9, forward_low: 1.5, text: "red", name: "LED, red, 5 mm", buy: leds}
-  q-npn:   {kind: transistor, saturation: 0.1, text: "2N3904", name: "NPN transistor 2N3904", buy: transistors}
+  q-npn:   {kind: transistor, saturation: 0.1, gain_1ma: 70, text: "2N3904", name: "NPN transistor 2N3904", buy: transistors}  # gain_1ma: the least current gain at 1 mA (course/datasheets.yml, 2n3904 hfe_1ma)
   q-nfet:  {kind: transistor, text: "2N7000", name: "N-channel MOSFET 2N7000, TO-92", buy: mosfets}
   u-reg:   {kind: ic, text: "78L05", name: "Voltage regulator 78L05, 5 V, TO-92", buy: regulators}
   u-nand:  {kind: ic, text: "74HC00", name: "Quad two-input NAND gate 74HC00, 14-pin DIP", buy: nands}
   u-timer: {kind: ic, text: "NE555", name: "Timer NE555, 8-pin DIP (the CMOS kinds TLC555, LMC555 and ICM7555 fit too)", buy: timers}
   # gbw, gbw_b: gain bandwidth product, typical. Texas Instruments data sheet SLOS068AB (Oct 2024): 0.7 MHz for the
   # LM358 and LM358A, 1.2 MHz for the LM358B and LM358BA. Other makers' parts differ.
-  u-opamp: {kind: ic, high_drop: 1.5, gbw: 7.0e+5, gbw_b: 1.2e+6, text: "LM358", name: "Dual op-amp LM358, 8-pin DIP", buy: opamps}
+  u-opamp: {kind: ic, high_drop: 1.5, low_sinking: 0.6, gbw: 7.0e+5, gbw_b: 1.2e+6, text: "LM358", name: "Dual op-amp LM358, 8-pin DIP", buy: opamps}
   rv-10k:  {kind: potentiometer, value: 1.0e+4, text: "10 kΩ", name: "Potentiometer 10 kΩ, linear (marked B103), with pins that fit a breadboard", buy: pots}
   u-ds18b20: {kind: ic, text: "DS18B20", name: "Temperature sensor DS18B20, three legs (TO-92 package)", buy: sensors}
-  u-irrx:  {kind: ic, carrier: 3.8e+4, text: "38 kHz receiver", name: "Infrared receiver for remote controls, 38 kHz, three legs in the order out, ground, supply (TSOP38238, VS1838B or the like)", buy: irreceivers}
-  sw-push: {kind: switch, text: "push button", name: "Push button (tactile switch), 6 mm, with pins", buy: buttons}
+  u-irrx:  {kind: ic, carrier: 3.8e+4, text: "38 kHz receiver", name: "Infrared receiver for remote controls, 38 kHz, with three legs (TSOP38238, or another type whose data sheet you have)", buy: irreceivers}
+  sw-push: {kind: switch, bounce: 5.0e-3, text: "push button", name: "Push button (tactile switch), 6 mm, with pins", buy: buttons}  # bounce: the most, in seconds, of one maker's button of this kind (course/datasheets.yml, omron_b3f)
   bt-9v:   {kind: battery, value: 9.0, text: "9 V", name: "9 V battery: six AA or AAA cells in holders with wire leads, or a 9 V block in a snap-on clip", buy: cellholders}
   a-nano:  {kind: board, text: "Arduino Uno or Nano", name: "Arduino Uno R3 or Nano, or a compatible board with the same processor (ATmega328P), with its USB cable", buy: board}
   clip-leads: {kind: lead, text: "clip leads", name: "Two short leads with a crocodile clip at each end", buy: clipleads}
@@ -59,7 +59,7 @@ kits:
   timers: {name: "555 timers", search: "NE555 timer DIP-8 pack", note: "Sold in packs of ten or more. They are easy to damage, so spares help."}
   opamps: {name: "LM358 op-amps", search: "LM358 DIP-8 op amp pack", note: "Sold in packs. The 8-pin DIP form fits a breadboard."}
   buttons: {name: "Push buttons", search: "6mm tactile push button switch breadboard", note: "The kind with four pins that straddles the centre gap of a breadboard."}
-  cellholders: {name: "Six AA or AAA cells in holders with wire leads", search: "AA or AAA battery holder with wire leads, 1 2 3 4 cell", note: "The first form of the 9 V battery: holders of, for example, four and two cells, or three and three, joined in series to six cells; their end wires go into the breadboard's rails. bench/supply says what each form can put into a short.", always: true}
+  cellholders: {name: "Six AA or AAA cells in holders with wire leads", search: "AA or AAA battery holder with wire leads, 1 2 3 4 cell", note: "The first form of the 9 V battery: holders of, for example, four and two cells, or three and three, joined in series to six cells; their end wires go into the breadboard's rails. The section \"Power for a circuit\" says what each form can put into a short.", always: true}
   battery: {name: "9 V battery and clip", search: "9V battery clip connector with leads", note: "The second form of the 9 V battery: any 9 V block. The clip's bare wire ends go into the breadboard.", always: true}
   board: {name: "Arduino Uno or Nano compatible board", search: "Arduino Uno R3 or Nano ATmega328P board with USB cable", note: "Only for the circuits with a small computer board. An Uno stands beside the breadboard and is reached with jumper wires; a Nano with its header pins soldered on goes into the breadboard."}
   hooks: {name: "Hook-clip leads", search: "test hook clip jumper leads", note: "Small test hooks with a wire, the kind sold for logic analysers, also called mini grabber leads. Only a hook is known to fit the generator's signal terminal (checked on a ZT-706S)."}
@@ -71,5 +71,5 @@ kits:
   regulators: {name: "78L05 voltage regulators", search: "78L05 TO-92 5V voltage regulator", note: "A few. Used in the section on the linear regulator.", always: true}
   nands: {name: "74HC00 NAND gates", search: "74HC00 DIP-14 quad NAND gate", note: "A few. Used in the section on deciding with two levels; the HC family runs from the board's 5 V pin.", always: true}
   soldering: {name: "Soldering tools (optional)", search: "temperature controlled soldering iron, rosin core solder wire, flux, practice soldering board, desoldering braid or pump", note: "Optional: no chapter before Building for real needs them. An iron with a set temperature, solder, flux, a board to practise on, and braid or a pump to take solder off.", always: true}
-  stepdown: {name: "Adjustable step-down converter module (optional)", search: "LM2596 adjustable step-down converter module", note: "Built on the LM2596, adjustable. Fed from the 9 V supply and unplugged when not in use; its output is set and read on the meter before it goes to any circuit. power/switching uses it.", always: true}
+  stepdown: {name: "Adjustable step-down converter module (optional)", search: "LM2596 adjustable step-down converter module", note: "Built on the LM2596, adjustable. Fed from the 9 V supply and unplugged when not in use; its output is set and read on the meter before it goes to any circuit. The section \"A step-down module: set it, then read it\" uses it.", always: true}
   irreceivers: {name: "Infrared receivers", search: "38kHz IR receiver TSOP38238 VS1838B", note: "Check the data sheet for the order of the legs: some types differ."}

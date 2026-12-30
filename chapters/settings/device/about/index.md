@@ -4,7 +4,8 @@
 {#! sources: src:src/ui/settings/information.cpp; src:include/openosc/board/generated/zt703s.hpp; src:include/openosc/board/generated/zt706s.hpp; src:locales/en.json !#}
 About shows which firmware is running. It has no rows to change. The first line is the version of OpenOSC that is installed, the second
 names the model and the processor that the firmware was built for ({{ board.name }} / STM32H7B0), a text of the build that
-the instrument does not read from the chip, and the third names the display library and its version. Give the first two lines when you report a problem; see
+the instrument does not read from the chip (a build for an instrument whose processor was changed names
+GD32H737VMT6 there: {{ ref("mods/gd32", "Another processor: the GD32H737") }}), and the third names the display library and its version. Give the first two lines when you report a problem; see
 {{ ref("troubleshooting/symptoms", "Symptoms and fixes") }}.
 
 {% if board.id == "zt706s" %}

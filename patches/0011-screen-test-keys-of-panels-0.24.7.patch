@@ -1,0 +1,107 @@
+Screen test: the keys of the panels that v0.24.5 to v0.24.7 added.
+
+As 0007 and 0010: the screen test draws views without the controller, so F1 to F4 kept the Scope's or the meter's
+cards under the new panels. They are set as ApplicationController::refreshSoftKeys, scopeSoftKeys and
+meterSoftKeys do:
+- the Channel menu's first page (the current probe's Type and Probe rows, the Filter and Cutoff rows and their
+  hint) has Measure, Probe, Settings and Back; the notice of a tool that measures volts stands over that menu;
+- the Trigger menu's Holdoff row is on its first page and keeps the keys of scope-trigger; the Scope screen drawn
+  after it has its own again;
+- Display's own list (Show filter details) has Cursors on F2 and Back;
+- the cutoff keypad has Unit with the unit in force, Delete, Enter and Back;
+- the rows of the DMM menu's first page drawn one by one (Current clamp, dBm reference, Custom dBm ref.) have Log,
+  Digits, Settings and Back, as the pages of dmm-measurement have; the 4-20 mA panel after them is a plain page;
+- a row being edited (the dBm reference's list of choices, the temperature offset) has Cancel Field on F4.
+The test passes in every language on both boards at v0.24.7. Not yet proposed to OpenOSC.
+
+diff --git a/test/ui_screens/main.cpp b/test/ui_screens/main.cpp
+index 07d5cd74..6102c77d 100644
+--- a/test/ui_screens/main.cpp
++++ b/test/ui_screens/main.cpp
+@@ -1387,6 +1387,7 @@ int main(int argc, char **argv) {
+         trigger.begin(held);
+         view.properties(trigger, trigger.row(ui::TriggerEditor::Holdoff));
+         shot(display);
++        screenKeys();
+         // A current probe on CH1: its scale, probe and readouts in amperes, the channel menu's Type and Probe,
+         // and the notice of a tool that measures volts.
+         fresh();
+@@ -1399,11 +1400,14 @@ int main(int argc, char **argv) {
+         ui::ChannelEditor currentChannel;
+         currentChannel.begin(currentRequest, view.waveform().options(), 0);
+         view.properties(currentChannel, ui::ChannelEditor::Probe);
++        const ui::SoftKey probeKey{TextId::Probe, "", true};
++        rowKeys(measureKey, probeKey, true);
+         shot(display);
+         begin("notice-current-probe");
+         view.notify(Tooltip::Unavailable, tr(TextId::MsgNeedsVoltageProbe), lv_tick_get());
+         shot(display);
+         view.service(lv_tick_get() + 10000);
++        screenKeys();
+         fresh();
+         view.measurement(state);
+         view.scopeSettings(metadata, 0);
+@@ -1729,6 +1733,7 @@ int main(int argc, char **argv) {
+             view.waveform().filters(filterControls.filters);
+             shot(display);
+             if (!channelFilterTags(view, display, scope::FrameView(m, lane, Samples))) return 1;
++            rowKeys({}, cursorsKey);
+             panel("display-filter-details", displayList);
+             view.waveform().filters({});
+             ui::ChannelEditor channelEditor;
+@@ -1739,6 +1744,7 @@ int main(int argc, char **argv) {
+             channelEditor.filters(lowPass);
+             const ui::ChannelMenu channelMenu(channelEditor, ui::ChannelMenu::Page::Root);
+             if (channelMenu.count() != 12 || channelMenu.map(8) != ui::ChannelEditor::Filter || channelMenu.map(9) != ui::ChannelEditor::Cutoff) return 1;
++            rowKeys(measureKey, probeKey, true);
+             panel("channel-filter", channelMenu);
+             for (const unsigned row : {8U, 9U}) { // Selected, each says over the rows what the filter reaches.
+                 ui::PropertyNavigator onFilter;
+@@ -1757,7 +1763,15 @@ int main(int argc, char **argv) {
+             char keypadTitle[64];
+             i18n::format<TextId::ChannelFilterCutoffTitle>(keypadTitle, sizeof keypadTitle, i18n::Integer(1));
+             view.cutoffKeypad(keypadTitle, keypad);
++            {
++                auto keys = ui::SoftKeys::list(false);
++                keys.keys[0] = {TextId::MsgUnit, ui::CutoffKeypad::unitName(keypad.unit()), true};
++                keys.keys[1] = {TextId::MsgDelete, "", true};
++                keys.keys[2] = {TextId::KeypadEnter, "", true};
++                view.softKeys(&keys);
++            }
+             shot(display);
++            screenKeys();
+         }
+         // Settings > Display > Appearance > Theme: Built-in, a theme pack's folders (one in force, one not a
+         // theme), a theme file of its own, then Reload theme JSON.
+@@ -2512,6 +2526,9 @@ int main(int argc, char **argv) {
+         shot(display);
+         meter.clamp(dmm::CurrentClamp::MillivoltsPerAmpere100);
+         meterMenu.page(MeterPage::Root);
++        const auto meterRootKeys = [&] { rowKeys({TextId::MeterKeyLog, "", true}, {TextId::MeterKeyDigits, TextId::ReadingLarge, true}, true); };
++        const auto editKeys = [&] { auto keys = ui::SoftKeys::list(true); view.softKeys(&keys); };
++        meterRootKeys();
+         begin("dmm-current-clamp-row");
+         view.properties(meterMenu, meterMenu.row(ui::MeterProperties::CurrentClamp));
+         shot(display);
+@@ -2526,10 +2543,13 @@ int main(int argc, char **argv) {
+             choices.keys(Keypad::Menu, meterMenu);
+             view.properties(meterMenu, choices);
+         }
++        editKeys();
+         shot(display);
++        meterRootKeys();
+         begin("dmm-dbm-custom-row");
+         view.properties(meterMenu, meterMenu.row(ui::MeterProperties::DbmCustom));
+         shot(display);
++        rowKeys();
+         begin("dmm-current-loop-panel");
+         view.properties(ui::MeterCurrentLoopProperties({-400, 1000}), ui::MeterCurrentLoopProperties::Low);
+         shot(display);
+@@ -2580,6 +2600,7 @@ int main(int argc, char **argv) {
+             begin("dmm-temperature-offset");
+             view.properties(meterMenu, offset);
+         }
++        editKeys();
+         shot(display);
+         screenKeys();
+         // The generator and its Wave panel.

@@ -1,4 +1,4 @@
-{#! sources: physics: a semiconductor conducts less than a conductor and more than an insulator, and what it is doped with sets how it conducts; n-type silicon carries current by electrons and p-type by holes; a p-n junction passes current when the p side is the more positive and almost none the other way, and breaks down at a large enough reverse voltage; this manual: electricity/materials (conductor and insulator), dmm-functions/continuity-diode (the diode test, its steps and its OL), bench/kit; course/examples.yml (diode-1n4148: the kit's typical forward voltage for the 1N4148 in circuits/parts.yml; ds-1n4148: Vishay 81857, p1 case, p2 the stated maximum); board:inside.measured.ss34_diode_test (one ZT-706S, seen once); figure pn-junction !#}
+{#! sources: physics: a semiconductor conducts less than a conductor and more than an insulator, and what it is doped with sets how it conducts; n-type silicon carries current by electrons and p-type by holes; a p-n junction passes current when the p side is the more positive, a current that grows steeply with the voltage and has no sharp start, and almost none the other way, and breaks down at a large enough reverse voltage; this manual: electricity/materials (conductor and insulator), dmm-functions/continuity-diode (the diode test, its steps and its OL), bench/kit; course/examples.yml (diode-1n4148: the kit's typical forward voltage for the 1N4148 in circuits/parts.yml; ds-1n4148: Vishay 81857, p1 case, p2 the stated maximum); board:inside.measured.ss34_diode_test (one ZT-706S, seen once); figure pn-junction !#}
 {% set d = ex("diode-1n4148") %}
 {% set m = ex("ds-1n4148") %}
 Metals conduct, and glass and plastic insulate ({{ ref("electricity/materials", "Metals, plastics and carbon") }}). A **semiconductor** sits between them. Pure, it carries little current. A trace of another element in it changes that a great deal, and a voltage can then control how much current it carries. Diodes, transistors and chips all use this, and nearly all of them are made of one semiconductor, silicon.
@@ -17,9 +17,9 @@ A **junction** is where a p region meets an n region in one crystal.
 
 Near the line, electrons from the n side fall into holes on the p side. That leaves a thin layer with no free carriers, and a layer with none passes no current.
 
-Join the p side to the more positive point and the n side to the more negative one, and the voltage pushes carriers towards the line. The layer thins and current passes. This is **forward**. It does not start at once: the junction needs its **forward voltage** first, and the kit's typical figure for the 1N4148 is {{ d.forward }}. It depends on the current. Join them the other way, **reverse**, and the layer widens. Almost no current passes. A large enough reverse voltage breaks the junction down, and then current passes again; a part's data sheet states where.
+Join the p side to the more positive point and the n side to the more negative one, and the voltage pushes carriers towards the line. The layer thins and current passes. This is **forward**. The current has no sharp starting point. It is too small to matter at first, and it grows more and more steeply as the voltage rises. The voltage across the junction while a stated current passes is its **forward voltage** at that current: the kit's typical figure for the 1N4148 is {{ d.forward }} at {{ d.forward_current }}. Join them the other way, **reverse**, and the layer widens. Almost no current passes. A large enough reverse voltage breaks the junction down, and then current passes again; a part's data sheet states where.
 
-So one junction passes current from p to n once its forward voltage is reached, and almost none from n to p.
+So one junction passes current from p to n, the more the higher the voltage across it, and almost none from n to p.
 
 ### What is made of it
 
@@ -27,7 +27,7 @@ A **diode** is one junction in a case ({{ ref("semiconductors/diode", "The diode
 
 ### How the instrument shows it
 
-The diode test sends a small current from the red lead through the part and shows the voltage across it. With the red lead on the p side, the junction conducts, and the screen shows its forward voltage. With the leads reversed, nothing passes, and the screen shows {{ says("OL") }} ({{ ref("dmm-functions/continuity-diode", "The diode test") }}).
+The diode test sends a small current from the red lead through the part and shows the voltage across it. With the red lead on the p side, the junction conducts, and the screen shows its forward voltage. With the leads reversed, almost nothing passes, and the screen shows {{ says("OL") }} ({{ ref("dmm-functions/continuity-diode", "The diode test") }}).
 
 ### Measure it
 

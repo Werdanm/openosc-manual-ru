@@ -6,7 +6,7 @@ Work these out first, then try the one that needs a circuit. The answers are in
 
 ### Work it out
 
-1. At what temperature does the tin-lead solder Sn63Pb37 melt, and the lead-free SAC305?
+1. At what temperature does the tin-lead solder Sn63Pb37 melt, and between what temperatures does the lead-free SAC305?
    ({{ ref("building/soldering", "Joining with solder") }})
 2. A divider of two {{ ok.top_ohms }} resistors hangs on {{ ok.volts }}. What should the voltage across each read?
    ({{ ref("building/faults", "When a circuit does not work") }})
@@ -18,7 +18,9 @@ Work these out first, then try the one that needs a circuit. The answers are in
 ### Try it
 
 5. Build {{ ref("practice/led", "An LED and its resistor") }} with the kit's small-signal diode, the 1N4148, in the LED's
-   place and turned round. Do not turn the LED itself round: that section says why. Close the gap between rows B and C
-   with a jumper wire, not with the meter, and connect the battery last. Read the voltage across the diode and across
-   the resistor on DC volts. What does each reading say?
+   place and turned round: the leg at its band goes in the anode row, and the other in the cathode row. Do not turn the
+   LED itself round: that section says why. Close the gap between the resistor row and the anode row
+   with a jumper wire, not with the meter. See that the red lead is in VΩHz, select DC volts, and connect the battery last.
+   Read the voltage across the diode and across the resistor. What does each reading say, and what else would give the same
+   two readings?
    ({{ ref("building/faults", "When a circuit does not work") }})

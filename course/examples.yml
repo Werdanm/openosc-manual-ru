@@ -8,15 +8,15 @@
 examples:
   ohm-loop:     {kind: ohm, parts: {V: bt-9v, R: r-1k}}
   ohm-loop-10k: {kind: ohm, parts: {V: bt-9v, R: r-10k}}
-  # power/step-down: the module's input, the kit's battery; the output at its maximum, 37 V (ds-lm2596 output_max, page 1,
-  # given here as the same figure), into a kit resistor of 1 kΩ, rated at a quarter watt; the module set to 5 V into 1 kΩ
+  # power/step-down: the module's input, the kit's battery; the heat in the kit's 220 Ω, rated at a quarter watt, with the
+  # whole battery across it: a step-down output is never above its input; the module set to 5 V into 1 kΩ
   step-down-in:   {kind: ohm, parts: {V: bt-9v, R: r-1k}}
-  step-down-max:  {kind: resistor_power, given: {V: 37.0, R: 1000.0}, rating: 0.25}
+  step-down-max:  {kind: resistor_power, parts: {V: bt-9v, R: r-220}, rating: 0.25}
   step-down-load: {kind: ohm, given: {V: 5.0, R: 1000.0}}
   # power/step-down: the duty for a set output out of the battery: the output over the input
   step-down-duty: {kind: ratio, parts: {V: bt-9v}, out: 5.0}
   # practice/pwm: what flows through the output. No data of ours gives the generator's highest level, so the bound is
-  # per volt of the high level the reader reads in step 2: R1 passes this current for each volt.
+  # per volt of the high level the reader reads on channel 1: R1 passes this current for each volt.
   pwm-load:     {kind: ohm, parts: {R: r-10k}, given: {V: 1.0}}
   # A short of one ohm across the 9 V battery, worked as if the battery kept its voltage: an illustration of why a
   # short is dangerous, never a thing to measure (electricity/short-open).
@@ -46,7 +46,7 @@ examples:
   aa-short-150m: {kind: ohm, given: {V: 1.5, R: 0.15}}
   aa-short-300m: {kind: ohm, given: {V: 1.5, R: 0.3}}
   # bench/supply: one maker's figures on one basis (Panasonic's handbook, the impedance at 1 kHz, fresh): six AA cells
-  # (6 x 105 mΩ), six AAA cells (6 x 180 mΩ), one 9 V block (2.3 Ω), each behind 9 V. Upper bounds, said so in the text; two significant digits, as the
+  # (6 x 105 mΩ), six AAA cells (6 x 180 mΩ), one 9 V block (2.3 Ω), each behind 9 V. Typical figures, for comparison, said so in the text; two significant digits, as the
   # handbook's 180 mΩ and 2.3 Ω have.
   six-aa-z:    {kind: ohm, digits: 2, given: {V: 9.0, R: 0.63}}
   six-aaa-z:   {kind: ohm, digits: 2, given: {V: 9.0, R: 1.08}}
@@ -55,6 +55,10 @@ examples:
   ds-uno-r3-usb:   {kind: datasheet, datasheet: uno_r3_usb}
   ds-nano-usb:     {kind: datasheet, datasheet: nano_usb}
   block-9v:     {kind: cells, count: 6, each: 1.5}
+  # bench/supply: six cells of the two other kinds that fit an AA holder, at the nominal voltages of parts/cell's table
+  # (Panasonic PNH-PSDS-17E1, p3: 1.2 V; Panasonic NCR18650BF, p1: 3.6 V for lithium-ion).
+  cells-nimh:   {kind: cells, count: 6, each: 1.2}
+  cells-liion:  {kind: cells, count: 6, each: 3.6}
   # The questions of parts/try; the answers are printed from the same entries in answers/parts.
   q-bands-47k:  {kind: colour_code, parts: {R: r-47k}}
   q-code-103:   {kind: code3, code: 103, unit: F}
@@ -74,12 +78,15 @@ examples:
   loaded-divider:  {kind: loaded_divider, parts: {V: bt-9v, R1: r-10k, R2: r-10k}, loads: {10k: 1.0e+4, 100k: 1.0e+5, 1m: 1.0e+6}}
   source-load:     {kind: source_load, parts: {V: bt-9v, Rs: r-1k}, loads: {1k: 1.0e+3, 10k: 1.0e+4, 100k: 1.0e+5}}
   heat-1k:         {kind: resistor_power, parts: {V: bt-9v, R: r-1k}, rating: 0.25}
+  heat-1k-8v:      {kind: resistor_power, parts: {R: r-1k}, given: {V: 8.0}, rating: 0.25}  # an illustration: a used battery
   heat-100:        {kind: resistor_power, parts: {V: bt-9v, R: r-100}, rating: 0.25}
   # Illustrations, said so where printed: a sine of 1 V peak at 1 kHz, and a square from 0 V to 1 V at a 25 % duty.
   wave-sine:       {kind: wave, peak: 1.0, frequency: 1.0e+3}
   # the sine one ZT-706S gave at a 5.0 V setting: boards/zt706s.yml observed.generator_sine (peak to peak, lowest point)
   wave-seen:       {kind: wave_seen, board: zt706s, observed: generator_sine}
   wave-square:     {kind: wave, peak: 1.0, duty: 0.25, frequency: 1.0e+3}
+  # signals/noise: `fast` is the time per division of the picture scope-noise (shots.yml), `slow` the one the steps set.
+  hum-view:        {kind: hum_view, mains: [50, 60], columns: {fw: scope_columns}, fast: 2.0e-4, slow: 1.0e-2}
   ladder-two-node: {kind: ladder2, parts: {V: bt-9v, R1: r-1k, R2: r-10k, R3: r-10k, R4: r-10k}}
   # The senior's circuit for analysis/superposition (job 11, the owner's ruling): two steady sources, no generator. The
   # board's 5 V pin is the USB's nominal 5 V; the reader reads their own, as in numbers/levels step 2.
@@ -87,7 +94,7 @@ examples:
   # lowest VBUS the USB 2.0 specification allows at a port (ds-usb20 vbus_low_power_port, 4.40 V, page 178). The module's
   # output is within 4 % of its setting at most (ds-lm2596 output_range, page 1); 3.3 V is the least setting advised.
   superposition-node: {kind: superposition_node, parts: {V: bt-9v, R1: r-47k, R2: r-10k, R3: r-10k}, pin: 5.0, pin_low: 4.4,
-                        module_least: 3.3, module_tolerance: 0.04}
+                        module_least: 3.3, module_tolerance: 0.04, tolerance: 0.01}  # tolerance: the kit's 1 % resistors
   # The questions of electricity/try, analysis/try and signals/try; answers/* print the same entries.
   q-current-4k7:   {kind: ohm, parts: {V: bt-9v, R: r-4k7}}
   q-power-4k7:     {kind: resistor_power, parts: {V: bt-9v, R: r-4k7}, rating: 0.25}
@@ -110,6 +117,7 @@ examples:
   # The kit's parts by their makers' data sheets (course/datasheets.yml).
   ds-2n7000:       {kind: datasheet, datasheet: 2n7000}
   ds-2n3904:       {kind: datasheet, datasheet: 2n3904}
+  ds-omron-b3f:    {kind: datasheet, datasheet: omron_b3f}
   ds-atmega328p:   {kind: datasheet, datasheet: atmega328p}
   ds-lm358:        {kind: datasheet, datasheet: lm358}
   ds-zoyi-zt706s: {kind: datasheet, datasheet: zoyi_zt706s}
@@ -118,6 +126,7 @@ examples:
   ds-bpw34:        {kind: datasheet, datasheet: bpw34}
   ds-bpw77n:       {kind: datasheet, datasheet: bpw77n}
   ds-tsop382:      {kind: datasheet, datasheet: tsop382}
+  ds-ds18b20:      {kind: datasheet, datasheet: ds18b20}
   ds-1n4148:       {kind: datasheet, datasheet: 1n4148}
   ds-1n5817:       {kind: datasheet, datasheet: 1n5817}
   ds-1n4001:       {kind: datasheet, datasheet: 1n4001}
@@ -130,9 +139,12 @@ examples:
   # numbers/levels: the ATmega328P's low limit, 0.3 of its supply (ds-atmega328p vil; its high limit is q-vih). The
   # sketch levels holds the pin high, then low, in turn: its hold comes from the file.
   levels-vil:      {kind: logic_level, supply: 5.0, share: 0.3}
-  levels-hold:     {kind: sketch_time, sketch: levels, name: HOLD_MS}
+  # shown: this many holds stand whole on the rolling screen, so one of each level does, wherever it is stopped.
+  levels-hold:     {kind: sketch_time, sketch: levels, name: HOLD_MS, shown: 2, columns: {fw: scope_columns}}
   # numbers/logic: the four rows of the 74HC00 gate are each held this long (the sketch logic_inputs).
   logic-row:       {kind: sketch_time, sketch: logic_inputs, name: ROW_MS}
+  # the knob's one movement from end to end, by hand: an illustration (about half a second), and the scope setting for it
+  logic-turn:      {kind: hand_turn, turn: 0.5, columns: {fw: scope_columns}}
   q-pullup:        {kind: pullup_current, supply: 5.0, r_min: 2.0e+4, r_max: 5.0e+4}
   ds-packages:     {kind: datasheet, datasheet: packages}
   # semiconductors/bipolar: the senior's switch. vbe is the low end of the 2N3904's VBE(sat), 0.65 V (ds-2n3904 vbe_sat).
@@ -141,35 +153,43 @@ examples:
   fet-switch:      {kind: fet_switch, parts: {V: bt-9v, A: r-1k, G: r-100k, D: led-red}, rds_on: 5.0}
   # power/regulator: the 78L05 from the battery; vo is the sheet's typical output, iq its typical bias current, rthja
   # its TO-92 figure (ds-mc78l05a vo, iib, rthja).
-  regulator-loop:  {kind: regulator_loop, parts: {V: bt-9v, L: r-4k7, H: r-220}, vo: 5.0, iq: 3.8e-3, rthja: 200}
+  regulator-loop:  {kind: regulator_loop, parts: {V: bt-9v, L: r-4k7, H: r-220}, vo: 5.0, iq: 3.8e-3, iq_max: 6.0e-3, rthja: 200}
   # power/rails and power/regulator: an LED loop on a 5 V supply (the Arduino board's 5V pin, nominal).
   led-5v:          {kind: led_loop, parts: {D: led-red, R: r-220}, volts: 5.0}
   ds-mc78l05a:     {kind: datasheet, datasheet: mc78l05a}
   ds-lm2596:       {kind: datasheet, datasheet: lm2596}
+  # power/charging: which lithium cells are charged and which never.
+  ds-energizer-lithium: {kind: datasheet, datasheet: energizer_lithium}
+  ds-panasonic-primary: {kind: datasheet, datasheet: panasonic_primary}
+  ds-panasonic-catalog: {kind: datasheet, datasheet: panasonic_catalog}
+  ds-ultralife-er14505: {kind: datasheet, datasheet: ultralife_er14505}
   ds-ua78l:        {kind: datasheet, datasheet: ua78l}
   # switching/transistor-switch: the coil switched by the 2N7000 from the 555 of practice/timer-astable (its timing
   # parts A, B, C). rds_on: ds-2n7000 at 10 V on the gate, at most; vf: ds-1n5817 vf_01 at 0.1 A, at most; rating:
   # the kit's resistors are a quarter watt (parts.yml).
   coil-switch:     {kind: coil_switch, parts: {V: bt-9v, R: r-1k, L: l-1m, A: r-10k, B: r-47k, C: c-10n}, rds_on: 5.0, vf: 0.32, rating: 0.25}
-  # practice/rc-highpass: what flows through the output, per volt of the generator's level (no data gives it), over R1.
+  # practice/rc-highpass: what flows through the output, per volt across R1, which is what channel 2 shows.
   gen-r1:          {kind: ohm, parts: {R: r-1k}, given: {V: 1.0}}
   # switching/comparator on the 78L05's 5 V (ds-mc78l05a vo typical): the output's swing from ds-lm358 vout_high_max
-  # (1.5 V below V+) and vout_low_max (20 mV); the input range from vcm_rec (V+ less 2 V).
-  comparator-levels: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 5.0, drop_max: 1.5, vol_max: 0.02, vcm_drop: 2.0}
+  # (1.5 V below V+); its low side from the current that F sends into it: sink_low (12 µA at least, the output at 200 mV)
+  # bounds it, sink_curve (0.08 V) is the typical one; the input range from vcm_rec (V+ less 2 V).
+  comparator-levels: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 5.0, drop_max: 1.5, sink_min: 1.2e-5, low_typical: 0.08, vcm_drop: 2.0}
   # the same circuit at the lower limit of the 78L05's output, 4.75 V (ds-mc78l05a vo_all, page 3, the whole temperature range);
   # the swing and the input rows are as above, worked at the lower rail.
-  comparator-levels-low: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 4.75, drop_max: 1.5, vol_max: 0.02, vcm_drop: 2.0}
+  comparator-levels-low: {kind: comparator_levels, parts: {S: r-10k, P: rv-10k, T: r-10k, U: r-10k, W: r-10k, F: r-100k}, supply: 4.75, drop_max: 1.5, sink_min: 1.2e-5, low_typical: 0.08, vcm_drop: 2.0}
   # power/charging: a kit resistor on a 5 V supply (a USB power bank's printed output, nominal).
   load-220:        {kind: ohm, parts: {R: r-220}, given: {V: 5.0}}
-  # switching/amplifier: the gain the two resistors set, with the band of their 1 % tolerance (parts.yml's pack note).
-  amp-gain:        {kind: gain_ratio, parts: {A: r-4k7, B: r-1k}, tolerance: 0.01}
+  # switching/amplifier: the gain the two resistors set, with the band of their 1 % tolerance (parts.yml's pack note), and
+  # the gain worked with the emitter's own resistance. V, T and U: the battery and the base divider of practice/amplifier.
+  # hfe_min: ds-2n3904 hfe_1ma; probe_x1: the input resistance of a probe at X1 (its leaflet: board.probe.input_resistance).
+  amp-gain:        {kind: gain_ratio, parts: {A: r-4k7, B: r-1k, T: r-47k, U: r-10k, V: bt-9v}, tolerance: 0.01, hfe_min: 70, probe_x1: 1.0e+6}
   # power/switching: the 555's output as the switch, the coil and R to the common, the 1N5817 as the catch diode.
-  # drop: the output's high level below the supply, 1.7 V typical at 100 mA (ds-ne555 voh_5v, voh_15v), the most it
-  # can be at the loop's smaller current; the 555's timing parts of practice/timer-astable for the duty.
-  coil-step:       {kind: coil_step, parts: {V: bt-9v, L: l-1m, R: r-1k, A: r-10k, B: r-47k, C: c-10n}, drop: 1.7, rating: 0.25}
+  # drop: the output's high level below the supply at the loop's current, typical (ds-ne555 voh_drop, page 8); the
+  # 555's timing parts of practice/timer-astable for the duty.
+  coil-step:       {kind: coil_step, parts: {V: bt-9v, L: l-1m, R: r-1k, A: r-10k, B: r-47k, C: c-10n}, drop: 1.4, rating: 0.25}
   # switching/opamp: practice/opamp's stage. gbw, gbw_b: parts.yml u-opamp (typical); aol_min: ds-lm358 aol (25 V/mV
   # at least); sr: ds-lm358 sr (0.3 V/µs typical); ch1_pp: practice/opamp's input height; tol: the kit's 1 % resistors.
-  # f_high: a sine the ZT-703S makes in both its profiles (generator/waveforms: 344 kHz, and 223.2 kHz in 200/100)
+  # f_high: a sine the ZT-703S makes in every profile (generator/waveforms: 344 kHz, and 223.2 kHz at a clock of 200 or 250 MHz)
   # and the ZT-706S makes at the low amplitude used (generator/level-module).
   feedback:        {kind: feedback, parts: {A: r-10k, B: r-100k}, gbw: 7.0e+5, gbw_b: 1.2e+6, aol_min: 25000, sr: 3.0e+5, ch1_pp: 0.05, f_high: 2.0e+5, tol: 0.01}
   # switching/attenuator: a 1 MΩ over 100 kΩ divider across the battery.
@@ -218,7 +238,7 @@ examples:
   # between/sampling and between/limits: the oscilloscope's sample plan at run mode 0, the default (tools/course.py sample_plan,
   # alias). Every figure of the firmware is read through ex("firmware")'s keys; `fast` and `slow` are the times per division the
   # section sets (steps of timebases.hpp: the build stops otherwise) and `signal` the generator's sine in each section.
-  sample-plan: &plan {kind: sample_plan, clock_0: {fw: run_mode_0}, clock_1: {fw: run_mode_1}, clock_2: {fw: run_mode_2}, divider_0: {fw: adc_divider_0}, divider_1: {fw: adc_divider_1}, divider_2: {fw: adc_divider_2}, points: {fw: record_least}, columns: {fw: scope_columns}, rate_factor: {fw: record_rate_factor}, fast: 1.0e-5, slow: 1.0e-3, signal: 1000}
+  sample-plan: &plan {kind: sample_plan, clock_0: {fw: run_mode_0}, clock_1: {fw: run_mode_1}, clock_2: {fw: run_mode_2}, clock_3: {fw: run_mode_3}, divider_0: {fw: adc_divider_0}, divider_1: {fw: adc_divider_1}, divider_2: {fw: adc_divider_2}, divider_3: {fw: adc_divider_3}, points: {fw: record_least}, columns: {fw: scope_columns}, rate_factor: {fw: record_rate_factor}, fast: 1.0e-5, slow: 1.0e-3, signal: 1000}
   # a sine above half the rate of the slow time per division: 50 ms, a rate of about 131 kS/s, and 160 kHz, which reads as about 29 kHz
   alias-plan:  {<<: *plan, kind: alias, slow: 0.05, signal: 160000, lowest: {fw: tone_lowest}, highest: {fw: tone_highest}}
   # between/to-number: the converter's codes, and the two volts per division of the staircase measurement (steps of ranges.hpp: the build
@@ -239,11 +259,12 @@ examples:
   # edition E, writer 2 (numbers/program): the wait the program sets at each level, the period it makes, and the same wait changed.
   program-half:    {kind: sketch_number, sketch: program_loop, name: HALF_US, bits: 16}
   program-period:  {kind: sketch_period, sketch: program_loop, name: HALF_US, to: 1500, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  # edition E, writer 2 (between/to-voltage): the ZT-706S module's frame for a 1 kHz sine, and the ZT-703S converter's update rate and steps per period at 10 kHz, in each run mode the firmware gives (200 and 280 MHz).
+  # edition E, writer 2 (between/to-voltage): the ZT-706S module's frame for a 1 kHz sine, and the ZT-703S converter's update rate and steps per period at 10 kHz, in each run mode the firmware gives.
   module-sine:     {kind: module_steps, hz: 1000, clock: {fw: gen_module_clock}, least: {fw: gen_module_points_least}, most: {fw: gen_module_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  dac-200: {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_0}, run_mode0: {fw: run_mode_0}, slow_ticks: {fw: gen_dac_ticks_slow}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  dac-280: {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_1}, run_mode0: {fw: run_mode_0}, slow_ticks: {fw: gen_dac_ticks_slow}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
-  dac-360:         {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_2}, run_mode0: {fw: run_mode_0}, slow_ticks: {fw: gen_dac_ticks_slow}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
+  dac-200: &dac {kind: dac_points, hz: 10000, shape: sine, clock: {fw: run_mode_0}, slow: {fw: gen_dac_rate_slow}, slow_clock: {fw: gen_dac_slow_clock_top}, least_ticks: {fw: gen_dac_ticks_least}, top: {fw: gen_dac_rate_top}, least: {fw: gen_dac_points_least}, most: {fw: gen_dac_points_most}, plot: {fw: scope_plot_width}, columns: {fw: scope_columns}}
+  dac-250: {<<: *dac, clock: {fw: run_mode_3}}
+  dac-280: {<<: *dac, clock: {fw: run_mode_1}}
+  dac-360: {<<: *dac, clock: {fw: run_mode_2}}
   # edition F, course senior (numbers/moving): the capture's DMA and the meter link's, all from the firmware (course/firmware.yml);
   # the Roll measurement runs at roll_time per division, a step at which Roll starts (the build stops otherwise), with the
   # ZT-706S generator's least frequency, so that a period is one division of it.
@@ -259,4 +280,5 @@ examples:
   loader-wait:     {kind: loader_wait, boot: optiboot, chip: atmega328p, watchdog: watchdog_1s, delay: reset_delay_crystal}
   # edition F, writer 2 (numbers/usb-roles): the USB 2.0 specification's figures, from course/datasheets.yml (usb20).
   ds-usb20: {kind: datasheet, datasheet: usb20}
+  ds-usb-c: {kind: datasheet, datasheet: usb_c}
   ds-uno-r3-schematic: {kind: datasheet, datasheet: uno_r3_schematic}

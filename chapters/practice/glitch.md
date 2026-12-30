@@ -1,4 +1,4 @@
-{#! sources: circuits/circuits.yml (glitch); tools/circuits.py (glitch facts, read from circuits/sketches/glitch/glitch.ino); course/examples.yml and course/datasheets.yml (the pin labels of the Arduino Uno R3 sheet, page 10); book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; this manual: scope-first/run-stop, scope-controls/horizontal, scope-controls/vertical, scope-controls/zoom-pan, scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced, files/captures, safety/usb-not-isolated !#}
+{#! sources: circuits/circuits.yml (glitch); tools/circuits.py (glitch facts, read from circuits/sketches/glitch/glitch.ino); course/examples.yml and course/datasheets.yml (the pin labels of the Arduino Uno R3 sheet, page 10); book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; physics (two outputs joined, one high and one low, are a short through the chip); this manual: practice/serial, practice/building, scope-first/run-stop, scope-controls/horizontal, scope-controls/vertical, scope-controls/zoom-pan, scope-trigger/modes, scope-trigger/pretrigger, scope-trigger/advanced, files/captures, safety/usb-not-isolated !#}
 {% set c = circuits["glitch"].facts %}
 {% set b = ex("ds-uno-r3") %}
 Most pulses are the same. Now and then one is wrong: too short, or lower than a full pulse. This board makes
@@ -8,13 +8,13 @@ trigger to find the fault.
 **What it teaches.** How to set the trigger to catch a pulse that is too short, and one that never reaches
 full height; how the pretrigger shows what came before a fault; and how to find one fault in a long record.
 
-{{ circuit("glitch", "An Arduino Uno or Nano board. Its pins " ~ b.pin_d2 ~ " and " ~ b.pin_d3 ~ " each go through a resistor to one joining point. Channel 1 looks at that point.") }}
+{{ circuit("glitch", "An Arduino Uno or Nano board. Its pins " ~ b.pin_d2 ~ " and " ~ b.pin_d3 ~ " each go through a resistor to one joining row. Channel 1 looks at that row. The grey names are the rows of the breadboard.") }}
 
 ### What you need
 
 {{ bom("glitch") }}
 
-You also need both probes, the board's USB cable and a USB power bank. The bank is the only supply.
+You also need one probe, the board's USB cable and a USB power bank. The bank is the only supply.
 
 ::: {.callout .safety}
 A short through the instrument and the computer can damage both, and it is dangerous. The instrument's USB port is
@@ -26,29 +26,39 @@ its battery, with its USB cable out, for every measurement here.
 
 1. Load the sketch glitch from a computer, as in {{ ref("practice/sketches", "The sketches") }}. Then unplug the board
    from the computer, as in {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
-2. Before you push a part in, follow {{ ref("bench/safe", "Stay safe while you build") }}: the board unplugged from the computer and from the power bank. Push **R1** and **R2** into the breadboard, each with one leg in one joining row.
-3. Connect the free leg of **R1** to pin {{ b.pin_d2 }}, and the free leg of **R2** to pin {{ b.pin_d3 }}, with jumper wires.
-4. Clip the channel 1 probe to the joining row, and its ground clip to the GND pin.
-5. Connect the USB power bank to the board with its cable. The sketch runs from the bank.
+2. Before you push a part in, follow {{ ref("bench/safe", "Stay safe while you build") }}: the board unplugged from the computer and from the power bank.
+3. Give three pins of the board a row each, as in {{ ref("practice/serial", "How a probe reaches a pin of the board") }}: pin {{ b.pin_d2 }}, pin {{ b.pin_d3 }},
+   and the GND pin, whose row is the ground row. The row of pin {{ b.pin_d2 }} and the row of pin {{ b.pin_d3 }} must not be the same one. Both
+   pins are outputs, and to make a runt the sketch sets one high while the other stays low. In one row they would be joined with
+   nothing between them, a short that can damage the board's chip.
+4. Choose another row that nothing uses yet: the joining row. Put **R1** between the row of pin {{ b.pin_d2 }} and the joining row, and
+   **R2** between the row of pin {{ b.pin_d3 }} and the joining row.
+5. Push a short jumper wire into the joining row, its other end free, and put the hook of the channel 1 probe on it. Put the probe's ground
+   clip on a jumper wire in the ground row.
+6. Check the four rows against the drawing: only R1 and R2 join the two pins to the joining row, and no wire goes from one pin's row to the other's.
+7. Connect the USB power bank to the board with its cable. The sketch runs from the bank.
 
 ### Measure it
+
+If the decoder's table is on the screen from earlier work, press {{ key("F4") }}: on the table that key switches the decoder off. The scale and
+trigger keys do not work there, and this circuit needs no decoder. Then go through the list in {{ ref("practice/building", "Before each circuit") }}.
 
 1. Set the time per division so that a few pulses fit across the screen, as in
    {{ ref("scope-controls/horizontal", "Time per division") }}. Set the volts per division so that a full pulse
    fills most of the screen height, as in {{ ref("scope-controls/vertical", "Vertical") }}. A pulse lasts
    {{ c.width }}, and the pulses come every {{ c.period }}. A full pulse reaches {{ c.full }}, and a runt reaches
    {{ c.runt }}.
-2. Find the runt. Set the source to channel 1 first, as in {{ ref("scope-trigger/edge", "Set up an edge trigger") }}. Then set the trigger to the runt type, as in {{ ref("scope-trigger/advanced", "Runt") }}: polarity
-   positive, {{ says("Low level") }} at {{ c.runt_low }}, {{ says("High level") }} at {{ c.runt_high }}, and time
-   {{ says("Any") }}. The runt crosses the low level but not the high one, so the trigger fires on it. Check: the runt is
-   caught, and a full pulse, which crosses both levels, is not. The two are in the first figure below.
-3. Choose {{ says("Normal") }} mode, as in {{ ref("scope-trigger/modes", "The trigger modes") }}, so that the
-   picture only changes when a fault happens. Faults are rare: the pattern repeats every {{ c.fault_every }},
+2. Choose {{ says("Normal") }} mode, as in {{ ref("scope-trigger/modes", "The trigger modes") }}, so that the
+   picture only changes when the trigger fires. Faults are rare: the pattern repeats every {{ c.fault_every }},
    and inside it one pulse is a runt and one is short.
+3. Find the runt. Set the source to channel 1 first, as in {{ ref("scope-trigger/edge", "Set up an edge trigger") }}. Then set the trigger to the runt type, as in {{ ref("scope-trigger/advanced", "Runt") }}: polarity
+   positive, {{ says("Low level") }} at {{ c.runt_low }}, {{ says("High level") }} at {{ c.runt_high }}, and, on the
+   {{ says("Timing") }} page, time {{ says("Any") }}. The runt crosses the low level but not the high one, so the trigger fires on it. Check: the runt is
+   caught, and a full pulse, which crosses both levels, is not. The two are in the first figure below.
 4. Show the pulses before the fault, as in {{ ref("scope-trigger/pretrigger", "Pretrigger") }}.
 5. Find the short pulse. Set the trigger to pulse width, as in
-   {{ ref("scope-trigger/advanced", "Pulse width") }}: polarity positive, the level at {{ c.runt_high }}, time
-   {{ says("Less than") }}, and the upper limit at {{ c.width_limit }}. A pulse of {{ c.short }} is caught, and a
+   {{ ref("scope-trigger/advanced", "Pulse width") }}: polarity positive, the level at {{ c.runt_high }}, and, on the
+   {{ says("Timing") }} page, time {{ says("Less than") }} with the upper limit at {{ c.width_limit }}. A pulse of {{ c.short }} is caught, and a
    normal one of {{ c.width }} is not. The short pulse is in the second figure below.
 6. To look at one fault in a long record, stop the picture, as in
    {{ ref("scope-first/run-stop", "Stop and start") }}, and open Zoom & Pan, as in
@@ -63,13 +73,14 @@ its battery, with its USB cable out, for every measurement here.
 - **The same pulses every time, and no fault.** The trigger is on Auto. Choose Normal mode, and wait for a fault.
 - **Every pulse is caught.** The high level is above a full pulse, so full pulses count as runts.
 - **No runt is caught.** The low level is above the runt's height, or the high level is below the runt's height.
-- **Nothing on channel 1.** The sketch is not loaded, or the power bank is off or not connected. Before you check the wiring,
+- **Nothing on channel 1.** The sketch is not loaded, the power bank is off or not connected, or the probe is on another row. Before you check the wiring,
   unplug the board's USB cable from the power bank and from the computer, as in
   {{ ref("bench/safe", "Stay safe while you build") }}.
 
 ::: {.callout .try}
-Raise the low level until it is above the runt's height. The runts are no longer caught, and the trigger
-waits for something else. Set the level back.
+Leave Zoom & Pan with {{ key("F4") }}, and hold {{ key("F2") }} to put the view back. Set the trigger to the runt type again, as in step 3. If the
+top line reads {{ says("STOP") }}, press {{ key("HOLD") }} to run the scope. Now raise the low level until it is above the runt's height. The
+runts should no longer be caught, and the top line stays on {{ says("WAIT") }}. Why? Set the low level back to {{ c.runt_low }} afterwards.
 :::
 
 **Read more.** {{ book("glitch") }}.

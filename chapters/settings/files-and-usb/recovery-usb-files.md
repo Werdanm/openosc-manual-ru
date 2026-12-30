@@ -5,6 +5,9 @@ on a computer, so you can copy files on and off it, and install a firmware file.
 {{ ref("install/updating", "Updating later") }}, and the items on Recovery's own menu are in
 {{ ref("troubleshooting/recovery-screens", "Recovery") }}.
 
+**Before you choose it**, take every lead off the circuit, the generator's signal lead first. The instrument restarts, and
+the cable joins the instrument's ground to the computer's: {{ ref("safety/usb-not-isolated#before-cable", "What to do") }}.
+
 Recovery can also write to the drive: it installs, backs up, repairs and formats. Before any of these,
 {{ ref("install/empty-drive#save", "Save your files first") }}.
 

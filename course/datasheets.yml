@@ -26,6 +26,7 @@ datasheets:
       ic_max:    {text: "200 mA", page: 1, condition: "absolute maximum"}
       pd_max:    {text: "625 mW", page: 1, condition: "absolute maximum"}
       hfe:       {text: "100 to 300", page: 2, condition: "10 mA, 1 V from collector to emitter"}
+      hfe_1ma:   {text: "70 at least", page: 2, condition: "1 mA, 1 V from collector to emitter"}
       vce_sat:   {text: "0.2 V at most", page: 2, condition: "10 mA into the collector, 1 mA into the base"}
       vbe_sat:   {text: "0.65 V to 0.85 V", page: 2, condition: "10 mA into the collector, 1 mA into the base"}
       icex:      {text: "50 nA at most", page: 2, condition: "30 V from collector to emitter, the base held 3 V below the emitter"}
@@ -33,6 +34,12 @@ datasheets:
       tr:        {text: "35 ns at most", page: 2, condition: "the sheet's own test circuit: 3 V supply, 10 mA into the collector, 1 mA into the base"}
       ts:        {text: "200 ns at most", page: 2, condition: "the sheet's own test circuit: 3 V supply, 10 mA into the collector, 1 mA into the base"}
       tf:        {text: "50 ns at most", page: 2, condition: "the sheet's own test circuit: 3 V supply, 10 mA into the collector, 1 mA into the base"}
+  omron_b3f:
+    document: "Omron, Tactile Switch B3F, Cat. No. A070-E1-08"
+    url: https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf
+    figures:
+      bounce:    {text: "5 ms at most", page: 3, condition: "the ratings table, bounce time"}
+      pairs:     {text: "the two pins that face each other across the body", page: 4, condition: "the 6 mm models, terminal arrangement seen from above: these are joined inside, and the switch is between the two pairs"}
   atmega328p:
     document: "Microchip, ATmega48A/PA/88A/PA/168A/PA/328/328P Data Sheet Complete, DS40002061A, 2018"
     url: https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf
@@ -53,6 +60,8 @@ datasheets:
       watchdog_1s: {text: "1.0 s", page: 64, condition: "typical at VCC 5.0 V, WDP3..0 = 0110 (WDP2 and WDP1 set), Table 11-2 (DS40002061A, 2018)"}
       reset_delay_crystal: {text: "14 CK + 65 ms", page: 39, condition: "Table 9-4, low-power crystal oscillator, slowly rising power: CKSEL0 1 and SUT 11 (the Uno's low fuses 0xFF, boards.txt line 95), VCC 5.0 V"}
       watchdog_reset_delay: {text: "the same delay, timed from the falling edge of the watchdog's reset pulse", page: 59, condition: "Section 11.6, Watchdog System Reset"}
+      boot_reset: {text: "a fuse chooses where the chip starts after a reset: at address 0, or at the start of the boot section", page: 276, condition: "Section 27.6 and Table 27-4 (BOOTRST: 1, unprogrammed, is address 0x0000; 0, programmed, is the boot loader's); the program cannot change a fuse, says the same section"}
+      boot_section: {text: "the last part of the program memory", page: 286, condition: "Table 27-13, ATmega328/328P: the boot section ends at the memory's last word, 0x3FFF, whatever its size (BOOTSZ); with the Uno's fuses (optiboot, uno_high_fuse) it is 256 words from 0x3F00, with the Nano's 1024 words from 0x3C00; the fuse's bits are in Table 28-8, page 292"}
       timer_ctc: {text: "the output frequency is the timer's clock over 2 times the prescaler times (1 plus the compare value)", page: 132, condition: "Timer/Counter1 in CTC mode with the output toggled on each compare match"}
   lm358:
     document: "Texas Instruments, LM358 and family, SLOS068AB, revised October 2024"
@@ -66,6 +75,8 @@ datasheets:
       aol:       {text: "100 V/mV typical, 25 V/mV at least", page: 10, condition: "15 V supply, a load of 2 kΩ or more"}
       gbw:       {text: "0.7 MHz typical", page: 10, condition: "25 °C"}
       sr:        {text: "0.3 V/µs typical", page: 10, condition: "25 °C"}
+      sink_low:  {text: "12 µA at least, 30 µA typical", page: 10, condition: "5 V supply, the output held at 200 mV, 25 °C"}
+      sink_curve: {text: "about 0.08 V", page: 23, condition: "typical curve, 5 V supply, 15 µA to 16 µA flowing into the output"}  # Figure 5-47
       iq:        {text: "350 µA typical, 600 µA at most", page: 10, condition: "per amplifier, 5 V supply"}
       sec_first: {text: "the first page", page: 1, condition: "the parts the sheet covers"}
       sec_curves: {text: "the typical curves", page: 22, condition: "section 5.12, the LM358 and its family"}
@@ -75,6 +86,7 @@ datasheets:
       vcm_rec:   {text: "from V− up to V+ minus 2 V", page: 5, condition: "recommended, the LM358, common-mode voltage"}
       vout_high_max: {text: "1.5 V below V+ at most", page: 10, condition: "a 5 V supply, a load of 2 kΩ or more"}  # read by course writer 1
       vout_low_max: {text: "20 mV at most", page: 10, condition: "a 5 V supply, a load of 10 kΩ or less, 0 to 70 °C"}
+      vout_sink: {text: "about 0.6 V", page: 23, condition: "typical curve, 0.05 mA to 0.1 mA flowing into the output"}  # Figure 5-47
   ne555:
     document: "Texas Instruments, NE555 and family, SLFS022K, revised March 2026"
     url: https://www.ti.com/lit/ds/symlink/ne555.pdf
@@ -102,6 +114,7 @@ datasheets:
       freq_max:  {text: "100 kHz or below", page: 12, condition: "the sheet's advice for the astable, against distortion; for higher frequencies it names the TLC555 CMOS timer"}  # writer 2's reading
       # The pin functions table (read by the course senior, 2026-12-10), in our words: what each input does to the output.
       reset_low: {text: "the output held low and the discharge pin pulled low", page: 3, condition: "RESET (pin 4) low, the pin functions table; the sheet adds that RESET can override TRIG, which can override THRES (page 10)"}
+      override:  {text: "RESET can override TRIG, which can override THRES", page: 10, condition: "the note below the functional block diagram"}
       trig_low:  {text: "the output set high and the discharge pin left open", page: 3, condition: "TRIG (pin 2) below half the voltage on CONT, the pin functions table"}
       thres_high: {text: "the output set low and the discharge pin pulled low", page: 3, condition: "THRES (pin 6) above the voltage on CONT, the pin functions table"}
       lead_temp_jg: {text: "300 °C", page: 4, condition: "lead temperature 1.6 mm (1/16 inch) from the case for 60 seconds, the JG package only (the ceramic one); the sheet gives no such row for another package; absolute maximum ratings, revised March 2026"}
@@ -112,6 +125,7 @@ datasheets:
       monostable: {text: "the sequence ends only if the trigger is high for at least 10 µs before the end of the timing interval", page: 11, condition: "monostable operation"}  # read by the course senior
       voh_5v:    {text: "3.3 V typical, 2.75 V at least", page: 6, condition: "a 5 V supply, 100 mA out of the output"}  # read by the course senior
       voh_15v:   {text: "13.3 V typical, 12.75 V at least", page: 6, condition: "a 15 V supply, 100 mA out of the output"}
+      voh_drop:  {text: "about 1.4 V", page: 8, condition: "typical, 25 °C, 7 mA to 10 mA out of the output: Figure 5-4, for supplies of 5 V to 15 V, read by eye"}
   # From course writer 2, 2026-12-09, each fetched from the maker's own site.
   tlhg540:
     document: "Vishay Semiconductors, TLHR540., TLHY540., TLHG540., High Efficiency LED, 5 mm Tinted Diffused Package, document 83012, Rev. 2.6, 09-Sep-2022"
@@ -141,8 +155,18 @@ datasheets:
     url: https://www.vishay.com/docs/82491/tsop382.pdf
     figures:
       pins:      {text: "1 OUT, 2 GND, 3 VS", page: 2, condition: "TSOP382 and TSOP384"}
+      # From the numbered drawing on page 2 (its lens side up) and the front view on page 7: turned legs down, 1 is on the left.
+      pins_view: {text: "from left to right, seen from the front, the side with the round lens, with the legs down", page: 2, condition: "the drawing under \"Mechanical data\""}
       vs_rec:    {text: "2.0 V to 5.5 V", page: 1, condition: "supply voltage, as the features give it"}
       vs_max:    {text: "−0.3 V to +6 V", page: 2, condition: "absolute maximum supply voltage"}
+  ds18b20:
+    document: "Maxim Integrated Products, DS18B20 Programmable Resolution 1-Wire Digital Thermometer, REV: 042208"
+    url: https://cdn-shop.adafruit.com/datasheets/DS18B20.pdf   # the maker's PDF as a seller keeps it, read 2026-12-28; analog.com did not answer
+    figures:
+      pins:      {text: "1 GND, 2 DQ, 3 VDD", page: 1, condition: "TO-92"}
+      # The front view draws the printed face with 1 on the left; the bottom view has the flat side up and 1 on the left, so the
+      # printed face is the flat one. The pin table on page 2 gives the same numbers.
+      pins_view: {text: "from left to right, seen from the front, the flat side with the print, with the legs down", page: 1, condition: "the drawings under \"Pin Configurations\""}
   # From course writer 1, 2026-12-09, each fetched from the maker's own site and read from its printed pages.
   1n4148:
     document: "Vishay Semiconductors, Small Signal Fast Switching Diodes, 1N4148, document 81857, Rev. 1.6, 07-Nov-2024"
@@ -168,6 +192,7 @@ datasheets:
       case:      {text: "axial leads, the cathode marked by a band", page: 1, condition: "the package"}
       use:       {text: "rectifiers in low-voltage, high-frequency inverters, freewheeling and polarity protection", page: 1, condition: "what the maker says the part is for"}
       ir_25:     {text: "1.0 mA at most", page: 2, condition: "the rated 20 V in reverse, 25 °C"}  # read by course writer 1
+      junction:  {text: "between a metal and silicon", page: 1, condition: "the Schottky barrier, as the sheet describes the diode"}
   1n4001:
     document: "onsemi, Axial-Lead Glass Passivated Standard Recovery Rectifiers, 1N4001 to 1N4007, 1N4001/D, Rev. 18, June 2024"
     url: https://www.onsemi.com/pdf/datasheet/1n4001-d.pdf
@@ -182,6 +207,7 @@ datasheets:
     url: https://www.onsemi.com/pdf/datasheet/1n4736at-d.pdf
     figures:
       vz:        {text: "5.1 V typical (4.845 V to 5.355 V)", page: 2, condition: "at its test current of 49 mA, the 1N4733A"}
+      iz:        {text: "49 mA", page: 2, condition: "the test current of the 1N4733A's Zener voltage"}
       pd:        {text: "1.0 W", page: 1, condition: "leads at 50 °C or less, 3/8 in long"}
       case:      {text: "axial leads", page: 1, condition: "the package"}
   # The lead pitches of the packages, from the makers' package drawings, read by course writer 1, 2026-12-09.
@@ -340,6 +366,7 @@ datasheets:
       io_max:      {text: "±25 mA", page: 4, condition: "absolute maximum continuous output current, the output between 0 V and the supply"}
       icc_pin_max: {text: "±50 mA", page: 4, condition: "absolute maximum continuous current through the supply pin or the ground pin"}
       tt_4v5:      {text: "500 ns at most", page: 4, condition: "input rise and fall time, a 4.5 V supply, recommended operating conditions; 1000 ns at 2 V and 400 ns at 6 V"}
+      slow_input:  {text: "draws far too much current, and its output may oscillate", page: 9, condition: "what the sheet says of an input that crosses between the levels more slowly than the recommended time (section 8.4, standard CMOS inputs)"}
       unused_inputs: {text: "tied to the supply or to ground, never left floating", page: 9, condition: "what the sheet asks of every unused input (section 8.4, standard CMOS inputs)"}
       pull_r:      {text: "10 kΩ", page: 9, condition: "the pull-up or pull-down resistor the sheet recommends on an input that is not always driven, which it says will typically meet its requirements (section 8.4)"}
       icc_6v:      {text: "20 µA at most", page: 5, condition: "supply current, a 6 V supply, inputs at the supply or at 0 V, −40 °C to 85 °C (2 µA at 25 °C); the sheet gives it at 6 V only"}
@@ -355,6 +382,8 @@ datasheets:
       start_when_not_external: {text: "appStart at once", page: "optiboot.c, line 290", condition: "a reset whose EXTRF flag is clear, as a watchdog reset is, not a button press"}
       watchdog_reset_on_character: {text: "reset", page: "optiboot.c, line 580", condition: "when a valid character arrives (no framing error)"}
       watchdog_reset_per_flash: {text: "reset", page: "optiboot.c, line 641", condition: "after each start flash"}
+      uno_high_fuse: {text: "0xDE", page: "boards.txt, line 96", condition: "the Uno: bit 0 (BOOTRST) is 0, programmed: a reset starts the boot section; BOOTSZ 11"}
+      nano_high_fuse: {text: "0xDA", page: "boards.txt, lines 221 and 236", condition: "the Nano with the ATmega328P, either loader: bit 0 (BOOTRST) is 0, programmed: a reset starts the boot section; BOOTSZ 01"}
   zoyi_zt706s:
     document: "ZOYI, the ZT-706S manual (the manufacturer's own, English)"
     figures:
@@ -370,6 +399,14 @@ datasheets:
       low_power_function_min: {text: "4.40 V", page: 173, condition: "Section 7.2.1.3, a low-power function drawing up to one unit load, measured at the plug end of the cable"}
       high_power_function_min: {text: "4.75 V", page: 174, condition: "Section 7.2.1.4, a high-power function at full power (up to five unit loads), measured at the upstream plug end"}
       low_power_function_in: {text: "100 mA at most", page: 178, condition: "Table 7-7, low-power function (in), Section 7.2.1"}
+  usb_c:
+    document: "Universal Serial Bus Type-C Cable and Connector Specification, Release 2.0, August 2019"
+    url: https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf
+    figures:
+      roles_not_by_shape: {text: "the shape of the socket and of the plug does not say which end is the host", page: 33, condition: "Section 2.3.3"}
+      contacts: {text: "CC1 and CC2", page: 33, condition: "Section 2.3, the two contacts of the receptacle that settle the first power and data roles (Section 2.3.3)"}
+      power_after_attach: {text: "a host with a socket of this type puts no power on it until it finds a set resistance to ground on one of the two", page: 33, condition: "Section 2.3.1"}
+      first_roles: {text: "where the two ends exchange data, the one that supplies the power starts as the host", page: 34, condition: "Section 2.3.3: the Source behaves as a DFP, the Sink as a UFP (page 33: DFP and UFP map to host and device ports, but need not carry data); USB Power Delivery may swap the roles later"}
   kester_sn63pb37:
     document: "Kester, Leaded Solid Solder Wire for High Reliability Soldering, technical data sheet, issue 18 May 2021"
     url: https://www.kester.com/downloads?Command=Core_Download&EntryId=1143
@@ -408,6 +445,11 @@ datasheets:
       frequency_typ: {text: "150 kHz", page: 7, condition: "typical oscillator frequency, Section 7.9, at 25 °C"}
       frequency_25c: {text: "127 kHz to 173 kHz", page: 7, condition: "oscillator frequency at 25 °C, Section 7.9"}
       frequency_range: {text: "110 kHz to 173 kHz", page: 7, condition: "oscillator frequency from −40 °C to 125 °C, Section 7.9"}
+      oscillator:    {text: "a fixed-frequency oscillator inside the chip", page: 1, condition: "the features list and the description"}
+      frequency_cut: {text: "lowered when the second stage of the current limit acts", page: 7, condition: "footnote 3 of Section 7.9: by how much depends on how severe the overload is"}
+      duty_least:    {text: "0 %", page: 7, condition: "minimum duty cycle, Section 7.9, with the feedback pin held at 12 V"}
+      light_load:    {text: "the coil's current falls to zero for a part of each cycle", page: 18, condition: "discontinuous mode, in which most designs with the chip work when the load current is low, Section 9.1.5; page 21 says the same of a lightly loaded output"}
+      ringing:       {text: "a damped ringing on the output pin", page: 15, condition: "normal in discontinuous operation, Section 8.4.1"}
       line_regulation: {text: "the output moves about 0.11 % as the input goes from 6.5 V to 40 V", page: 8, condition: "Figure 7-2, typical, V_OUT = 5 V, I_LOAD = 100 mA, T_J = 25 °C, read by eye; the sheet's loads start at 0.2 A"}
       current_limit: {text: "4.5 A typical; 3.6 A to 6.9 A at 25 °C; 3.4 A to 7.5 A from −40 °C to 125 °C", page: 7, condition: "peak switch current limit, Section 7.9; no output diode, inductor or capacitor, and the feedback pin held at 0 V (footnotes 4 and 5)"}
       protection:    {text: "a two-stage, frequency-reducing current limit and an overtemperature shutdown", page: 3, condition: "self-protection features, the features text"}
@@ -421,6 +463,34 @@ datasheets:
       cout:          {text: "low ESR, with an upper and a lower limit on the ESR", page: 17, condition: "output capacitor, Section 9.1.3"}
       diode:         {text: "a fast diode, Schottky for its low drop, placed close to the chip with short leads", page: 18, condition: "catch diode, Section 9.1.4"}
       short_output:  {text: "no output short-circuit current given; the catch diode must not be overstressed by a shorted output", page: 26, condition: "the design example's diode note (Table 9-4 is the diode choice)"}
+  # power/charging: which lithium cells are charged and which never. Read in the makers' own papers, 2026-12-28.
+  energizer_lithium:
+    document: "Energizer, Cylindrical Primary Lithium, Handbook and Application Manual, Lithium/Iron Disulfide, Form No. 12004-A"
+    url: https://data.energizer.com/pdfs/lithiuml91l92_appman.pdf
+    figures:
+      kinds:     {text: "should not be confused with lithium ion rechargeable batteries", page: 3, condition: "what the maker says of lithium batteries; the AA and AAA size with 1.5 V, and most others with 3 V"}
+      nominal:   {text: "1.5 V", page: 3, condition: "the nominal voltage of the lithium iron disulfide cell, AA and AAA"}
+      charge:    {text: "not designed to be recharged", page: 16, condition: "lithium iron disulfide batteries; recharging may cause personal injury, the same page"}
+  panasonic_primary:
+    document: "Panasonic Energy, Safety Precautions and Usage Guidance, Primary Lithium Batteries, July 31, 2026"
+    url: https://energy.panasonic.com/dam/master/pdf/en/safety/Safety_Precautions_and_Usage_Guidance_Primary-Lithium_EN.pdf
+    figures:
+      charge:    {text: "heat or smoke, a rupture, or fire", page: 1, condition: "point 3: the battery is not rechargeable, and charging it may cause this"}
+  panasonic_catalog:
+    document: "Panasonic Energy, product catalog, the file of April 2026"
+    url: https://energy.panasonic.com/dam/master/pdf/en/catalog/Catalog_EN.pdf
+    figures:
+      cr_br:     {text: "non-rechargeable", page: 43, condition: "the heading of each CR and BR lithium series, from page 43 to page 55"}
+      cr_coin:   {text: "3 V", page: 53, condition: "CR2032, in the CR lithium coin series, which the catalog heads non-rechargeable"}
+      ml_coin:   {text: "3 V", page: 56, condition: "ML2020, in the lithium coin series that the catalog heads rechargeable"}
+      cr_aa:     {text: "3 V", page: 47, condition: "CR-AAU, size AA or 14500, in the CR lithium cylindrical series, non-rechargeable (page 46)"}
+      ur_aa:     {text: "3.6 V", page: 33, condition: "UR14500AC, a lithium-ion cell of 14.30 mm by 49.50 mm"}
+      er:        {text: "3.6 V", page: 42, condition: "nominal voltage of the ER kind, lithium thionyl chloride, in the comparison headed BR and CR primary"}
+  ultralife_er14505:
+    document: "Ultralife, UHE-ER14505-X: AA size bobbin cell (Generation X), Technical Datasheet, UBM-0142 Rev: C, 3 July 2025"
+    url: https://ultralifecorporation.com/wp-content/uploads/2025/12/TDS_UHE-ER14505-X.pdf
+    figures:
+      kind:      {text: "non-rechargeable", page: 1, condition: "cell type: primary, non-rechargeable; lithium thionyl chloride, size AA"}
   # The course lead, job 11 (2026-12-10), from the senior's reading of Arduino's own schematics (job9/job11/SUPPLY-facts.md).
   uno_r3_usb:
     document: "Arduino, UNO R3 schematic, A000066, title block UNO-TH_Rev3e (06/03/19)"

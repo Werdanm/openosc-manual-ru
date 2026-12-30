@@ -28,12 +28,12 @@ In a circuit drawing the coil is a box, and the contacts are drawn as switch con
 The coil voltage must equal the voltage printed on the old relay. A coil given too little voltage does not pull the armature in; one given too much heats up. The contacts are rated separately, and the replacement must switch at least the load the old relay did.
 
 {% if board.inside is defined %}
-The catalogue's contact table, on page 3, is printed beside the coil table of the series, and it gives 1 A at 30 VDC and 0.3 A at 125 VAC for the rated load. It does not say that our part's contacts match it. The contact resistance is 100 mΩ at most when new (p3). No document we have read gives the coil rating of our part, so a replacement is chosen by the printed coil voltage and nothing else.
+The catalogue's contact table, on page 3, is printed beside the coil table of the series, and it gives 1 A at 30 VDC and 0.3 A at 125 VAC for the rated load. It does not say that our part's contacts match it. The contact resistance is 100 mΩ at most when new (p3). No document we have read gives the coil rating of our part, so the coil voltage of a replacement is taken from the print on the relay. The contacts, their rating and the latching kind must match as well, as below.
 {% endif %}
 
 The poles and throws are written 2c in the catalogue: two changeover contacts, so each pole connects to either of two outputs (p1).
 
-A latching relay keeps its position with no current in the coil. Some have one winding: a pulse of one polarity sets it, and a pulse of the opposite polarity resets it. Some have two windings, one to set and one to reset. A non-latching relay would drop out when its coil current stops, so it is not a replacement for a latching one.
+A latching relay keeps its position with no current in the coil. Some have one winding: a pulse of one polarity sets it, and a pulse of the opposite polarity resets it. Some have two windings, one to set and one to reset. One diode across the coil, the usual protection for the part that switches it, does not suit a single winding that is driven both ways: it would short one of the two pulses. {{ ref("parts/coil", "What it does") }} says what is used for such a winding instead. A non-latching relay would drop out when its coil current stops, so it is not a replacement for a latching one.
 {% if board.inside is defined %}
 Our part is a latching relay: the coil table on page 3 is headed as the single-winding latching models and names the type printed on our part, and the model legend (p1) gives U for the same kind. The catalogue gives a set or reset time of 3 ms at most and a minimum signal width of 10 ms (p3).
 {% endif %}

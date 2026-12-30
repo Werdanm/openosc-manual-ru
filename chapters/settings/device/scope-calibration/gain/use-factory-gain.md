@@ -1,10 +1,10 @@
 {#! fingerprint: 24fe6010b9e3465c !#}
 {#! sources: src:src/ui/settings/catalog.cpp; src:src/application/zero_calibration.cpp; src:src/instrument/zero_calibration.cpp; src:locales/en.json; wiki:Calibration !#}
-Use factory gain switches off the gain corrections that you saved. The gain goes back to the factory
+Use factory gain switches off all the gain corrections that you saved, on both channels and every range. The gain goes back to the factory
 values for new captures. Use it to undo a gain measurement or a match that made things worse.
 
-**What it changes.** It switches the gain corrections off. The measured values stay saved in
-`scope_gain.json`, so nothing is lost. Saving a new gain measurement switches on every saved gain value
+**What it changes.** The measured values stay saved in `scope_gain.json`, so nothing is lost. To replace the correction
+of one range only, do not use this row: measure that range again. Saving a new gain measurement switches on every saved gain value
 again, not only the one you measured. It does not touch the zero corrections; those are under
 {{ menu("Device", "Scope calibration", "Use factory zero") }}.
 

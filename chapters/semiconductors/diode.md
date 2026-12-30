@@ -1,4 +1,4 @@
-{#! sources: physics: a diode conducts one way, and the voltage a silicon junction needs in order to conduct is its forward voltage; datasheet:Vishay Semiconductors, Small Signal Fast Switching Diodes, 1N4148, document 81857, Rev. 1.6, 07-Nov-2024, p1 (case DO-35 with a black cathode band; absolute maximum ratings), p2 (forward voltage, reverse current); board:inside.measured.ss34_diode_test (one reading, seen once, with the cell out, and its leads and reversed reading); board:inside.parts (ss34: its marking and place); circuits/parts.yml (d-signal: a typical forward voltage and the current it is given at, both typical values); course/examples.yml (diode-1n4148, ds-1n4148, ohm-loop); this manual: dmm-functions/continuity-diode (the diode test), practice/rectifier (a diode's drop in a running circuit), electricity/resistance ("The voltage across one part"), analysis/kirchhoff ("Kirchhoff's two laws") !#}
+{#! sources: physics: a diode conducts one way, and the voltage across it while it does is its forward voltage, which grows with the current; datasheet:Vishay Semiconductors, Small Signal Fast Switching Diodes, 1N4148, document 81857, Rev. 1.6, 07-Nov-2024, p1 (case DO-35 with a black cathode band; absolute maximum ratings), p2 (forward voltage, reverse current); board:inside.measured.ss34_diode_test (one reading, seen once, with the cell out, and its leads and reversed reading); board:inside.parts (ss34: its marking and place); circuits/parts.yml (d-signal: a typical forward voltage and the current it is given at, both typical values); course/examples.yml (diode-1n4148, ds-1n4148, ohm-loop); this manual: dmm-functions/continuity-diode (the diode test), practice/rectifier (a diode's drop in a running circuit), electricity/resistance ("The voltage across one part"), analysis/kirchhoff ("Kirchhoff's two laws") !#}
 {% set d = ex("ds-1n4148") %}
 {% set k = ex("diode-1n4148") %}
 {% set oh = ex("ohm-loop") %}
@@ -6,7 +6,7 @@
 
 ### What it does
 
-A **diode** passes current in one direction. Current goes in at the **anode** and out at the **cathode**, and very little passes the other way. While a diode conducts, a voltage is across it: the **forward voltage**, which the current needs in order to pass.
+A **diode** passes current in one direction. Current goes in at the **anode** and out at the **cathode**, and very little passes the other way. While a diode conducts, a voltage is across it: the **forward voltage**. It is larger for a larger current, so a figure for it says little without the current it was taken at.
 
 ### What it looks like
 
@@ -45,7 +45,7 @@ A diode that carries more current than its rating heats, and it can fail. Take t
 ### Where it sits in the instrument
 
 {% if board.inside is defined %}
-The instrument has one part printed {{ ss.marking }}, {{ ss.where }}. We read its diode test once, with the cell out and a second meter: {{ board.inside.measured.ss34_diode_test }}, with {{ board.inside.measured.ss34_diode_test_leads }}. With the leads the other way round the reading was {{ board.inside.measured.ss34_diode_test_reversed }}. In that reading it behaves as a diode. We do not know what the part is: its print is all we know.
+The instrument has one part printed {{ ss.marking }}, {{ ss.where }}. We read its diode test once, with the cell out and a second meter: {{ board.inside.measured.ss34_diode_test }}, with {{ board.inside.measured.ss34_diode_test_leads }}. With the leads the other way round the meter gave {{ board.inside.measured.ss34_diode_test_reversed }}. In that reading it behaves as a diode. We do not know what the part is: its print is all we know.
 {% else %}
 We have not examined the inside of the ZT-703S.
 {% endif +%}
@@ -54,9 +54,9 @@ We have not examined the inside of the ZT-703S.
 
 You need the test leads, a battery of {{ oh.volts }}, a resistor of {{ oh.ohms }}, the diode, and the breadboard ({{ ref("bench/kit", "What to buy") }}). With the same battery and resistor and no diode, the current would be {{ oh.current }}. With the diode in the loop it is a little less.
 
-1. With the battery off, push the resistor into the breadboard with one leg in row A and the other in row B. Push the diode in with its anode (the end without the band) in row B and its cathode (the band end) in row C. Connect the battery last: its red wire to row A and its black wire to row C.
-2. Lift both leads. Put the black lead in **COM** and the red lead in **VΩHz**, select DC volts, and check the three things. Read three voltages in the running loop, each with the black lead on the row at the lower voltage: across the battery, from row C to row A; across the resistor, from row B to row A; and across the diode, from row C to row B. Write all three down. Each is a voltage across one part, as {{ ref("electricity/resistance", "The voltage across one part") }} says.
-3. Disconnect the battery, and check as {{ ref("bench/safe", "Stay safe while you build") }} says. Lift both leads. Select the diode test, as {{ ref("dmm-functions/continuity-diode", "The diode test") }} says, and check the symbol and the hint {{ says("COM+V") }}. With the battery still off, touch the black lead to row C, then the red lead to row B, and write the reading down.
+1. With the battery off, push the resistor into the breadboard with one leg in one row, the plus row, and the other in a second row, the anode row. Push the diode in with its anode (the end without the band) in the anode row and its cathode (the band end) in a third row, the cathode row. Connect the battery last: its red wire to the plus row and its black wire to the cathode row.
+2. Lift both leads. Put the black lead in **COM** and the red lead in **VΩHz**, select DC volts, and check the three things. Read three voltages in the running loop. For each, touch the row at the lower voltage with the black lead first, and then the other row with the red lead: across the battery, black on the cathode row and red on the plus row; across the resistor, black on the anode row and red on the plus row; and across the diode, black on the cathode row and red on the anode row. Write all three down. Each is a voltage across one part, as {{ ref("electricity/resistance", "The voltage across one part") }} says.
+3. Disconnect the battery, and check as {{ ref("bench/safe", "Stay safe while you build") }} says. Lift both leads. Select the diode test, as {{ ref("dmm-functions/continuity-diode", "The diode test") }} says, and check the symbol and the hint {{ says("COM+V") }}. With the battery still off, touch the black lead to the cathode row, then the red lead to the anode row, and write the reading down.
 
 **Check.** The three voltages of step 2 add up round the loop: the battery's is the resistor's and the diode's added together, within the meter's accuracy ({{ ref("analysis/kirchhoff", "Kirchhoff's two laws") }}). The diode's voltage in step 2 is below the maker's maximum, {{ d.vf }}, at {{ d.vf_condition }} (Vishay, page {{ d.vf_page }}), because the loop's current is a little below {{ oh.current }}, which is below the current at which that maximum is stated. Compare the diode test of step 3 with the diode's voltage in step 2. A diode's voltage falls as its current falls, so if the diode test reads lower, the meter's test current is smaller than the loop's.
 

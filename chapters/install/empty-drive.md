@@ -1,4 +1,4 @@
-{#! sources: wiki:Troubleshooting; wiki:Recovery; issue:298; src:src/recovery/screens.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/format.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/storage/fat/repair.cpp; src:src/storage/directories.cpp; src:src/application/main.cpp !#}
+{#! sources: wiki:Troubleshooting; wiki:Recovery; issue:298; src:src/recovery/screens.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/format.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/storage/fat/repair.cpp; src:src/storage/directories.cpp; src:src/application/main.cpp; src:src/recovery/fat_screens.cpp; release:v0.24.5 !#}
 Some new units arrive with their storage only partly set up. If you meet it on your very first
 install, your instrument is not broken.
 
@@ -8,8 +8,8 @@ kind this instrument uses.
 :::
 
 The cause lies in the way the factory bootloader formats the drive: the OpenOSC author reproduced it in a
-simulation of the factory bootloader, and an owner found it on new ZT706S units before OpenOSC was
-ever installed. Your factory calibration is not at risk. It is stored inside the processor, not on
+simulation of the factory bootloader, and we found it on a new ZT-706S of ours before OpenOSC was
+ever installed on it. Your factory calibration is not at risk. It is stored inside the processor, not on
 this drive.
 
 ### How it looks
@@ -19,19 +19,22 @@ this drive.
 - The computer shows the drive as empty, or with a garbage name, or cannot create folders on it.
 - Making the folder by hand on the computer does not help.
 
-The repair and the format on this page are menu items of Recovery, so you need
-{{ ref("install/recovery", "Step 1: install Recovery") }} done first.
+The repair and the format on this page are menu items of Recovery, so Recovery has to be
+installed first: {{ ref("install/recovery", "Step 1: install Recovery") }}.
 
 ### Save your files first
 
 {{ place("save") }}Do this before any item of Recovery that writes to the drive, in this order:
 
-1. Copy every file you can still read to your computer, even from a new instrument.
+1. Take every lead off the circuit before the cable goes in
+   ({{ ref("safety/usb-not-isolated#before-cable", "What to do") }}). Then copy every file you can still read to your
+   computer, even from a new instrument.
 2. If a file you cannot replace will not copy, stop. Choose nothing that writes, do not start the firmware,
    which writes to the drive too, and ask in the project's
    [Discussions](https://github.com/bve/OpenOSC/discussions).
-3. If you are installing firmware, put the new file on the drive now, not before. Close the files on the
-   computer, eject the drive, and wait until the computer says you can remove it.
+3. Only for a drive in order, with its `/openosc/UPDATE/` folder: if you are installing firmware, put the new file on it
+   now, not before. A drive that looks empty or damaged gets it after the repair.
+   Close the files on the computer, eject the drive, and wait until the computer says you can remove it.
 4. Only then choose the item on the instrument.
 
 These write to the drive: {{ says("UPDATE FIRMWARE") }} and {{ says("BACKUP FACTORY BOOT") }}, which can write
@@ -42,7 +45,8 @@ a check; and {{ says("FORMAT EXTERNAL DISK") }}. {{ says("VIEW CALIBRATION") }} 
 ### First, try the repair
 
 1. Save your files, as above, and eject the drive. In Recovery, choose {{ says("CHECK / REPAIR FAT") }} and
-   press {{ key("MENU") }}. If it asks {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }}.
+   press {{ key("MENU") }}. If it asks {{ says("DISCONNECT USB DISK?") }}, the computer still has the drive: press
+   {{ key("F2") }}, eject it, and choose the item again.
 2. Read {{ says("FAT CHECK REPORT") }}. The check only reads. Look at the verdict at the top.
 3. This step and the next **write to the drive**. If it says {{ says("FAT COPY RESTORE AVAILABLE") }}, press {{ key("MENU") }}, then {{ key("F3") }}
    at {{ says("RESTORE FAT COPY?") }}. Keep the power on, then read the new report and carry on.
@@ -51,23 +55,29 @@ a check; and {{ says("FORMAT EXTERNAL DISK") }}. {{ says("VIEW CALIBRATION") }} 
    the power on until it finishes.
 5. When the report says {{ says("CLEAN") }}, press {{ key("MENU") }} to return to the menu. Recovery
    creates `/openosc/UPDATE/` and the drive comes back.
-6. Carry on with {{ ref("install/firmware", "Step 2: install the firmware") }}.
+6. Now the drive can take the firmware file. Carry on with {{ ref("install/firmware", "Step 2: install the firmware") }}.
 
 This repair has been checked against a copy of an as-shipped drive, but not yet tried on a real
 instrument.
 
 ### If it says REPAIR ON PC REQUIRED
 
-The drive is too damaged for this repair. A format **erases the drive**, so use it only as a last resort.
+The drive is too damaged for Recovery to repair it itself. A computer can try. With your files saved, press
+{{ key("MENU") }}:
 
-1. Copy every file you can still read to your computer first. If one you cannot replace will not copy, do not
-   format: stop and ask, as above.
-2. Eject the drive. In Recovery, choose {{ says("FORMAT EXTERNAL DISK") }} and press
-   {{ key("MENU") }}. If it asks {{ says("DISCONNECT USB DISK?") }}, press {{ key("F3") }} first.
-3. Read the warning, {{ says("ALL FILES AND USER ZERO WILL BE LOST") }}, and press {{ key("F3") }}.
-4. Wait for {{ says("FORMAT COMPLETE") }} and press {{ key("MENU") }}. The drive now has the
-   `/openosc/UPDATE/` folder. It is a little smaller than the storage chip:
-   {{ ref("settings/device/storage", "Storage") }} says why.
+- **{{ says("ALLOW REPAIR ON PC?") }} appears.** Go on with
+  {{ ref("troubleshooting/repair-on-computer", "Repair the drive on a computer") }}.
+- **The menu comes back.** Your Recovery is an older one, and may say this of a drive that the one of {{ version }} repairs
+  itself. Update it ({{ ref("install/updating", "When Recovery needs updating too") }}) and run the check again. If the drive does
+  not take the file, repair it on a computer first:
+  {{ ref("troubleshooting/repair-on-computer", "If Recovery is older, or not installed") }}.
+
+A format **erases the drive**. It is the last resort, for a drive that the computer could not mend either, when the check
+still does not say {{ says("CLEAN") }}. Only on a new instrument, on which you have never saved anything, may you go to it at
+once: the author of OpenOSC advised it for this damage, and it worked for the person who first reported the problem (issue 298).
+{{ ref("troubleshooting/recovery-screens#format", "Formatting") }} has its steps. Afterwards the drive has the
+`/openosc/UPDATE/` folder. It is a little smaller than the storage chip:
+{{ ref("settings/device/storage", "Storage") }} says why.
 
 ::: {.callout .safety}
 Formatting erases **every file on the drive**, including your settings, your own calibration corrections and
@@ -75,9 +85,7 @@ the fonts of a language other than English. It does not touch the factory calibr
 bootloader, Recovery or the installed firmware.
 :::
 
-The author of OpenOSC advised this, and it worked for the person who first reported the problem.
-
-If you use another language, install your localised `.OSC` again afterwards, as in
+If you use another language, install your localised `.OSC` again after a format, as in
 {{ ref("install/updating", "Updating later") }}.
 
 ### Other times you may meet it

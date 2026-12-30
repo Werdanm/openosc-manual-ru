@@ -1,4 +1,4 @@
-{#! sources: physics: nodal analysis (Kirchhoff's current law at each unknown node, each current written with Ohm's law, solved as simultaneous equations); this manual: analysis/kirchhoff, electricity/resistance ("The voltage across one part", Ohm's law), electricity/voltage (the common point), electricity/drawings (nodes), reference/specifications; course/examples.yml (ladder-two-node: to be added by the course lead, see the note); figure ladder-two-node !#}
+{#! sources: physics: nodal analysis (Kirchhoff's current law at each unknown node, each current written with Ohm's law, solved as simultaneous equations); this manual: analysis/kirchhoff, electricity/resistance ("The voltage across one part", Ohm's law), electricity/voltage (the common point), electricity/drawings (nodes), reference/specifications; course/examples.yml (ladder-two-node); figure ladder-two-node !#}
 {% set L = ex("ladder-two-node") %}
 Kirchhoff's two laws and Ohm's law are enough to work out any circuit of sources and resistors. This section turns them into one method that always works, and works one circuit through in full.
 
@@ -43,14 +43,14 @@ The numbers give $V_A = {{ L.v_a | tex }}$ and, from node B, $V_B = {{ L.v_b | t
 
 You need the test leads, the 9 V battery, four resistors, of {{ L.r1 }}, {{ L.r2 }}, {{ L.r3 }} and {{ L.r4 }}, and a breadboard.
 
-1. Build the circuit of the figure, and connect the battery last.
-2. With both leads lifted, select DC volts, plug the black lead into COM and the red lead into VΩHz, and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. Put the black lead on ground, then the red lead on node A, and read $V_A$. Lift both leads, and read $V_B$ the same way. Read the battery too.
+1. With the battery disconnected, build the circuit of the figure. Each node takes a row of its own: one for the battery's plus, one for node A, one for node B and one for ground. Connect the battery last, its red wire to the row of the plus and its black wire to the row of ground.
+2. With both leads lifted, plug the black lead into COM and the red lead into VΩHz, select DC volts, and check {{ says("DC") }}, {{ says("V") }} and {{ says("COM+V") }}. Touch the black lead to ground, then the red lead to node A, and read $V_A$. Lift both leads, and read $V_B$ the same way. Read the battery too, and lift both leads.
 3. Work out the three currents from the readings, each as the voltage across a known resistor divided by it, with no wire opened: R1 from the battery's voltage minus $V_A$, R2 from $V_A$, and R3 and R4 from $V_A$ divided by their sum.
 
-**Check.** $V_A$ and $V_B$ agree with the working, within the accuracy of the readings and the resistors' tolerance ({{ ref("reference/specifications", "Reading an accuracy figure") }}), and the current into node A from step 3 equals the two currents out of it added together.
+**Check.** Work the two formulas once more with the battery's own reading as $V_S$: a battery is rarely exactly {{ L.volts }}. $V_A$ and $V_B$ agree with that, within the accuracy of the readings and the resistors' tolerance ({{ ref("reference/specifications", "Reading an accuracy figure") }}), and the current into node A from step 3 equals the two currents out of it added together.
 
 ### In the instrument
 
-{% if board.inside is defined %}We have not worked a circuit of the board's own out: that needs the parts between the points and their values, and our readings so far are only along the current paths ({{ ref("analysis/kirchhoff", "Kirchhoff's two laws") }}).{% else %}We have not examined the board of a ZT-703S.{% endif +%}
+{% if board.inside is defined %}We have not worked out a circuit of the board itself: that needs the parts between the points and their values, and our readings so far are only along the current paths ({{ ref("analysis/kirchhoff", "Kirchhoff's two laws") }}).{% else %}We have not examined the board of a ZT-703S.{% endif +%}
 
 **Read more.** {{ book() }}.

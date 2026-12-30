@@ -6,7 +6,7 @@ and nothing more. What the firmware's source says about the connections is in
 end of this section.{% else %}The measurements that would confirm the path, from each jack to its fuse, are in work for a
 later edition.{% endif +%}
 
-These joints were {{ board.inside.traced.how }}. A copper area that looks joined may not be joined, and a joint that looks
+These joints were traced by eye on photographs of one board. A copper area that looks joined may not be joined, and a joint that looks
 sound may not carry current: a photograph alone cannot tell.{% if not (board.inside.measured.a_tab_to_fuse_clip is sameas true and board.inside.measured.ma_tab_to_fuse_clip is sameas true) %} No meter reading joins all of them.{% endif %} Left and right are as seen from the back, with the
 oscilloscope sockets at the top and the meter jacks at the bottom. We could follow three joints:
 
@@ -14,14 +14,19 @@ oscilloscope sockets at the top and the meter jacks at the bottom. We could foll
 - The fuse along the bottom edge: {{ board.inside.traced.fuse_to_bare_wire }}.
 - The mAuA jack: {{ board.inside.traced.ma_jack_to_fuse }}.
 
-What we did not follow, and so is neither in the list above nor in the drawing in
-{{ ref("inside/blocks", "How the parts work together") }}:
+What we could not follow on the photographs:
 
-{% for item in board.inside.traced.not_followed +%}
+{% for item in board.inside.traced.not_followed %}
 - {{ item }}
 {% endfor %}
 
-{{ photo("inside-jack-end-wire", "Traced on photographs of one board" ~ (", and measured since with a second meter" if (board.inside.measured.a_tab_to_fuse_clip is sameas true and board.inside.measured.ma_tab_to_fuse_clip is sameas true) else ", not measured") ~ ": the jack end of one ZT-706S, board marked " ~ board.inside.board.revision ~ ", seen from the battery side. Numbers 1 to 5 are explained below the picture.") }}
+{% if board.inside.measured.wire_end_to_com_tab is sameas true and board.inside.measured.ma_fuse_to_com_ohms %}
+The first two of these places were read with a meter since: both reach the COM jack's tab. The drawing under
+{{ ref("inside/blocks", "The jack end") }} shows them as measured lines. The other two are still open, and no drawing of ours
+shows them.
+{% endif %}
+
+{{ photo("inside-jack-end-wire", "Traced on photographs of one board" ~ (", and measured since with a second meter, all but the bare wire" if (board.inside.measured.a_tab_to_fuse_clip is sameas true and board.inside.measured.ma_tab_to_fuse_clip is sameas true) else ", not measured") ~ ": the jack end of one ZT-706S, board marked " ~ board.inside.board.revision ~ ", seen from the battery side. Numbers 1 to 5 are explained below the picture.") }}
 
 In this picture, mark 1 is the printed word COM. Mark 2 is the bare wire. Mark 3 is the copper under the left-hand clip of
 the fuse, where the wire is soldered. Mark 4 is the fuse that lies along the bottom edge. Mark 5 is the copper under its
@@ -57,10 +62,12 @@ With the cell out, a second meter on ohms read each joint once{% if mm.leads_sho
 {% if mm.ma_fuse_to_com_ohms %}- The upper clip of the fuse at the right edge to the COM jack's tab: {{ mm.ma_fuse_to_com_ohms }}.
 {% endif %}
 
-The first three are next to nothing beside the leads' own reading: those joints are joined, as the copper showed. They
-also answer two of the places we could not follow: the pad between COM and mAuA leads to the COM jack{% if mm.ma_fuse_to_com_ohms %}, and so does
-the upper clip of the fuse at the right edge, through about an ohm more than the leads read: something of about one ohm
-lies between that clip and COM. We do not know what, and name no part for it{% endif %}. A hand-held meter's tips on
-solder add resistance of their own, which we did not measure, so nothing is read into the small differences between
-these figures.
+The first three are small fractions of an ohm: those points are joined. For each jack and its fuse the copper had shown it; for
+the pad and COM the meter is all we have. The 10A joint read about the
+same as the leads alone. The other two read more than the leads, and we do not know how much of that is the path and how much
+is the contact of tips held by hand on solder, which we did not measure. A small figure on ohms shows a
+path, not what current the path can carry.
+
+{% if mm.ma_fuse_to_com_ohms %}The last one read about an ohm more than the leads: something of about one ohm lies between that clip and COM. We do not know
+what, and name no part for it.{% endif +%}
 {% endif +%}

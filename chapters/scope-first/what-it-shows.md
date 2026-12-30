@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/plot_frame.hpp; src:include/openosc/acquisition/measurements.hpp; locales/en.json; screenshot scope-first-look !#}
+{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/plot_frame.hpp; src:src/ui/scope/markers.cpp; src:include/openosc/acquisition/measurements.hpp; locales/en.json; screenshot scope-first-look !#}
 A wave on the screen is a picture of a voltage changing over time. Two numbers turn the picture into
 measurements: how many volts one division of the grid stands for, and how much time one division stands
 for. Count the divisions, then multiply. You can do this before you use any automatic measurement, and
@@ -7,13 +7,13 @@ it tells you whether an automatic reading makes sense.
 **What it is for.** Reading how big a wave is, from its lowest point to its highest, and how long one
 complete wave takes.
 
-**When would I use it.** You connect a circuit to the instrument and see a wave. You want to know
+**When would I use it?** You connect a circuit to the instrument and see a wave. You want to know
 roughly how big it is and how fast it repeats, without setting up any menus.
 
 {{ shot("scope-first-look", "The oscilloscope screen. The yellow trace is channel 1 and the blue trace is channel 2. The grid is behind them.") }}
 
 The grid has ten divisions across and eight up and down. Each division is one box of the grid. With {{ says("Square grid") }}
-on, the grid has ten across and five up and down, so each division is square.
+on, the grid has ten across and six up and down, so each division is square.
 The menus say {{ says("Scale / div") }} for the volts and {{ says("Time / div") }} for the time: one division up is so many
 volts, and one division across is so many seconds.
 
@@ -51,9 +51,9 @@ A single wave is often a small part of a division, so count several waves at onc
 
 ### What else is on the grid
 
-The small yellow triangle at the top of the grid marks the trigger point in time. The yellow arrow at
-the right edge marks the trigger level. The trigger is what tells the instrument where to start each
-picture. It is explained in {{ ref("scope-trigger", "Trigger") }}.
+The small triangle at the top of the grid, white in the picture, marks the trigger point in time. The triangle
+at the right edge marks the trigger level. It has the colour of the channel that the trigger watches: yellow here, for
+channel 1. The trigger is what tells the instrument where to line up each picture. It is explained in {{ ref("scope-trigger", "Trigger") }}.
 
 The numbers **1** and **2** at the left edge mark where each channel's zero level sits. Moving that
 zero is covered in {{ ref("scope-controls/vertical", "Volts per division") }}.

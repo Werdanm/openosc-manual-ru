@@ -1,22 +1,22 @@
-{#! sources: course/examples.yml (diode-1n4148, diode-1n5817, q-base, ds-2n3904, ds-2n7000, ds-1n4733a), circuits.yml (led), worked by tools/course.py and tools/circuits.py; this manual: the sections of this chapter !#}
+{#! sources: course/examples.yml (diode-1n4148, diode-1n5817, q-base, ds-2n3904, ds-2n7000, ds-1n4733a, ohm-loop), circuits.yml (led), worked by tools/course.py and tools/circuits.py; this manual: the sections of this chapter !#}
 {% set d1 = ex("diode-1n4148") %}{% set d2 = ex("diode-1n5817") %}{% set b = ex("q-base") %}{% set t = ex("ds-2n3904") %}
-{% set f = ex("ds-2n7000") %}{% set z = ex("ds-1n4733a") %}{% set led = circuits["led"].facts %}{% set h = ex("q-vih") %}
+{% set f = ex("ds-2n7000") %}{% set z = ex("ds-1n4733a") %}{% set led = circuits["led"].facts %}{% set h = ex("q-vih") %}{% set oh = ex("ohm-loop") %}
 Work these out first, then try the ones that need the instrument. The answers are in
 {{ ref("answers/semiconductors", "Answers: Semiconductors") }}.
 
 ### Work it out
 
-1. The kit's 1N4148 and 1N5817 have typical forward voltages of {{ d1.forward }} and {{ d2.forward }} at a small current.
+1. The kit's 1N4148 and 1N5817 have typical forward voltages of {{ d1.forward }} and {{ d2.forward }}, both at {{ d1.forward_current }}.
    Which reads lower on the meter's diode test, and why does that make the second the better choice to waste little
    voltage? ({{ ref("semiconductors/diode-kinds", "Kinds of diode") }})
-2. In the circuit of practice/led, the red LED drops about {{ led.forward }}. What current flows?
+2. In the circuit of {{ ref("practice/led", "An LED and its resistor") }}, the red LED drops about {{ led.forward }}. What current flows?
    ({{ ref("semiconductors/led", "The light-emitting diode") }})
-3. A 2N3904 is to carry {{ b.ic }} into its collector, and its sheet gives it a gain of {{ t.hfe }} at that current.
-   What base current is sure to be enough, taking the least gain? ({{ ref("semiconductors/bipolar", "The bipolar transistor") }})
+3. A 2N3904 in an amplifier is to carry {{ b.ic }} into its collector. Its sheet gives it a gain of {{ t.hfe }}, for
+   {{ t.hfe_condition }}. What base current is enough under that condition, taking the least gain? ({{ ref("semiconductors/bipolar", "The bipolar transistor") }})
 4. The 2N7000's gate threshold is {{ f.vgs_th }} ({{ f.vgs_th_condition }}). An Arduino pin set high on a supply of
    {{ h.supply }} gives close to {{ h.supply }}. Is that above every threshold the sheet allows? ({{ ref("semiconductors/fet", "The field-effect transistor") }})
-5. A Zener diode of the kind of {{ z.vz }} is joined the other way round across a supply, through a resistor. What
-   voltage does it hold across itself? ({{ ref("semiconductors/diode-kinds", "Kinds of diode") }})
+5. A 1N4733A, a Zener diode, is joined in reverse across {{ oh.volts }}, through a resistor chosen so that
+   {{ z.iz }} passes. What voltage is across the Zener, and why does the question name the current? ({{ ref("semiconductors/diode-kinds", "Kinds of diode") }})
 
 ### Try it
 

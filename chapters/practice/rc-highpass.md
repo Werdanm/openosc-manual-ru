@@ -1,8 +1,7 @@
-{#! sources: circuits/circuits.yml (rc-highpass); tools/circuits.py (rc-highpass facts); course/examples.yml (gen-r1: the generator's level over R1; tol-10k and tol-104: the kit's resistor and ceramic capacitor tolerances); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: scope-bode/run, scope-controls/vertical, scope-trigger/edge, generator/waveforms, generator/background, scope-controls/horizontal, scope-measure/cursors, scope-measure/readouts, scope-first/auto-setup, scope-first/probe, dmm-functions/dc-voltage, generator/level-dac, generator/level-module !#}
+{#! sources: circuits/circuits.yml (rc-highpass); tools/circuits.py (rc-highpass facts); course/examples.yml (gen-r1: what flows for each volt across R1; tol-10k: the kit's resistors' tolerance); book: The Art of Electronics (book citations are printed by book() from the manual's data; the writer of this amendment opened neither book; nothing is copied); this manual: scope-bode/run, scope-controls/vertical, scope-trigger/edge, generator/waveforms, generator/background, scope-controls/horizontal, scope-measure/cursors, scope-measure/readouts, scope-first/auto-setup, scope-first/probe, dmm-functions/dc-voltage, dmm-first/battery, bench/safe, generator/level-dac, generator/level-module !#}
 {% set c = circuits["rc-highpass"].facts %}
 {% set g = ex("gen-r1") %}
 {% set tr = ex("tol-10k") %}
-{% set tc = ex("tol-104") %}
 A high-pass filter is the low-pass filter turned round. It lets quick changes through and holds back slow ones,
 so a steady level does not come through at all.
 
@@ -15,24 +14,27 @@ looks like after a filter has passed it.
 
 {{ bom("rc-highpass") }}
 
-You also need both probes, and two clip leads from {{ ref("bench/kit", "What to buy") }}. {{ ref("bench/breadboard#clip-leads", "Hold the meter's tips with clip leads") }} shows how the tips are held.
+You also need both probes, and one more {{ c.drain_r }} resistor from the resistor pack. It is not in the drawing: it empties
+**C1** before you change the circuit, and it comes out again.
 
 ### Build it
 
-How a breadboard joins its holes is in {{ ref("bench/breadboard", "The breadboard") }}. Take the supply away before you push a part in or move a wire: see
+How a breadboard joins its holes is in {{ ref("bench/breadboard", "The breadboard") }}. The generator is the supply of this
+circuit. Its signal lead stays off until the last step, and it comes off again before you push a part in or move a wire: see
 {{ ref("bench/safe", "Stay safe while you build") }}.
 
-1. Push **C1** into the breadboard with its two legs in two different rows.
-2. Push **R1** in with one leg in the row where one leg of C1 is, and its other leg in a free row. That
-   free row is the ground of this circuit.
-3. Clip the channel 1 probe to the free leg of C1, the point marked GEN. Clip the channel 2 probe to the row
-   where C1 and R1 meet.
-4. Clip **both** ground clips to the ground row, and connect the generator's ground there too.
-5. Check every wire against the drawing.
-6. Last, connect the generator's signal lead to the point marked GEN, as in
+1. Push **C1** into the breadboard with one leg in one row, the input row, and the other in a second row, the output row.
+   The input row is the point marked GEN.
+2. Push **R1** in with one leg in the output row and the other in a third row, the ground row.
+3. Clip the channel 1 probe to C1's leg in the input row. Clip the channel 2 probe to a leg in the output row.
+4. Clip **both** ground clips to R1's leg in the ground row, and connect the generator's ground lead to the ground row too.
+5. Check every part, wire and clip against the drawing.
+6. Last, connect the generator's signal lead to the input row, as in
    {{ ref("practice/building#generator", "How to build a circuit") }}.
 
-The generator's level over R1 is {{ g.current }} for each volt of it.
+The current the generator supplies flows through C1 and then through R1. It follows from the voltage across R1, which is what
+channel 2 shows: {{ g.current }} for each volt there. It is largest where R1 gets the whole of the generator's wave: far above
+the cutoff, and at the edges of a square wave.
 
 ### Measure it at three frequencies
 
@@ -45,28 +47,31 @@ filter holds the signal back. Above it, the signal passes.
 
 1. Set the generator to a sine wave of {{ c.tenth }}, as in
    {{ ref("generator/waveforms", "Waveform and frequency") }}, and switch its output on.
-2. Let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}. Give both
+2. Tap {{ key("MODE") }} for the oscilloscope, and let Auto Setup find the picture, as in {{ ref("scope-first/auto-setup", "Let Auto Setup do the work") }}. Give both
    channels the same volts per division, as in {{ ref("scope-controls/vertical", "Change the volts per division") }}.
 3. Look at channel 1 first. It is the only check of the level you have.
-   {% if board.id == "zt703s" %}The ZT-703S makes its wave from a level profile, and the manufacturer gives no
-   voltage for it. Use Dedicated, not Low, which gives less swing. See
-   {{ ref("generator/level-dac", "Output level") }}. On the ZT-703S we have no voltage to compare channel 1 with, so keep what it shows here for step 4.
+   {% if board.id == "zt703s" %}The volts the ZT-703S shows for its level are an estimate, and the manufacturer gives
+   no voltage for it. Use Dedicated, not Low, which gives less swing. See
+   {{ ref("generator/level-dac", "Output level") }}. We have no measured voltage to compare channel 1 with, so keep what it shows here for step 4.
    {% else %}The ZT-706S amplitude is set in volts, and it is nominal. If channel 2 stays small, set it higher. One ZT-706S set to a sine of {{ board.observed.generator_sine.setting }} read {{ board.observed.generator_sine.peak_to_peak }} peak to peak on another instrument; the amplitude on the screen is the module's nominal figure ({{ ref("generator/level-module", "Output level") }}), so use channel 1's own reading below.
    See {{ ref("generator/level-module", "Output level") }}.
    {% endif %}
 4. Compare the two traces. At {{ c.tenth }}, channel 2 is about {{ c.share_tenth }} as high as channel 1.
    Change the generator to {{ c.cutoff }}, where it is about {{ c.share_cutoff }}, and then to
-   {{ c.ten_times }}, where it is about {{ c.share_ten_times }}. Compare each time.
-5. At {{ c.cutoff }}, channel 2 leads channel 1 by {{ c.lead_cutoff }}: its waves come earlier in the cycle.
+   {{ c.ten_times }}, where it is about {{ c.share_ten_times }}. Compare each time. After each change, set the time per
+   division so that a few waves fill the screen, as in
+   {{ ref("scope-controls/horizontal", "Change the time per division") }}.
+5. Set the generator back to {{ c.cutoff }}, and the time per division so that one or two waves fill the screen. Here channel 2 leads channel 1 by {{ c.lead_cutoff }}: its waves come earlier in the cycle.
 
 ### Measure it in one sweep
 
 1. Run the analyzer, as in
    {{ ref("scope-bode/run", "Running a sweep") }}.
-2. Read the curve from left to right. It starts low, rises past the cutoff and stays level. Points marked
-   {{ says("low CH2") }} at the left are what the curve should show.
+2. Read the curve from left to right. It starts low, rises steadily, bends at the cutoff and stays level. If points at the
+   left are marked {{ says("low CH2") }}, that is no fault: the filter lets very little through there.
+3. Press {{ key("F4") }} to leave the Bode screen. The oscilloscope comes back as it was.
 
-{{ figure("rc-highpass-bode", "An expected Bode curve of the high-pass filter: low at the left, rising past the cutoff, and level at the right. Drawn, not captured.") }}
+{{ figure("rc-highpass-bode", "An expected Bode curve of the high-pass filter, in dB: rising from the left, bending at the cutoff, and level at the right. Drawn, not captured.") }}
 
 ### See the edge
 
@@ -77,7 +82,9 @@ A sharp edge makes the filter's output spike and then die away.
    {{ ref("generator/waveforms", "Set the duty of a square wave") }}. The generator remembers the duty of an
    earlier exercise. At {{ c.edges_duty }}, each half-cycle is much longer than the time constant, so each edge gives
    one spike.
-2. Look at channel 1 first: the square wave going in.
+2. Look at channel 1 first: the square wave going in. Give channel 2 at least twice the volts per division of channel 1, and put its
+   zero in the middle of the screen, as in {{ ref("scope-controls/vertical", "Volts per division") }}: a spike up and a spike
+   down, each as tall as the square, have to fit.
 3. Trigger on channel 1 on the rising edge, with the level about halfway up its square wave, as in
    {{ ref("scope-trigger/edge", "Set up an edge trigger") }}, so that the picture stands still.
 4. Set the time per division to {{ c.edges_division }} and the pretrigger to {{ c.edges_pretrigger }}, as in
@@ -89,7 +96,8 @@ A sharp edge makes the filter's output spike and then die away.
    most of its height.
 7. Measure one spike's height, as in {{ ref("scope-measure/cursors", "Measure a height") }}, or with the
    readouts, as in {{ ref("scope-measure/readouts", "Choose the readouts") }}. Expect it to be about the whole
-   step of channel 1's square wave.
+   step of channel 1's square wave. If you used the cursors, switch them off, as in
+   {{ ref("scope-measure/cursors", "Turn them off") }}.
 
 {{ figure("rc-highpass-spike", "An expected trace of a square wave through the filter: channel 1 the square, channel 2 a spike at each edge, falling back toward zero. Drawn, not captured.") }}
 
@@ -97,57 +105,70 @@ A sharp edge makes the filter's output spike and then die away.
 
 1. Set the generator to a sine wave of {{ c.tenth }}, as in
    {{ ref("generator/waveforms", "Waveform and frequency") }}, and switch its output on.
-2. Set both channels to DC coupling, as in {{ ref("scope-controls/vertical", "Open the channel panel") }}.
-3. Compare them. {% if board.id == "zt703s" %}On the ZT-703S we have not measured the steady part of the wave, so compare the two channels as they appear on the screen.
-   {% else %}Channel 1 should stand on the zero line and not go below it, and channel 2 should be centred on zero:
+2. Set both channels to DC coupling, as in {{ ref("scope-controls/vertical", "Open the channel panel") }}, and let Auto Setup
+   find the picture again.
+3. Compare them. The small number at the left edge marks each channel's zero. {% if board.id == "zt703s" %}On the ZT-703S we have not measured the steady part of the wave, so compare the two channels as they appear on the screen.
+   {% else %}Channel 1 should stand on its zero and not go below it, and channel 2 should be centred on its zero:
    the capacitor does not pass the steady part.
 
    Seen on one instrument: a {{ board.observed.generator_sine.setting }} sine at
    {{ board.observed.generator_sine.frequency }} read {{ board.observed.generator_sine.peak_to_peak }} peak to peak,
    standing on the zero line.
    {% endif %}
-4. If the oscilloscope is showing, press {{ key("MODE") }} for the multimeter. With both leads lifted, select DC
+4. Press {{ key("MODE") }} for the multimeter. With both leads lifted, select DC
    volts, as in {{ ref("dmm-functions/dc-voltage", "How to measure") }}, and check the three things in
-   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Then put the black lead on the ground row, and the red
-   lead on the row where C1 and R1 meet. The reading is close to zero, because the filter has removed the steady part.
+   {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to R1's leg in the ground row and hold it
+   there. Then touch the red lead to C1's leg in the input row: the meter should read the steady part of the generator's wave.
+   Move the red lead to C1's other leg, in the output row: there the reading should be close to zero, because the filter has
+   removed the steady part. The second reading means something only beside the first.
    The meter and the probes are on one circuit here, with one common. Never connect the meter's leads and a probe to
-   two circuits at different potentials: see {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}. A near-zero reading proves nothing by itself: step 3 shows whether channel 1 had a steady part.
+   two circuits at different potentials: see {{ ref("safety/usb-not-isolated", "The USB port is not isolated") }}.
    Then lift both leads and press {{ key("MODE") }} to go back to the scope.
 
 ### When it goes wrong
 
-Before you move a wire or a part below, unclip the generator's signal lead, then drain C1: push a {{ c.drain_r }}
-resistor into the two rows that C1's legs are in, and leave it there for at least {{ c.drain_wait }}. If the oscilloscope is showing, press {{ key("MODE") }} for the
-multimeter, and check with DC volts, with the leads held as above, that C1 reads close to 0 V. Lift the meter leads and take the drain resistor off,
-and only then make the change. When you have made it, check the circuit against the drawing, connect the signal lead
-last, and press {{ key("MODE") }} to go back to the scope. The steps are in {{ ref("bench/safe", "Stay safe while you build") }}.
+Before you move a wire, a clip or a part, take the supply away and empty C1, as {{ ref("bench/safe", "Stay safe while you build") }}
+asks. Neither leg of C1 is in the ground row here, so the meter goes across C1's own two rows, and everything else comes off the
+circuit first.
 
+1. Take the generator's signal lead off the input row.
+2. Take both probes, both ground clips and the generator's ground lead off the circuit.
+3. Push the extra {{ c.drain_r }} resistor into the input row and the output row, the two rows that C1's legs are in, and leave
+   it there for at least {{ c.drain_wait }}.
+4. If the oscilloscope is showing, press {{ key("MODE") }} for the meter. With both leads lifted, select DC volts and check
+   the three things in {{ ref("dmm-first/battery#check", "Measure a battery") }}. Touch the black lead to C1's leg in the
+   output row, then the red lead to its leg in the input row: the meter must read close to 0 V.
+5. Lift both leads, and take the extra resistor out again.
+
+Now make the change. Then put the probes, the ground clips and the generator's ground lead back as in "Build it", check the
+circuit against the drawing, connect the generator's signal lead last, and press {{ key("MODE") }} for the oscilloscope.
 
 - **Channel 2 looks like channel 1 at every frequency.** R1 is not on the ground row, or both legs of C1 are in
   one row, which shorts C1.
 - **Channel 2 is a flat line.** If channel 1 is flat too, nothing reaches the circuit: the signal lead is off, or the output is
-  off and the {{ ref("settings/device/power/generator-reference", "1 kHz reference") }} is switched off. Otherwise, before you move a leg, unclip the generator's signal lead, as in
-  {{ ref("bench/safe", "Stay safe while you build") }}. Both legs of R1 may be in one row, which shorts R1, or the channel 2 probe is not on
-  the row where C1 and R1 meet, or the lead is not on C1.
+  off and the {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is switched off. If channel 1
+  shows the wave, both legs of R1 may be in one row, which shorts R1, or the channel 2 probe or C1 is not in the output row.
 - **The readings are ten times off.** The probe's switch and the scope's setting do not match. See
   {{ ref("scope-first/probe", "The probe and its x1 / x10 switch") }}.
 - **The output is much smaller than expected.** The generator's level is low. Look at channel 1 first.
-- **The spikes are not visible.** The time per division is too long. Set it to {{ c.close_division }}, the close view of one spike.
+- **The spikes are not visible.** The time per division may be too long. Set it to {{ c.close_division }}, the close view of one spike.
 - **Only one spike shows in the wide view.** The duty is not {{ c.edges_duty }}, so the other edge is off the screen.
   Set the duty, as in {{ ref("generator/waveforms", "Set the duty of a square wave") }}.
 - **Channel 1 shows a square wave of a frequency you did not set.** The generator's output is off, and the instrument is
   sending its reference square to the signal terminal. With the output off, that square is the reference, not a fault: it
-  is there while the oscilloscope is in use and {{ ref("settings/device/power/generator-reference", "1 kHz reference") }} is on, and it
+  is there while the oscilloscope is in use and {{ ref("settings/device/power/generator/generator-reference", "1 kHz reference") }} is on, and it
   is absent when that setting is off. Switch the output on, as in {{ ref("generator/background", "Keeping the output on") }}.
 
 ::: {.callout .try}
-Set the generator to a square wave of {{ c.ten_times }}, and look at channel 2 against channel 1. The edges
-stay sharp, and the flat tops slope toward zero, each falling by about {{ c.droop }} of the step between one edge and the next, at a duty of 50 %. If your picture differs, check the generator's setting and the probe's ratio first.
+Set the generator to a square wave of {{ c.ten_times }} at a duty of {{ c.edges_duty }}, and tap {{ key("MODE") }} for the
+oscilloscope. Run Auto Setup, because channel 2 is much taller now than the sine of {{ c.tenth }} was. Set the time per division to
+{{ c.try_division }}, and look at channel 2 against channel 1. The edges
+stay sharp, and the flat tops slope toward zero, each falling by about {{ c.droop }} of the step between one edge and the next. If your picture differs, check the generator's setting and the probe's ratio first.
 :::
 
 {{ figure("rc-highpass-try", "An expected trace of the square through the filter at the try setting: the edges sharp, and the flat tops sloping toward zero. Drawn, not captured.") }}
 
 The numbers are exact only as far as the parts are: a resistor is within {{ tr.tolerance }} of its value, but a
-ceramic capacitor can be {{ tc.tolerance }} away, and the cutoff moves with it.
+ceramic capacitor is commonly a fifth away, and the cutoff moves with it.
 
 **Read more.** {{ book("rc-highpass") }}.

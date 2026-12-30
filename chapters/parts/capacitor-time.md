@@ -1,8 +1,9 @@
-{#! sources: physics: a capacitor charged through a resistor R from a source V follows v = V × (1 − e^(−t ÷ RC)) and emptied through R follows v = V × e^(−t ÷ RC), where e is about 2.718; the time constant is τ = R × C; the current is the voltage across the resistor divided by R; the drops around the loop add up to the source (Kirchhoff's second law, named only); this manual: practice/slow-rc, practice/rc-step, parts/capacitor, electricity/resistance ("The voltage across one part"); circuits/circuits.yml (slow-rc and rc-step facts); course/examples.yml (tau-rc, drain-100u); figures charge-curve and discharge-curve (computed from tau-rc) !#}
+{#! sources: physics: a capacitor charged through a resistor R from a source V follows v = V × (1 − e^(−t ÷ RC)) and emptied through R follows v = V × e^(−t ÷ RC), where e is about 2.718; the time constant is τ = R × C; the current is the voltage across the resistor divided by R; the drops around the loop add up to the source (Kirchhoff's second law, named only); this manual: practice/slow-rc, practice/rc-step, parts/capacitor, electricity/resistance ("The voltage across one part"); circuits/circuits.yml (slow-rc and rc-step facts); course/examples.yml (tau-rc, drain-100u, ohm-loop: the battery's nominal voltage); figures charge-curve and discharge-curve (computed from tau-rc) !#}
 {% set x = ex("tau-rc") %}
 {% set d = ex("drain-100u") %}
 {% set s = circuits["slow-rc"].facts %}
 {% set r = circuits["rc-step"].facts %}
+{% set b = ex("ohm-loop") %}
 A capacitor charged through a resistor does not fill at once: it fills quickly at first and ever more slowly. How slowly is set by one number, the **time constant**, which is the resistance times the capacitance.
 
 ### Why it slows down
@@ -36,10 +37,10 @@ After one time constant {{ x.left_one }} is left, and after five {{ x.left_five 
 The time constant is the one number the practice circuits use to predict how a capacitor behaves, and two of them let you read it.
 
 1. Work out τ first. Take R1 and C1 from the parts list of {{ ref("practice/slow-rc", "A capacitor slow enough to watch") }} and multiply them, in ohms and farads. The answer is {{ s.tau }}; if yours differs, check the prefixes ({{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}).
-2. Build that circuit and follow its "Measure it" steps with the meter: the button empties the capacitor, and releasing it starts the clock. Note the time at which the reading reaches {{ s.one_tau_voltage }}, which is {{ x.share_one }} of the battery's voltage.
-3. Note the time at which the reading reaches {{ s.half }}, half the battery's voltage. It should come at {{ s.half_time }}.
+2. Measure your battery, as in {{ ref("dmm-first/battery", "Measure a battery") }}, and work out two voltages from that reading: half of it, and {{ x.share_one }} of it. A battery of exactly {{ b.volts }} gives {{ s.half }} and {{ s.one_tau_voltage }}. Write your own two down.
+3. Build that circuit and follow its "Measure it" steps with the meter: the button empties the capacitor, and releasing it starts the clock. Have a watch that shows seconds beside it. The rising reading passes the lower of your two voltages first. Note the time at which it does, let the clock run on, and note the time at which it passes the higher one. If you miss one, press the button for a second and start again.
 
-**Check.** The time of step 2 agrees with the τ of step 1, and the time of step 3 with {{ s.half_time }}, within what the parts allow: a ceramic or an electrolytic capacitor can be a fifth from its marking ({{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}), and τ moves with it.
+**Check.** The reading should pass half the battery's voltage at {{ s.half_time }}, and {{ x.share_one }} of it at {{ s.tau }}, the τ of step 1, within what the parts allow: a ceramic or an electrolytic capacitor can be a fifth from its marking ({{ ref("electricity/numbers", "Numbers, units and how exact a reading is") }}), and τ moves with it.
 
 ### In the instrument
 

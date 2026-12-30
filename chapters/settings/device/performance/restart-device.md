@@ -4,15 +4,18 @@ Restart device resets the instrument's processor from the menu, so that the firm
 beginning. It saves the settings first. The power is not switched off on the way. To cut the power, switch the
 instrument off with the power key.
 
-**When to use it.** Use it when a message tells you to restart. On the ZT703S, for example, a saved interleave gain
+**When to use it.** Use it when a message tells you to restart. On the ZT-703S, for example, a saved interleave gain
 and timing profile needs a restart before it is used. You do not need it for normal changes: most settings take effect
 at once.
 
-1. Hold {{ key("MENU") }} to open Settings.
-2. Choose {{ menu("Device", "Performance", "Restart device") }} and press {{ key("MENU") }}.
-3. The screen asks {{ says("RESTART DEVICE?") }}. The first choice is {{ says("Cancel") }}. Press
+1. Take the generator's signal lead off the circuit.{% if board.id == "zt706s" %} While the instrument starts, the
+   terminal can carry a square of about 5 V for a moment.{% endif %} After the start it can carry the 1 kHz reference, or
+   with {{ says("Restore last") }} your own signal: {{ ref("settings/device/power/generator/generator-at-startup", "Generator at startup") }}.
+2. Hold {{ key("MENU") }} to open Settings.
+3. Choose {{ menu("Device", "Performance", "Restart device") }} and press {{ key("MENU") }}.
+4. The screen asks {{ says("RESTART DEVICE?") }}. The first choice is {{ says("Cancel") }}. Press
    {{ key("↓") }} to select {{ says("Save and restart") }}, then press {{ key("MENU") }}.
-4. Wait while the instrument starts again.
+5. Wait while the instrument starts again.
 
 To stop without a restart, choose Cancel.
 

@@ -1,4 +1,4 @@
-{#! sources: wiki:Controls (Panels and menus); wiki:Settings-Menu; wiki:Troubleshooting; src:src/application/settings_actions.cpp; src:src/ui/settings/properties.cpp !#}
+{#! sources: wiki:Controls (Panels and menus); wiki:Settings-Menu; wiki:Troubleshooting; src:src/application/settings_actions.cpp; src:src/ui/settings/properties.cpp; src:src/ui/editors/property_navigator.cpp; release:v0.24.3 !#}
 Most of what you change on the {{ board.label }} is changed in a menu. Settings and the menus of each
 screen work the same way, so you only learn it once. This page explains it. Other pages say which
 rows to pick and what to set them to.
@@ -36,18 +36,34 @@ kinds below. A few rows only show information, such as {{ menu("Settings", "Devi
 2. Press {{ key("MENU") }} to act on the row. A choice opens its list, a switch flips, a number starts
    to change, an action runs and a sub-page opens.
 3. For a choice, press {{ key("↑") }} or {{ key("↓") }} to pick an option, then press
-   {{ key("MENU") }} to keep it. Press {{ key("F4") }} to close the list without a change.
-4. For a number, press {{ key("←") }} or {{ key("→") }} to step the value. Press {{ key("MENU") }} to
-   keep it. Press {{ key("F4") }} to put back the value it had before you started.
+   {{ key("MENU") }} to keep it. Press {{ key("F4") }} to close the list without a change. A small
+   {{ says("<") }} beside an option marks the value in force.
+4. For a number, press {{ key("←") }} or {{ key("→") }} to step the value by one. {{ key("↑") }} and {{ key("↓") }} step it
+   by more. Press {{ key("MENU") }} to keep it. Press {{ key("F4") }} to put back the value it had before you started.
 5. Press {{ key("F4") }} to go back one level. At the top level of Settings, {{ key("F4") }} closes
    Settings.
+
+### The labels under the screen in a menu
+
+The four labels above {{ key("F1") }} to {{ key("F4") }} change with the menu. On the first page of each menu they read:
+
+| Menu | F1 | F2 | F3 | F4 |
+| --- | --- | --- | --- | --- |
+| Channel | {{ says("Measure") }} | {{ says("Probe") }}, its list of ratios | {{ says("Settings") }} | {{ says("Back") }} |
+| Trigger | {{ says("Measure") }} | {{ says("Level 50%") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Analyze | {{ says("Measure") }} | {{ says("Cursors") }} | {{ says("Settings") }} | {{ says("Back") }} |
+| Measurement (the multimeter) | {{ says("Log") }}, the page Logging | {{ says("Digits") }}, their size | {{ says("Settings") }} | {{ says("Back") }} |
+| Settings, first level | {{ says("Prev page") }} | {{ says("Next page") }} | the language in use, such as {{ says("English") }} | {{ says("Back") }} |
+
+{{ key("F3") }} Settings opens that menu's settings page. {{ key("F4") }} Back then returns to the menu, on the row it came from.
+On the first level of Settings, {{ key("F3") }} opens the list of languages.
 
 {{ key("→") }} also opens a sub-page, selects the next choice or flips a switch. Choices and switches take
 one step per press. If a
 menu has more rows than fit on the screen, **{{ says("More ↓") }}** appears under the last row.
 
 Settings has one row that changes what the arrow keys do in menus:
-{{ ref("settings/display/left-key-in-menus", "Left key in menus") }}.
+{{ ref("settings/keys-and-tips/left-key-in-menus", "Left key in menus") }}.
 
 ### When a change takes effect
 
@@ -65,12 +81,9 @@ why. For example, the oscilloscope will not let you switch off the last channel 
 
 ### When a change is saved
 
-Settings and the theme are written to the storage when you switch the instrument off, restart it or
-enter {{ ref("install/recovery", "Recovery") }}. While changes wait to be written, the status line shows
-{{ says("Saved at power-off") }}, or it explains a storage problem.
-
-A battery pull, a crash or a reset loses every change made since the last save. So switch the
-instrument off with {{ key("POWER") }} before you remove the battery or reset the instrument.
+A change you have kept is in force, but it is written to the storage only when you switch the instrument off, restart it
+or enter Recovery: {{ ref("tour/power", "What is saved when you switch off") }}. While changes wait to be written, the
+status line shows {{ says("Saved at power-off") }}, or it explains a storage problem.
 
 If you press {{ key("MODE") }} while a number is being edited, the unfinished edit is dropped. It
 works like {{ key("F4") }}.
@@ -88,13 +101,6 @@ Brightness is a number in Settings, so it shows most of the rules above.
    the old brightness.
 
 The row has its own page: {{ ref("settings/display/brightness", "Brightness") }}.
-
-### What can go wrong
-
-- **The instrument refuses a change.** The row shows the value it is still using, and a message gives the
-  reason. Fix the reason, then make the change again.
-- **You changed a value, then pulled the battery.** The change was not saved. Set it again, then switch
-  off with {{ key("POWER") }}.
 
 ::: {.callout .try}
 Hold {{ key("MENU") }} to open Settings. Choose {{ menu("Settings", "Display") }} and press
