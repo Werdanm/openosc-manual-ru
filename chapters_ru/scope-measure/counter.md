@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/counter_text.hpp; src:src/ui/components/scope_footer.cpp; src:include/openosc/acquisition/measurements.hpp; src:src/ui/scope/controls.cpp; locales/en.json !#}
+{#! sources: wiki:Oscilloscope; src:include/openosc/ui/scope/counter_text.hpp; src:src/ui/components/scope_footer.cpp; src:include/openosc/acquisition/measurements.hpp; src:src/ui/scope/controls.cpp; src:src/application/instruments/scope_keys.cpp (F4 and MENU while cursors are on); locales/en.json !#}
 У осциллографа есть два способа узнать частоту сигнала.
 
 - **Измерение** {{ says("f") }} вычисляет её по захваченной картинке.
@@ -8,8 +8,8 @@
 
 ### Показ частотомера поверх осциллограммы
 
-1. Нажмите {{ key("F4") }}, чтобы открыть {{ says("ANALYZE") }}.
-2. Выберите {{ says("Display") }}, затем {{ says("Frequency counter") }}.
+1. Нажмите {{ key("F4") }}, чтобы открыть {{ says("ANALYZE") }}. Если включены {{ ref("scope-measure/cursors", "курсоры") }}, {{ key("F4") }} вместо этого выбирает карточку {{ says("Cursor") }}; тогда нажмите {{ key("MENU") }}.
+2. Выберите {{ says("Measurements") }}, затем {{ says("Frequency counter") }}.
 3. Установите {{ says("Counter") }} в {{ says("CH1") }} или {{ says("CH2") }}.
 4. Нажимайте {{ key("F4") }}, пока не вернётесь к осциллограмме.
 

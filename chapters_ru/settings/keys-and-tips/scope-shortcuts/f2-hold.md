@@ -1,0 +1,18 @@
+{#! fingerprint: ebcd602b0537de76 !#}
+{#! sources: src:include/openosc/settings/scope_keys.hpp; src:src/ui/settings/properties.cpp; src:locales/en.json; wiki:Settings-Menu; wiki:Controls !#}
+Определяет, что делает удержание клавиши F2 на экране осциллограмм.
+
+**Варианты.** Те же двенадцать, что и для F1: {{ says("Probe / MATH") }}, {{ says("AC/DC / MATH") }}, {{ says("Home view") }}, {{ says("Reset zoom & pan") }}, {{ says("Pretrigger + Level 50%") }}, {{ says("Cursor settings") }}, {{ says("Measurements") }}, {{ says("Acquisition") }}, {{ says("Record memory") }}, {{ says("Recorder") }}, {{ says("Interleave CH1") }} и {{ says("Decoder") }}. Что делает каждый, описано в разделе {{ ref("settings/keys-and-tips/scope-shortcuts/f1-hold", "F1 hold") }}.
+
+По умолчанию — {{ says("Home view") }}.
+
+**Когда менять.** Выберите {{ says("Reset zoom & pan") }}, если хотите сбрасывать вид, не трогая положение нулевых линий.
+
+1. Удерживайте {{ key("MENU") }}, чтобы открыть Настройки.
+2. Выберите {{ menu("Keys & tips", "Scope shortcuts", "F2 hold") }} (строка Scope shortcuts — на странице {{ row_page("settings/keys-and-tips/scope-shortcuts") }} списка Keys & tips) и нажмите {{ key("MENU") }}. Варианты откроются списком.
+3. Клавишами {{ key("↑") }} и {{ key("↓") }} перейдите к нужному варианту.
+4. Нажмите {{ key("MENU") }}, чтобы выбрать его.
+
+Чтобы воспользоваться действием, удерживайте {{ key("F2") }} на экране осциллографа.
+
+Чтобы вернуть прежнее поведение, выберите {{ says("Home view") }}.

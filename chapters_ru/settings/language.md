@@ -1,7 +1,7 @@
 {#! fingerprint: cd5b644af4b1f058 !#}
 {#! sources: wiki:Settings-Menu; README.md (OpenOSC firmware, Step 2 and localized files); src:src/ui/settings/properties.cpp; src:src/application/settings_actions.cpp; src:src/application/controller.cpp; src:scripts/i18n.py; src:locales/languages.json; src:locales/en.json; docs/TRANSLATING.md; release:v0.23.8; release:v0.23.10 !#}
 {% set others = languages | rejectattr("code", "equalto", "en") | list %}
-Язык меню и сообщений. Доступные языки зависят от установленного файла прошивки. Стандартный файл содержит только английский. Локализованный файл прошивки содержит английский и один дополнительный язык: {% for language in others %}{{ language.english }}{% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} или {% endif %}{% endfor %}. Каждый язык подписан самоназванием, например {{ others[0].name }} или {{ others[-1].name }}. В списке отображаются только языки из вашего файла прошивки.
+Язык меню и сообщений. Доступные языки зависят от установленного файла прошивки. Стандартный файл содержит только английский. Локализованный файл прошивки содержит английский и один дополнительный язык: {% for language in others %}{{ language.english }}{% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} или {% endif %}{% endfor %}. В списке каждый язык назван на нём самом и по-английски, например {{ others[0].name }} / {{ others[0].english }}, и отображаются только языки из вашего файла прошивки.
 
 **Когда менять.** Когда в файле прошивки есть язык, который вам удобнее английского. После выбора экраны сразу перерисовываются на новом языке.
 

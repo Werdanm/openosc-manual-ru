@@ -1,4 +1,4 @@
-{#! sources: wiki:Oscilloscope; wiki:Performance-Profiles; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/sample_plan.hpp; locales/en.json; src:include/openosc/input/scope_scale_repeat.hpp; release:v0.23.9 !#}
+{#! sources: wiki:Oscilloscope; wiki:Performance-Profiles; wiki:Controls; src:include/openosc/acquisition/timebases.hpp; src:include/openosc/acquisition/sample_plan.hpp; src:src/application/instruments/scope_keys.cpp; locales/en.json; src:include/openosc/input/scope_scale_repeat.hpp; release:v0.23.9 !#}
 Горизонтальные настройки определяют, сколько времени охватывает экран слева направо. Главная из них —
 время на деление. За ней стоят две настройки, которые приходится трогать реже: сколько отсчётов
 прибор сохраняет на один кадр и как часто он их снимает.
@@ -33,7 +33,7 @@
 2. Нажимайте {{ key("←") }} или {{ key("→") }}, чтобы сдвигать график по времени.
 
 Направление стрелок задаётся параметром {{ says("Pan direction") }} в меню
-{{ menu("Settings", "Display", "Pan direction") }}: варианты {{ says("Move waveform") }} и
+{{ menu("Settings", "Keys & tips", "Scope shortcuts", "Pan direction") }}: варианты {{ says("Move waveform") }} и
 {{ says("Move view") }}.
 
 ### Объём памяти записи
@@ -41,7 +41,7 @@
 Параметр {{ says("Record memory") }} задаёт число отсчётов на один кадр суммарно для всех
 включённых каналов: 64K, 128K, 256K или 512K. Если включены два канала, память делится поровну.
 
-1. Нажмите {{ key("F4") }}, чтобы открыть панель ANALYZE.
+1. Нажмите {{ key("F4") }}, чтобы открыть панель ANALYZE. Если включены курсоры, {{ key("F4") }} вместо этого выбирает их: тогда нажмите {{ key("MENU") }}, и панель откроется.
 2. Выберите {{ says("Acquisition") }} и нажмите {{ key("MENU") }}.
 3. В строке {{ says("Record memory") }} выберите нужное значение (тот же пункт есть в
    {{ menu("Settings", "Device", "Performance", "Record memory") }}).
@@ -57,16 +57,12 @@
 {{ ref("scope-controls/performance", "Профили производительности") }}.
 
 В верхней строке экрана показана метка объёма записи. Метка вида **<512K** означает, что для кадра
-хватило меньше отсчётов, чем разрешённый лимит. Точное число отсчётов на канал показано в строке
-{{ says("Captured") }} раздела Acquisition панели ANALYZE.
+хватило меньше отсчётов, чем разрешённый лимит. В разделе Acquisition панели ANALYZE строка
+{{ says("Captured") }} показывает точное число отсчётов на каждый канал, а строка {{ says("Sample rate") }} — сколько отсчётов снималось каждую секунду.
 
 ### Если что-то пошло не так
 
-- **Медленная развёртка долго рисует кадр.** Длинный захват требует времени. Картинка начинает
-  плавно прокручиваться ({{ ref("scope-controls/roll", "Медленные сигналы и режим Roll") }}), только
-  если сверху нет {{ says("STOP") }}, {{ says("Rolling") }} стоит в {{ says("Auto") }}, триггер в
-  режиме {{ says("Auto") }} с типом {{ says("Edge") }}, а развёртка равна
-  {{ constant("roll.from_ms_per_div") }} мс/дел или медленнее.
+- **Медленная развёртка долго рисует кадр.** Длинный захват требует времени. Начиная с {{ constant("roll.from_ms_per_div") }} мс на деление картинка может вместо этого прокручиваться по мере съёмки: {{ ref("scope-controls/roll", "Медленные сигналы и режим Roll") }}.
 - **Волна обрезана справа.** Сдвиньте её клавишей {{ key("F2") }} и стрелками либо выберите более
   медленную развёртку.
 {% if board.id == "zt703s" %}
@@ -75,7 +71,7 @@
 {% endif %}
 
 ::: {.callout .try}
-Выберите карточку F1 и несколько раз нажмите {{ key("→") }}, увеличивая время на деление.
+Если карточка F1 не подсвечена, нажмите {{ key("F1") }} один раз. Затем несколько раз нажмите {{ key("→") }}, увеличивая время на деление.
 Посчитайте, сколько полных волн поместилось на сетке, затем верните всё обратно таким же числом
 нажатий {{ key("←") }}. Волн стало больше или меньше?
 :::

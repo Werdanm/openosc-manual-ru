@@ -1,6 +1,6 @@
 {#! fingerprint: 81d139bfc0f4483f !#}
-{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/calibration_rows.cpp; src:src/application/zero_calibration.cpp; wiki:Calibration !#}
-Выбирает вход, с которым работают остальные строки страницы Gain: CH1 или CH2. Это первая строка страницы; к выбранному каналу относятся эталон, измерение и согласование.
+{#! sources: src:src/ui/settings/catalog.cpp; src:src/ui/settings/calibration_rows.cpp; src:src/application/zero_calibration.cpp; src:src/application/controller.cpp (Swap CH1/CH2: the Scope view only); wiki:Calibration !#}
+Выбирает вход, с которым работают остальные строки страницы Gain: CH1 или CH2. Это первая строка страницы; к выбранному каналу относятся эталон, измерение и согласование. CH1 здесь — всегда вход с маркировкой CH1, даже когда {{ menu("Keys & tips", "Scope shortcuts", "Swap CH1/CH2") }} стоит в On и на экране осциллографа этот вход называется CH2.
 
 ::: {.callout .jargon}
 **Усиление.** То, как прибор переводит числа преобразователя в вольты. Поправка усиления добивается того, чтобы на одном пределе известное напряжение показывалось верно.

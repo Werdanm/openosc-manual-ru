@@ -1,86 +1,90 @@
-{#! sources: wiki:Recovery; src:src/recovery/catalog.cpp; src:src/recovery/screens.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/recovery/volume.cpp; src:src/recovery/backup.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/fat_screens.cpp; src:src/recovery/format.cpp; src:src/recovery/disconnect.cpp; src:src/update/image.cpp; src:include/openosc/recovery/action.hpp; README.md (Recovery); src:include/openosc/storage/block_journal.hpp; src:src/storage/block_journal.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.16; release:v0.23.20 !#}
+{#! sources: wiki:Recovery; src:src/recovery/catalog.cpp; src:src/recovery/screens.cpp; src:src/recovery/controller.cpp; src:src/recovery/actions.cpp; src:src/recovery/volume.cpp; src:src/recovery/backup.cpp; src:src/recovery/fat_actions.cpp; src:src/recovery/fat_screens.cpp; src:src/recovery/format.cpp; src:src/recovery/disconnect.cpp; src:src/update/image.cpp; src:include/openosc/recovery/action.hpp; README.md (Storage journal); src:include/openosc/storage/block_journal.hpp; src:src/storage/block_journal.cpp; src:vendor/usb/Class/MSC/Src/usbd_msc_bot.c; release:v0.23.16; release:v0.23.20; release:v0.23.32; release:v0.24.0; src:src/usb/device.cpp; src:include/openosc/usb/host_probe.hpp; release:v0.24.4; src:src/storage/fat/directories.cpp; release:v0.24.5 !#}
 Режим восстановления (Recovery) устанавливает прошивку, открывает накопитель как USB-диск и чинит файловую систему. Он открывается сам, если прошивка не установлена, либо при удержании {{ key("F2") }} во время включения прибора. Порядок установки через него описан в {{ ref("install/recovery", "Шаг 1: установка Recovery") }}.
 
 ::: {.callout .jargon}
-**FAT.** Файловая система, хранящая файлы, папки и сведения о свободном месте. **CRC32** и **SHA-256** — контрольные суммы для проверки целостности копии файла.
+**FAT.** Файловая система: то, как диск хранит свои файлы, папки и свободное место. **CRC32** и **SHA-256** — контрольные суммы: короткие числа, вычисленные по файлу, благодаря которым видно, что копия отличается от оригинала.
 :::
 
-**Заводской блок** — первые 128 КиБ внутренней памяти процессора. В нём находятся заводской загрузчик, калибровка и настройки конкретного экземпляра; Recovery никогда туда не пишет. См. {{ ref("install/back-to-stock", "Возврат к заводской прошивке") }}.
+**Заводской блок** — первые 128 КиБ внутренней памяти процессора. В нём находятся заводской загрузчик, калибровка и настройки конкретного экземпляра. Recovery никогда туда не пишет. См. {{ ref("install/back-to-stock", "Возврат на заводскую прошивку") }}.
 
-Клавиши: {{ key("↑") }} и {{ key("↓") }} двигаются по меню, {{ key("MENU") }} выбирает пункт, {{ key("F4") }} возвращает назад. В вопросах {{ key("F2") }} выбирает левый ответ, {{ key("F3") }} — правый. Некоторые пункты записывают данные на диск, поэтому сначала {{ ref("install/empty-drive#save", "сохраните свои файлы") }} и извлеките диск.
+Клавиши: {{ key("↑") }} и {{ key("↓") }} двигаются по меню, {{ key("MENU") }} выбирает выделенный пункт, {{ key("F4") }} возвращает назад. В вопросах {{ key("F2") }} выбирает левый ответ, {{ key("F3") }} — правый. Некоторые пункты записывают данные на диск. Прежде чем выбрать такой пункт, {{ ref("install/empty-drive#save", "сначала сохраните файлы") }}: скопируйте их с диска и извлеките его.
 
 ### Главное меню
 
 | Пункт | Значение | Что делать |
 | --- | --- | --- |
 | {{ says("UPDATE FIRMWARE") }} | Показывает файлы `.OSC` и `.BIN` из `/openosc/UPDATE/` и ставит выбранный. Пишет на диск. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}, затем см. {{ ref("install/firmware", "Шаг 2: установка прошивки") }}. |
-| {{ says("VIEW CALIBRATION") }} | Просмотр заводской калибровки (только чтение). Стрелки влево/вправо меняют канал, {{ key("MENU") }} переключает десятичный/hex формат. | Ничего менять не нужно. Надпись {{ says("CRC FAILED") }} означает ошибку контрольной суммы: см. {{ ref("troubleshooting/symptoms", "Симптомы и решения") }}. |
-| {{ says("BACKUP FACTORY BOOT") }} | Копирует заводской блок на диск и проверяет копию чтением. Пишет на диск. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}, затем см. {{ ref("install/back-to-stock", "Возврат к заводской прошивке") }}. |
-| {{ says("CHECK / REPAIR FAT") }} | Проверяет файловую систему. Сама проверка только читает; исправление выполняется лишь после подтверждения. | См. {{ ref("troubleshooting/recovery-screens#check", "Проверка и восстановление накопителя") }}. |
-| {{ says("START APPLICATION") }} | Запускает установленную прошивку. Спрашивает {{ says("START APPLICATION?") }} с выделенным {{ says("CANCEL") }}. | Нажмите {{ key("F3") }} для запуска. При {{ says("CANNOT START APPLICATION") }} сохраните файлы и переустановите прошивку. |
+| {{ says("VIEW CALIBRATION") }} | Показывает запись заводской калибровки, только чтение. Стрелки влево и вправо меняют канал, {{ key("MENU") }} переключает десятичный и hex формат. | Менять нечего. Строка с {{ says("CRC FAILED") }} означает, что запись не проходит проверку; см. {{ ref("troubleshooting/symptoms", "Симптомы и способы устранения") }}. |
+| {{ says("BACKUP FACTORY BOOT") }} | Копирует заводской блок на диск, затем читает копию обратно. Пишет на диск. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}, затем см. {{ ref("install/back-to-stock", "Возврат на заводскую прошивку") }}. |
+| {{ says("CHECK / REPAIR FAT") }} | Читает файловую систему и сообщает, что нашёл. Проверка только читает. Ремонт выполняется, только когда вы его подтвердите. | См. {{ ref("troubleshooting/recovery-screens#check", "Проверка и восстановление накопителя") }}. |
+| {{ says("START APPLICATION") }} | Запускает установленную прошивку. Спрашивает {{ says("START APPLICATION?") }} с выделенным {{ says("CANCEL") }}. | Нажмите {{ key("F3") }} для запуска. Если показано {{ says("CANNOT START APPLICATION") }}, {{ ref("install/empty-drive#save", "сначала сохраните файлы") }}, затем установите прошивку заново. |
 | {{ says("POWER OFF") }} | Выключает прибор. | Ничего больше. |
-| {{ says("FORMAT EXTERNAL DISK") }} | Создаёт пустую файловую систему. Все файлы удаляются. | Крайняя мера: см. {{ ref("troubleshooting/recovery-screens#format", "Форматирование") }}. |
+| {{ says("FORMAT EXTERNAL DISK") }} | Создаёт пустую файловую систему. Все файлы на диске теряются. Стоит отдельно внизу, красным. | Крайняя мера: см. {{ ref("troubleshooting/recovery-screens#format", "Форматирование") }}. |
 
-Строка состояния показывает {{ says("USB DISK AVAILABLE") }}, когда диск доступен компьютеру, и {{ says("USB DISK START FAILED") }} при ошибке. Сообщение {{ says("STORAGE NOT AVAILABLE") }} означает недоступность памяти. Красная строка {{ says("UPDATE FOLDER ERROR. RUN CHECK / REPAIR FAT.") }} указывает на проблему с `/openosc/UPDATE/`.
+Строка состояния показывает {{ says("USB DISK AVAILABLE") }}, когда диск показан компьютеру, {{ says("USB READ ONLY. CHECK FAT") }}, когда он показан, но писать на него нельзя ({{ ref("troubleshooting/read-only", "Диск только для чтения или пропали файлы") }}), {{ says("USB WRITABLE FOR REPAIR ON PC") }} после того, как вы разрешили компьютеру его отремонтировать, и {{ says("USB DISK START FAILED") }}, когда диск не показан. Если накопитель не читается, она показывает {{ says("STORAGE NOT AVAILABLE") }} или собственное сообщение накопителя. Красная строка {{ says("UPDATE FOLDER ERROR. RUN CHECK / REPAIR FAT.") }} означает, что `/openosc/UPDATE/` не готова.
 
-Над строкой состояния отображается {{ says("NOR:") }} с шестнадцатеричным ID микросхемы и её объёмом в {{ says("MIB") }} — те же значения, что в {{ menu("Settings", "Device", "Storage") }}.
+Над строкой состояния меню показывает {{ says("NOR:") }} с шестнадцатеричным ID микросхемы памяти и её объёмом в {{ says("MIB") }}. Это те же две цифры, что в {{ menu("Settings", "Device", "Storage") }}.
 
 ### Сообщения при обновлении прошивки
 
 | Сообщение | Значение | Что делать |
-|----------------|--------------------|------------|
-| {{ says("NO .OSC/.BIN FILES. COPY FROM PC.") }} | В `/openosc/UPDATE/` нет подходящих файлов. | Сохраните файлы, скопируйте образ в эту папку, извлеките диск и снова выберите {{ says("UPDATE FIRMWARE") }}. |
-| {{ says("IMAGE REJECTED") }} с причиной | Файл отклонён до стирания памяти: {{ says("INVALID OPENOSC IMAGE HEADER") }} (не файл OpenOSC), {{ says("IMAGE IS FOR A DIFFERENT BOARD") }} (другая модель), {{ says("FULL FILE CRC FAILED") }} или {{ says("IMAGE FILE IS INCOMPLETE") }} (повреждён), {{ says("PACKAGE NEEDS A NEWER RECOVERY") }} (нужен более новый Recovery). | Сверьте модель и контрольную сумму на странице релиза. Для нового Recovery см. {{ ref("install/updating", "Последующие обновления") }}. Иначе сохраните файлы и скопируйте образ заново. |
-| {{ says("UPDATE FAILED") }} с причиной | Сбой шага установки. {{ says("IMAGE CHANGED. SELECT IT AGAIN.") }} — файл изменился. {{ says("USB HOST STILL OWNS THE DISK") }} — диск занят компьютером. | Сохраните файлы, при необходимости скопируйте образ снова, извлеките диск и повторите. |
-| {{ says("CANNOT START APPLICATION") }} с причиной | Установленная прошивка не запускается. | Сохраните файлы и переустановите прошивку ({{ ref("install/firmware", "Шаг 2: установка прошивки") }}). |
-| {{ says("CANNOT DELETE UPDATE FILE") }} красным на экране {{ says("UPDATE COMPLETE. START APPLICATION?") }} | Прошивка установлена, но файл обновления остался на диске. | Нажмите {{ key("MENU") }} для запуска приложения или {{ key("F2") }} для возврата в меню; удалите файл позже с компьютера. |
-| {{ says("FAT ERROR") }}, {{ says("CANNOT READ /openosc/UPDATE") }} или {{ says("CANNOT READ IMAGE DIRECTORY") }} | Не удаётся прочитать папку обновлений. | Сохраните файлы, запустите {{ says("CHECK / REPAIR FAT") }} и повторите. |
+|-------------|----------------|---------------|
+| {{ says("NO .OSC/.BIN FILES. COPY FROM PC.") }} | В `/openosc/UPDATE/` нет файла, который Recovery может использовать. | Сначала {{ ref("install/empty-drive#save", "сохраните файлы") }}. Затем скопируйте файл туда, извлеките диск и снова выберите {{ says("UPDATE FIRMWARE") }}. |
+| {{ says("IMAGE REJECTED") }} с причиной | Файл отклонён ещё до стирания. Причина называет неполадку, например {{ says("INVALID OPENOSC IMAGE HEADER") }} (не файл OpenOSC), {{ says("IMAGE IS FOR A DIFFERENT BOARD") }} (другая модель), {{ says("FULL FILE CRC FAILED") }} или {{ says("IMAGE FILE IS INCOMPLETE") }} (повреждён или обрезан), или {{ says("PACKAGE NEEDS A NEWER RECOVERY") }} (нужен более новый Recovery). | Сверьте модель в имени файла и контрольную сумму на странице релиза. Про более новый Recovery см. {{ ref("install/updating", "Обновление прошивки") }}. Иначе {{ ref("install/empty-drive#save", "сначала сохраните файлы") }}, затем скопируйте файл заново. |
+| {{ says("UPDATE FAILED") }} с причиной | Сбой шага установки. {{ says("IMAGE CHANGED. SELECT IT AGAIN.") }} означает, что файл изменился во время установки. {{ says("USB HOST STILL OWNS THE DISK") }} — что диск ещё держит компьютер. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Если файл изменился, скопируйте его снова, извлеките диск и запустите обновление заново. |
+| {{ says("DISK READ ONLY") }}, {{ says("RUN CHECK FAT") }} | Пункт должен писать на диск, а файловая система не проходит проверку. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Затем запустите {{ says("CHECK / REPAIR FAT") }}. Подробнее — в разделе {{ ref("troubleshooting/read-only", "Диск только для чтения или пропали файлы") }}. |
+| {{ says("STORAGE ERROR") }}, {{ says("CANNOT FINISH DISK OPERATIONS") }} | Диск не удалось закрыть перед запуском приложения. | Извлеките диск на компьютере и выберите пункт снова. |
+| {{ says("CANNOT START APPLICATION") }} с причиной | Установленная прошивка не запускается. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}, затем установите прошивку заново, как в разделе {{ ref("install/firmware", "Шаг 2: установка прошивки") }}. |
+| {{ says("CANNOT DELETE UPDATE FILE") }} красным на экране {{ says("UPDATE COMPLETE. START APPLICATION?") }} | Прошивка установлена, но файл остался на диске. | Нажмите {{ key("MENU") }}, чтобы всё же запустить приложение, или {{ key("F2") }} для возврата в меню. Файл удалите позже на компьютере. |
+| {{ says("FAT ERROR") }}, {{ says("CANNOT READ /openosc/UPDATE") }} или {{ says("CANNOT READ IMAGE DIRECTORY") }} | Recovery не может прочитать папку с файлами прошивки. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Затем запустите {{ says("CHECK / REPAIR FAT") }} и повторите. |
 
 ### Сообщения резервного копирования заводского блока
 
 | Сообщение | Значение | Что делать |
 |--------------------|---------------|---------------|
-| {{ says("CREATE FACTORY BACKUP?") }} или {{ says("REPLACE EXISTING FACTORY BACKUP?") }} | Запрос перед записью `/openosc/BACKUP/FACTORY_BOOT_08000000.bin` и сопутствующего `.txt`. | Подтверждайте, только если старые файлы и резервная копия уже скопированы на ПК. |
-| {{ says("BACKUP COMPLETE") }} | Показывает путь, размер 131072 байта и CRC32. | Нажмите {{ key("MENU") }} и скопируйте оба файла из `openosc/BACKUP/`. |
-| {{ says("BACKUP FAILED") }}, {{ says("NOT ENOUGH SPACE FOR BACKUP") }} | Нужно 128 КиБ + 8 КиБ свободного места. | Скопируйте лишние файлы на ПК, удалите их с диска, извлеките диск и повторите. |
-| {{ says("BACKUP FAILED") }}, {{ says("BACKUP WRITE FAILED") }}, {{ says("BACKUP READBACK FAILED") }} или {{ says("CANNOT VERIFY BACKUP FILE") }} | Копию не удалось записать или проверить чтением. | Сохраните файлы, запустите {{ says("CHECK / REPAIR FAT") }}, выполните предложенный ремонт и повторите. |
-| {{ says("FAT ERROR") }}, {{ says("CANNOT CREATE /openosc/BACKUP") }} (номер FATFS) | Не удалось создать папку резервной копии. | Сохраните файлы, запустите {{ says("CHECK / REPAIR FAT") }} и повторите. |
+| {{ says("CREATE FACTORY BACKUP?") }} или {{ says("REPLACE EXISTING FACTORY BACKUP?") }} | Вопрос перед записью копии. Это файлы `/openosc/BACKUP/FACTORY_BOOT_08000000.bin` и `.txt` рядом с ним. | Подтверждайте, только если вам нужна копия. Если ваши файлы или старая копия ещё не скопированы, нажмите {{ key("F2") }} и {{ ref("install/empty-drive#save", "сначала сохраните файлы") }}. |
+| {{ says("BACKUP COMPLETE") }} | Показывает путь к файлу, его размер 131072 байта и CRC32. | Нажмите {{ key("MENU") }}, чтобы вернуться к диску, и скопируйте оба файла из `openosc/BACKUP/`. |
+| {{ says("BACKUP FAILED") }}, {{ says("NOT ENOUGH SPACE FOR BACKUP") }} | Копии нужно 128 КиБ плюс 8 КиБ свободного места. | Скопируйте файлы на компьютер, удалите их с диска, извлеките его и повторите. |
+| {{ says("BACKUP FAILED") }}, {{ says("BACKUP WRITE FAILED") }}, {{ says("BACKUP READBACK FAILED") }} или {{ says("CANNOT VERIFY BACKUP FILE") }} | Копию не удалось записать или прочитать обратно такой же. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Затем запустите {{ says("CHECK / REPAIR FAT") }}, выполните предложенный ремонт и снова выберите {{ says("BACKUP FACTORY BOOT") }}. Форматируйте только в крайнем случае. |
+| {{ says("FAT ERROR") }}, {{ says("CANNOT CREATE /openosc/BACKUP") }} (номер FATFS) | Не удаётся создать папку резервной копии. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Затем запустите {{ says("CHECK / REPAIR FAT") }} и повторите. |
 
 ### Проверка и восстановление накопителя
 
-{{ place("check") }}{{ says("CHECK / REPAIR FAT") }} читает диск без записи и выдаёт один статус: {{ says("CLEAN") }}, {{ says("REPAIR AVAILABLE") }}, {{ says("REPAIR ON PC REQUIRED") }} или {{ says("FAT COPY RESTORE AVAILABLE") }}. Нажмите {{ key("MENU") }}, чтобы увидеть варианты ремонта или вернуться.
+{{ place("check") }}{{ says("CHECK / REPAIR FAT") }} читает диск и ничего не пишет. В отчёте есть одна строка о состоянии файловой системы: {{ says("CLEAN") }}, {{ says("REPAIR AVAILABLE") }}, {{ says("REPAIR ON PC REQUIRED") }} или {{ says("FAT COPY RESTORE AVAILABLE") }}. Нажмите {{ key("MENU") }}, чтобы увидеть варианты ремонта, если они есть, или вернуться.
 
-Подтверждение {{ says("REPAIR FAT?") }} исправляет записи файловой системы, а {{ says("RESTORE FAT COPY?") }} восстанавливает повреждённые сектора из резервной копии. **Обе операции пишут на диск:** сначала сохраните свои файлы на ПК. Оба подтверждения предупреждают: {{ says("KEEP POWER ON UNTIL COMPLETE.") }}
+Подтверждение {{ says("REPAIR FAT?") }} изменяет записи файловой системы и освобождает несвязанные данные. После пропадания питания во время записи в вопросе может быть ещё {{ says("FILES CUT TO RECORDED SIZE:") }}: эти файлы обрезаются до размера, который записал для них диск ({{ ref("troubleshooting/read-only", "Диск только для чтения или пропали файлы") }}). {{ says("RESTORE FAT COPY?") }} переписывает повреждённые сектора из целой копии. **Обе операции пишут на диск.** Прежде чем подтверждать любую из них, ваши файлы должны быть на компьютере: {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Если их там ещё нет, выйдите из отчёта клавишей {{ key("F4") }}, скопируйте файлы, извлеките диск и запустите проверку снова. Оба подтверждения пишут {{ says("KEEP POWER ON UNTIL COMPLETE.") }}
 
-Если статус {{ says("REPAIR ON PC REQUIRED") }}, Recovery не может починить диск сам: скопируйте всё, что читается, на компьютер и форматируйте только в крайнем случае ({{ ref("troubleshooting/recovery-screens#format", "Форматирование") }}).
+Если в отчёте {{ says("REPAIR ON PC REQUIRED") }}, Recovery не может отремонтировать диск сам, но компьютер может попробовать. Когда ваши файлы уже на компьютере, нажмите {{ key("MENU") }}. Как это идёт дальше, в том числе если ваш Recovery старый, описано в шагах 3 и 4 раздела {{ ref("troubleshooting/read-only", "Что делать") }}.
 
 | Сообщение | Значение | Что делать |
 | --- | --- | --- |
-| {{ says("FAT REPAIR REQUIRED") }} или {{ says("FAT MOUNT FAILED") }} с {{ says("FATFS ERROR") }} | Файловой системе нужна проверка. | Сохраните файлы, запустите {{ says("CHECK / REPAIR FAT") }}, примените ремонт и повторите действие. |
-| {{ says("FAT CHECK FAILED") }}, {{ says("FAT REPAIR FAILED") }} или {{ says("FAT COPY RESTORE FAILED") }} | Проверка или ремонт не завершились (причина в нижней строке). | Сохраните всё, что читается, и повторите проверку. |
-| {{ says("STORAGE ERROR") }} | Не удаётся прочитать чип памяти (ниже причина или {{ says("NOR NOT AVAILABLE") }}). | Запишите сообщение и сообщите о проблеме ({{ ref("troubleshooting/symptoms#report", "Как сообщить о проблеме") }}). |
-| {{ says("DISK FULL") }}, {{ says("NO SPACE FOR /openosc/") }} | Нет места для создания папки. | Скопируйте нужные файлы на ПК, удалите лишнее с диска и извлеките его. |
+| {{ says("FAT REPAIR REQUIRED") }} или {{ says("FAT MOUNT FAILED") }} с {{ says("FATFS ERROR") }} и номером | Файловой системе нужна проверка. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}. Затем запустите {{ says("CHECK / REPAIR FAT") }}, выполните предложенный ремонт и повторите действие. |
+| {{ says("FAT CHECK FAILED") }}, {{ says("FAT REPAIR FAILED") }} или {{ says("FAT COPY RESTORE FAILED") }} | Проверка или ремонт не завершились. Причина — в строке ниже. | {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}, насколько компьютер ещё может их прочитать. Затем запустите проверку снова. |
+| {{ says("STORAGE ERROR") }} | Микросхема памяти не читается. Строка ниже даёт её сообщение или {{ says("NOR NOT AVAILABLE") }}. | Запишите сообщение и сообщите о проблеме: {{ ref("troubleshooting/symptoms#report", "Как сообщить о проблеме") }}. |
+| {{ says("DISK FULL") }}, {{ says("NO SPACE FOR /openosc/") }} | На диске нет места для папки. | Скопируйте нужные файлы на компьютер, затем удалите файлы с диска и извлеките его. |
 
 ### Форматирование
 
-{{ place("format") }}Форматирование удаляет все файлы на диске, включая настройки, калибровки и шрифты другого языка. Это крайняя мера.
+{{ place("format") }}Форматирование стирает все файлы на диске, вместе с настройками, файлами калибровки и шрифтами другого языка. Это последнее, что стоит пробовать. Старый Recovery может создать диск без сохранённых копий, описанных в разделе {{ ref("troubleshooting/read-only", "Что защищает ваши файлы") }}, поэтому сначала обновите его, если диск принимает его файл.
 
-1. Скопируйте все читаемые файлы на компьютер ({{ ref("install/empty-drive#save", "Сначала сохраните свои файлы") }}).
-2. Закройте файлы, безопасно извлеките диск и дождитесь подтверждения от ОС.
-3. Выберите {{ says("FORMAT EXTERNAL DISK") }} и нажмите {{ key("MENU") }}. Если появится {{ says("DISCONNECT USB DISK?") }}, нажмите {{ key("F3") }}.
-4. На экране {{ says("FORMAT EXTERNAL DISK?") }} с предупреждением {{ says("ALL FILES AND USER ZERO WILL BE LOST") }} и {{ says("FACTORY / RECOVERY / APPLICATION ARE KEPT.") }} нажмите {{ key("F3") }} для форматирования или {{ key("F2") }} для отмены.
-5. Дождитесь {{ says("FORMAT COMPLETE") }} и нажмите {{ key("MENU") }}. Папка `/openosc/UPDATE/` будет создана автоматически.
+1. Скопируйте на компьютер все файлы, которые ещё удаётся прочитать. Если незаменимый файл не копируется, остановитесь: {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}.
+2. Закройте файлы, извлеките диск и дождитесь, пока компьютер разрешит его отключить.
+3. Выберите {{ says("FORMAT EXTERNAL DISK") }} и нажмите {{ key("MENU") }}. Если появится вопрос {{ says("DISCONNECT USB DISK?") }}, значит компьютер ещё держит диск: нажмите {{ key("F2") }}, извлеките его и выберите пункт снова.
+4. На экране {{ says("FORMAT EXTERNAL DISK?") }} написано {{ says("ALL FILES AND USER ZERO WILL BE LOST") }} и {{ says("FACTORY / RECOVERY / APPLICATION ARE KEPT.") }}. Нажмите {{ key("F3") }} для форматирования или {{ key("F2") }} для отмены.
+5. Дождитесь {{ says("FORMAT COMPLETE") }} и нажмите {{ key("MENU") }}. Диск вернётся с уже созданной папкой `/openosc/UPDATE/`.
 
-Ошибка {{ says("FORMAT FAILED") }} указывает причину. Прерванное форматирование оставляет в строке состояния {{ says("FORMAT INTERRUPTED. FORMAT DISK AGAIN") }} — повторите его. Диск создаётся с журналом (см. {{ ref("settings/device/storage", "Storage") }}), поэтому форматируйте его именно здесь, а не на компьютере.
+Под {{ says("FORMAT COMPLETE") }} может быть строка {{ says("NEW FAT READY. NO POWER-LOSS PROTECTION.") }} Диск создан и работает, но Recovery не смог настроить журнал на микросхеме памяти. Тогда пропадание питания во время записи может повредить диск, поэтому держите аккумулятор заряженным, извлекайте диск перед тем, как вынуть кабель, и храните копии файлов на компьютере.
+
+Строка {{ says("FORMAT FAILED") }} называет причину, а {{ says("CANNOT VERIFY NEW FAT") }} — что новая файловая система не прошла проверку: отформатируйте снова. Прерванное форматирование может оставить в строке состояния меню {{ says("FORMAT INTERRUPTED. FORMAT DISK AGAIN") }}: отформатируйте снова. У нового диска обычно есть журнал, описанный в разделе {{ ref("settings/device/storage", "Накопитель") }}: форматируйте диск именно здесь, а не на компьютере.
 
 ### USB-диск
 
-На компьютере вы **извлекаете** диск, а на приборе — **отключаете**.
+Прежде чем вставлять кабель, отсоедините от схемы все щупы и провода: {{ ref("safety/usb-not-isolated#before-cable", "Что делать") }}. На компьютере вы **извлекаете** диск, а на приборе — **отключаете**. Извлеките диск, прежде чем менять файлы через Recovery: компьютер, который «усыпил» свой USB-порт, может выглядеть для прибора как вынутый кабель.
 
 | Сообщение | Значение | Что делать |
 | --- | --- | --- |
-| {{ says("DISCONNECT USB DISK?") }} | Диск всё ещё смонтирован на компьютере. | Сохраните нужное, закройте файлы, безопасно извлеките диск на ПК и нажмите {{ key("F3") }} ({{ key("F2") }} — отмена). Диск вернётся при выходе в меню. |
-| {{ says("USB DISCONNECT FAILED") }}, {{ says("FINISH COPYING FILES AND RETRY.") }} | Не удалось освободить диск. | Дождитесь окончания копирования, извлеките диск на ПК и повторите. |
-| {{ says("USB ERROR") }}, {{ says("CANNOT RELEASE THE DISK") }} | То же самое. | Извлеките диск на ПК и повторите. |
+| {{ says("DISCONNECT USB DISK?") }} | Компьютер ещё держит диск или копирование не закончено, и Recovery должен сначала освободить его. После того как вы извлекли диск, вопрос не появляется. | Нажмите {{ key("F2") }}. Скопируйте нужное, закройте файлы, извлеките диск, дождитесь разрешения компьютера на отключение и выберите пункт снова. Если вопрос появляется и тогда, нажмите {{ key("F3") }}. Диск подключится снова, когда вы вернётесь в меню. |
+| {{ says("USB DISCONNECT FAILED") }}, {{ says("FINISH COPYING FILES AND RETRY.") }} | Не удалось освободить диск. | Дождитесь окончания копирования, извлеките диск на компьютере и повторите. |
+| {{ says("USB ERROR") }}, {{ says("CANNOT RELEASE THE DISK") }} | То же самое. | Извлеките диск на компьютере и повторите. |
 
-**Компьютер сообщает об ошибке копирования.** Не устанавливайте и не используйте этот файл. Сначала {{ ref("install/empty-drive#save", "сохраните свои файлы") }}, затем запустите {{ says("CHECK / REPAIR FAT") }}. Recovery версии OpenOSC {{ version }} корректно завершает такую запись при ошибке памяти; старые версии этого не делают, пока вы не установите соответствующий `.ZTK` ({{ ref("install/updating", "Последующие обновления") }}).
+**Компьютер сообщает об ошибке копирования на диск.** Не устанавливайте и не используйте копируемый файл. Сначала {{ ref("install/empty-drive#save", "сохраните файлы") }}, затем запустите {{ says("CHECK / REPAIR FAT") }}. Recovery версии OpenOSC {{ version }} корректно завершает такую запись и сообщает о сбое, когда накопитель возвращает ошибку на полпути; старый Recovery этого не делает, пока вы не установите соответствующий `.ZTK`: {{ ref("install/updating", "Обновление прошивки") }}.

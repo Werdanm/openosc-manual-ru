@@ -1,4 +1,4 @@
-{#! sources: README.md; wiki:Installation; wiki:Supported-Devices; wiki:Releases-and-Versioning; src:locales/languages.json; release:v0.23.8; release:v0.23.10; web:ZOYI UK, Official ZOYI UK Stores, https://zoyi.co.uk/content/9-official-stores; web:ZOYI, Product Downloads, https://zotektools.com/?support/ !#}
+{#! sources: README.md; wiki:Installation; wiki:Supported-Devices; wiki:Releases-and-Versioning; src:locales/languages.json; release:v0.23.8; release:v0.23.10; release:v0.24.3; web:ZOYI UK, Official ZOYI UK Stores, https://zoyi.co.uk/content/9-official-stores; web:ZOYI, Product Downloads, https://zotektools.com/?support/ !#}
 {% set files = namespace() %}
 {% for name in release_files %}
 {% if board.name in name and name.endswith(".ZTK") %}{% set files.recovery = name %}{% endif %}
@@ -18,17 +18,16 @@
 
 ::: {.callout .safety}
 OpenOSC находится в активной разработке. Если вам нужно привычное поведение заводской прошивки,
-оставьте её. Автор не несёт ответственности за вышедшие из строя или «окирпиченные» устройства: вы
-устанавливаете OpenOSC полностью на свой страх и риск.
+оставьте её. Проект говорит об этом прямо: вы устанавливаете прошивку на свой страх и риск.
 :::
 
 **Статус проверки {{ board.label }}.** {{ board.status }}
+Об этом релизе, {{ version }}, автор пишет, что прошивку опробовали на ZT-703S, а прошивку для ZT-706S и оба файла Recovery проверяли без прибора.
 
 ### Проверьте модель прибора
 
 Посмотрите на наклейку на корпусе. Это руководство предназначено для **{{ board.name }}**. У каждой
-модели свои файлы, и Recovery отклонит файл от другой модели. Клоны используют файлы той модели, на
-основе которой они сделаны.
+модели свои файлы, и Recovery отклонит файл от другой модели. Похожий корпус или экран ещё не означает, что у клона внутри такая же плата: если вы не уверены, какая у вас модель, спросите в [Discussions](https://github.com/bve/OpenOSC/discussions) проекта, прежде чем что-либо устанавливать.
 
 ### Что понадобится
 
@@ -39,7 +38,7 @@ OpenOSC находится в активной разработке. Если в
    <https://github.com/bve/OpenOSC/releases/tag/v{{ version }}>:
 
    - `{{ files.recovery }}` — для шага 1;
-   - `{{ files.firmware }}` — для шага 2.
+   - `{{ files.firmware }}` — для шага 2. Он только на английском: про другой язык читайте ниже.
 
 5. **Файл прошивки производителя** (`.ZTK`) для вашей модели с официального сайта: страница
    *{{ board.factory.downloads_title }}*, <{{ board.factory.downloads }}>, строка
@@ -60,8 +59,7 @@ OpenOSC находится в активной разработке. Если в
 Релиз с пометкой *Latest* может быть старше, чем данное руководство.
 
 Чтобы использовать язык, отличный от английского, дополнительно скачайте `{{ files.localized }}` и
-извлеките из архива файл `.OSC` для вашей модели и нужного языка. Обычный `.OSC` содержит только
-английский язык. Остальные языки: {% for language in others %}{{ language.english }}{% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} и {% endif %}{% endfor %}.
+извлеките из архива файл `.OSC` для вашей модели и нужного языка. Тогда для шага 2 вам нужен именно он. Остальные языки: {% for language in others %}{{ language.english }}{% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} и {% endif %}{% endfor %}.
 
 Файлы со словом `ESP32` в имени на странице релизов предназначены для дополнительного
 {{ ref("settings/wireless-module", "беспроводного модуля") }}. Для установки OpenOSC они не нужны.

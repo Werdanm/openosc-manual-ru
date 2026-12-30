@@ -1,4 +1,4 @@
-{#! sources: tools/inventory.py (every tree on this page is printed from the firmware's own menus and panels, as built for the model; nothing is typed); src:include/openosc/ui/editors/property_list.hpp; src:src/ui/settings/catalog.cpp; wiki:Menu-Map !#}
+{#! sources: tools/inventory.py (every tree on this page is printed from the firmware's own menus and panels, as built for the model; nothing is typed); src:include/openosc/ui/editors/property_list.hpp; src:src/ui/settings/catalog.cpp; src:src/application/instruments/scope_keys.cpp; wiki:Menu-Map !#}
 Меню и панели {{ board.label }} в виде деревьев. При сборке этого руководства они считываются непосредственно из прошивки, поэтому точно отражают OpenOSC {{ version }}: каждая строка указана под тем именем, что видно на экране, вместе с доступными вариантами.
 
 Несколько панелей не вошли в деревья, так как прошивка формирует их в коде, откуда сборщик руководства не может прочитать список строк. Пункт, открывающий такую панель, в дереве есть, а сама панель описана отдельно:
@@ -11,9 +11,13 @@
 | `[Off | On]` | Строка-переключатель |
 | число | Строка с числовым значением, которое изменяется шагами вверх или вниз |
 | action | Строка выполняет действие при нажатии {{ key("MENU") }}; некоторые сначала запрашивают подтверждение |
-| `→` | Строка открывает другую страницу — показана с отступом ниже или как отдельное дерево |
+| `→` | Строка открывает другую страницу, показанную с отступом ниже |
+| `→ (the X tree)` | Строка открывает страницу — отдельное дерево с названием X |
+| `→ (in the X tree)` | Строка открывает страницу, которая входит в дерево X |
 | только просмотр | Строка только отображает значение (shown, not set) |
-| с ...: | Строки, которые появляются в панели только при данном выборе в её первой строке |
+| с Filter: Low-pass: (with Filter: Low-pass:) | Строки ниже есть на странице, только пока в строке Filter выбрано Low-pass |
+| с Edge: (with Edge:) | То же самое, но названо только само значение. Выбирают его в строке {{ says("Type") }} панели запуска, {{ says("Protocol") }} панели декодера и {{ says("Wave") }} генератора |
+| (не при Time: Less than) (not with Time: Less than) | Строки нет, пока в строке Time выбрано Less than; «not with every Sensor» означает, что при некоторых значениях Sensor она пропадает |
 
 ### Настройки
 
@@ -21,11 +25,11 @@
 
 {{ settings_tree() }}
 
-Описание работы каждой строки см. в соответствующем разделе главы {{ ref("settings", "Настройки") }}, а порядок проведения калибровок — в разделе {{ ref("calibration/how", "Выполнение калибровок") }}.
+Описание работы каждой строки см. в соответствующем разделе главы {{ ref("settings", "Настройки") }}. Калибровки по шагам описаны в разделах {{ ref("calibration/how", "Выполнение калибровок") }} (ноль и усиление) и {{ ref("calibration/match", "Согласование двух каналов и смещение чередования") }}.
 
 ### Осциллограф
 
-Кнопка {{ key("F4") }} открывает список {{ says("ANALYZE") }}. Его первые строки открывают другие панели, а остальные запускают действия. Раздел {{ ref("tour/panels", "Как устроено каждое меню") }} объясняет навигацию по панелям.
+Кнопка {{ key("F4") }} открывает список {{ says("ANALYZE") }}. Когда включены курсоры, {{ key("F4") }} вместо этого подсвечивает карточку {{ says("Cursor") }}: нажмите на ней {{ key("MENU") }}, и список откроется. Некоторые его строки открывают панели, у которых ниже есть собственные деревья, а остальные — это варианты выбора, страницы и действия. Раздел {{ ref("tour/panels", "Как устроено каждое меню") }} объясняет навигацию по панелям.
 
 {{ panel("scope/analyze") }}
 
@@ -33,23 +37,29 @@
 
 {{ panel("scope/channel") }}
 
-Панель синхронизации. Состав её строк зависит от типа триггера в первой строке. См. {{ ref("scope-trigger/edge", "Запуск по фронту") }} и {{ ref("scope-trigger/advanced", "Ширина импульса, выброс, время нарастания и видео") }}.
+Панель синхронизации. Состав её строк зависит от типа запуска, выбранного в строке {{ says("Type") }}. См. {{ ref("scope-trigger/edge", "Запуск по фронту") }} и {{ ref("scope-trigger/advanced", "Ширина импульса, выброс, время нарастания и видео") }}.
 
 {{ panel("scope/trigger") }}
 
-{{ says("Display") }} — список из шести страниц:
+{{ says("Display") }} — это список. Его первая строка, {{ says("View") }}, выбирает вид отображения. Остальные строки — самостоятельные страницы, среди них {{ says("Layout") }} и {{ says("Colors") }}:
 
 {{ panel("scope/display") }}
 
-{{ says("Measurements") }}, {{ says("Acquisition") }} и {{ says("Colors") }}:
+{{ says("Measurements") }} и {{ says("Acquisition") }}:
 
 {{ panel("scope/measurements") }}
 
 {{ panel("scope/acquisition") }}
 
+{{ says("Waveform clone") }}, строка списка {{ says("ANALYZE") }}, открывает эту панель. См. {{ ref("scope-measure/waveform-clone", "Клон сигнала: повторите пойманный сигнал") }}. Её первая строка сообщает, какая волна получилась или почему не получилась никакая. При сборке панель читается без сигнала, поэтому в дереве эта строка показана как {{ says("No record: capture a signal first") }}.
+
+{{ panel("scope/waveform-clone") }}
+
+{{ says("Colors") }} — это страница раздела Display, задающая цвета экрана. Она открывает такую панель:
+
 {{ panel("scope/colors") }}
 
-Панель декодера. Строки после первых пяти зависят от выбранного протокола. См. {{ ref("scope-decode/what-decoding", "Что делает декодер") }}.
+Панель декодера. Её первая строка, {{ says("Protocol") }}, выбирает протокол. Строки каждого протокола находятся на его странице настроек (Protocol settings), а пороги — на странице Thresholds. См. {{ ref("scope-decode/what-decoding", "Что делает декодер") }}.
 
 {{ panel("scope/decoder") }}
 
@@ -59,25 +69,41 @@
 
 {{ panel("meter/measurement") }}
 
-Четыре его строки открывают отдельные страницы. {{ says("Hold") }} содержит одинаковые строки для каждого режима:
+Несколько его строк открывают собственные страницы: Logging, Statistics, Alerts, Temperature, Appearance и Function keys. {{ says("Hold") }} содержит одинаковые строки для каждого режима:
 
 {{ panel("meter/hold") }}
 
-{{ says("Voltage warning") }}, {{ says("Appearance") }} и {{ says("Session log") }}:
+{{ says("Voltage warning") }} — это одна из строк страницы Alerts, а {{ says("Session log") }} — одна из строк страницы Logging. Их панели:
 
 {{ panel("meter/voltage-warning") }}
 
+{{ panel("meter/session-log") }}
+
+{{ says("Customize") }}, строка страницы {{ says("Appearance") }}, открывает такую панель:
+
 {{ panel("meter/appearance") }}
 
-{{ panel("meter/session-log") }}
+{{ says("QC check") }} открывает такую панель. См. {{ ref("dmm-tools/qc-check", "Сортировка деталей: контроль качества") }}.
+
+{{ panel("meter/qc") }}
+
+{{ says("4-20 mA loop") }} — это строка списка {{ says("MEASUREMENT") }}. Она не показывается, пока на странице Function keys выключен пункт {{ says("F4 4-20 mA") }}. Её панель, описанная в разделе {{ ref("dmm-functions/current-loop-settings", "Настройки петли 4–20 мА") }}:
+
+{{ panel("meter/current-loop") }}
 
 ### Генератор сигналов
 
-У генератора есть панель формы сигнала (Wave) и панель параметров (Params). Состав строк зависит от формы волны. См. {{ ref("generator/waveforms", "Форма сигнала и частота") }}.
+У генератора есть панель формы сигнала (Wave) и панель параметров (Params). Состав строк зависит от формы волны, выбранной в строке {{ says("Wave") }} первой из них. См. {{ ref("generator/waveforms", "Форма сигнала и частота") }}.
 
 {{ panel("generator/wave") }}
 
 {{ panel("generator/parameters") }}
+
+{% if board.id == "zt703s" %}У ZT-703S есть ещё страница «Свип / Пачка»:
+
+{{ panel("generator/program") }}
+
+{% endif +%}
 
 ### Recovery
 

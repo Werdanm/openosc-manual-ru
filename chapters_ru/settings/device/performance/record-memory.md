@@ -1,5 +1,5 @@
 {#! fingerprint: 41fdfb0926e92e80 !#}
-{#! sources: src:src/ui/settings/properties.cpp; src:include/openosc/acquisition/record_depths.hpp; src:src/ui/scope/format.cpp; src:src/application/settings_actions.cpp; wiki:Settings-Menu !#}
+{#! sources: src:src/ui/settings/properties.cpp; src:include/openosc/acquisition/record_depths.hpp; src:src/ui/scope/format.cpp; src:src/application/settings_actions.cpp; src:src/application/data_actions.cpp; src:src/instrument/scope_resume.cpp; src:src/instrument/scope_capture.cpp; wiki:Settings-Menu !#}
 Определяет, сколько точек помещается в одну запись осциллографа. Это общий объём, который делят между собой включённые каналы.
 
 **Когда менять.** Выберите больший объём, чтобы запись сигнала была длиннее. По умолчанию стоит наименьший.
@@ -9,12 +9,13 @@
 - включён один канал — ему достаётся весь объём;
 - включены оба — каждому достаётся половина.
 
+**Прежде чем менять.** Выбор другого объёма запускает захват заново, и запись на экране пропадает. Это относится и к законченному захвату Single: Single тогда ждёт нового запуска. Если запись нужна, сначала сохраните её: {{ ref("files/captures", "Сохранение осциллограмм") }}. Запись, которую вы остановили клавишей {{ key("HOLD") }}, остаётся, пока вы не нажмёте {{ key("HOLD") }} ещё раз.
+
 1. Удерживайте {{ key("MENU") }}, чтобы открыть Настройки.
 2. Выберите {{ menu("Device", "Performance", "Record memory") }} и нажмите {{ key("MENU") }}.
 3. Клавишами {{ key("↑") }} и {{ key("↓") }} перейдите к нужному объёму.
 4. Нажмите {{ key("MENU") }}, чтобы выбрать его.
 
-После смены объёма захват начинается заново, и запись на экране заменяется новой.
 
 Чтобы вернуть прежнее значение, снова выберите 64K.
 

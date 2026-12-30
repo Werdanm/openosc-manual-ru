@@ -5,6 +5,36 @@
 # phrases: the tool's own words around the quotes, as [regular expression, Russian], applied in this order. \0 stands
 #          for the place of a quote.
 phrases:
+- - Parallel mode is off by default\. While it is on, the profile in force stays, with (`[^`]*`|<code>.*?</code>) and the
+    unprefixed commands, until it is turned off; once it is off, the profile follows the measurement again, and a different
+    measurement ends the USB session, as (`[^`]*`|<code>.*?</code>) does\.
+  - По умолчанию параллельный режим выключен. Пока он включён, действующий профиль остаётся прежним вместе с \1 и командами
+    без префикса, пока режим не выключат; после выключения профиль снова следует за видом измерения, а смена вида измерения
+    завершает сеанс USB, как \2.
+- - (`[^`]*`|<code>.*?</code>) is a percentage, and the five between them are bytes\.
+  - \1 — проценты, а пять значений между ними — байты.
+- - 'The number counts places along the record, not values: how many values each place gives depends on (`[^`]*`|<code>.*?</code>)\.'
+  - 'Число считает места вдоль записи, а не значения: сколько значений даёт каждое место, зависит от \1.'
+- - These commands each select one function of the multimeter\. (?=The project.s page describes)
+  - 'Каждая из этих команд выбирает одну функцию мультиметра. '
+- - 'The project''s page describes (.*?) with one line: (?=\0)'
+  - 'На странице проекта \1 описаны одной строкой: '
+- - 'A command changes the function and moves no lead: take the leads off the circuit before you send one\.'
+  - 'Команда меняет функцию, но не переставляет щупы: прежде чем отправить её, снимите щупы со схемы.'
+- - On the ZT-703S the firmware refuses (`[^`]*`|<code>.*?</code>) with error (\S+) \((\0\d+\0)
+  - На ZT-703S прошивка отвергает \1 с ошибкой \2 (\3
+- - 'Never above the rate that (`[^`]*`|<code>.*?</code>) holds at that moment: a higher one is refused with error (\S+),
+    so to raise both, send that one first\.'
+  - 'Не выше скорости, заданной в этот момент в \1: более высокая отвергается с ошибкой \2, поэтому, чтобы повысить обе, сначала
+    отправьте ту.'
+- - 'Never below the rate that (`[^`]*`|<code>.*?</code>) holds at that moment: a lower one is refused with error (\S+), so
+    to lower both, send that one first\.'
+  - 'Не ниже скорости, заданной в этот момент в \1: более низкая отвергается с ошибкой \2, поэтому, чтобы понизить обе, сначала
+    отправьте ту.'
+- - \(V over SCPI, A on a current probe's channel\)
+  - (по SCPI — в вольтах, на канале с токовыми клещами — в амперах)
+- - The limits are those of the number, not of what an input takes\.
+  - Это границы самого числа, а не того, что выдерживает вход.
 - - \| Command \| How it is used \| The project.s words \|
   - '| Команда | Как используется | Описание проекта (перевод) |'
 - - \| Command \| How it is used \|
@@ -51,16 +81,22 @@ phrases:
   - Выбирает функцию мультиметра.
 - - A hold setting\.
   - Настройка удержания.
-- - Parallel mode is off by default\. While it is on, the profile in force stays, with (`\*IDN\?`) and the unprefixed commands, until it is turned off; once it is off, the profile follows the measurement again, and a different measurement ends the USB session, as (`SYST:MODE`) does\.
-  - По умолчанию параллельный режим выключен. Пока он включён, действующий профиль не меняется, вместе с \1 и командами без префикса. После выключения профиль снова следует за измерением, и смена измерения завершает сеанс USB, как и \2.
+- - Parallel mode is off by default\. While it is on, the profile in force stays, with (`\*IDN\?`) and the unprefixed commands,
+    until it is turned off; once it is off, the profile follows the measurement again, and a different measurement ends the
+    USB session, as (`SYST:MODE`) does\.
+  - По умолчанию параллельный режим выключен. Пока он включён, действующий профиль не меняется, вместе с \1 и командами без
+    префикса. После выключения профиль снова следует за измерением, и смена измерения завершает сеанс USB, как и \2.
 - - It takes a block and gives no reply, whether or not it is written with a question mark\.
   - Принимает блок и не отвечает, с вопросительным знаком или без него.
 - - The block's bytes are taken in as they arrive, and the command writes them to the file\.
   - Байты блока принимаются по мере поступления, и команда записывает их в файл.
 - - The decoded data is measured first, and then sent as a definite block\.
   - Сначала определяется размер декодированных данных, затем они передаются блоком заданной длины.
-- - The comment at (\S+) lays the data out as a header line, (`seq,channels`), which the branch writes as the record's sequence number and the number of channels switched on and calibrated \(the count at (\S+), written at (\S+)\), then one line for each displayed channel with its preamble, then their points\.
-  - 'По комментарию в \1 данные начинаются со строки \2: код записывает в неё порядковый номер записи и число включённых откалиброванных каналов (подсчёт в \3, запись в \4). Затем идёт по строке с преамбулой на каждый показанный канал, а после них — точки.'
+- - The comment at (\S+) lays the data out as a header line, (`seq,channels`), which the branch writes as the record's sequence
+    number and the number of channels switched on and calibrated \(the count at (\S+), written at (\S+)\), then one line for
+    each displayed channel with its preamble, then their points\.
+  - 'По комментарию в \1 данные начинаются со строки \2: код записывает в неё порядковый номер записи и число включённых откалиброванных
+    каналов (подсчёт в \3, запись в \4). Затем идёт по строке с преамбулой на каждый показанный канал, а после них — точки.'
 - - A decoder setting, choice, one of ([^|]*?)\.(?= |$)
   - 'Настройка декодера, одно из значений: \1.'
 - - A decoder setting, millivolts, from (\S+) to ([-\w\\]+)
@@ -105,8 +141,10 @@ phrases:
   - \1строка \2)
 - - (`|</code>) and (`|<code>)
   - \1 и \2
-- - 'These commands each select one function of the multimeter\. The project''s one description of the ones that its page lists, (.*?), is: '
-  - 'Каждая из этих команд выбирает одну функцию мультиметра. Для тех, что перечислены на странице проекта (\1), там одно общее описание: '
+- - 'These commands each select one function of the multimeter\. The project''s one description of the ones that its page
+    lists, (.*?), is: '
+  - 'Каждая из этих команд выбирает одну функцию мультиметра. Для тех, что перечислены на странице проекта (\1), там одно
+    общее описание: '
 - - Each row below says what the source shows of it\.
   - В строках ниже сказано, что видно о каждой из исходного кода.
 - - The firmware also has (.*?), which the page does not list\.
@@ -117,53 +155,63 @@ phrases:
   - ', потому что амплитуда в вольтах относится к модулю ZT-706S, а у ZT-703S вместо него ЦАП.'
 - - 'The source''s own words: '
   - 'В исходном коде сказано: '
-- - 'Which profile answers which command is decided by the order in which the firmware tries them\. The firmware''s own words on the multimeter''s commands in parallel mode: '
-  - 'Какой профиль отвечает на команду, зависит от порядка, в котором прошивка их проверяет. О командах мультиметра в параллельном режиме в прошивке сказано: '
+- - 'Which profile answers which command is decided by the order in which the firmware tries them\. The firmware''s own words
+    on the multimeter''s commands in parallel mode: '
+  - 'Какой профиль отвечает на команду, зависит от порядка, в котором прошивка их проверяет. О командах мультиметра в параллельном
+    режиме в прошивке сказано: '
 - - A command with the prefix (`DMM:`) is the same command, as (`DMM:RANGe`)\.
   - Команда с префиксом \1 — та же самая команда, например \2.
 quotes:
-  '`OpenOSC,<profile>,<serial>,<version>`; the profile name is a compatibility alias': '`OpenOSC,<profile>,<serial>,<version>`; имя профиля — псевдоним для совместимости'
+  '`OpenOSC,<profile>,<serial>,<version>`; the profile name is a compatibility alias': '`OpenOSC,<profile>,<serial>,<version>`;
+    имя профиля — псевдоним для совместимости'
   Status and error queue: Очередь состояний и ошибок
   Wait for multimeter commands and single captures: Ожидание команд мультиметра и одиночных захватов
   Remote mode: Режим Remote
   Hardware missing: Hardware missing — аппаратура отсутствует
-  ? 'valid,total,used,peak,free,largest_free,fragmentation_pct (bytes): the GUI heap, walked once per query. Without one (headless, display not initialized): 0 and NAN, nothing invented.'
-  : 'valid,total,used,peak,free,largest_free,fragmentation_pct (в байтах): пул GUI heap, обходится один раз на запрос. Если его нет (без экрана, дисплей не инициализирован): 0 и NAN, ничего не выдумывается.'
+  ? 'valid,total,used,peak,free,largest_free,fragmentation_pct (bytes): the GUI heap, walked once per query. Without one (headless,
+    display not initialized): 0 and NAN, nothing invented.'
+  : 'valid,total,used,peak,free,largest_free,fragmentation_pct (в байтах): пул GUI heap, обходится один раз на запрос. Если
+    его нет (без экрана, дисплей не инициализирован): 0 и NAN, ничего не выдумывается.'
   Execution error: Execution error — ошибка выполнения
   The screen as a BMP block (320×240): Экран в виде блока BMP (320×240)
-  'SYSTem:KEY <name>[,<ms>]: a panel key held for ms (default 100) through the real input path …': 'SYSTem:KEY <name>[,<ms>]: клавиша панели удерживается ms миллисекунд (по умолчанию 100) через настоящий путь ввода …'
-  Press a panel key. For example, `SYST:KEY F1,1200` holds F1 for 1.2 s. `*OPC?` waits for release and handling: Нажать клавишу панели. Например, `SYST:KEY F1,1200` удерживает F1 в течение 1,2 с. `*OPC?` ждёт отпускания и обработки
-  Main-loop passes of 50 ms or more and Auto frame gaps of 1 s or more, with what ran then: Проходы главного цикла от 50 мс и паузы между кадрами в режиме Auto от 1 с, с указанием, что тогда выполнялось
+  Press a panel key. For example, `SYST:KEY F1,1200` holds F1 for 1.2 s. `*OPC?` waits for release and handling: Нажать клавишу
+    панели. Например, `SYST:KEY F1,1200` удерживает F1 в течение 1,2 с. `*OPC?` ждёт отпускания и обработки
+  Main-loop passes of 50 ms or more and Auto frame gaps of 1 s or more, with what ran then: Проходы главного цикла от 50 мс
+    и паузы между кадрами в режиме Auto от 1 с, с указанием, что тогда выполнялось
   ms at start,mounted,settings,guard,clocks,data,display,view,frame,crc,nor,disk,fat.: 'Миллисекунды на: start,mounted,settings,guard,clocks,data,display,view,frame,crc,nor,disk,fat.'
   Milliseconds of each boot stage: Длительность каждого этапа запуска в миллисекундах
-  'valid,identity_crc,gainword1,gainword2,factory_scale1,factory_scale2: the record alone (docs/SCPI.md).': 'valid,identity_crc,gainword1,gainword2,factory_scale1,factory_scale2: только сама запись (docs/SCPI.md).'
+  'valid,identity_crc,gainword1,gainword2,factory_scale1,factory_scale2: the record alone (docs/SCPI.md).': 'valid,identity_crc,gainword1,gainword2,factory_scale1,factory_scale2:
+    только сама запись (docs/SCPI.md).'
   The calibration record as read at boot, and its format: Калибровочная запись, как она прочитана при запуске, и её формат
   'HARDware | SOFTware: the menu''s zero, no confirmation.': 'HARDware | SOFTware: калибровка нуля из меню, без подтверждения.'
-  Hardware zero (both inputs grounded) or software zero (both disconnected). About 15 to 60 s.: Аппаратный ноль (оба входа заземлены) или программный ноль (оба отсоединены). Примерно от 15 до 60 с.
-  '<ch>,<V/div at the input>,<reference V at the tip> Three fields: fewer is a missing parameter, more an extra one …': '<ch>,<В/дел на входе>,<эталонное напряжение на жале, В>. Три поля: если меньше — параметра не хватает, если больше — есть лишний …'
-  'Gain of one range: channel 1 or 2, the V/div at the input (20 mV to 10 V …': 'Усиление одного предела: канал 1 или 2, В/дел на входе (от 20 мВ до 10 В …'
-  '`WAIT`: the reference is on the tip, measure it (then `REVIEW` with the proposed gain).': '`WAIT`: эталон подан на жало, измерить его (затем `REVIEW` с предложенным усилением).'
-  Keep the reviewed gain (`REVIEW` only, else `-221`). `SYST:CAL:ABOR` drops it.: Сохранить проверенное усиление (только в состоянии `REVIEW`, иначе `-221`). `SYST:CAL:ABOR` отбрасывает его.
+  Hardware zero (both inputs grounded) or software zero (both disconnected). About 15 to 60 s.: Аппаратный ноль (оба входа
+    заземлены) или программный ноль (оба отсоединены). Примерно от 15 до 60 с.
+  Keep the reviewed gain (`REVIEW` only, else `-221`). `SYST:CAL:ABOR` drops it.: Сохранить проверенное усиление (только в
+    состоянии `REVIEW`, иначе `-221`). `SYST:CAL:ABOR` отбрасывает его.
   'Interleave offset: CH1 alone, interleaving, Auto.': 'Смещение чередования: только CH1, чередование включено, режим Auto.'
-  Measure interleave offset with CH1 grounded and interleaving in RUN, CH2 off, and Auto trigger.: 'Измерить смещение чередования: CH1 заземлён и работает с чередованием в RUN, CH2 выключен, режим запуска Auto.'
-  'Cancels a running calibration; nothing running, or only its restore of the settings left: no effect.': Отменяет идущую калибровку. Если ничего не идёт или осталось только восстановление настроек, ничего не происходит.
+  'Cancels a running calibration; nothing running, or only its restore of the settings left: no effect.': Отменяет идущую
+    калибровку. Если ничего не идёт или осталось только восстановление настроек, ничего не происходит.
   kind,state,result,percent,run[,value,value,value]: kind,state,result,percent,run[,value,value,value]
-  '`kind,state,result,percent,run[,a,b,c]` for the last calibration started, also from the menu (`NONE` since power-on).': '`kind,state,result,percent,run[,a,b,c]` для последней запущенной калибровки, в том числе из меню (`NONE` — с включения не запускалась).'
   active_boot_policy,resolved_format (docs/SCPI.md).: active_boot_policy,resolved_format (docs/SCPI.md).
   Performance Profiles: Режимы производительности
-  The MODE screen; a different measurement reconnects USB and keeps wireless SCPI open.: Экран клавиши MODE; при смене измерения USB переподключается, а SCPI по беспроводной связи остаётся открытым.
+  The MODE screen; a different measurement reconnects USB and keeps wireless SCPI open.: Экран клавиши MODE; при смене измерения
+    USB переподключается, а SCPI по беспроводной связи остаётся открытым.
   Select the Oscilloscope, Multimeter or Generator screen directly: Сразу выбрать экран осциллографа, мультиметра или генератора
-  Serve the scope, multimeter and generator in one session. Parallel mode: Обслуживать осциллограф, мультиметр и генератор в одном сеансе. Параллельный режим
+  Serve the scope, multimeter and generator in one session. Parallel mode: Обслуживать осциллограф, мультиметр и генератор
+    в одном сеансе. Параллельный режим
   Restart into Recovery: Перезапуск в Recovery
-  '`total,count` followed by the paths under a group or the choices for a setting. Start at zero and advance by `count`.': '`total,count`, а затем пути внутри группы или варианты настройки. Начните с нуля и продвигайтесь на `count`.'
-  ? 'SYSTem:SET ''path'',value, SYSTem:SET? ''path'' and SYSTem:SET:KEYS? ''path''[,start] (GitHub #333): the Settings pages by their settings.json keys, values as the file has them …'
-  : 'SYSTem:SET ''path'',value, SYSTem:SET? ''path'' и SYSTem:SET:KEYS? ''path''[,start] (GitHub #333): страницы Настроек по их ключам в settings.json, значения — как в файле …'
-  The current setting as a JSON number, Boolean, or string.: 'Текущее значение настройки: число JSON, логическое значение или строка.'
-  Applies one setting using the menu and `settings.json` validation.: Применяет одну настройку с теми же проверками, что в меню и в `settings.json`.
-  'SYST:POW:TIM, SYST:DISP:TIM/DIM: the Settings menu''s idle choices, saved as it saves them (0 or the error).': 'SYST:POW:TIM, SYST:DISP:TIM/DIM: варианты бездействия из меню настроек, сохраняются так же, как из меню (0 или ошибка).'
+  ? 'SYSTem:SET ''path'',value, SYSTem:SET? ''path'' and SYSTem:SET:KEYS? ''path''[,start] (GitHub #333): the Settings pages
+    by their settings.json keys, values as the file has them …'
+  : 'SYSTem:SET ''path'',value, SYSTem:SET? ''path'' и SYSTem:SET:KEYS? ''path''[,start] (GitHub #333): страницы Настроек
+    по их ключам в settings.json, значения — как в файле …'
+  The current setting as a JSON number, Boolean, or string.: 'Текущее значение настройки: число JSON, логическое значение
+    или строка.'
+  Applies one setting using the menu and `settings.json` validation.: Применяет одну настройку с теми же проверками, что в
+    меню и в `settings.json`.
+  'SYST:POW:TIM, SYST:DISP:TIM/DIM: the Settings menu''s idle choices, saved as it saves them (0 or the error).': 'SYST:POW:TIM,
+    SYST:DISP:TIM/DIM: варианты бездействия из меню настроек, сохраняются так же, как из меню (0 или ошибка).'
   Minutes, 0 (off), 15, 30 or 60: 'Минуты: 0 (выключено), 15, 30 или 60'
   Read or set auto power-off in minutes: Прочитать или задать автовыключение в минутах
-  Seconds, 0 (off), 30, 60 or 120: 'Секунды: 0 (выключено), 30, 60 или 120'
   Read or set backlight timeout in seconds: Прочитать или задать время до снижения подсветки в секундах
   Percent of full brightness, 0, 5, 10, 15, 20 or 25: 'Проценты от полной яркости: 0, 5, 10, 15, 20 или 25'
   Read or set dimmed backlight brightness in percent: Прочитать или задать сниженную яркость подсветки в процентах
@@ -172,84 +220,105 @@ quotes:
   '''FOLDER/NAME'': the file as a definite block.': '''FOLDER/NAME'': файл в виде блока заданной длины.'
   Download a finished file as a binary block: Скачать готовый файл в виде двоичного блока
   Delete a finished file. A file in use returns `-221`: Удалить готовый файл. Если файл занят, возвращается `-221`
-  MMEMory:UPLoad:DATA '<name>',<offset>,<block> 1 to 512 bytes at <offset> of <name>.TMP: 'MMEMory:UPLoad:DATA ''<name>'',<offset>,<block>: от 1 до 512 байт по смещению <offset> в <name>.TMP'
+  MMEMory:UPLoad:DATA '<name>',<offset>,<block> 1 to 512 bytes at <offset> of <name>.TMP: 'MMEMory:UPLoad:DATA ''<name>'',<offset>,<block>:
+    от 1 до 512 байт по смещению <offset> в <name>.TMP'
   'MMEMory:UPLoad:END? closes and publishes it: <bytes>,<crc32>': 'MMEMory:UPLoad:END? закрывает и публикует файл: <bytes>,<crc32>'
   '`0` Off, `1` On': '`0` — выключено, `1` — включено'
   DC threshold in V, 10 to 250: Порог постоянного напряжения в В, от 10 до 250
   AC threshold in V, 10 to 250: Порог переменного напряжения в В, от 10 до 250
-  Runs `CENTERCHANNELS`, `RESETPAN`, `TRIGGERMIDPOINT`, `ARMSINGLE`, `SAVECSV`, or `SAVERAW`.: Выполняет `CENTERCHANNELS`, `RESETPAN`, `TRIGGERMIDPOINT`, `ARMSINGLE`, `SAVECSV` или `SAVERAW`.
-  Runs `OPEN`, `RUN`, `STOP`, `SETUP`, `PLOT`, `RESULTS`, `SAVECSV`, or `EXIT`.: Выполняет `OPEN`, `RUN`, `STOP`, `SETUP`, `PLOT`, `RESULTS`, `SAVECSV` или `EXIT`.
+  Runs `CENTERCHANNELS`, `RESETPAN`, `TRIGGERMIDPOINT`, `ARMSINGLE`, `SAVECSV`, or `SAVERAW`.: Выполняет `CENTERCHANNELS`,
+    `RESETPAN`, `TRIGGERMIDPOINT`, `ARMSINGLE`, `SAVECSV` или `SAVERAW`.
+  Runs `OPEN`, `RUN`, `STOP`, `SETUP`, `PLOT`, `RESULTS`, `SAVECSV`, or `EXIT`.: Выполняет `OPEN`, `RUN`, `STOP`, `SETUP`,
+    `PLOT`, `RESULTS`, `SAVECSV` или `EXIT`.
   Channel settings: Настройки канала
-  'Probe ratios: 1, 10, 50, 100, 500, 1000, 10000. For example, `CHAN1:PROB 10000`; `CHAN1:PROB?` reads the ratio': 'Коэффициенты щупа: 1, 10, 50, 100, 500, 1000, 10000. Например, `CHAN1:PROB 10000`; `CHAN1:PROB?` читает коэффициент'
+  'Probe ratios: 1, 10, 50, 100, 500, 1000, 10000. For example, `CHAN1:PROB 10000`; `CHAN1:PROB?` reads the ratio': 'Коэффициенты
+    щупа: 1, 10, 50, 100, 500, 1000, 10000. Например, `CHAN1:PROB 10000`; `CHAN1:PROB?` читает коэффициент'
   Hardware frequency counter and its quality: Аппаратный частотомер и качество его показаний
-  Collect the same read-only replies in one foreground pass, then publish one complete line.: Собрать те же ответы, доступные только для чтения, за один проход и затем выдать одной полной строкой.
-  ? '`TIM:SCAL?`, `TIM:OFFS?`, `TRIG:EDGE:SOUR?`, `TRIG:EDGE:SLOP?`, `TRIG:EDGE:LEV?`, `TRIG:EDGE:NREJ?`, `TRIG:POS?`, `ACQ:MDEP?`, `ACQ:ROLL?`, `ACQ:INT?`, then `DISP?`, `COUP?`, `PROB?`, `SCAL?`, `OFFS?` for CHAN1 and again for CHAN2, then `TRIG:MODE?` …'
-  : '`TIM:SCAL?`, `TIM:OFFS?`, `TRIG:EDGE:SOUR?`, `TRIG:EDGE:SLOP?`, `TRIG:EDGE:LEV?`, `TRIG:EDGE:NREJ?`, `TRIG:POS?`, `ACQ:MDEP?`, `ACQ:ROLL?`, `ACQ:INT?`, затем `DISP?`, `COUP?`, `PROB?`, `SCAL?`, `OFFS?` для CHAN1 и ещё раз для CHAN2, затем `TRIG:MODE?` …'
+  Collect the same read-only replies in one foreground pass, then publish one complete line.: Собрать те же ответы, доступные
+    только для чтения, за один проход и затем выдать одной полной строкой.
   Capture control: Управление захватом
   'Frame handling: release the held frame, frame numbers': 'Работа с кадрами: освободить удержанный кадр, номера кадров'
-  Start Auto Setup; works with either physical AUTO key mapping: Запустить автонастройку; работает при любом назначении клавиши AUTO
-  '`RUN`, `WAIT`, `STOP`; `TD` for a triggered frame, `AUTO` for a free-running one': '`RUN`, `WAIT`, `STOP`; `TD` — кадр по событию запуска, `AUTO` — свободный кадр'
-  Timebase (rounded to the nearest step) and horizontal position: Развёртка (округляется до ближайшего шага) и положение по горизонтали
+  Start Auto Setup; works with either physical AUTO key mapping: Запустить автонастройку; работает при любом назначении клавиши
+    AUTO
+  '`RUN`, `WAIT`, `STOP`; `TD` for a triggered frame, `AUTO` for a free-running one': '`RUN`, `WAIT`, `STOP`; `TD` — кадр
+    по событию запуска, `AUTO` — свободный кадр'
+  Timebase (rounded to the nearest step) and horizontal position: Развёртка (округляется до ближайшего шага) и положение по
+    горизонтали
   Trigger: Запуск
-  ? 'Steps only (TIM:SCAL rounds to the table): the query is 0. ON/OFF are taken without effect: the upstream Rigol DS driver (scopehal) sends '':TIM:VERN ON'' …'
-  : 'Только шаги (TIM:SCAL округляет до таблицы): на запрос отвечает 0. ON/OFF принимаются без последствий: исходный драйвер Rigol DS (scopehal) отправляет '':TIM:VERN ON'' …'
-  A depth per channel picks the smallest record budget giving at least that many points to each enabled channel …: По глубине на канал выбирается наименьший объём записи, который даёт каждому включённому каналу не меньше точек …
-  ? Request a depth per enabled channel. OpenOSC picks the smallest matching total budget. Query the planned sample count per channel.
-  : Запросить глубину на каждый включённый канал. OpenOSC выбирает наименьший подходящий общий объём. Запрос возвращает планируемое число отсчётов на канал.
   Planned sample rate and Roll: Планируемая частота дискретизации и Roll
   'What runs: active (0/1), the blockers.': 'Что работает: активно (0/1) и что мешает.'
-  '`<active>,<blockers>`: 1 when interleave is in force; blocker bits 1 board, 2 run mode, 4 timebase, 8 channels, 16 Roll …': '`<active>,<blockers>`: 1, когда чередование действует; биты помех: 1 — плата, 2 — режим работы, 4 — развёртка, 8 — каналы, 16 — Roll …'
-  'ZT703S: `1` when a gain and timing profile is in use for the configured capture (Calibration)': 'ZT703S: `1`, если для настроенного захвата используется профиль усиления и синхронизации (Calibration)'
-  ? The Interleave CH1 option, saved like the menu choice. Queries return `1`, `0` or `AUTO`. The automatic rule depends on the model (Performance Profiles)
-  : Настройка Interleave CH1, сохраняется так же, как выбор в меню. Запрос возвращает `1`, `0` или `AUTO`. Правило автоматического выбора зависит от модели (Performance Profiles)
-  'The trigger type (GitHub #133, #82): EDGE, PULSe width, RUNT, SLOPe, VIDeo.': 'Тип запуска (GitHub #133, #82): EDGE — фронт, PULSe — ширина импульса, RUNT — рант, SLOPe — время нарастания, VIDeo — видео.'
+  'ZT703S: `1` when a gain and timing profile is in use for the configured capture (Calibration)': 'ZT703S: `1`, если для
+    настроенного захвата используется профиль усиления и синхронизации (Calibration)'
+  ? The Interleave CH1 option, saved like the menu choice. Queries return `1`, `0` or `AUTO`. The automatic rule depends on
+    the model (Performance Profiles)
+  : Настройка Interleave CH1, сохраняется так же, как выбор в меню. Запрос возвращает `1`, `0` или `AUTO`. Правило автоматического
+    выбора зависит от модели (Performance Profiles)
+  'The trigger type (GitHub #133, #82): EDGE, PULSe width, RUNT, SLOPe, VIDeo.': 'Тип запуска (GitHub #133, #82): EDGE — фронт,
+    PULSe — ширина импульса, RUNT — рант, SLOPe — время нарастания, VIDeo — видео.'
   PAL (also SECAM) or NTSC.: PAL (также SECAM) или NTSC.
   '`PAL` (also `SECAM`), `NTSC`': '`PAL` (также `SECAM`), `NTSC`'
   '`PAL` (also `SECAM`) or `NTSC`': '`PAL` (также `SECAM`) или `NTSC`'
-  FIELd (any), ODD (field 1), EVEN (field 2), ALINes (any line), LINE (TRIG:VID:LINE).: FIELd (любое поле), ODD (поле 1), EVEN (поле 2), ALINes (любая строка), LINE (TRIG:VID:LINE).
-  '`FIEL` (any field), `ODD` (field 1), `EVEN` (field 2), `ALIN` (any line), `LINE`': '`FIEL` (любое поле), `ODD` (поле 1), `EVEN` (поле 2), `ALIN` (любая строка), `LINE`'
-  '`FIEL` for any field, `ODD` for field 1, `EVEN` for field 2, `ALIN` for any line, or `LINE`': '`FIEL` — любое поле, `ODD` — поле 1, `EVEN` — поле 2, `ALIN` — любая строка, или `LINE`'
+  FIELd (any), ODD (field 1), EVEN (field 2), ALINes (any line), LINE (TRIG:VID:LINE).: FIELd (любое поле), ODD (поле 1),
+    EVEN (поле 2), ALINes (любая строка), LINE (TRIG:VID:LINE).
+  '`FIEL` (any field), `ODD` (field 1), `EVEN` (field 2), `ALIN` (any line), `LINE`': '`FIEL` (любое поле), `ODD` (поле 1),
+    `EVEN` (поле 2), `ALIN` (любая строка), `LINE`'
+  '`FIEL` for any field, `ODD` for field 1, `EVEN` for field 2, `ALIN` for any line, or `LINE`': '`FIEL` — любое поле, `ODD`
+    — поле 1, `EVEN` — поле 2, `ALIN` — любая строка, или `LINE`'
   'The line for `LINE`: 1 to 625 (PAL), 1 to 525 (NTSC)': 'Строка для `LINE`: от 1 до 625 (PAL), от 1 до 525 (NTSC)'
   1–625 for PAL/SECAM, 1–525 for NTSC: 1–625 для PAL/SECAM, 1–525 для NTSC
   Lower and upper limit, for example `50us`: Нижняя и верхняя граница, например `50us`
   Band endpoints for Runt and Rise/fall time: Границы полосы для запуска по ранту и по времени нарастания или спада
   Noise reject `ON`, `OFF`: 'Подавление шума: `ON`, `OFF`'
   Single-level threshold for Edge and Pulse width: Порог с одним уровнем для запуска по фронту и по ширине импульса
-  ? The spectrum shown by the scope's FFT or FFT overlay view. The payload begins with `revision,CHANn,bins,binHz,peakHz,voltsPerCode,window,averaged` and LF …
-  : Спектр, который показывает вид FFT или наложение FFT. Данные начинаются с `revision,CHANn,bins,binHz,peakHz,voltsPerCode,window,averaged` и LF …
-  The same status fields and LF, followed by `measured` rows. Each row contains frequency in Hz, gain in dB …: 'Те же поля состояния и LF, затем `measured` строк. В каждой: частота в Гц, усиление в дБ …'
-  ? '`state,points,measured,sweep`. States are `IDLE`, `RUN`, `DONE`, `STOPPED`, and `FAILED`. The sweep ID starts at zero and changes when a sweep starts …'
-  : '`state,points,measured,sweep`. Состояния: `IDLE`, `RUN`, `DONE`, `STOPPED` и `FAILED`. Номер свипа начинается с нуля и меняется при каждом запуске …'
+  ? '`state,points,measured,sweep`. States are `IDLE`, `RUN`, `DONE`, `STOPPED`, and `FAILED`. The sweep ID starts at zero
+    and changes when a sweep starts …'
+  : '`state,points,measured,sweep`. Состояния: `IDLE`, `RUN`, `DONE`, `STOPPED` и `FAILED`. Номер свипа начинается с нуля
+    и меняется при каждом запуске …'
   Read waveforms (up to 524,288 points per channel): Чтение осциллограмм (до 524 288 точек на канал)
-  '0: every point; else at most this many, every Nth of START..STOP.': 0 — каждая точка; иначе не больше указанного числа, каждая N-я из START..STOP.
-  'Return at most n points: every Nth point of START..STOP; the preamble matches': 'Вернуть не больше n точек: каждую N-ю из START..STOP; преамбула этому соответствует'
-  'STRide: every Nth point; PEAK: a min and a max byte a bucket.': STRide — каждая N-я точка; PEAK — по байту минимума и максимума на интервал.
-  Send every stride-th sample when `WAV:POIN` is nonzero. This is the default.: Передавать каждый N-й отсчёт, если `WAV:POIN` не равно нулю. Это значение по умолчанию.
-  Send the minimum and maximum of each bucket when `WAV:POIN` is nonzero. The bucket size is the stride used by `STR`.: Передавать минимум и максимум каждого интервала, если `WAV:POIN` не равно нулю. Размер интервала равен шагу, который использует `STR`.
-  Choose stride sampling (default) or min/max pairs when `WAV:POIN` requests point reduction: Выбрать прореживание с шагом (по умолчанию) или пары минимум/максимум, когда `WAV:POIN` требует уменьшить число точек
+  '0: every point; else at most this many, every Nth of START..STOP.': 0 — каждая точка; иначе не больше указанного числа,
+    каждая N-я из START..STOP.
+  'Return at most n points: every Nth point of START..STOP; the preamble matches': 'Вернуть не больше n точек: каждую N-ю
+    из START..STOP; преамбула этому соответствует'
+  Send every stride-th sample when `WAV:POIN` is nonzero. This is the default.: Передавать каждый N-й отсчёт, если `WAV:POIN`
+    не равно нулю. Это значение по умолчанию.
   'The leased record''s full key: matched with DECode:RESult?.': 'Полный ключ взятой записи: сравнивается с DECode:RESult?.'
-  '[SCReen|RECord]: the 15 readouts in Measurement order (NAN: unknown), ADC clip 0|1, f source NONE|EDGE|SPEC|CNT.': '[SCReen|RECord]: 15 показаний в порядке страницы Measurement (NAN — неизвестно), перегрузка АЦП 0|1, источник частоты NONE|EDGE|SPEC|CNT.'
-  Measurements for the selected sample window or the full record on the selected channel: Измерения по выбранному окну отсчётов или по всей записи на выбранном канале
-  'Diagnostic: the comparator event, in points from the trigger point.': 'Диагностика: событие компаратора, в точках от точки запуска.'
-  'WAV:DATA?/FRAMe?/ENVelope?/VIEW?: stride samples or a min/max pair per bucket.': 'WAV:DATA?/FRAMe?/ENVelope?/VIEW?: отсчёты с шагом или пара минимум/максимум на интервал.'
-  'ENV? [buckets]: the whole record as min/max pairs (type 1), START/STOP/POIN aside; default EnvelopeBuckets.': 'ENV? [buckets]: вся запись парами минимум/максимум (тип 1), без учёта START/STOP/POIN; по умолчанию EnvelopeBuckets.'
-  ? Fetch the enabled, calibrated channels from one acquisition. Uses the session's `WAV:STAR`, `WAV:STOP`, `WAV:POIN` and `WAV:POIN:MODE` settings.
-  : Получить включённые откалиброванные каналы из одного захвата. Используются заданные в сеансе `WAV:STAR`, `WAV:STOP`, `WAV:POIN` и `WAV:POIN:MODE`.
-  Enabled calibrated channels from one acquisition, in one block: Включённые откалиброванные каналы из одного захвата, одним блоком
-  ? Fetch min/max pairs for the entire acquisition. The default is 1500 buckets. The valid range is 100 to 524288. Leaves the session's waveform settings unchanged.
-  : Получить пары минимум/максимум для всего захвата. По умолчанию 1500 интервалов, допустимо от 100 до 524288. Настройки осциллограммы в сеансе не меняются.
-  Min/max pairs over the full acquisition, with 1500 buckets by default: Пары минимум/максимум по всему захвату, по умолчанию 1500 интервалов
-  ? Fetch a min/max preview of the window selected by `WAV:STAR` and `WAV:STOP`. The default is 320 buckets. The range is 100 to 1024.
-  : Получить обзор минимум/максимум для окна, заданного `WAV:STAR` и `WAV:STOP`. По умолчанию 320 интервалов, допустимо от 100 до 1024.
-  SOURce:ARBitrary:DATA <block>   codes 0..4095, little-endian int16 (ZT703S 2..1024, ZT706S 20..255): 'SOURce:ARBitrary:DATA <block>: коды 0..4095, int16 с младшим байтом вперёд (ZT703S 2..1024, ZT706S 20..255)'
-  'SOURce:ARBitrary:DATA?          the loaded waveform as the same block, the codes as loaded (#10: none)': 'SOURce:ARBitrary:DATA?: загруженная форма таким же блоком, коды как загружены (#10 — нет)'
-  Return the table as a binary block, with the codes as loaded. An empty table returns `#10`.: Вернуть таблицу двоичным блоком, коды как загружены. Пустая таблица возвращает `#10`.
-  ? 'SOURce:ARBitrary:SRATe <S/s>|?  the sample rate asked (ZT703S: 1 S/s .. the DAC ceiling at this clock; ZT706S: 1 S/s .. 200 MS/s nominal)'
-  : 'SOURce:ARBitrary:SRATe <S/s>|?: запрошенная частота дискретизации (ZT703S: от 1 S/s до предела ЦАП при этой тактовой частоте; ZT706S: от 1 S/s до номинальных 200 MS/s)'
+  Measurements for the selected sample window or the full record on the selected channel: Измерения по выбранному окну отсчётов
+    или по всей записи на выбранном канале
+  'Diagnostic: the comparator event, in points from the trigger point.': 'Диагностика: событие компаратора, в точках от точки
+    запуска.'
+  'ENV? [buckets]: the whole record as min/max pairs (type 1), START/STOP/POIN aside; default EnvelopeBuckets.': 'ENV? [buckets]:
+    вся запись парами минимум/максимум (тип 1), без учёта START/STOP/POIN; по умолчанию EnvelopeBuckets.'
+  ? Fetch the enabled, calibrated channels from one acquisition. Uses the session's `WAV:STAR`, `WAV:STOP`, `WAV:POIN` and
+    `WAV:POIN:MODE` settings.
+  : Получить включённые откалиброванные каналы из одного захвата. Используются заданные в сеансе `WAV:STAR`, `WAV:STOP`, `WAV:POIN`
+    и `WAV:POIN:MODE`.
+  Enabled calibrated channels from one acquisition, in one block: Включённые откалиброванные каналы из одного захвата, одним
+    блоком
+  ? Fetch min/max pairs for the entire acquisition. The default is 1500 buckets. The valid range is 100 to 524288. Leaves
+    the session's waveform settings unchanged.
+  : Получить пары минимум/максимум для всего захвата. По умолчанию 1500 интервалов, допустимо от 100 до 524288. Настройки
+    осциллограммы в сеансе не меняются.
+  Min/max pairs over the full acquisition, with 1500 buckets by default: Пары минимум/максимум по всему захвату, по умолчанию
+    1500 интервалов
+  ? Fetch a min/max preview of the window selected by `WAV:STAR` and `WAV:STOP`. The default is 320 buckets. The range is
+    100 to 1024.
+  : Получить обзор минимум/максимум для окна, заданного `WAV:STAR` и `WAV:STOP`. По умолчанию 320 интервалов, допустимо от
+    100 до 1024.
+  SOURce:ARBitrary:DATA <block>   codes 0..4095, little-endian int16 (ZT703S 2..1024, ZT706S 20..255): 'SOURce:ARBitrary:DATA
+    <block>: коды 0..4095, int16 с младшим байтом вперёд (ZT703S 2..1024, ZT706S 20..255)'
+  'SOURce:ARBitrary:DATA?          the loaded waveform as the same block, the codes as loaded (#10: none)': 'SOURce:ARBitrary:DATA?:
+    загруженная форма таким же блоком, коды как загружены (#10 — нет)'
+  Return the table as a binary block, with the codes as loaded. An empty table returns `#10`.: Вернуть таблицу двоичным блоком,
+    коды как загружены. Пустая таблица возвращает `#10`.
+  ? 'SOURce:ARBitrary:SRATe <S/s>|?  the sample rate asked (ZT703S: 1 S/s .. the DAC ceiling at this clock; ZT706S: 1 S/s
+    .. 200 MS/s nominal)'
+  : 'SOURce:ARBitrary:SRATe <S/s>|?: запрошенная частота дискретизации (ZT703S: от 1 S/s до предела ЦАП при этой тактовой
+    частоте; ZT706S: от 1 S/s до номинальных 200 MS/s)'
   Set or query the requested sample rate.: Задать или запросить частоту дискретизации.
   'SOURce:ARBitrary:POINts?        its points (0: none loaded)': 'SOURce:ARBitrary:POINts?: число точек (0 — ничего не загружено)'
   Return the loaded point count.: Вернуть число загруженных точек.
-  SOURce:ARBitrary:SOURce?        NONE, FILE (a CSV from /openosc/AWG) or REMote (a block): 'SOURce:ARBitrary:SOURce?: NONE, FILE (CSV из /openosc/AWG) или REMote (блок)'
+  SOURce:ARBitrary:SOURce?        NONE, FILE (a CSV from /openosc/AWG) or REMote (a block): 'SOURce:ARBitrary:SOURce?: NONE,
+    FILE (CSV из /openosc/AWG) или REMote (блок)'
   Return `NONE`, `FILE` or `REM`.: Возвращает `NONE`, `FILE` или `REM`.
   Select the loaded waveform.: Выбрать загруженную форму сигнала.
   Waveform. `ARB` is available on both models from 0.22.1: Форма сигнала. `ARB` есть на обеих моделях начиная с 0.22.1
@@ -259,46 +328,58 @@ quotes:
   Start or stop the output.: Включить или выключить выход.
   Output: Выход
   'ZT703S: level profile, DAC codes, output path, square drive': 'ZT703S: профиль уровня, коды ЦАП, путь выхода, режим меандра'
-  'Startup output: OFF (default) or RESTore the last confirmed state.': 'Выход при запуске: OFF (по умолчанию) или RESTore — последнее подтверждённое состояние.'
+  'Startup output: OFF (default) or RESTore the last confirmed state.': 'Выход при запуске: OFF (по умолчанию) или RESTore
+    — последнее подтверждённое состояние.'
   Output at power-on: Выход при включении питания
   HOLD and HOLD modes: HOLD и его режимы
-  ? 'phase,captured,captures,remaining_ms: IDLE|DEL|WAIT|HELD; a snapshot in meter() (0/1); the captures since boot; the countdown left (Delayed).'
-  : 'phase,captured,captures,remaining_ms: IDLE|DEL|WAIT|HELD; есть ли снимок в meter() (0/1); число захватов с запуска; остаток отсчёта (Delayed).'
-  Manual cold junction in °C, -50 to 100 in steps of 0.1, or `NONE`: Ручная температура холодного спая в °C, от -50 до 100 с шагом 0,1, или `NONE`
-  ? Reads the stored manual cold-junction value. A write selects Manual with the supplied value (−50.0 … 100.0 °C in 0.1 °C steps) …
-  : Читает сохранённую ручную температуру холодного спая. Запись выбирает Manual с указанным значением (−50,0 … 100,0 °C с шагом 0,1 °C) …
+  ? 'phase,captured,captures,remaining_ms: IDLE|DEL|WAIT|HELD; a snapshot in meter() (0/1); the captures since boot; the countdown
+    left (Delayed).'
+  : 'phase,captured,captures,remaining_ms: IDLE|DEL|WAIT|HELD; есть ли снимок в meter() (0/1); число захватов с запуска; остаток
+    отсчёта (Delayed).'
+  Manual cold junction in °C, -50 to 100 in steps of 0.1, or `NONE`: Ручная температура холодного спая в °C, от -50 до 100
+    с шагом 0,1, или `NONE`
   '`C` or `F` on the screen; readings over SCPI are always in °C': '`C` или `F` на экране; по SCPI показания всегда в °C'
   Display unit; readings over SCPI are always in °C: Единица на экране; по SCPI показания всегда в °C
   'Thermocouple type: `B`, `E`, `J`, `K`, `N`, `R`, `S` or `T`': 'Тип термопары: `B`, `E`, `J`, `K`, `N`, `R`, `S` или `T`'
-  Read the selected B, E, J, K, N, R, S or T curve. Temperature setup: Прочитать выбранную характеристику B, E, J, K, N, R, S или T. Настройка температуры
-  The newest raw packet in hex, for decoding annunciators.: Последний необработанный пакет в шестнадцатеричном виде, для расшифровки индикаторов.
-  The newest raw packet from the meter chip, in hex: Последний необработанный пакет от микросхемы измерителя, в шестнадцатеричном виде
+  Read the selected B, E, J, K, N, R, S or T curve. Temperature setup: Прочитать выбранную характеристику B, E, J, K, N, R,
+    S или T. Настройка температуры
+  The newest raw packet in hex, for decoding annunciators.: Последний необработанный пакет в шестнадцатеричном виде, для расшифровки
+    индикаторов.
+  The newest raw packet from the meter chip, in hex: Последний необработанный пакет от микросхемы измерителя, в шестнадцатеричном
+    виде
   Reading and its metadata in one line: Показание и сведения о нём одной строкой
   Relative measurement: Относительное измерение
-  ? 'count,minimum,maximum,average,quantity,sequence: the screen''s MIN/MAX/AVG (one Session period, local REL applied as on the screen), SI; none of the shown quantity: 0,NAN...'
-  : 'count,minimum,maximum,average,quantity,sequence: MIN/MAX/AVG с экрана (за один период Session, с учётом REL, как на экране), в СИ; если показанной величины нет: 0,NAN...'
+  ? 'count,minimum,maximum,average,quantity,sequence: the screen''s MIN/MAX/AVG (one Session period, local REL applied as
+    on the screen), SI; none of the shown quantity: 0,NAN...'
+  : 'count,minimum,maximum,average,quantity,sequence: MIN/MAX/AVG с экрана (за один период Session, с учётом REL, как на экране),
+    в СИ; если показанной величины нет: 0,NAN...'
   Statistics, reset: Статистика и её сброс
-  'The full scales (SI) of the current function, in RANGE index order: count,max1,max2...': 'Полные шкалы (СИ) текущей функции в порядке индексов RANGE: count,max1,max2...'
+  'The full scales (SI) of the current function, in RANGE index order: count,max1,max2...': 'Полные шкалы (СИ) текущей функции
+    в порядке индексов RANGE: count,max1,max2...'
   Full-scale values of the ranges of the current function: Полные шкалы пределов текущей функции
-  Current function (`TEMP` for temperature, `LOOP` for current loop): Текущая функция (`TEMP` — температура, `LOOP` — токовая петля)
+  Current function (`TEMP` for temperature, `LOOP` for current loop): Текущая функция (`TEMP` — температура, `LOOP` — токовая
+    петля)
   Auto range, manual range index: Автоматический выбор предела, номер ручного предела
   Latest reading (respects HOLD and REL): Последнее показание (с учётом HOLD и REL)
   Next new reading (waits up to 2 s): Следующее новое показание (ожидание до 2 с)
   Select the function: Выбрать функцию
-  Level profiles and DAC codes are the ZT703S DAC's; a volt amplitude is the ZT706S module's.: Профили уровня и коды ЦАП относятся к ЦАП ZT703S; амплитуда в вольтах — к модулю ZT706S.
-  ? 'Parallel: SYST:DMM:... and the scope''s commands in either profile. An unprefixed DMM profile command only in the DMM profile …'
-  : 'Параллельный режим: SYST:DMM:... и команды осциллографа — в любом профиле. Команда мультиметра без префикса — только в профиле мультиметра …'
-  Switch the decoder on with the protocol it last used, or off. `1` and `0` also work.: Включить декодер с последним использованным протоколом или выключить. `1` и `0` тоже работают.
+  Level profiles and DAC codes are the ZT703S DAC's; a volt amplitude is the ZT706S module's.: Профили уровня и коды ЦАП относятся
+    к ЦАП ZT703S; амплитуда в вольтах — к модулю ZT706S.
+  ? 'Parallel: SYST:DMM:... and the scope''s commands in either profile. An unprefixed DMM profile command only in the DMM
+    profile …'
+  : 'Параллельный режим: SYST:DMM:... и команды осциллографа — в любом профиле. Команда мультиметра без префикса — только
+    в профиле мультиметра …'
+  Switch the decoder on with the protocol it last used, or off. `1` and `0` also work.: Включить декодер с последним использованным
+    протоколом или выключить. `1` и `0` тоже работают.
   '`1` while the decoder is on, `0` while it is off.': '`1`, пока декодер включён, `0`, пока выключен.'
   Enabled state and current protocol name: Включён ли декодер и имя текущего протокола
-  ? Select a protocol and switch the decoder on. The names are `UART`, `I2C`, `SPI`, `LIN`, `CAN`, `CANFD`, `RS232`, `RS485`, `DMX512`, `ONEWIRE`, `MODBUS`, `WS2812`, `IR` …
-  : 'Выбрать протокол и включить декодер. Имена: `UART`, `I2C`, `SPI`, `LIN`, `CAN`, `CANFD`, `RS232`, `RS485`, `DMX512`, `ONEWIRE`, `MODBUS`, `WS2812`, `IR` …'
-  Switch the decoder off. The protocol and all of its settings are kept.: Выключить декодер. Протокол и все его настройки сохраняются.
+  Switch the decoder off. The protocol and all of its settings are kept.: Выключить декодер. Протокол и все его настройки
+    сохраняются.
   The protocol name while the decoder is on, `OFF` while it is off.: Имя протокола, пока декодер включён, и `OFF`, пока выключен.
   The decoded events as CSV: Декодированные события в формате CSV
   Starts saving the decoded CSV on the device: Начинает сохранение декодированных данных в CSV на приборе
-  Returns `"BUSY"` during the write, the quoted file path on success, quoted error text on failure, or `""` before any save.: Возвращает `"BUSY"` во время записи, путь к файлу в кавычках при успехе, текст ошибки в кавычках при сбое или `""`, если ничего ещё не сохранялось.
-  'Summary of the latest result: status, events, lost events, sample rate …': 'Сводка последнего результата: состояние, события, потерянные события, частота дискретизации …'
+  'Summary of the latest result: status, events, lost events, sample rate …': 'Сводка последнего результата: состояние, события,
+    потерянные события, частота дискретизации …'
   ID 0 to 63, 0 to 8 data bytes, 0 for unknown: ID от 0 до 63, от 0 до 8 байт данных, 0 — неизвестно
   8 for IDs 60 and 61, else 0: 8 для ID 60 и 61, иначе 0
   LIN: LIN
@@ -322,8 +403,6 @@ quotes:
   unidirectional, bidirectional: однонаправленный, двунаправленный
   DShot: DShot
   shared single-ended input channel: общий однопроводный входной канал
-  ? UART, RS-232, LIN, 1-Wire, WS2812, IR remote (NEC, RC-5, RC-6), RS-485, DMX512 and Modbus RTU receiver mode; MDIO (MDC channel); MAVLink, SBUS, CRSF, DShot
-  : UART, RS-232, LIN, 1-Wire, WS2812, ИК-пульт (NEC, RC-5, RC-6), RS-485, DMX512 и Modbus RTU в режиме приёмника; MDIO (канал MDC); MAVLink, SBUS, CRSF, DShot
   −25 to 25 V: от −25 до 25 В
   RS-232: RS-232
   CH1 − CH2, or a receiver's RO output on one channel: CH1 − CH2 или выход RO приёмника на одном канале
@@ -348,15 +427,150 @@ quotes:
   the nominal rate to 10000000 bit/s, CAN FD data phase: от номинальной скорости до 10000000 бит/с, фаза данных CAN FD
   −400 to 400 V on CANH − CANL: от −400 до 400 В на CANH − CANL
   CAN, `DIFF` source: CAN, источник `DIFF`
-  Serve the scope, multimeter and generator in one session (0.22.10 pre-release). Parallel mode: Обслуживать осциллограф, мультиметр и генератор в одном сеансе (предварительный выпуск 0.22.10). Параллельный режим
-  ? Reads the stored manual Type K junction value. A write selects Manual with the supplied value (−50.0 … 100.0 °C in 0.1 °C steps) …
-  : Читает сохранённую ручную температуру холодного спая термопары K. Запись выбирает Manual с указанным значением (−50,0 … 100,0 °C с шагом 0,1 °C) …
-  Current function (`TEMP` for Type K): Текущая функция (`TEMP` — термопара K)
-  Select the function; `CONF:TEMP` selects Type K: Выбрать функцию; `CONF:TEMP` выбирает термопару K
-  'Is the decoder on, and which protocol: `OFF`, `UART`, `I2C`, `SPI`, `LIN`, `CAN`, `RS232`, `RS485` or `DMX512`': 'Включён ли декодер и какой протокол: `OFF`, `UART`, `I2C`, `SPI`, `LIN`, `CAN`, `RS232`, `RS485` или `DMX512`'
   10 µs: 10 мкс
   1.65 V: 1,65 В
   0.2 V: 0,2 В
   0 V: 0 В
   0.7 V: 0,7 В
   '75.0': 75,0
+  ? 'SYSTem:KEY <name>[,<ms>]: a panel key held for ms (default 100) through the real input path; MODE, like the key, may
+    reconnect USB (the reply is lost) and REL held past the power-off hold setting powers the device off.'
+  : 'SYSTem:KEY <name>[,<ms>]: клавиша панели удерживается ms миллисекунд (по умолчанию 100) через настоящий путь ввода; MODE,
+    как и сама клавиша, может переподключить USB (ответ пропадёт), а REL, удержанная дольше настройки выключения по удержанию,
+    выключает прибор.'
+  ? '`HARD` for hardware zero, `SOFT` for software zero or `FACT` for factory zero. Hardware zero takes precedence when both
+    user profiles are enabled.'
+  : '`HARD` — аппаратный ноль, `SOFT` — программный, `FACT` — заводской. Если включены оба пользовательских профиля, действует
+    аппаратный.'
+  ? <ch>,<V/div at the input>,<reference V at the tip> Both forms address the same input range. Only a calibration start takes
+    a reference.
+  : <ch>,<В/дел на входе>,<эталонное напряжение на острие, В>. Обе формы обращаются к одному и тому же пределу входа. Эталон
+    принимает только запуск калибровки.
+  ? '`gain,enabled` for channel 1 or 2. The stored factor is 1 for an unmeasured range. When `enabled` is 1, the profile applies
+    to both channels and all ranges. Use factory gain sets it to 0 and keeps the stored factors.'
+  : '`gain,enabled` для канала 1 или 2. Для неизмеренного предела сохранённый множитель равен 1. Если `enabled` равно 1, профиль
+    действует на оба канала и все пределы. Команда заводского усиления ставит 0 и сохраняет множители.'
+  ? 'Gain of one range: channel 1 or 2, the V/div at the input (20 mV to 10 V, the probe not included) and the reference at
+    the probe tip (up to 400 V; units such as `mV` accepted). `-221` without a factory calibration. The span must be 40 to
+    110 codes (`-222`). It measures the grounded tip first, then waits (`WAIT`).'
+  : 'Усиление одного предела: канал 1 или 2, В/дел на входе (от 20 мВ до 10 В, без учёта щупа) и эталон на острие щупа (до
+    400 В; принимаются единицы, например `mV`). Без заводской калибровки — ошибка `-221`. Размах должен быть от 40 до 110
+    единиц АЦП (иначе `-222`). Сначала измеряется заземлённое остриё, затем прибор ждёт (`WAIT`).'
+  ? '`WAIT`: the reference is on the tip, measure it (then `REVIEW` with the proposed gain). `RETRY`: the ground reading was
+    refused, measure the ground again. …'
+  : '`WAIT`: эталон подан на остриё, измерить его (затем `REVIEW` с предложенным усилением). `RETRY`: измерение с заземлённым
+    остриём отклонено, повторить его. …'
+  Measure interleave offset with CH1 grounded and interleaving in RUN, CH2 off, and Auto trigger. …: 'Измерить смещение чередования:
+    CH1 заземлён и работает с чередованием в RUN, CH2 выключен, режим запуска Auto. …'
+  '`kind,state,result,percent,run[,a,b,c]` for the last calibration started, also from the menu (`NONE` since power-on). …': '`kind,state,result,percent,run[,a,b,c]`
+    для последней запущенной калибровки, в том числе из меню (`NONE` — с включения не запускалась). …'
+  Read the enabled plugin ID and the number of parameters: Прочитать идентификатор включённого плагина и число его параметров
+  PLUGin:PARameter? 1, PLUGin:PARameter 1,2.5. The indices on the wire start at one.: PLUGin:PARameter? 1, PLUGin:PARameter
+    1,2.5. Номера в командах начинаются с единицы.
+  Read or change the first setting.: Прочитать или изменить первую настройку.
+  Read or select the Scope input. A video plugin keeps its channel while its picture is open.: Прочитать или выбрать вход
+    осциллографа. Плагин для видео не меняет канал, пока открыта его картинка.
+  Read the scalar result or one of the two numeric readouts.: Прочитать числовой результат или одно из двух числовых показаний.
+  '`total,count` followed by the paths under a group or the choices for a setting. Start at zero and advance by `count`. …': '`total,count`,
+    а затем пути внутри группы или варианты настройки. Начните с нуля и продвигайтесь на `count`. …'
+  Seconds, 0 (off), 30, 60, 120, 300, 600 or 1800: 'Секунды: 0 (выключено), 30, 60, 120, 300, 600 или 1800'
+  Select voltage or current. For current, `CHAN<n>:PROB` accepts 10, 100 or 1000 A/V.: Выбрать напряжение или ток. Для тока
+    `CHAN<n>:PROB` принимает 10, 100 или 1000 A/V.
+  ? '`TIM:SCAL?`, `TIM:OFFS?`, `TRIG:EDGE:SOUR?`, `TRIG:EDGE:SLOP?`, `TRIG:EDGE:LEV?`, `TRIG:EDGE:NREJ?`, `TRIG:POS?`, `ACQ:MDEP?`,
+    `ACQ:ROLL?`, `ACQ:INT?`, then `DISP?`, `COUP?`, `PROB?`, `SCAL?`, `OFFS?` for CHAN1 and again for CHAN2, then `TRIG:MODE?`,
+    `TRIG:WHEN?`, `TRIG:TIME:LOW?`, `TRIG:TIME:UPP?`, `TRIG:LEV:LOW?`, `TRIG:LEV:HIGH?`, then `UNIT?` for CHAN1 and CHAN2'
+  : '`TIM:SCAL?`, `TIM:OFFS?`, `TRIG:EDGE:SOUR?`, `TRIG:EDGE:SLOP?`, `TRIG:EDGE:LEV?`, `TRIG:EDGE:NREJ?`, `TRIG:POS?`, `ACQ:MDEP?`,
+    `ACQ:ROLL?`, `ACQ:INT?`, затем `DISP?`, `COUP?`, `PROB?`, `SCAL?`, `OFFS?` для CHAN1 и ещё раз для CHAN2, затем `TRIG:MODE?`,
+    `TRIG:WHEN?`, `TRIG:TIME:LOW?`, `TRIG:TIME:UPP?`, `TRIG:LEV:LOW?`, `TRIG:LEV:HIGH?`, затем `UNIT?` для CHAN1 и CHAN2'
+  ? 'Steps only (TIM:SCAL rounds to the table): the query is 0. ON/OFF are taken without effect: the upstream Rigol DS driver
+    (scopehal) sends '':TIM:VERN ON'' while it connects …'
+  : 'Только шаги (TIM:SCAL округляет до таблицы): на запрос отвечает 0. ON/OFF принимаются без последствий: исходный драйвер
+    Rigol DS (scopehal) при подключении отправляет '':TIM:VERN ON'' …'
+  ? A depth per channel picks the smallest record budget giving at least that many points to each enabled channel; a deeper
+    request is an error, never a silent clamp.
+  : По глубине на канал выбирается наименьший объём записи, который даёт каждому включённому каналу не меньше точек; запрос
+    на большую глубину — это ошибка, молча он не урезается.
+  ? Request a depth per enabled channel. OpenOSC picks the smallest matching total budget. Query the planned sample count
+    per channel. …
+  : Запросить глубину на каждый включённый канал. OpenOSC выбирает наименьший подходящий общий объём. Запрос возвращает планируемое
+    число отсчётов на канал. …
+  ? '`<active>,<blockers>`: 1 when interleave is in force; blocker bits 1 board, 2 run mode, 4 timebase, 8 channels, 16 Roll,
+    32 Auto Setup or trial, 64 generator DAC, 128 option off. The rate is in `ACQ:SRAT?`'
+  : '`<active>,<blockers>`: 1, когда чередование действует; биты помех: 1 — плата, 2 — режим работы, 4 — развёртка, 8 — каналы,
+    16 — Roll, 32 — автонастройка или проба, 64 — ЦАП генератора, 128 — настройка выключена. Частота — в `ACQ:SRAT?`'
+  Seconds; 0 off.: Секунды; 0 — выключено.
+  'Holdoff: `0` (off) or 100 µs to 10 s, for example `25ms`': 'Удержание: `0` (выключено) или от 100 мкс до 10 с, например
+    `25ms`'
+  Trigger holdoff. Use 0 for Off or 100 µs to 10 s.: Удержание запуска. 0 — выключено, иначе от 100 мкс до 10 с.
+  ? The spectrum shown by the scope's FFT, FFT overlay or waterfall view. The payload begins with `revision,CHANn,bins,binHz,peakHz,voltsPerCode,window,averaged`
+    and LF, followed by `bins` float32 magnitudes in ADC codes, starting at DC.
+  : Спектр, который показывает вид FFT, наложение FFT или водопад. Данные начинаются с `revision,CHANn,bins,binHz,peakHz,voltsPerCode,window,averaged`
+    и LF, затем идут `bins` амплитуд float32 в единицах АЦП, начиная с постоянной составляющей.
+  ? The same status fields and LF, followed by `measured` rows. Each row contains frequency in Hz, gain in dB, and phase in
+    degrees as float32, then the point flags as uint32.
+  : 'Те же поля состояния и LF, затем `measured` строк. В каждой: частота в Гц, усиление в дБ и фаза в градусах как float32,
+    затем флаги точки как uint32.'
+  ? '`revision,thd,harmonic,thdn,sinad,noise_dbfs,noise_vrms,band_hz,band_low_hz` for the same spectrum. See the distortion
+    readout below.'
+  : '`revision,thd,harmonic,thdn,sinad,noise_dbfs,noise_vrms,band_hz,band_low_hz` для того же спектра. См. показание искажений
+    ниже.'
+  Send the minimum and maximum of each bucket when `WAV:POIN` is nonzero. The bucket size is the stride used by `STR`. …: Передавать
+    минимум и максимум каждого интервала, если `WAV:POIN` не равно нулю. Размер интервала равен шагу, который использует `STR`.
+    …
+  Send the minimum, maximum and HD mean of every bucket for `WAV:DATA?` and `WAV:FRAM?`. Uses the same buckets as `PEAK`.: Передавать
+    минимум, максимум и среднее HD каждого интервала для `WAV:DATA?` и `WAV:FRAM?`. Интервалы те же, что у `PEAK`.
+  ? Fit a 1 kHz tone on both channels. Returns sequence, gain in dB, phase in degrees, CH1 Vpp, flags and both peak code values.
+    …
+  : Подобрать тон 1 кГц на обоих каналах. Возвращает номер, усиление в дБ, фазу в градусах, Vpp канала CH1, флаги и оба пиковых
+    значения в единицах АЦП. …
+  ? Reads the stored manual cold-junction value. A write selects Manual with the supplied value (−50.0 … 100.0 °C in 0.1 °C
+    steps); `NONE` clears it and returns to DC mV. Select MCU at startup or MCU live from the device menu
+  : Читает сохранённую ручную температуру холодного спая. Запись выбирает Manual с указанным значением (−50,0 … 100,0 °C с
+    шагом 0,1 °C); `NONE` стирает его и возвращает к DC mV. MCU при запуске или MCU постоянно выбирают в меню прибора
+  'GitHub #641: a thermocouple, or a platinum RTD.': 'GitHub #641: термопара или платиновый термометр сопротивления.'
+  'Sensor: `TC` (thermocouple), `PT100`, `PT200`, `PT500`, `PT1000` or `PT2000`': 'Датчик: `TC` (термопара), `PT100`, `PT200`,
+    `PT500`, `PT1000` или `PT2000`'
+  Select `TC`, `PT100`, `PT200`, `PT500`, `PT1000` or `PT2000`.: Выбрать `TC`, `PT100`, `PT200`, `PT500`, `PT1000` или `PT2000`.
+  'GitHub #641: the RTD leads'' resistance, ohm, 0 to 2.55 in steps of 0.01.': 'GitHub #641: сопротивление проводов платинового
+    датчика, Ом, от 0 до 2,55 с шагом 0,01.'
+  RTD lead resistance in ohms, 0 to 2.55 in steps of 0.01: Сопротивление проводов платинового датчика в омах, от 0 до 2,55
+    с шагом 0,01
+  Lead resistance from 0 to 2.55 Ω.: Сопротивление проводов от 0 до 2,55 Ом.
+  'GitHub #608: in degC, whatever unit the screen shows.': 'GitHub #608: в °C, какую бы единицу ни показывал экран.'
+  Reading offset in °C, -10 to 10 in steps of 0.1 (default 0): Поправка показания в °C, от -10 до 10 с шагом 0,1 (по умолчанию
+    0)
+  Absolute temperature offset from −10 to +10 °C.: Абсолютная поправка температуры от −10 до +10 °C.
+  Select current loop. `SYST:DMM:RES?` reports function 14 and current in amperes: Выбрать токовую петлю. `SYST:DMM:RES?`
+    сообщает функцию 14 и ток в амперах
+  ? Select a protocol and switch the decoder on. The names are `UART`, `I2C`, `SPI`, `LIN`, `CAN`, `CANFD`, `RS232`, `RS485`,
+    `DMX512`, `ONEWIRE`, `MODBUS`, `WS2812`, `IR`, `MDIO`, `MAVLINK`, `SBUS`, `CRSF`, `DSHOT`, `DCF77`, `SDI12`, `SMBUS`,
+    `SWD`, `CJTAG`, `I3C`.
+  : 'Выбрать протокол и включить декодер. Имена: `UART`, `I2C`, `SPI`, `LIN`, `CAN`, `CANFD`, `RS232`, `RS485`, `DMX512`,
+    `ONEWIRE`, `MODBUS`, `WS2812`, `IR`, `MDIO`, `MAVLINK`, `SBUS`, `CRSF`, `DSHOT`, `DCF77`, `SDI12`, `SMBUS`, `SWD`, `CJTAG`,
+    `I3C`.'
+  ? Returns `"BUSY"` during the write, the quoted file path on success, quoted error text on failure, or `""` before any save.
+    …
+  : Возвращает `"BUSY"` во время записи, путь к файлу в кавычках при успехе, текст ошибки в кавычках при сбое или `""`, если
+    ничего ещё не сохранялось. …
+  on-screen byte display format: формат показа байтов на экране
+  50000 to 6000000 baud, rounded to 100 baud: от 50000 до 6000000 бод, с округлением до 100 бод
+  CRSF: CRSF
+  idle high (active-low), idle low (active-high): в покое высокий уровень (активный низкий), в покое низкий уровень (активный
+    высокий)
+  DCF77: DCF77
+  baseband pulses, or 77.5 kHz AM/OOK carrier envelope: импульсы в основной полосе или огибающая несущей 77,5 кГц (AM/OOK)
+  SDI-12: SDI-12
+  'SMBus PEC: none, always, when it matches': 'PEC в SMBus: нет, всегда, если совпадает'
+  SMBus: SMBus
+  Select SMBus and require PEC for eligible messages. `AUTO` recognizes matching CRCs and `OFF` treats all bytes as data: Выбрать
+    SMBus и требовать PEC у сообщений, где он возможен. `AUTO` распознаёт совпавшие CRC, `OFF` считает все байты данными
+  SWCLK cycles per turnaround: тактов SWCLK на смену направления линии
+  SWD: SWD
+  Select the passive SWD decoder and query turnaround and data-phase settings: Выбрать пассивный декодер SWD и запросить настройки
+    смены направления и фазы данных
+  Extra data phase on WAIT or FAULT: Дополнительная фаза данных при WAIT или FAULT
+  ? UART, RS-232, LIN, 1-Wire, WS2812, IR remote (NEC, RC-5, RC-6), RS-485, DMX512 and Modbus RTU receiver mode; MDIO (MDC
+    channel), SWD (SWCLK channel), cJTAG (TCKC channel); MAVLink, SBUS, CRSF, DShot, DCF77, SDI-12
+  : UART, RS-232, LIN, 1-Wire, WS2812, ИК-пульт (NEC, RC-5, RC-6), RS-485, DMX512 и Modbus RTU в режиме приёмника; MDIO (канал
+    MDC), SWD (канал SWCLK), cJTAG (канал TCKC); MAVLink, SBUS, CRSF, DShot, DCF77, SDI-12
+  I2C, SMBus, I3C: I2C, SMBus, I3C

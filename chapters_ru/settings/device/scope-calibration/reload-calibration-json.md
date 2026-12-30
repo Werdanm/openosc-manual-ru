@@ -7,11 +7,12 @@
 Файл профиля усиления и синхронизации чередования читается только при запуске, поэтому после его изменения нужен перезапуск.
 {% endif +%}
 
-**Когда использовать.** Только после правки файла калибровки на компьютере. Выполненную калибровку эта строка не отменяет. Каждый вид калибровки отменяется по-своему: см. {{ ref("calibration/how#effect", "Как выполнить калибровку") }}.
+**Когда использовать.** Только после правки файла калибровки на компьютере. Прежде чем для этого вставить USB-кабель, отсоедините от схемы все провода и щупы: {{ ref("safety/usb-not-isolated#before-cable", "Что делать") }}. Выполненную калибровку эта строка не отменяет. Каждый вид калибровки отменяется по-своему: см. {{ ref("calibration/when#effect", "Когда результат вступает в силу") }}.
 
 1. Удерживайте {{ key("MENU") }}, чтобы открыть Настройки.
-2. Выберите {{ menu("Device", "Scope calibration", "Reload calibration JSON") }} (страница {{ row_page("settings/device/scope-calibration/reload-calibration-json") }} списка {{ menu("Scope calibration") }}) и нажмите {{ key("MENU") }}.
-3. Прочитайте сообщение на экране.
+2. Выберите {{ menu("Device", "Scope calibration", "Reload calibration JSON") }} (страница {{ row_page("settings/device/scope-calibration/reload-calibration-json") }} своего списка) и нажмите {{ key("MENU") }}.
+3. Экран спросит {{ says("RELOAD CALIBRATION JSON?") }} и {{ says("Apply to subsequent captures?") }}, выбрана {{ says("Cancel") }}. Нажмите {{ key("↓") }}, чтобы выбрать {{ says("Reload") }}, затем {{ key("MENU") }}.
+4. Прочитайте сообщение на экране.
 
 Если всё прошло хорошо, это {{ says("Calibration loaded for new captures") }}.
 

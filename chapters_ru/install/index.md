@@ -1,4 +1,4 @@
-{#! sources: README.md (How it works, Installation, Going back); wiki:Installation !#}
+{#! sources: README.md (Installation); wiki:Installation !#}
 OpenOSC заменяет штатную программу вашего {{ board.label }}. Установка выполняется в два шага:
 сначала ставится небольшая программа **Recovery** (режим восстановления), затем — сама прошивка,
 которую Recovery устанавливает автоматически. Согласно документации OpenOSC, после этого можно
