@@ -1,6 +1,6 @@
 name: Publish a Russian edition
 
-# A tag v<edition of the original>-ru<n> (v0.23.20-8-ru1) publishes the Russian manual of that edition. The edition has
+# A tag v<edition of the original>-ru<n> (v0.24.7-2-ru1) publishes the Russian manual of that edition. The edition has
 # to be the one that the tagged tree builds (editions.yml), the tree has to be on main, and the build has to pass
 # everything that a release build checks.
 on:
@@ -50,9 +50,10 @@ jobs:
           done
           (cd dist && sha256sum -- *.pdf > SHA256SUMS)
           cat > notes.md <<'EOF'
-          Русская версия руководства OpenOSC для ZOYI ZT-703S.
+          Русская версия руководства OpenOSC для ZOYI ZT-703S, прошивка v0.24.7.
 
-          - Раздел «Electronics from the beginning» (главы 15–29) не переведён и в издание не входит; нумерация глав сохранена.
+          - Новое: Регистратор, плагины, глаз-диаграмма, водопад FFT, клон сигнала, фильтры, токовые клещи, петля 4–20 мА, контроль качества, свип и пачки, пять новых декодеров, ремонт диска прибора. Остальные разделы и меню настроек обновлены.
+          - Раздел «Electronics from the beginning» (главы 16–30) не переведён и в издание не входит; нумерация глав сохранена.
           - Снимки экрана и рисунки — на русском. Пункты меню и тексты экрана даны как «Русский (English)».
           EOF
 
