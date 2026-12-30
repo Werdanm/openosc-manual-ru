@@ -20,7 +20,7 @@
    [Discussions](https://github.com/bve/OpenOSC/discussions) проекта (см.
    {{ ref("install/empty-drive#save", "Сначала сохраните файлы") }}). Диск, который выглядит пустым
    или повреждённым, не готов к обновлению: см.
-   {{ ref("install/empty-drive", "Если диск выглядит пустым") }}.
+   {{ ref("install/empty-drive", "Если диск кажется пустым") }}.
 4. Теперь скопируйте один файл прошивки в папку `/openosc/UPDATE/` на этом диске: `{{ files.firmware }}`, если нужен только английский, или, для другого языка, `.OSC` для вашей модели и языка, который вы извлекли из `{{ files.localized }}`.
 5. Дождитесь завершения копирования, выполните безопасное извлечение диска на компьютере и
    убедитесь, что система разрешила отключение.
@@ -56,11 +56,11 @@
 
 - **Нет папки `/openosc/UPDATE/`** или Recovery пишет
   {{ says("UPDATE FOLDER ERROR. RUN CHECK / REPAIR FAT.") }}: см.
-  {{ ref("install/empty-drive", "Если диск выглядит пустым") }}.
+  {{ ref("install/empty-drive", "Если диск кажется пустым") }}.
 - **{{ says("NO .OSC/.BIN FILES. COPY FROM PC.") }}** Файл лежит не в `/openosc/UPDATE/`.
   Скопируйте его туда и снова безопасно извлеките диск (шаги 4 и 5).
 - **{{ says("IMAGE REJECTED") }}**: проверьте модель в имени файла и контрольную сумму. Остальные
-  сообщения описаны в разделе {{ ref("troubleshooting/recovery-screens", "Recovery") }}.
+  сообщения описаны в разделе {{ ref("troubleshooting/recovery-screens", "Экраны Recovery") }}.
 
 ::: {.callout .try}
 После запуска OpenOSC выключите и снова включите прибор. Он должен сразу загрузиться в OpenOSC без

@@ -19,7 +19,7 @@
 
 {{ shot("dmm-voltage-warning", "Окно «Опасное напряжение» с порогами и цветом показаний. На снимке указаны значения по умолчанию.") }}
 
-По умолчанию предупреждение {{ default("panel/meter/voltage-warning/enabled") }}, порог DC равен {{ default("panel/meter/voltage-warning/voltage-warning-dc") }}, порог AC — {{ default("panel/meter/voltage-warning/voltage-warning-ac") }}, цвет показаний — {{ default("panel/meter/voltage-warning/voltage-warning-color") }}. Клавиши в этом окне такие же, как в любом меню: см. {{ ref("tour/panels", "Как работает любое меню") }}.
+По умолчанию предупреждение {{ default("panel/meter/voltage-warning/enabled") }}, порог DC равен {{ default("panel/meter/voltage-warning/voltage-warning-dc") }}, порог AC — {{ default("panel/meter/voltage-warning/voltage-warning-ac") }}, цвет показаний — {{ default("panel/meter/voltage-warning/voltage-warning-color") }}. Клавиши в этом окне такие же, как в любом меню: см. {{ ref("tour/panels", "Панели и навигация") }}.
 
 ### Когда появляется треугольник
 

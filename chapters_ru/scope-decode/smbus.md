@@ -9,7 +9,7 @@
 ### Подключение и настройки
 
 1. Прочитайте {{ ref("safety/usb-not-isolated", "Порт USB не изолирован") }}. Затем подключайте как для I2C ({{ ref("scope-decode/i2c-spi", "I2C и SPI") }}): оба зажима земли — на землю платы, затем канал 1 — на SDA, канал 2 — на SCL.
-2. Откройте декодер ({{ ref("scope-decode/what-decoding", "Откройте декодер") }}) и выберите для {{ says("Protocol") }} значение {{ says("SMBus") }}.
+2. Откройте декодер ({{ ref("scope-decode/what-decoding", "Открытие декодера") }}) и выберите для {{ says("Protocol") }} значение {{ says("SMBus") }}.
 3. Откройте {{ menu("Analyze", "Protocol decoder", "Protocol settings") }}. {{ says("SDA / SCL") }} говорит, на каком канале что. {{ says("Checksum") }} — настройка PEC:
 
 | Контрольная сумма | Когда использовать |

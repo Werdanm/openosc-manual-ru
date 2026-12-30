@@ -5,7 +5,7 @@
 {#! sources: wiki:Settings-Menu; wiki:Mod-ESP32-C3-Wireless-Module; wiki:Hardware-Mods; wiki:Supported-Devices; src:src/ui/settings/catalog.cpp; src:src/application/companion/menu.cpp; src:include/openosc/companion/wireless_glyph.hpp; src:include/openosc/companion/signal_levels.hpp; src:include/openosc/settings/preferences.hpp; src:src/application/controller.cpp; src:src/esp32/README.md; src:include/openosc/companion/time_zone.hpp; src:src/ui/editors/text_keyboard.cpp; src:src/ui/property_panel.cpp; src:src/storage/fat_time.cpp; src:src/esp32/main/bluetooth.cpp; src:src/esp32/main/portal_page.hpp (Hostname, Wi-Fi roaming); src:src/esp32/main/hostname.hpp; src:src/esp32/main/network.cpp (the network is joined again after a new name); src:src/esp32/main/sleep_timer.hpp; src:src/application/companion/link.cpp (powerOff); release:v0.24.4; release:v0.24.7; locales/en.json; zoyi:Safety Instructions (both manuals, "front or rear cover open") !#}
 Открывает панель управления дополнительным беспроводным модулем. Модуль представляет собой небольшую плату расширения — ESP32-C3 или ESP32-S3 SuperMini — и не входит в прибор. После установки он добавляет удалённое управление по Wi-Fi и Bluetooth LE, а также файловый менеджер для диска прибора, которым пользуются в браузере.
 
-**Этот раздел предполагает, что модуль уже установлен.** Его установка является аппаратной доработкой; о том, что для неё нужно, на чём основан каждый шаг и что может пойти не так, рассказано в разделе {{ ref("mods/wireless", "Беспроводной модуль: что потребуется") }}. Если модуль не установлен, остановитесь здесь.
+**Этот раздел предполагает, что модуль уже установлен.** Его установка является аппаратной доработкой; о том, что для неё нужно, на чём основан каждый шаг и что может пойти не так, рассказано в разделе {{ ref("mods/wireless", "Беспроводной модуль") }}. Если модуль не установлен, остановитесь здесь.
 
 ::: {.callout .safety}
 Не пользуйтесь прибором с открытой передней или задней крышкой. Никогда не подключайте USB-кабель в собственный разъём модуля, пока он соединён с прибором. Не используйте модуль, если считаете, что излучение 2,4 ГГц Wi-Fi или Bluetooth LE способно помешать измерениям.
@@ -24,7 +24,7 @@
 - Строки {{ says("Network") }} и {{ says("IPv4 address") }} на главной странице показывают, как к нему подключиться. Строка {{ says("AP password") }} находится в группе «Параметры Wi-Fi».
 - После первой установки собственная сеть модуля имеет пароль `12345678`. Смените его на веб-странице модуля кнопкой **Save password** (от 8 до 63 символов).
 - Веб-страница открывается без авторизации. Любой пользователь той же сети имеет к ней доступ, включая файловый менеджер.
-- Чтобы выключить оба радиомодуля, снова выберите {{ says("Power") }}. Выключение прибора тоже переводит модуль в сон, а модуль, который две минуты ничего не слышит от прибора, засыпает сам ({{ ref("mods/wireless-use", "Сон и пробуждение") }}). Всё это не работает, пока включён Режим разработки модуля (Development Mode): для чего этот режим, сказано в разделе {{ ref("mods/wireless-pins", "Режим разработки") }}.
+- Чтобы выключить оба радиомодуля, снова выберите {{ says("Power") }}. Выключение прибора тоже переводит модуль в сон, а модуль, который две минуты ничего не слышит от прибора, засыпает сам ({{ ref("mods/wireless-use", "Сон и пробуждение") }}). Всё это не работает, пока включён Режим разработки модуля (Development Mode): для чего этот режим, сказано в разделе {{ ref("mods/wireless-pins", "Режим разработки (Development Mode)") }}.
 
 **Подключение к вашей сети.**
 

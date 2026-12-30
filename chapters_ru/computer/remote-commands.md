@@ -1,5 +1,5 @@
 {#! sources: wiki:SCPI-Reference; wiki:Third-Party-Applications; docs/SCPI_DESKTOP.md; src:src/scpi/common.cpp; src:src/scpi/system.cpp; src:src/scpi/errors.cpp (the queue of eight, the text of 0); src:src/usb/instrument/class.cpp (the speed of the serial port is stored and not used); src:include/openosc/storage/layout.hpp (the folders); src:src/application/shutdown.cpp (the restart ends every background file user first); the four tables of every command (read from the source by tools/scpi.py) !#}
-В этом разделе показано, как вручную отправить первую команду и как выглядят ещё несколько, даны ссылки на четыре раздела, таблицы которых перечисляют все команды этого релиза прошивки, и названы сторонние программы для управления прибором. Как подключается компьютер, описано в разделе {{ ref("computer/remote", "Удалённое управление") }}.
+В этом разделе показано, как вручную отправить первую команду и как выглядят ещё несколько, даны ссылки на четыре раздела, таблицы которых перечисляют все команды этого релиза прошивки, и названы сторонние программы для управления прибором. Как подключается компьютер, описано в разделе {{ ref("computer/remote", "Как подключается компьютер") }}.
 
 ### Первая команда в терминальной программе
 

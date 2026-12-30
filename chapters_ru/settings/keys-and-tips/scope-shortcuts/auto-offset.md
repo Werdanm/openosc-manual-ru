@@ -1,6 +1,6 @@
 {#! fingerprint: 43706cc02818c989 !#}
 {#! sources: src:include/openosc/settings/scope_keys.hpp; src:src/ui/settings/properties.cpp; src:src/application/instruments/auto_setup.cpp; src:src/acquisition/auto_setup.cpp; src:src/acquisition/auto_setup_vertical.cpp; src:src/i18n/catalog.cpp; docs/SCPI_DESKTOP.md; release:v0.23.6; locales/en.json !#}
-Определяет, что автонастройка делает с линией 0 В каждого канала. Как работает автонастройка, рассказано в разделе {{ ref("scope-first/auto-setup", "Автонастройка") }}.
+Определяет, что автонастройка делает с линией 0 В каждого канала. Как работает автонастройка, рассказано в разделе {{ ref("scope-first/auto-setup", "Автонастройка (Auto Setup)") }}.
 
 **Варианты.** {{ choices("settings/keys-and-tips/scope-shortcuts/auto-offset") }}. По умолчанию — {{ default("settings/keys-and-tips/scope-shortcuts/auto-offset") }}.
 
